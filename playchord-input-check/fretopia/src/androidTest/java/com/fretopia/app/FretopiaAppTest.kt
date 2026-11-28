@@ -136,11 +136,14 @@ class FretopiaAppTest {
 
             js(s, "HV.tab='learn';renderHome();Player.open(HOME.cat[0],HOME.cat)")
             Thread.sleep(800)
+            // Play-along turns the screen to real landscape (low E stays at the bottom either way round).
+            assertTrue("player did not turn to landscape", waitJs(s, "innerWidth>innerHeight && document.querySelector('#player').classList.contains('land') && !document.querySelector('#player').classList.contains('rot')"))
             js(s, "Player.start(false)")
             Thread.sleep(2_500)
             assertEquals(true, js(s, "Player.mode==='mic' && Mic.active && !!Mic.native"))
             shot("06-player-listening")
-            js(s, "Player.close(true,true)")
+            js(s, "Player.close(true)")
+            assertTrue("screen did not return to portrait", waitJs(s, "innerHeight>innerWidth && !document.querySelector('#player')"))
             js(s, "Mic.stop()")
             Thread.sleep(800)
             s.onActivity { a -> assertEquals("STOPPED", a.bridge.snapshot.state.name) }

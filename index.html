@@ -1720,7 +1720,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   /* ---------- landscape: rotate in, rotate out ---------- */
   enter(cont){const el=$('#player'),m=Orient.mode();
     /* the Android app turns the screen itself, so it is real landscape either way round */
-    if(NATIVE&&m==='rot'&&!cont){this.entering=true;el.style.opacity='0';NATIVE.send({t:'orient',land:true});Orient.native=true;let n=0;
+    if(NATIVE&&(m==='rot'||m==='port')&&!cont){this.entering=true;el.style.opacity='0';NATIVE.send({t:'orient',land:true});Orient.native=true;let n=0;
       const wait=()=>{if(Orient.mode()==='land'||n++>60){this.entering=false;el.style.opacity='';this.enter2(el,Orient.mode(),false);}else setTimeout(wait,25);};wait();return;}
     /* Android: go full screen and lock to landscape for real; iPhone can't, so the player is drawn rotated */
     if(m==='rot'&&!cont&&document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){
