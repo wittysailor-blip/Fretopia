@@ -138,7 +138,7 @@ function ytMedia(host,vid,on={}){const m={kind:'yt',vid,ready:false,err:null,p:n
   playing(){return m.p&&m.p.getPlayerState&&m.p.getPlayerState()===1;},
   /* a smooth clock from YouTube's coarse position reports */
   now(){if(!m.p||!m.p.getCurrentTime)return 0;const r=m.p.getCurrentTime(),w=performance.now()/1000;if(!m.playing()){m.base=r;m.wall=w;m.raw=r;return r;}
-    m.rate=m.p.getPlaybackRate?m.p.getPlaybackRate():1;const pred=m.base+(w-m.wall)*m.rate;if(r!==m.raw){m.raw=r;const e=r-pred;if(Math.abs(e)>.3){m.base=r;m.wall=w;return r;}m.base=pred+e*.12;m.wall=w;return m.base;}return pred;},
+    m.rate=m.p.getPlaybackRate?m.p.getPlaybackRate():1;const pred=m.base+(w-m.wall)*m.rate;if(r!==m.raw){m.raw=r;const e=r-pred;if(Math.abs(e)>.3){m.base=r;m.wall=w;return r;}m.base=pred+e*.3;m.wall=w;return m.base;}return pred;},
   play(){try{m.p&&m.p.playVideo();}catch(e){}},pause(){try{m.p&&m.p.pauseVideo();}catch(e){}},seek(t){try{m.p&&m.p.seekTo(Math.max(0,t),true);m.base=t;m.wall=performance.now()/1000;m.raw=-1;}catch(e){}},
   rateTo(r){try{m.p&&m.p.setPlaybackRate(r);}catch(e){}},vol(on){try{on?m.p.unMute():m.p.mute();}catch(e){}},dur(){try{return m.p.getDuration()||0;}catch(e){return 0;}},
   title(){try{const d=m.p.getVideoData();return{title:d.title||'',author:d.author||''};}catch(e){return{title:'',author:''};}},
@@ -269,7 +269,7 @@ Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="$
   const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
   if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
 Parts.optClick=function(P,c){const p=P.part;
-  if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.start().then(ok=>{if(ok){P.mode='mic';P.msg(p.yt?'Listening. Headphones keep the song out of the mic.':'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
+  if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?'Listening. Headphones keep the song out of the mic.':'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();return true;}
   if(c==='speed'){P.speed=P.speed===1?.75:P.speed===.75?.5:1;if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
