@@ -59,6 +59,7 @@ def note(m, dur):
 
 
 def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, warmup=False):
+    np.random.seed(5)  # the same room and noise every run, so a result can be reproduced
     beat = 60 / r['bpm']; lead = 4 * beat + .08
     total = lead + max(n['s'] + n['b'] for n in r['notes']) * beat + 2
     out = np.zeros(int(total * SR))

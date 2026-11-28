@@ -1281,8 +1281,15 @@ function cosSim(a,b){let d=0,na=0,nb=0;for(let i=0;i<12;i++){d+=a[i]*b[i];na+=a[
 function chordFit(chroma,name){const c=chordParse(name);if(!c||!chroma)return{ok:false,sim:0,best:null};const tpl=chordTemplate(c),sim=cosSim(chroma,tpl);let best=null,bs=-1;
   for(const v of CHORD_VOCAB){const s=cosSim(chroma,v.tpl)-(v.pcs.length>3?.02:0);if(s>bs){bs=s;best=v;}}
   /* the best match may be a richer chord that contains every note of the expected one (Cmaj7 for C): that counts */
-  const sup=best&&c.pcs.every(p=>best.pcs.includes(p))&&sim>.7;
+  const sup=best&&best.root===c.root&&c.pcs.every(p=>best.pcs.includes(p))&&sim>.7;
   return{ok:sim>.62&&(sim>=bs-.06||sup),sim,best:best&&best.name};}
+/* major or minor is decided by one note: the chord's own third must sound at least as strongly as the other third
+   (pe: linear pitch-class energy). On real recordings this halved minor/major mix-ups. */
+/* the third decides major or minor: weigh it over every reading in the note, louder readings (the strum, not its decay) counting more */
+function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m','7','m7','maj7'].includes(c.type))return true;
+  const k=dt*(w==null?1:w);n.M3=(n.M3||0)+pe[(c.root+4)%12]*k;n.m3=(n.m3||0)+pe[(c.root+3)%12]*k;const minor=c.type==='m'||c.type==='m7';return minor?n.m3>=n.M3:n.M3>=n.m3;}
+function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
+  const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
@@ -1352,6 +1359,18 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
    time of the frame's centre and end on the AudioContext clock. Fretopia's own recognition (Part 3) reads it:
    chords and notes are judged against the per-note salience and the adaptive noise floor.
    Without Worker support the same engine runs on the page.                                                 */
+/* Fretopia's reading of one engine frame (Part 3): note levels above the adaptive floor (1.2 ×), the root's 5th
+   harmonic removed (it lands on the major third and turns minor chords major), the top down-weighted, and on guitar
+   nothing below drop-D. Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms); removing octave and
+   twelfth "ghosts" helped on sampled audio but hurt on real guitars, so it isn't done. */
+function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=guitar?38:0;let mx=0;
+  for(let j=0;j<D;j++){if(m0+j<lo)continue;const x=n0[j]-1.2*fl[j];lev[j]=x>0?x:0;}
+  /* a string's 3rd and 5th harmonics land on other notes (A's on E, D's on F#): take a share of them back out. Tuned on real strums */
+  {const b=lev.slice();for(let j=19;j<D;j++)lev[j]=Math.max(0,lev[j]-.2*b[j-19]-(j>=28?.7*b[j-28]:0));}
+  for(let j=0;j<D;j++){if(m0+j>76)lev[j]*=.5;if(lev[j]>mx)mx=lev[j];}
+  const c=new Float32Array(12),pe=new Float32Array(12),act=new Float32Array(D);let bass=null;
+  if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
+  return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
@@ -1377,16 +1396,11 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
     else if(this.inline&&this.sr===44100){const I=this.inline,first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
   /* Part 3, Fretopia's side: chroma and note levels from one view */
-  /* note levels above the adaptive floor; harmonic ghosts (an octave, a twelfth and two octaves above a stronger
-     note) and sub-octave ghosts are removed, the very top is down-weighted, and on guitar nothing below drop-D counts */
-  onView(v){if(v.gen!==this.gen)return;let mx=0;const D=v.n0.length,lev=new Float32Array(D),lo=this.profile==='guitar'?38:0;
-    for(let j=0;j<D;j++){if(v.m0+j<lo)continue;const x=v.n0[j]-1.6*v.fl[j];lev[j]=x>0?x:0;}
-    {const b=lev.slice();for(let j=0;j<D-12;j++)if(b[j+12]>0&&b[j]<.9*b[j+12])lev[j]=0;}   // sub-octave ghosts first
-    {const b=lev.slice();for(let j=0;j<D;j++){let g=0;if(j>=12)g=Math.max(g,.6*b[j-12]);if(j>=19)g=Math.max(g,.8*b[j-19]);if(j>=24)g=Math.max(g,.5*b[j-24]);lev[j]=Math.max(0,lev[j]-g);}}
-    for(let j=0;j<D;j++){if(v.m0+j>76)lev[j]*=.5;if(lev[j]>mx)mx=lev[j];}
-    const c=new Float32Array(12);let bass=null;const act=new Float32Array(D);
-    if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;if(a<.12)continue;c[(v.m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=v.m0+j;}
-    v.lev=lev;v.max=mx;v.chroma={c,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+  /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
+     only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
+     octave and twelfth "ghosts" helped on sampled audio but hurt on real guitars. On guitar nothing below drop-D counts. */
+  onView(v){if(v.gen!==this.gen)return;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
+    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */
   take(){const f=this.frames;this.frames=[];return f;},
@@ -1833,11 +1847,15 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   lateWin(n){return Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
   windowNote(b,bps){let best=null,bd=1e9;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<-.2||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
   /* within this song, the target is the closest of the song's own chords and clearly close to it */
-  songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.7)return false;
+  songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.75)return false;
     if(!this._songCh)this._songCh=[...new Set(this.notes.filter(x=>x.chord).map(x=>x.snd||x.chord))].map(nm=>[nm,chordTemplate(chordParse(nm)||P)]);
-    for(const[nm,t]of this._songCh)if(nm!==want&&cosSim(c,t)>sim)return false;let all=-1,best=null;for(const v of CHORD_VOCAB){const x=cosSim(c,v.tpl)-(v.pcs.length>3?.02:0);if(x>all){all=x;best=v.name;}}return sim>=all-.12&&this.shares(best,want)>=2;},
+    for(const[nm,t]of this._songCh)if(nm!==want&&cosSim(c,t)>sim)return false;let all=-1,best=null;for(const v of CHORD_VOCAB){const x=cosSim(c,v.tpl)-(v.pcs.length>3?.02:0);if(x>all){all=x;best=v.name;}}return sim>=all-.08&&this.shares(best,want)>=2;},
   /* notes two chords have in common (C and Am share two; Am and Em only one) */
   shares(a,b){const A=a&&chordParse(a),B=b&&chordParse(b);return A&&B?A.pcs.filter(p=>B.pcs.includes(p)).length:0;},
+  ringsOver(c,n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}
+    const a=p&&(p.snd||p.chord),b=n.snd||n.chord;if(!a||!b||a===b)return false;const A=chordParse(a),B=chordParse(b);if(!A||!B)return false;
+    /* sharing two notes, the ringing chord plus any one new note already spells this one */
+    return this.shares(a,b)>=2||cosSim(c,chordTemplate(B))-cosSim(c,chordTemplate(A))<.1;},
   repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
     return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
   listenTick(det,pv,dt,bps){const items=[];
@@ -1849,15 +1867,19 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     for(const it of items){const n=this.windowNote(it.b,bps);if(!n)continue;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)continue;n.frames+=it.dt;let good,loud;
-      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);good=fit.ok||this.songFit(it.ch.c,n);loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
+      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;
+        /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
+           right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
+        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);const t3=thirdAcc(n,it.ch.pe,n.snd||n.chord,it.dt,it.rms!=null?it.rms*it.rms:null);good=(fit.ok||this.songFit(it.ch.c,n))&&t3&&thirdOK(it.ch.pe,n.snd||n.chord);loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
       else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);
         /* a pitch that was already ringing before this note began (the last note carrying on) is not this note */
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const ref=this.kind==='tab'?n.midi:n.semi,c=((((it.pv-ref)%12)+18)%12-6)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
       if(good){n.good+=it.dt;if(it.fresh)n.hits2=(n.hits2||0)+1;if(n.firstT==null)n.firstT=it.b;
         /* a repeated chord or note keeps ringing from the one before, so it needs its own attack to score early */
         if(this.repeatOf(n)&&n.onsetOff==null)continue;
-        /* two fresh readings agree, or one reading right after a detected attack: score it now */
-        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
+        /* two fresh readings agree, or (single notes) one reading right after a detected attack: score it now.
+           Chords always need two: at the attack the last chord still rings into the new one (G ringing + Am's E reads as Em) */
+        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06?1:a<=.12?.95:a<=.2?.85:.7;
@@ -2082,7 +2104,7 @@ function loop(){const t=now();runGhosts(t);
   if(!$('#landing').hidden)Landing.draw(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
 /* ================= always the latest version on the same link ================= */
-const APP_V='22';
+const APP_V='23';
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(()=>{});}

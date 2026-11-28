@@ -74,7 +74,8 @@ async def main():
             print(f"{'PASS' if good else 'FAIL'}  {label:26} accuracy {x['pct']:>3}%  "
                   + (f"rated {x['med']*1000:.0f} ms after the line  " if x['med'] is not None else '')
                   + (f"clock error {drift*1000:.0f} ms (95th pct)  " if drift is not None else '') + (f"song in mic: {x['bleed']} (gate {x['gate']:.3f})" if 'song' in label else '')
-                  + (f"  errors {x['errs']}" if x['errs'] else '') + ('' if x['startMode'] == 'mic' else f"  started with mic {x['startMode']}"), flush=True)
+                  + (f"  errors {x['errs']}" if x['errs'] else '') + ('' if x['startMode'] == 'mic' else f"  started with mic {x['startMode']}")
+                  + ('  ' + ' '.join((s or '-')[0] for s in x['states']) if not good or os.environ.get('DETAIL') else ''), flush=True)
     httpd.shutdown(); print(f"\n{3 - fails} of 3 passed"); sys.exit(1 if fails else 0)
 
 

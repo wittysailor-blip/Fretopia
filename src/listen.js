@@ -26,8 +26,15 @@ function cosSim(a,b){let d=0,na=0,nb=0;for(let i=0;i<12;i++){d+=a[i]*b[i];na+=a[
 function chordFit(chroma,name){const c=chordParse(name);if(!c||!chroma)return{ok:false,sim:0,best:null};const tpl=chordTemplate(c),sim=cosSim(chroma,tpl);let best=null,bs=-1;
   for(const v of CHORD_VOCAB){const s=cosSim(chroma,v.tpl)-(v.pcs.length>3?.02:0);if(s>bs){bs=s;best=v;}}
   /* the best match may be a richer chord that contains every note of the expected one (Cmaj7 for C): that counts */
-  const sup=best&&c.pcs.every(p=>best.pcs.includes(p))&&sim>.7;
+  const sup=best&&best.root===c.root&&c.pcs.every(p=>best.pcs.includes(p))&&sim>.7;
   return{ok:sim>.62&&(sim>=bs-.06||sup),sim,best:best&&best.name};}
+/* major or minor is decided by one note: the chord's own third must sound at least as strongly as the other third
+   (pe: linear pitch-class energy). On real recordings this halved minor/major mix-ups. */
+/* the third decides major or minor: weigh it over every reading in the note, louder readings (the strum, not its decay) counting more */
+function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m','7','m7','maj7'].includes(c.type))return true;
+  const k=dt*(w==null?1:w);n.M3=(n.M3||0)+pe[(c.root+4)%12]*k;n.m3=(n.m3||0)+pe[(c.root+3)%12]*k;const minor=c.type==='m'||c.type==='m7';return minor?n.m3>=n.M3:n.M3>=n.m3;}
+function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
+  const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),

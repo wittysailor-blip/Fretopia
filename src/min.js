@@ -283,11 +283,15 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   lateWin(n){return Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
   windowNote(b,bps){let best=null,bd=1e9;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<-.2||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
   /* within this song, the target is the closest of the song's own chords and clearly close to it */
-  songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.7)return false;
+  songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.75)return false;
     if(!this._songCh)this._songCh=[...new Set(this.notes.filter(x=>x.chord).map(x=>x.snd||x.chord))].map(nm=>[nm,chordTemplate(chordParse(nm)||P)]);
-    for(const[nm,t]of this._songCh)if(nm!==want&&cosSim(c,t)>sim)return false;let all=-1,best=null;for(const v of CHORD_VOCAB){const x=cosSim(c,v.tpl)-(v.pcs.length>3?.02:0);if(x>all){all=x;best=v.name;}}return sim>=all-.12&&this.shares(best,want)>=2;},
+    for(const[nm,t]of this._songCh)if(nm!==want&&cosSim(c,t)>sim)return false;let all=-1,best=null;for(const v of CHORD_VOCAB){const x=cosSim(c,v.tpl)-(v.pcs.length>3?.02:0);if(x>all){all=x;best=v.name;}}return sim>=all-.08&&this.shares(best,want)>=2;},
   /* notes two chords have in common (C and Am share two; Am and Em only one) */
   shares(a,b){const A=a&&chordParse(a),B=b&&chordParse(b);return A&&B?A.pcs.filter(p=>B.pcs.includes(p)).length:0;},
+  ringsOver(c,n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}
+    const a=p&&(p.snd||p.chord),b=n.snd||n.chord;if(!a||!b||a===b)return false;const A=chordParse(a),B=chordParse(b);if(!A||!B)return false;
+    /* sharing two notes, the ringing chord plus any one new note already spells this one */
+    return this.shares(a,b)>=2||cosSim(c,chordTemplate(B))-cosSim(c,chordTemplate(A))<.1;},
   repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
     return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
   listenTick(det,pv,dt,bps){const items=[];
@@ -299,15 +303,19 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     for(const it of items){const n=this.windowNote(it.b,bps);if(!n)continue;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)continue;n.frames+=it.dt;let good,loud;
-      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);good=fit.ok||this.songFit(it.ch.c,n);loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
+      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;
+        /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
+           right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
+        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);const t3=thirdAcc(n,it.ch.pe,n.snd||n.chord,it.dt,it.rms!=null?it.rms*it.rms:null);good=(fit.ok||this.songFit(it.ch.c,n))&&t3&&thirdOK(it.ch.pe,n.snd||n.chord);loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
       else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);
         /* a pitch that was already ringing before this note began (the last note carrying on) is not this note */
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const ref=this.kind==='tab'?n.midi:n.semi,c=((((it.pv-ref)%12)+18)%12-6)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
       if(good){n.good+=it.dt;if(it.fresh)n.hits2=(n.hits2||0)+1;if(n.firstT==null)n.firstT=it.b;
         /* a repeated chord or note keeps ringing from the one before, so it needs its own attack to score early */
         if(this.repeatOf(n)&&n.onsetOff==null)continue;
-        /* two fresh readings agree, or one reading right after a detected attack: score it now */
-        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
+        /* two fresh readings agree, or (single notes) one reading right after a detected attack: score it now.
+           Chords always need two: at the attack the last chord still rings into the new one (G ringing + Am's E reads as Em) */
+        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06?1:a<=.12?.95:a<=.2?.85:.7;
@@ -532,7 +540,7 @@ function loop(){const t=now();runGhosts(t);
   if(!$('#landing').hidden)Landing.draw(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
 /* ================= always the latest version on the same link ================= */
-const APP_V='22';
+const APP_V='23';
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(()=>{});}

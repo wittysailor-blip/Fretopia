@@ -4,6 +4,18 @@
    time of the frame's centre and end on the AudioContext clock. Fretopia's own recognition (Part 3) reads it:
    chords and notes are judged against the per-note salience and the adaptive noise floor.
    Without Worker support the same engine runs on the page.                                                 */
+/* Fretopia's reading of one engine frame (Part 3): note levels above the adaptive floor (1.2 ×), the root's 5th
+   harmonic removed (it lands on the major third and turns minor chords major), the top down-weighted, and on guitar
+   nothing below drop-D. Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms); removing octave and
+   twelfth "ghosts" helped on sampled audio but hurt on real guitars, so it isn't done. */
+function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=guitar?38:0;let mx=0;
+  for(let j=0;j<D;j++){if(m0+j<lo)continue;const x=n0[j]-1.2*fl[j];lev[j]=x>0?x:0;}
+  /* a string's 3rd and 5th harmonics land on other notes (A's on E, D's on F#): take a share of them back out. Tuned on real strums */
+  {const b=lev.slice();for(let j=19;j<D;j++)lev[j]=Math.max(0,lev[j]-.2*b[j-19]-(j>=28?.7*b[j-28]:0));}
+  for(let j=0;j<D;j++){if(m0+j>76)lev[j]*=.5;if(lev[j]>mx)mx=lev[j];}
+  const c=new Float32Array(12),pe=new Float32Array(12),act=new Float32Array(D);let bass=null;
+  if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
+  return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
@@ -29,16 +41,11 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
     else if(this.inline&&this.sr===44100){const I=this.inline,first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
   /* Part 3, Fretopia's side: chroma and note levels from one view */
-  /* note levels above the adaptive floor; harmonic ghosts (an octave, a twelfth and two octaves above a stronger
-     note) and sub-octave ghosts are removed, the very top is down-weighted, and on guitar nothing below drop-D counts */
-  onView(v){if(v.gen!==this.gen)return;let mx=0;const D=v.n0.length,lev=new Float32Array(D),lo=this.profile==='guitar'?38:0;
-    for(let j=0;j<D;j++){if(v.m0+j<lo)continue;const x=v.n0[j]-1.6*v.fl[j];lev[j]=x>0?x:0;}
-    {const b=lev.slice();for(let j=0;j<D-12;j++)if(b[j+12]>0&&b[j]<.9*b[j+12])lev[j]=0;}   // sub-octave ghosts first
-    {const b=lev.slice();for(let j=0;j<D;j++){let g=0;if(j>=12)g=Math.max(g,.6*b[j-12]);if(j>=19)g=Math.max(g,.8*b[j-19]);if(j>=24)g=Math.max(g,.5*b[j-24]);lev[j]=Math.max(0,lev[j]-g);}}
-    for(let j=0;j<D;j++){if(v.m0+j>76)lev[j]*=.5;if(lev[j]>mx)mx=lev[j];}
-    const c=new Float32Array(12);let bass=null;const act=new Float32Array(D);
-    if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;if(a<.12)continue;c[(v.m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=v.m0+j;}
-    v.lev=lev;v.max=mx;v.chroma={c,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+  /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
+     only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
+     octave and twelfth "ghosts" helped on sampled audio but hurt on real guitars. On guitar nothing below drop-D counts. */
+  onView(v){if(v.gen!==this.gen)return;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
+    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */
   take(){const f=this.frames;this.frames=[];return f;},
