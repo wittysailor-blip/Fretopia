@@ -103,24 +103,22 @@ class FretopiaAppTest {
 
     @Test
     fun theWholeAppWorksOnTheNativeMicrophone() {
+        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("updates", 0).edit().putBoolean("off", true).commit()
         ActivityScenario.launch(FretopiaActivity::class.java).use { s ->
             assertTrue("web app did not load", waitJs(s, "document.readyState==='complete' && typeof Flow!=='undefined'"))
             js(s, "localStorage.clear()")
             assertEquals("the native bridge is missing", true, js(s, "typeof NATIVE!=='undefined' && NATIVE!==null"))
             shot("01-landing")
 
+            // First run: straight to the instrument, then the one-page home with a single search box.
             js(s, "Flow.begin()")
-            assertTrue(waitJs(s, "!document.querySelector('#goal').hidden"))
-            shot("02-goal")
-            js(s, "document.querySelector('[data-g=songs]').click()")
-            shot("03-goal-chosen")
-            js(s, "document.querySelector('#gnext').click()")
             assertTrue(waitJs(s, "!document.querySelector('#picker').hidden && document.querySelectorAll('#ilist .irow').length===6"))
-            shot("04-instruments")
+            shot("02-instruments")
 
             js(s, "Flow.choose('guitar')")
-            assertTrue(waitJs(s, "!document.querySelector('#home').hidden"))
-            shot("05-home-songs")
+            assertTrue(waitJs(s, "!document.querySelector('#home').hidden && !!document.querySelector('#oq')"))
+            assertEquals(1, (js(s, "document.querySelectorAll('#home input[type=search]').length") as Number).toInt())
+            shot("03-home")
 
             // Listen through the native engine.
             js(s, "Mic.start().then(ok=>{window.__micOk=ok})")
@@ -132,6 +130,9 @@ class FretopiaAppTest {
             assertTrue("too few samples reached the app: $st", st.getLong("w") > 44_100L * 2)
             assertEquals("frame gaps: $st", 0, st.getInt("gaps"))
             s.onActivity { a -> assertEquals("RUNNING", a.bridge.snapshot.state.name) }
+            // The PlayChord processing engine (Part 2) turns those blocks into feature frames on the phone.
+            val eng = JSONObject(js(s, "JSON.stringify({ok:Hear.ok,worker:!!Hear.worker,seq:Hear.last?Hear.last.seq:-1,profile:Hear.profile,d:Hear.last?Hear.last.n0.length:0})") as String)
+            assertTrue("engine frames are not arriving: $eng", eng.getBoolean("ok") && eng.getInt("seq") > 40 && eng.getInt("d") == 54)
 
             js(s, "HV.tab='learn';renderHome();Player.open(HOME.cat[0],HOME.cat)")
             Thread.sleep(800)
@@ -144,7 +145,7 @@ class FretopiaAppTest {
             Thread.sleep(800)
             s.onActivity { a -> assertEquals("STOPPED", a.bridge.snapshot.state.name) }
 
-            // Microphone check, from the Learn tab.
+            // Microphone check, from the home page.
             js(s, "Flow.go('home')")
             Thread.sleep(600)
             dims(s, "before-mic-check")
@@ -159,18 +160,20 @@ class FretopiaAppTest {
             dims(s, "after-mic-check")
             softwareDraw(s, "07c-software-after-check")
 
-            // Back walks the screens: home → instruments.
+            val inkAfterCheck = shot("08-home-after-check")
+            // Changing instrument and coming back with Back.
+            js(s, "document.querySelector('#instSw').click()")
+            assertTrue(waitJs(s, "!document.querySelector('#picker').hidden"))
             device.pressBack()
-            assertTrue("back did not go to instruments", waitJs(s, "!document.querySelector('#picker').hidden"))
-            Thread.sleep(1_200)
-            val inkAfterCheck = shot("08-back-to-instruments")
+            assertTrue("back from instruments did not return home", waitJs(s, "!document.querySelector('#home').hidden"))
+            Thread.sleep(800)
 
             // Home and back again (the page is hidden by the system, then shown).
             device.pressHome()
             Thread.sleep(1_500)
             val ctx = InstrumentationRegistry.getInstrumentation().targetContext
             ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            assertTrue(waitJs(s, "!document.hidden && !document.querySelector('#picker').hidden"))
+            assertTrue(waitJs(s, "!document.hidden && !document.querySelector('#home').hidden"))
             Thread.sleep(1_500)
             val inkAfterHome = shot("09-after-home")
             dims(s, "after-home")
@@ -185,9 +188,9 @@ class FretopiaAppTest {
                 android.util.Log.w("FretopiaAppTest", "UNVERIFIED: blank screenshot after return on API ${android.os.Build.VERSION.SDK_INT} emulator")
             }
             // Visible, not just present: the page is shown and the list has finished fading in.
-            val vis = js(s, "JSON.stringify({hidden:document.hidden,vs:document.visibilityState,op:getComputedStyle(document.querySelector('#picker')).opacity,rows:document.querySelectorAll('#ilist .irow').length})") as String
+            val vis = js(s, "JSON.stringify({hidden:document.hidden,vs:document.visibilityState,op:getComputedStyle(document.querySelector('#home')).opacity,rows:document.querySelectorAll('#oRes .row').length})") as String
             val v = JSONObject(vis)
-            assertTrue("instruments not visible after Back: $vis", !v.getBoolean("hidden") && v.getString("op") == "1" && v.getInt("rows") == 6)
+            assertTrue("home not visible after returning: $vis", !v.getBoolean("hidden") && v.getString("op") == "1" && v.getInt("rows") >= 5)
         }
     }
 }

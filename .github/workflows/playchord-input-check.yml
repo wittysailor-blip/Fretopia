@@ -2,8 +2,8 @@ name: playchord-input-check
 
 on:
   push:
-    branches: [playchord-input-check]
-    paths: ["playchord-input-check/**", "src/**", "index.html", ".github/workflows/playchord-input-check.yml"]
+    branches: [playchord-input-check, main]
+    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", ".github/workflows/playchord-input-check.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests and debug APK
         run: |
+          node ../tests/engine_test.js
+          python3 ../tools/app_files.py
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :audio-input:testDebugUnitTest :input-check:testDebugUnitTest :app:assembleDebug :fretopia:assembleDebug
+          ./gradlew --no-daemon --stacktrace :audio-input:testDebugUnitTest :input-check:testDebugUnitTest :fretopia:testDebugUnitTest :app:assembleDebug :fretopia:assembleDebug
       - name: APK checksums
         run: |
           sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -57,6 +59,7 @@ jobs:
           cp fretopia/build/outputs/apk/debug/fretopia-debug.apk* /tmp/pub/ 2>/dev/null || true
           cp -r audio-input/build/test-results /tmp/pub/unit/audio-input 2>/dev/null || true
           cp -r input-check/build/test-results /tmp/pub/unit/input-check 2>/dev/null || true
+          cp -r fretopia/build/test-results /tmp/pub/unit/fretopia 2>/dev/null || true
           echo "${GITHUB_SHA}" > /tmp/pub/SOURCE_COMMIT
           cd /tmp/pub && git init -q -b out && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build of ${GITHUB_SHA}"
@@ -108,7 +111,7 @@ jobs:
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: playchord-input-check
-          script: chmod +x gradlew && ./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :fretopia:connectedDebugAndroidTest
+          script: python3 ../tools/app_files.py && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :fretopia:connectedDebugAndroidTest
       - name: Device test summary
         if: always()
         working-directory: playchord-input-check

@@ -1,0 +1,74 @@
+name: android-release
+
+# Every change to the Android app that lands on main becomes a signed GitHub Release.
+# Installed copies of Fretopia check the latest release and offer to update.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "playchord-input-check/**"
+      - "!playchord-input-check/**/src/androidTest/**"
+      - "!playchord-input-check/**/src/test/**"
+      - ".github/workflows/android-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signing key present?
+        id: key
+        env:
+          KS: ${{ secrets.FRETOPIA_KEYSTORE }}
+          PW: ${{ secrets.FRETOPIA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::warning::No release made: add the FRETOPIA_KEYSTORE and FRETOPIA_KEYSTORE_PASSWORD repository secrets."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/fretopia.p12"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.key.outputs.ok == 'true'
+      - name: Build the signed APK
+        if: steps.key.outputs.ok == 'true'
+        working-directory: playchord-input-check
+        env:
+          FRETOPIA_KEYSTORE_FILE: ${{ runner.temp }}/fretopia.p12
+          FRETOPIA_KEYSTORE_PASSWORD: ${{ secrets.FRETOPIA_KEYSTORE_PASSWORD }}
+        run: |
+          python3 ../tools/app_files.py
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          NAME="1.${GITHUB_RUN_NUMBER}"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"; echo "NAME=$NAME" >> "$GITHUB_ENV"
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :fretopia:assembleRelease -PappVersionCode=$CODE -PappVersionName=$NAME
+          cp fretopia/build/outputs/apk/release/fretopia-release.apk "$RUNNER_TEMP/Fretopia.apk"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/Fretopia.apk" | tee "$RUNNER_TEMP/certs.txt"
+          grep -q "SHA-256 digest" "$RUNNER_TEMP/certs.txt"
+      - name: Publish the release
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SUBJECT=$(git log -1 --format=%s)
+          CERT=$(grep -m1 "SHA-256 digest" "$RUNNER_TEMP/certs.txt" | sed 's/.*: //')
+          printf '%s\n\nBuilt from %s.\nSigning certificate SHA-256: %s\n' "$SUBJECT" "${GITHUB_SHA::7}" "$CERT" > "$RUNNER_TEMP/notes.md"
+          sha256sum "$RUNNER_TEMP/Fretopia.apk" | sed "s#$RUNNER_TEMP/##" > "$RUNNER_TEMP/Fretopia.apk.sha256"
+          gh release create "android-v${CODE}" "$RUNNER_TEMP/Fretopia.apk" "$RUNNER_TEMP/Fretopia.apk.sha256" \
+            --target "$GITHUB_SHA" --title "Fretopia for Android ${NAME}" --notes-file "$RUNNER_TEMP/notes.md" --latest

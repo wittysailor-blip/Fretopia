@@ -208,10 +208,10 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
-    this.notes.forEach(n=>Object.assign(n,{frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.start();if(!ok){this.mode='tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
-    this.running=true;this.lastAudio=ctx.currentTime;this.btn();if(this.part)Parts.onStart(this);},
+    this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
@@ -233,7 +233,7 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
     const det=mic?Mic.read():null,pv=this.kind==='chords'?null:this.pitchVal(det);if(det&&this.t<0&&det.rms!=null&&!this.clicks.some(c=>now_-c>-.02&&now_-c<.18))this.floor.push(det.rms);this.heard=pv;
     let adv=true;this.waitFor=null;
     if(this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
-      if(pend){if(this.mode==='mic'){if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);}if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
+      if(pend){if(this.mode==='mic'){if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);}if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
     const prev=this.t;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=dt*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){if(this.floor.length>=5){const f=[...this.floor].sort((a,b)=>a-b)[Math.floor(this.floor.length*.1)];Mic.gate=clamp(f*3,.004,.02);}else Mic.gate=.008;this.calibrate();}
@@ -245,11 +245,10 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
       const bt=adv?this.beatAt(o.t):this.t;let best=null,bd=.3;for(const n of this.notes){if(n.rest||n.judged)continue;const d=Math.abs(bt-n.start)/bps;if(d<bd){bd=d;best=n;}}
       if(best&&(best.onsetOff==null||bd<Math.abs(best.onsetOff)))best.onsetOff=adv?(bt-best.start)/bps:0;}
     const cur=this.current();
-    if(mic&&this.kind!=='bols'&&cur&&adv){cur.frames+=dt;if(this.hears(det,pv,cur)){cur.good+=dt;if(pv!=null){const ref=this.kind==='tab'?cur.midi:cur.semi,c=((((pv-ref)%12)+18)%12-6)*100;cur.cw+=dt;cur.cs+=c*dt;}}else if(pv!=null||(det&&det.rms>Mic.gate*1.5))cur.other+=dt;}
-    if(this.mode==='mic'&&this.kind!=='bols'&&adv&&!this.listen&&det){const nx=this.notes.find(n=>!n.rest&&!n.judged&&n.start>this.t&&n!==cur);if(nx&&(nx.start-this.t)/bps<.25&&!(cur&&this.hears(det,pv,cur))&&this.hears(det,pv,nx))nx.early=(nx.early||0)+dt;}
+    if(mic&&this.kind!=='bols'&&adv)this.listenTick(det,pv,dt,bps);
     this.notes.forEach(n=>{if(n.rest||n.judged)return;
       if(this.listen||this.mode==='off'){if(this.t>=n.start+n.beats){n.judged=true;n.state='demo';}return;}
-      if(this.mode==='mic'&&this.kind!=='bols'){if(this.t>=n.start+n.beats)this.judgeMic(n);}
+      if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+.12)this.missMic(n);}
       else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();const h=$('#plHear'),lv=$('#plLvl');if(lv)lv.style.width=clamp(Mic.level/Math.max(.02,Mic.gate*4)*100,0,100)+'%';
       if(h){let txt='Listening';if(this.kind==='chords'){const tgt=cur||this.notes.find(n=>!n.rest&&!n.judged);if(det&&det.chroma&&det.rms>Mic.gate&&tgt){const f=chordFit(det.chroma.c,tgt.snd||tgt.chord);if(f.best)txt='Hearing '+(f.ok?tgt.chord:f.best);}}
@@ -258,13 +257,37 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
     $('#plProg').style.width=clamp(this.t/this.total*100,0,100)+'%';
     if(this.challenge){Parts.chHud(this);if(Parts.chTick(this))return;}
     if(this.t>=this.total+.6){if(!this.listen&&this.part&&Parts.loop(this))return;if(!this.listen&&this.challenge&&Parts.chLoop(this))return;this.finish();}},
-  /* score one note from what the microphone heard: right pitch (or chord) for enough of the note, plus timing of its attack */
-  judgeMic(n){n.judged=true;const need=Math.min(.16,Math.max(.06,.35*n.beats/this.bps())),pp=clamp((n.good+(n.early||0))/need,0,1)*(n.other>n.good*2.5&&n.other>.3?.6:1),off=n.onsetOff,a=off==null?null:Math.abs(off),tp=a==null?null:a<=.06?1:a<=.12?.8:a<=.2?.5:.3,tw=this.kind==='sargam'?.15:.35;
-    let sc=tp==null||pp<=.3?pp*(tp==null?1:1-tw):pp*(1-tw)+tp*tw;if(n.byMic)sc=Math.max(sc,.85);n.score=clamp(sc,0,1);n.state=n.score>=.5?'hit':'miss';if(n.state==='hit'&&off!=null)n.off=off;
-    n.cents=n.cw>.05?n.cs/n.cw:null;let txt;
-    if(n.state==='hit'){if(off!=null&&off<-.06&&!n.byMic)txt='Early';else if(off!=null&&off>.06&&!n.byMic)txt='Late';else if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22)txt=n.cents>0?'Sharp':'Flat';else txt=n.score>=.9?'Perfect':'Good';}
-    else txt=n.other>n.beats/this.bps()*.3?(this.kind==='chords'?'Wrong chord':'Wrong note'):'Miss';
-    this.combo(n.state==='hit');this.pops.push({txt,t:now(),n});},
+  /* ---------- listening, Guitar Hero style ----------
+     A note is open from 0.16 s before it reaches the line to a short time after. The moment the microphone
+     confirms the right chord (two engine frames, about 46 ms) or the right note inside that window, the note
+     is scored and the rating appears on the line. Timing comes from the detected attack when there is one.
+     If the window closes without it, the note is a miss right away rather than when the note ends.   */
+  lateWin(n){return Math.min(.22,Math.max(.1,n.beats/this.bps()*.9));},
+  windowNote(b,bps){let best=null,bd=1e9;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<-.16||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
+  repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
+    return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
+  listenTick(det,pv,dt,bps){const items=[];
+    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*.5)continue;items.push({b:this.beatAt(v.chroma.t),dt:1024/44100,ch:v.chroma,fresh:true});}}
+    else if(det){const p=Ear.pitch,fresh=this.kind==='chords'?det.chroma!==this.lastCh:p!==this.lastP;this.lastP=p;this.lastCh=det.chroma;
+      items.push({b:this.kind==='chords'?this.t:(p&&p.t!=null?this.beatAt(p.t):this.t),dt,ch:det.chroma,pv,rms:det.rms,fresh});}
+    for(const it of items){const n=this.windowNote(it.b,bps);if(!n)continue;
+      /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
+      if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)continue;n.frames+=it.dt;let good,loud;
+      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);good=fit.ok;loud=true;}
+      else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);if(good){const ref=this.kind==='tab'?n.midi:n.semi,c=((((it.pv-ref)%12)+18)%12-6)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
+      if(good){n.good+=it.dt;if(it.fresh)n.hits2=(n.hits2||0)+1;if(n.firstT==null)n.firstT=it.b;
+        /* a repeated chord or note keeps ringing from the one before, so it needs its own attack to score early */
+        if(this.repeatOf(n)&&n.onsetOff==null)continue;
+        /* two fresh readings agree, or one reading right after a detected attack: score it now */
+        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
+      else if(loud)n.other+=it.dt;}},
+  hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
+    n.score=n.byMic?Math.max(.85,a<=.05?1:.85):a<=.05?1:a<=.1?.95:a<=.16?.85:.75;
+    let txt=a<=.05||n.byMic?'Perfect':a<=.1?'Good':off<0?'Early':'Late';if(off==null)txt='Good';if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
+  missMic(n){if(n.judged)return;
+    if(this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
+    n.judged=true;n.state='miss';n.score=0;const txt=n.other>.06?(this.kind==='chords'?'Wrong chord':'Wrong note'):'Miss';this.combo(false);this.pops.push({txt,t:now(),n});},
   calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
   /* what to work on: timing tendency, pitch tendency, one tip */
@@ -313,7 +336,7 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
     const tt=now();this.pops=this.pops.filter(p=>tt-p.t<.7);},
   geom(W){const H=this._H||W,wide=W>H*1.5,gut=wide?40:34,nowX=gut+(W-gut)*(wide?.15:.24),ppb=wide?clamp((W-gut)/9.5,56,150):clamp((W-gut)/5.2,46,120);return{gut,nowX,ppb,wide};},
   beatLines(g,W,H,gut,nowX,ppb){for(let b=Math.ceil(this.t-(nowX-gut)/ppb);b<=this.t+(W-nowX)/ppb;b++){const x=nowX+(b-this.t)*ppb;if(x<gut||b<0)continue;g.fillStyle=b%4===0?'rgba(17,17,19,.08)':'rgba(17,17,19,.035)';g.fillRect(x,8,1,H-16);}},
-  nowLine(g,H,nowX){g.fillStyle=INKC;g.fillRect(nowX-.75,4,1.5,H-8);if(this.kind!=='chords'&&now()-(this.pulse||0)<.16){g.fillStyle=ACC;g.beginPath();g.arc(nowX,6,4,0,6.283);g.fill();}},
+  nowLine(g,H,nowX){const k=1-(now()-(this.pulse||0))/.18;if(k>0){g.globalAlpha=k*.35;g.fillStyle=ACC;g.fillRect(nowX-7,4,14,H-8);g.globalAlpha=1;}g.fillStyle=k>0?ACC:INKC;g.fillRect(nowX-(k>0?1.5:.75),4,k>0?3:1.5,H-8);},
   noteColor(n,cur){return n.state==='hit'?[GOOD,'#fff']:n.state==='miss'?['rgba(229,72,77,.12)',BAD]:n.state==='demo'?['rgba(17,17,19,.14)',INKC]:cur?[ACC,'#fff']:[INKC,'#fff'];},
   drawTab(g,W,H,t){const{gut,nowX,ppb,wide}=this.geom(W),top=wide?34:26,bot=H-(wide?20:24),gap=(bot-top)/5,ly=s=>top+(5-s)*gap,ph=clamp(gap*.62,15,28),r=clamp(ph*.3,5,8);
     this.beatLines(g,W,H,gut,nowX,ppb);const cur=this.current();
@@ -367,14 +390,17 @@ const Player={open(song,list,o){const cont=!!$('#player');if(cont)this.close(tru
       for(let b=1;b<n.beats;b++){const xb=x0+b*ppb;if(xb>bx+8&&xb<bx+bw-4){g.fillStyle=n.state||c?'rgba(255,255,255,.35)':'rgba(255,255,255,.25)';g.fillRect(xb-.5,cy+h/2-12,1,8);}}
       const lab=bw>24&&x0+12>gut-40&&(!n.same||x0<=gut);if(lab){g.fillStyle=ink;g.font=`600 17px ${FONT}`;g.textAlign='left';g.textBaseline='middle';g.fillText(n.chord,Math.max(gut+8,x0+12),cy-2);}
       if(n.strum&&bw>14){g.fillStyle=ink;g.globalAlpha=lab?.7:.85;g.font=`600 ${lab?12:15}px ${FONT}`;g.textAlign='left';g.textBaseline='middle';g.fillText(n.strum==='U'?'↑':'↓',Math.max(gut+6,x0+(lab?12:9)),lab?cy+15:cy);g.globalAlpha=1;}}
-    g.fillStyle=INKC;g.fillRect(nowX-.75,cy-h/2-18,1.5,h+30);if(now()-(this.pulse||0)<.16){g.fillStyle=ACC;g.beginPath();g.arc(nowX,cy-h/2-12,4,0,6.283);g.fill();}
+    {const k=1-(now()-(this.pulse||0))/.18;if(k>0){g.globalAlpha=k*.35;g.fillStyle=ACC;g.fillRect(nowX-8,cy-h/2-18,16,h+30);g.globalAlpha=1;}g.fillStyle=k>0?ACC:INKC;g.fillRect(nowX-(k>0?1.5:.75),cy-h/2-18,k>0?3:1.5,h+30);}
     {const r=7;this.drawBall(g,W,nowX,ppb,this.notes.filter(n=>!n.rest).map(n=>({s:n.start,y:cy-h/2-r})),r,Math.min(60,cy-h/2-20));}
     this.drawPops(g,nowX,()=>cy-h/2-34);
     const show=cur||this.notes.find(n=>n.start>=this.t)||this.notes[this.notes.length-1],nx=this.notes[this.notes.indexOf(show)+1];
     if(wide){const dh=clamp(cy-h/2-24,56,150),dw=dh*.62;drawDiagram(g,Math.max(gut+dw*.55,nowX-dw*.8),6,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W-dw*.5-6,6+dh*.2,dw*.6,dh*.6,nx.chord,false);}
     const dh=wide?0:Math.min(140,H-cy-h/2-30),dw=dh*.7,top=cy+h/2+26;if(dh>60){drawDiagram(g,W/2-(nx&&nx.chord!==show.chord?dw*.7:0),top,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W/2+dw*.75,top+dh*.25,dw*.55,dh*.55,nx.chord,false);}
     if(this.waitFor&&this.running){g.fillStyle=ACC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText('Strum '+this.waitFor.chord,nowX+10,4);}},
-  drawPops(g,nowX,yOf){const tt=now();for(const p of this.pops){const a=1-(tt-p.t)/.7;if(a<=0)continue;g.globalAlpha=a;g.fillStyle=/Miss|Wrong/.test(p.txt)?BAD:p.txt==='Perfect'?GOOD:/Early|Late|Sharp|Flat/.test(p.txt)?ACC:INKC;g.font=`600 13px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.txt,nowX,yOf(p.n)-(1-a)*12);g.globalAlpha=1;}}};
+  drawPops(g,nowX,yOf){const tt=now();for(const p of this.pops){const age=tt-p.t,a=1-age/.7;if(a<=0)continue;const bad=/Miss|Wrong/.test(p.txt);
+    /* the hit lands on the line: a quick ring where the note met it */
+    if(!bad&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:ACC;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
+    g.globalAlpha=a;g.fillStyle=bad?BAD:p.txt==='Perfect'?GOOD:/Early|Late|Sharp|Flat/.test(p.txt)?ACC:INKC;g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.txt,nowX,yOf(p.n)-(1-a)*12);g.globalAlpha=1;}}};
 function drawDiagram(g,cx,top,w,h,name,main){const sh=CHORD_SHAPES[name];if(!sh)return;const x0=cx-w/2,lab=main?22:16,y0=top+lab+20,gw=w,gh=h-lab-14,sx=gw/5,fy=gh/4,base=Math.max(1,Math.min(...sh.filter(f=>f>0)))>3?Math.min(...sh.filter(f=>f>0)):1;
   g.fillStyle=main?INKC:'#A1A1A6';g.font=`600 ${main?17:13}px ${FONT}`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(name,cx,top+lab-4);
   g.strokeStyle=main?'rgba(17,17,19,.55)':'rgba(17,17,19,.28)';g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();g.moveTo(x0+i*sx,y0);g.lineTo(x0+i*sx,y0+gh);g.stroke();}
@@ -479,7 +505,7 @@ function loop(){const t=now();runGhosts(t);
   if(!$('#landing').hidden)Landing.draw(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
 /* ================= always the latest version on the same link ================= */
-const APP_V='19';
+const APP_V='20';
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(()=>{});}

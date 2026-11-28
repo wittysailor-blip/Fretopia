@@ -114,8 +114,9 @@ async def run_case(p, url, inst, sid, label, opts):
     await pg.goto(url); await pg.wait_for_timeout(900)
     await pg.evaluate("try{localStorage.setItem('fretopia.lat','0.000')}catch(e){}")
     await pg.evaluate(f"""(()=>{{openHome('{inst}');const s=HOME.cat.find(x=>x.id==='{sid}');Player.open(s,HOME.cat);Player.mode='mic';Player.wait=false;Player.guide=false;Player.opts();Player.pad();}})()""")
+    await pg.evaluate("(()=>{window._lags=[];const h=Player.hitMic;Player.hitMic=function(n,off){if(!n.judged)window._lags.push((this.t-n.start)/this.bps());return h.call(this,n,off);};})()")
     await pg.click('#plPlay'); await pg.wait_for_timeout(int(total * 1000) + 1500)
-    res = await pg.evaluate("({pct:parseInt(document.querySelector('#shPct')?.textContent||'-1'),err:Mic.err,scores:Player.notes.filter(n=>!n.rest).map(n=>+(n.score||0).toFixed(2))})")
+    res = await pg.evaluate("({lags:window._lags,pct:parseInt(document.querySelector('#shPct')?.textContent||'-1'),err:Mic.err,scores:Player.notes.filter(n=>!n.rest).map(n=>+(n.score||0).toFixed(2)),detail:Player.notes.filter(n=>!n.rest).map(n=>[n.state,n.off==null?null:+n.off.toFixed(3),n.onsetOff==null?null:+n.onsetOff.toFixed(3),+n.good.toFixed(3),+n.other.toFixed(3)])})")
     await b.close(); return res, errs
 
 
@@ -123,14 +124,17 @@ async def main():
     global SMP
     SMP = wav_samples()
     httpd, url = serve()
-    cases = [CASES[i] for i in QUICK] if 'quick' in sys.argv else CASES
+    cases = [CASES[i] for i in QUICK] if 'quick' in sys.argv else [CASES[int(i)] for i in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else CASES
     failed = 0
     async with async_playwright() as p:
         for inst, sid, label, opts, (lo, hi) in cases:
             res, errs = await run_case(p, url, inst, sid, label, opts)
-            ok = lo <= res['pct'] <= hi and not errs
+            lags = sorted(res.get('lags') or []); med = lags[len(lags) // 2] if lags else None
+            lag_ok = med is None or lo < 50 or med <= 0.25   # feedback must come while the note is still at the line
+            ok = lo <= res['pct'] <= hi and not errs and lag_ok
             failed += not ok
-            print(f"{'PASS' if ok else 'FAIL'}  {inst:9} {sid:8} {label:20} accuracy {res['pct']:>3}%  (expected {lo}-{hi})" + (f"  errors: {errs}" if errs else ''), flush=True)
+            if os.environ.get('DETAIL'): print('   ', res.get('detail'))
+            print(f"{'PASS' if ok else 'FAIL'}  {inst:9} {sid:8} {label:20} accuracy {res['pct']:>3}%  (expected {lo}-{hi})" + (f"  rated {med*1000:.0f} ms after reaching the line" if med is not None and lo >= 50 else '') + (f"  errors: {errs}" if errs else ''), flush=True)
     httpd.shutdown()
     print(f"\n{len(cases) - failed} of {len(cases)} passed")
     sys.exit(1 if failed else 0)

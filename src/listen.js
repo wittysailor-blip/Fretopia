@@ -25,7 +25,9 @@ function cosSim(a,b){let d=0,na=0,nb=0;for(let i=0;i<12;i++){d+=a[i]*b[i];na+=a[
 /* how well a chroma frame fits an expected chord, relative to every other chord */
 function chordFit(chroma,name){const c=chordParse(name);if(!c||!chroma)return{ok:false,sim:0,best:null};const tpl=chordTemplate(c),sim=cosSim(chroma,tpl);let best=null,bs=-1;
   for(const v of CHORD_VOCAB){const s=cosSim(chroma,v.tpl)-(v.pcs.length>3?.02:0);if(s>bs){bs=s;best=v;}}
-  return{ok:sim>.62&&sim>=bs-.06,sim,best:best&&best.name};}
+  /* the best match may be a richer chord that contains every note of the expected one (Cmaj7 for C): that counts */
+  const sup=best&&c.pcs.every(p=>best.pcs.includes(p))&&sim>.7;
+  return{ok:sim>.62&&(sim>=bs-.06||sup),sim,best:best&&best.name};}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
@@ -35,14 +37,14 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
   async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
-    try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1024){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(1024);this.n=0;}}}return true;}}registerProcessor('fretopia-ear',F);`;
+    try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
-      this.node=new AudioWorkletNode(ctx,'fretopia-ear',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
+      this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
-    this.src.connect(this.node);this.node.connect(sink);this.active=true;},
-  detach(){try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+    this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
+  detach(){Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t){if(!this.active)return;const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
@@ -53,7 +55,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.prevL.set(L);const tc=this.timeOf(end-1024);this.flux.push(fl);this.fluxT.push(tc);this.bands.push([lo,hi,rms,flat]);if(this.flux.length>64){this.flux.shift();this.fluxT.shift();this.bands.shift();}
     this.pick();
     this.hopN++;if(this.hopN%2===0)this.pitchAt(end);
-    if(this.want.chroma&&this.hopN%4===0)this.chromaAt(end);},
+    if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
     const win=F.slice(Math.max(0,i-14),i).sort((a,b)=>a-b),med=win[win.length>>1]||0,gate=(typeof Mic!=='undefined'&&Mic.gate)||.01;

@@ -42,6 +42,12 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
         private set
 
     private val clipHandler by lazy { ClipHandler(this) }
+    lateinit var webUpdater: WebUpdater
+        private set
+    private val appUpdater by lazy { AppUpdater(this) }
+    private val updateIo = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private var lastWebCheck = 0L
+    private var hiddenAt = 0L
     private var pendingWebPermission: PermissionRequest? = null
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -86,7 +92,8 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
         val nativeMic = bridge.attach(webView, ORIGIN)
         if (!nativeMic) Log.w(TAG, "WebView too old for the native bridge; the web app will use its own microphone path")
 
-        val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        webUpdater = WebUpdater(this)
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", webUpdater.pathHandler()).build()
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 assets.shouldInterceptRequest(request.url)
@@ -128,6 +135,30 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
         })
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState) else webView.loadUrl(START_URL)
+        checkWebUpdate()
+    }
+
+    /** Downloads a newer copy of the web app in the background; it is used the next time the page loads. */
+    /** Automated tests switch updates off so the page under test is the one in the APK. */
+    private val updatesOff by lazy { getSharedPreferences("updates", MODE_PRIVATE).getBoolean("off", false) }
+
+    private fun checkWebUpdate() {
+        if (!BuildConfig.WEB_UPDATES || updatesOff) return
+        val now = System.currentTimeMillis()
+        if (now - lastWebCheck < 30 * 60 * 1000L) return
+        lastWebCheck = now
+        updateIo.execute {
+            val r = webUpdater.check()
+            Log.i(TAG, "web update: $r")
+        }
+    }
+
+    /** After a while away, open on the newest web app rather than the one from before. */
+    private fun applyWebUpdateIfAway() {
+        if (webUpdater.pendingVersion == null || hiddenAt == 0L) return
+        if (System.currentTimeMillis() - hiddenAt < 10 * 60 * 1000L) return
+        webUpdater.applyPending()
+        webView.loadUrl(START_URL)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -141,15 +172,25 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
         webView.invalidate()
         webView.post { webView.invalidate() }
         bridge.onAppVisible()
+        applyWebUpdateIfAway()
+        checkWebUpdate()
+        if (BuildConfig.UPDATES && !updatesOff) appUpdater.checkSoon()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdater.onResume()
     }
 
     override fun onStop() {
         bridge.onAppHidden() // capture stops in the background; the page itself is paused by the system
+        hiddenAt = System.currentTimeMillis()
         super.onStop()
     }
 
     override fun onDestroy() {
         bridge.close()
+        updateIo.shutdown()
         webView.destroy()
         super.onDestroy()
     }

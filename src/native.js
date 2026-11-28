@@ -20,12 +20,13 @@ const NATIVE = (() => {
       const h = new Float64Array(buf, 0, 4), gen = h[0], first = h[1], count = h[2];
       if (gen !== this.gen || !this.attached || count <= 0 || 32 + count * 4 > buf.byteLength) return; // stale or malformed
       const x = new Float32Array(buf, 32, count);
-      if (this.next >= 0 && first !== this.next) { this.gaps++; this.anchor = null; } // a gap: re-anchor time
+      const gap = this.next >= 0 && first !== this.next;
+      if (gap) { this.gaps++; this.anchor = null; } // a gap: re-anchor time
       this.next = first + count; this.blocks++; this.frames += count;
       const endFrame = first + count, cand = ctx.currentTime - endFrame / RATE;
       // lowest-delay arrival anchors the clock; a slow upward creep follows clock drift
       this.anchor = this.anchor == null ? cand : Math.min(this.anchor + 0.00002, cand);
-      Ear.push(x, this.anchor + endFrame / RATE);
+      Ear.push(x, this.anchor + endFrame / RATE, gap);
       if (this.out) { try { this.out.port.postMessage(x.slice()); } catch (e) {} }
     },
     control(m) {
@@ -95,6 +96,7 @@ if (NATIVE) {
   Ear.attachNative = function (rate) {
     this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = [];
     this.pitch = null; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
+    Hear.start(rate, S.inst);
   };
   Mic.start = async function () {
     if (this.active) return true;
@@ -120,10 +122,9 @@ function nativeBack() {
   if ($('#sheet')) { closeSheet(); return true; }
   if ($('#player')) { Player.close(); return true; }
   if (typeof PUI !== 'undefined' && PUI.stack.length) { popScreen(); return true; }
-  const vis = ['home', 'picker', 'goal'].find(id => !$('#' + id).hidden);
-  if (vis === 'home') { Flow.go('picker'); return true; }
-  if (vis === 'picker') { Flow.go('goal'); return true; }
-  if (vis === 'goal') { Flow.go('landing'); return true; }
+  const vis = ['home', 'picker'].find(id => !$('#' + id).hidden);
+  if (vis === 'home' && HS.q) { HS.q = ''; renderHome(); return true; } // first Back clears the search box
+  if (vis === 'picker') { Flow.go(S.onboarded && S.inst ? 'home' : 'landing'); return true; }
   return false;
 }
 function openMicCheck() { if (NATIVE) { if (Mic.active) Mic.stop(); NATIVE.send({ t: 'open-mic-check' }); } }

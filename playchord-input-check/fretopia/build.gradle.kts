@@ -7,7 +7,7 @@ plugins {
 val webRoot: File = rootProject.projectDir.parentFile
 val copyWebApp by tasks.registering(Sync::class) {
     from(webRoot) {
-        include("index.html", "version.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/**", "sounds/**", "img/**")
+        include("index.html", "version.json", "app-files.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/**", "sounds/**", "img/**")
     }
     into(layout.buildDirectory.dir("generated/webapp/assets/web"))
 }
@@ -19,10 +19,34 @@ android {
         applicationId = "com.fretopia.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "1.0 (web 19)"
+        // Release builds get their numbers from CI (android-release workflow): -PappVersionCode / -PappVersionName.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 20
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 20)"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
+    }
+    // The release key is never in the repository: CI writes it from GitHub secrets and passes its path.
+    val keystorePath = System.getenv("FRETOPIA_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystorePath != null) create("release") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("FRETOPIA_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("FRETOPIA_KEY_ALIAS") ?: "fretopia"
+            keyPassword = System.getenv("FRETOPIA_KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        debug {
+            // Test builds don't update themselves (they are signed with a throwaway key).
+            buildConfigField("boolean", "UPDATES", "false")
+            buildConfigField("boolean", "WEB_UPDATES", "true") // web changes don't depend on the signing key
+        }
+        release {
+            isMinifyEnabled = false
+            buildConfigField("boolean", "UPDATES", "true")
+            buildConfigField("boolean", "WEB_UPDATES", "true")
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/webapp/assets"))
     compileOptions {
@@ -40,6 +64,9 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")

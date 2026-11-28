@@ -284,7 +284,7 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
   P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
 /* each frame: the demo's own backing, the time label, how much the mic heard */
@@ -298,7 +298,7 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
 /* the end of the passage: loop or finish */
 Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);
-  P.notes.forEach(n=>Object.assign(n,{frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
   P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
 function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest);if(P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04)return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
@@ -343,13 +343,13 @@ function openPractice(){pushScreen(el=>{const ids=Object.keys(PS.saved).filter(i
     playArr(a);};});}
 
 /* ================= creator: choose a recording ================= */
-function openCreate(){let vid=null,media=null,info=null,err=null,searching=false,sq='';
+function openCreate(link){let vid=null,media=null,info=null,err=null,searching=false,sq='';
   pushScreen(el=>{
-    if(!el.built){el.built=true;el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Choose recording</h1><p>You can start with a song nobody has charted yet.</p></header>
+    if(!el.built){el.built=true;el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Chart a song</h1><p>Any YouTube video works, even a song nobody has charted yet.</p></header>
         <div id="cpaste"><label class="field"><span>YouTube link</span><input class="inp" id="yl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label><div id="cerr"></div><div class="vbox" id="cv" hidden></div><div id="cinfo"></div></div>
         <div id="csearch" hidden><label class="search">${ICS}<input id="csq" type="search" placeholder="Search songs and artists"></label><div class="list" id="cres"></div></div>
         <div class="links" id="clinks"></div></div><div class="dock" id="cdock"></div>`;
-      wireBack(el);el.cleanup=()=>{media&&media.destroy();};
+      wireBack(el);el.cleanup=()=>{media&&media.destroy();};if(link)setTimeout(()=>{const i=$('#yl',el);if(i){i.value=link;i.dispatchEvent(new Event('input'));}},0);
       $('#yl',el).addEventListener('input',e=>{const v=parseYT(e.target.value);if(v&&v!==vid){vid=v;info=null;err=null;load();}else if(!v&&e.target.value.trim().length>8){err='That doesn’t look like a YouTube link. It should contain youtu.be/ or watch?v=.';el.render();}else if(!e.target.value.trim()){err=null;el.render();}});
       $('#csq',el).addEventListener('input',e=>{sq=e.target.value;el.render();});
       el.onclick=e=>{const t=e.target;if(t.closest('[data-search]')){searching=true;el.render();setTimeout(()=>$('#csq',el).focus(),50);return;}if(t.closest('[data-paste]')){searching=false;el.render();return;}
@@ -365,7 +365,7 @@ function openCreate(){let vid=null,media=null,info=null,err=null,searching=false
     $('#cerr',el).innerHTML=err?`<p class="err">${esc(err)}</p>`:'';
     $('#cinfo',el).innerHTML=info&&!err?`<label class="field"><span>Song</span><input class="inp" id="csong" value="${esc(info.song)}"></label><label class="field"><span>Artist</span><input class="inp" id="cart" value="${esc(info.artist)}"></label><p class="fine" style="text-align:left">${esc(info.title)}${info.dur?' · '+fmtT(info.dur):''}</p>`:vid&&!err?'<p class="fine">Loading the video…</p>':'';
     if(searching){const recs=allRecs().filter(r=>!sq||(r.song+' '+r.artist).toLowerCase().includes(sq.toLowerCase()));$('#cres',el).innerHTML=recs.map(r=>`<button class="row rrow" data-rec="${esc(r.id)}">${thumb(r)}<span class="t"><b>${esc(r.song)}</b><small>${esc(r.artist)} · ${esc(r.kind)}</small></span></button>`).join('')||'<p class="empty">No recordings match.</p>';}
-    $('#clinks',el).innerHTML=searching?'<button class="lnk" data-paste>Paste a YouTube link instead</button>':'<button class="lnk" data-search>Search recordings instead</button><button class="lnk" data-drafts>My drafts</button>';
+    $('#clinks',el).innerHTML='';
     $('#cdock',el).innerHTML=searching?'':`<button class="cta" data-use ${info&&!err?'':'disabled'}><span class="lbl">Use this recording</span></button>`;});}
 
 /* ================= creator: mark the passage ================= */
@@ -578,7 +578,7 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
 /* timed challenges keep going until the clock runs out */
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
 Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
   const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;

@@ -1,0 +1,32 @@
+name: web-manifest
+
+# Keeps app-files.json (the list the Android app uses to download web changes) in step with the files on main.
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "version.json", "manifest.webmanifest", "icon-*.png", "fonts/**", "sounds/**", "img/**", "tools/app_files.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-manifest
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh app-files.json
+        run: |
+          python3 tools/app_files.py
+          if git diff --quiet -- app-files.json && git ls-files --error-unmatch app-files.json >/dev/null 2>&1; then
+            echo "app-files.json is up to date"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-files.json
+          git commit -m "Update app-files.json for ${GITHUB_SHA::7}"
+          git push

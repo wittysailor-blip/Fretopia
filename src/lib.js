@@ -128,7 +128,7 @@ function songFor(entry,fam){if(fam==='tabla')return entry;
 function catalog(fam){if(!LIBRARY)buildLibrary();
   if(fam==='tabla'){const d=DRILLS.tabla.map(s=>({...s,sub:s.by,kind:'bols',coll:'drill'}));const t=TAAL_SONGS.map(([k,title,by,lvl,bpm,cycles])=>({id:'t-'+k,title,by,sub:by,lvl,bpm,kind:'bols',taal:k,cycles,coll:'taal'}));
     t.push({id:'t-dugun',title:'Keherwa dugun',by:'Double speed',sub:'Double speed',lvl:3,bpm:60,kind:'bols',taal:'keherwa',cycles:2,dugun:true,coll:'taal'});return[...d,...t];}
-  const drills=DRILLS[fam].map(s=>songFor({...s,coll:'drill'},fam)),ch=fam==='guitar'?CHORD_SONGS.map(c=>({...c,sub:c.by,kind:'chords',coll:'chords'})):[];return[...drills,...ch,...LIBRARY.map(e=>songFor(e,fam))];}
+  const drills=DRILLS[fam].map(s=>songFor({...s,coll:'drill'},fam)),ch=fam==='guitar'?[...CHORD_SONGS.map(c=>({...c,sub:c.by,kind:'chords',coll:'chords'})),...(typeof userChords==='function'?userChords():[]).map(c=>({...c,sub:c.by,kind:'chords',coll:'mine'}))]:[];return[...drills,...ch,...LIBRARY.map(e=>songFor(e,fam))];}
 
 /* ---------- MIDI import: your own files become play-along songs ---------- */
 function parseMidi(buf){const d=new DataView(buf);let p=0;const str=n=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(d.getUint8(p+i));p+=n;return s;},u32=()=>{const v=d.getUint32(p);p+=4;return v;},u16=()=>{const v=d.getUint16(p);p+=2;return v;},

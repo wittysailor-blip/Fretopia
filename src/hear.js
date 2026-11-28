@@ -1,0 +1,46 @@
+/* ================= Hear: the PlayChord processing engine inside Fretopia =================
+   Every microphone block (browser AudioWorklet or the Android engine) goes to a Web Worker running
+   PCEngineModule (engine.js). The worker returns one compact note view per 1024-sample hop, stamped with the
+   time of the frame's centre and end on the AudioContext clock. Fretopia's own recognition (Part 3) reads it:
+   chords and notes are judged against the per-note salience and the adaptive noise floor.
+   Without Worker support the same engine runs on the page.                                                 */
+const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
+const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
+  /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
+  glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,frac=0,prev=0,ratio=1,gen=0;
+    function view(fr){const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
+      const v={seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
+        up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};postMessage(v,[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer]);}
+    onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;frac=0;prev=0;ratio=44100/m.sr;return;}
+      if(m.t==='profile'){E&&E.configure(m.profile,440);return;}
+      if(m.t==='block'&&E&&m.gen===gen){let x=m.x,t0=m.t0;if(ratio!==1){const n=x.length,step=1/ratio,o=[];let p=frac;t0=m.t0+p/m.sr;
+          while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];x=Float32Array.from(o);}
+        if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
+  start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
+    const msg={t:'start',profile:this.profile,gen:this.gen,sr};
+    try{if(!this.url)this.url=URL.createObjectURL(new Blob([this.glue()],{type:'text/javascript'}));this.worker=new Worker(this.url);this.worker.onmessage=e=>this.onView(e.data);this.worker.onerror=()=>this.fallback(msg);this.worker.postMessage(msg);}
+    catch(e){this.fallback(msg);}},
+  fallback(msg){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;const PCE=PCEngineModule();const self=this;
+    this.inline={E:new PCE.Engine({profile:msg.profile,onFrame:fr=>{const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
+      self.onView({seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen};},
+  stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
+  setInstrument(inst){const p=PROFILE_OF[inst]||'guitar';if(p===this.profile)return;this.profile=p;if(this.worker)this.worker.postMessage({t:'profile',profile:p});else if(this.inline)this.inline.E.configure(p,440);},
+  /* one block: samples x at the capture rate, t0 = AudioContext time of its first sample, disc = a gap before it */
+  push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
+    else if(this.inline&&this.sr===44100){const I=this.inline,first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
+  /* Part 3, Fretopia's side: chroma and note levels from one view */
+  /* note levels above the adaptive floor; harmonic ghosts (an octave, a twelfth and two octaves above a stronger
+     note) and sub-octave ghosts are removed, the very top is down-weighted, and on guitar nothing below drop-D counts */
+  onView(v){if(v.gen!==this.gen)return;let mx=0;const D=v.n0.length,lev=new Float32Array(D),lo=this.profile==='guitar'?38:0;
+    for(let j=0;j<D;j++){if(v.m0+j<lo)continue;const x=v.n0[j]-1.6*v.fl[j];lev[j]=x>0?x:0;}
+    {const b=lev.slice();for(let j=0;j<D-12;j++)if(b[j+12]>0&&b[j]<.9*b[j+12])lev[j]=0;}   // sub-octave ghosts first
+    {const b=lev.slice();for(let j=0;j<D;j++){let g=0;if(j>=12)g=Math.max(g,.6*b[j-12]);if(j>=19)g=Math.max(g,.8*b[j-19]);if(j>=24)g=Math.max(g,.5*b[j-24]);lev[j]=Math.max(0,lev[j]-g);}}
+    for(let j=0;j<D;j++){if(v.m0+j>76)lev[j]*=.5;if(lev[j]>mx)mx=lev[j];}
+    const c=new Float32Array(12);let bass=null;const act=new Float32Array(D);
+    if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;if(a<.12)continue;c[(v.m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=v.m0+j;}
+    v.lev=lev;v.max=mx;v.chroma={c,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+    if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
+  /* views that completed since the caller last asked */
+  take(){const f=this.frames;this.frames=[];return f;},
+  /* how clearly MIDI note m sounds in a view, 0..1 relative to the loudest note */
+  level(v,m){if(!v||!v.max)return 0;const j=m-v.m0;return j>=0&&j<v.lev.length?v.lev[j]/v.max:0;}};
