@@ -37,6 +37,8 @@ class WebUpdaterTest {
         val r = u.check()
         // Before the first deploy that publishes app-files.json there is nothing to download yet.
         assumeTrue("the live site has no ${WebUpdater.MANIFEST} yet ($r)", !(r is WebUpdater.Result.Failed && r.error.contains("HTTP 404")))
+        // A build ahead of the live site (a branch before deploy) correctly refuses to go back to the older copy.
+        assumeTrue("this build is newer than the live site ($r)", !(r is WebUpdater.Result.Skipped && r.reason.contains("older")))
         assertTrue("expected an update, got $r", r is WebUpdater.Result.Updated)
         assertTrue("index.html should have been downloaded", (r as WebUpdater.Result.Updated).downloaded >= 1)
         u.applyPending()
