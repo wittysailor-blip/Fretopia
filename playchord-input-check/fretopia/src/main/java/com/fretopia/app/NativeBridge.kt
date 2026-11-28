@@ -38,6 +38,8 @@ class NativeBridge(
         fun requestMicPermission()
         fun openMicCheck()
         fun clips(): ClipHandler
+        /** Play-along wants landscape: the system rotates for real, either way round. */
+        fun setLandscape(on: Boolean) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -103,6 +105,7 @@ class NativeBridge(
         }
         when (m.optString("t")) {
             "hello" -> sendState(engine.snapshot)
+            "orient" -> host.setLandscape(m.optBoolean("land", false))
             "mic-start" -> startMic()
             "mic-stop" -> engine.stop()
             "open-mic-check" -> {

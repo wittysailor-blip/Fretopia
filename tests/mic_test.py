@@ -116,7 +116,7 @@ async def run_case(p, url, inst, sid, label, opts):
     await pg.evaluate(f"""(()=>{{openHome('{inst}');const s=HOME.cat.find(x=>x.id==='{sid}');Player.open(s,HOME.cat);Player.mode='mic';Player.wait=false;Player.guide=false;Player.opts();Player.pad();}})()""")
     await pg.evaluate("(()=>{window._lags=[];const h=Player.hitMic;Player.hitMic=function(n,off){if(!n.judged)window._lags.push((this.t-n.start)/this.bps());return h.call(this,n,off);};})()")
     await pg.click('#plPlay'); await pg.wait_for_timeout(int(total * 1000) + 1500)
-    res = await pg.evaluate("({lags:window._lags,pct:parseInt(document.querySelector('#shPct')?.textContent||'-1'),err:Mic.err,scores:Player.notes.filter(n=>!n.rest).map(n=>+(n.score||0).toFixed(2)),detail:Player.notes.filter(n=>!n.rest).map(n=>[n.state,n.off==null?null:+n.off.toFixed(3),n.onsetOff==null?null:+n.onsetOff.toFixed(3),+n.good.toFixed(3),+n.other.toFixed(3)])})")
+    res = await pg.evaluate("({lags:window._lags,pct:parseInt(document.querySelector('#shPct')?.textContent||'-1'),err:Mic.err,scores:Player.notes.filter(n=>!n.rest).map(n=>+(n.score||0).toFixed(2)),detail:Player.notes.filter(n=>!n.rest).map(n=>[+(n.close||0).toFixed(3),n.state,n.off==null?null:+n.off.toFixed(3),n.onsetOff==null?null:+n.onsetOff.toFixed(3),+n.good.toFixed(3),+n.other.toFixed(3)])})")
     await b.close(); return res, errs
 
 

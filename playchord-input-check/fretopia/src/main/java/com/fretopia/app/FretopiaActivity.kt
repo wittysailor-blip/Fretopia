@@ -207,6 +207,10 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
 
     override fun clips() = clipHandler
 
+    override fun setLandscape(on: Boolean) {
+        requestedOrientation = if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED

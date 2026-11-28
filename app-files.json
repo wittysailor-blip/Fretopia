@@ -13,7 +13,7 @@
   "img/sitar.jpg": "c6744cad0ae306599d64da43fe686bab97e8c8d4fee4be1c66c738dd3d50a70b",
   "img/tabla.jpg": "c5fc031bc65b17b3440c0648ce04122dd1b72815e99b5483784ca32a15af6558",
   "img/tanpura.jpg": "35185347dc04e1760f7db55dc705228f94add80dcbacebf18f493a142edd3aef",
-  "index.html": "045f753d2bbc18c8c6956cadf8a5b8d92314732e77de147ab855b0bb95f45cf2",
+  "index.html": "3e9b34a326052535a8c277574d5702854e96259bba0c50107d380724c4a79261",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -32,7 +32,7 @@
   "sounds/guitar/G2.mp3": "70b7cbcc1f48519532e62e56a46fd68a62e36733dadf7578d48b87b98e743613",
   "sounds/guitar/G3.mp3": "d78d55f38eec2f0e5d4fbf03a77743068d89f098acd364e08439d49dae224131",
   "sounds/guitar/G4.mp3": "bfbf963e39fb2fc8e0cfde1a370d9f406b501b499db0872a089bb06a7f9e74a0",
-  "version.json": "7597cbac673039e9029161fdcfd88bb309355f7302c164389a6c4fab2c5287b9"
+  "version.json": "63d41b885afd21294b873f73c2b94bc9af46e6086faf3e1d95653f21d80b6d24"
  },
- "v": "21"
+ "v": "22"
 }

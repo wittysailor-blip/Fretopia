@@ -200,6 +200,7 @@ svg{display:block}
 .land .listen-note span{display:none}.land .listen-note .meter{margin:0;width:120px;flex:none}
 .player.rot{inset:auto;left:50%;top:50%;width:var(--ph);height:var(--pw);transform:translate(-50%,-50%) rotate(90deg);padding-left:max(12px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-bottom))}
 .framed .player.rot{padding-left:40px;padding-right:22px}
+.player.rot.ccw{transform:translate(-50%,-50%) rotate(-90deg);padding-left:max(12px,env(safe-area-inset-bottom));padding-right:max(12px,env(safe-area-inset-top))}
 .land .sheet-wrap{align-items:center;justify-content:center;padding:12px}
 .land .sheet{max-width:600px;border-radius:24px;max-height:100%;overflow:auto;padding:10px 24px 20px}
 .land .sheet .grab{display:none}
@@ -400,7 +401,10 @@ svg{display:block}
 /* player additions */
 .pl-vid{position:relative;flex:none;aspect-ratio:16/9;margin:10px 20px 0;border-radius:14px;overflow:hidden;background:#111113}
 .pl-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.land .pl-vid{grid-area:stage;justify-self:end;align-self:start;width:min(42%,356px);margin:6px 4px 0 0;z-index:2;box-shadow:0 10px 30px rgba(17,17,19,.18)}
+/* the song's video: YouTube needs at least 200 × 200 px on screen, so it sits in its own column beside the notes, never on them */
+.player.land.has-vid{grid-template-columns:auto 1fr auto 214px;grid-template-areas:"top meta opts vid" "prog prog prog vid" "stage stage stage vid" "ctrl pad pad vid"}
+.land .pl-vid{grid-area:vid;justify-self:end;align-self:start;width:204px;height:204px;aspect-ratio:auto;margin:8px 2px 0 6px;z-index:2;box-shadow:none}
+.player:not(.land) .pl-vid{height:204px;aspect-ratio:auto}
 .pl-prog.seek{height:4px;overflow:visible;position:relative;cursor:pointer;touch-action:none;border-radius:2px}
 .pl-prog.seek::before{content:'';position:absolute;left:0;right:0;top:-12px;bottom:-12px}
 .pl-prog.seek i{border-radius:2px}.pl-prog .knob{display:none}
@@ -476,6 +480,15 @@ svg{display:block}
 .sh .shn{float:right;font-weight:450}
 #home #hback{visibility:hidden}
 .list .morer{color:var(--ink-3)}.list .morer b{font-weight:500;font-size:14px}.list .morer svg{width:18px;height:18px}
+/* chords: how to hold them */
+.chstrip{margin:14px 0 4px}.chstrip>small{display:block;margin:0 4px 8px;font-size:12px;color:var(--ink-3)}.chstrip>div{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.chmini{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.chmini b{font-size:14px;font-weight:600}
+.chstrip.compact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}.chstrip.compact>small{margin:0 2px 0 0}.chstrip.compact .chmini{flex-direction:row;padding:4px 10px;border-radius:999px}.chstrip.compact .chmini b{font-size:13px}
+.chstrip.compact .chmini::after{content:'?';font-size:11px;color:var(--ink-3);margin-left:4px}
+.chcard .chhead{display:flex;align-items:center;justify-content:space-between}.chcard .chhead h2{font-size:34px}
+.chbody{display:flex;gap:16px;align-items:flex-start;margin:6px 0 4px}.chbody .chsvg{flex:none}.chsteps{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--ink-2)}.chsteps li{margin-bottom:6px}
+.chnav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+@media (max-width:420px){.chbody{flex-direction:column;align-items:center}}
 </style>
 </head>
 <body>

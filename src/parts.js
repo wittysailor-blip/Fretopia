@@ -211,6 +211,7 @@ function openRecording(rid,selId){const r=recOf(rid);if(!r)return;const F={level
           <span class="t"><b>${esc(a.section)} · ${esc(a.part)} · ${esc(a.level)}</b><small>by ${esc(a.author)} · ${TUNINGS[a.tuning||'std'].name}${a.capo?' · capo '+a.capo:''} · ${Math.round(arrLen(a))} s</small><span class="goal">${esc(a.goal||'')}</span>
           ${r.src==='yt'&&!noVideo(r)&&!isChecked(a)?'<span class="tag">Timing not checked</span>':''}${PS.saved[a.id]?'<span class="tag mute">Saved</span>':''}</span>
           ${noVideo(r)?'':`<button class="ib pv" data-prev="${a.id}" aria-label="Hear this passage">${IC.ear}</button>`}</div>`).join('')}</div>
+      ${cur&&cur.mode!=='tab'?chordStrip((cur.ev||[]).filter(e=>e.c).map(e=>e.c),'Chords in this part'):''}
       <div class="links">${cur&&r.src==='yt'&&!noVideo(r)?`<button class="lnk" data-sync>${isChecked(cur)?'Adjust timing':'Check timing'}</button>`:''}${cur&&PS.arrs[cur.id]?'<button class="lnk" data-editarr>Edit this arrangement</button>':''}${sameSong(r).length?`<button class="lnk" data-other>Other recordings</button>`:''}</div>`;
     $('#rdock',el).innerHTML=all.length?`<button class="cta" data-play ${cur?'':'disabled'}><span class="lbl">Play arrangement</span></button><button class="import" data-new>Create another arrangement</button>`:`<button class="cta" data-new><span class="lbl">Create the first arrangement</span></button>`;
     function startPreview(a){if(r.src==='yt'){const go=()=>{media.seek(tmap(a).t(0));media.play();previewing={a,end:a.end};};
@@ -267,9 +268,10 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
   if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
 Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
   const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
-  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
+  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));if(P.kind==='tab')o.push(b('strings',S.lowTop?'Low E on top':'Low E at bottom',false));$('#plOpts').innerHTML=o.join('');};
 Parts.optClick=function(P,c){const p=P.part;
   if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?'Listening. Headphones keep the song out of the mic.':'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
+  if(c==='strings'){S.lowTop=!S.lowTop;saveS();P.opts();return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();return true;}
   if(c==='speed'){P.speed=P.speed===1?.75:P.speed===.75?.5:1;if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
@@ -284,7 +286,7 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
   P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
 /* each frame: the demo's own backing, the time label, how much the mic heard */
@@ -298,7 +300,7 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
 /* the end of the passage: loop or finish */
 Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
   P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
 function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest);if(P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04)return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
@@ -422,12 +424,12 @@ function openEditor(id){const d=draftOf(id);if(!d)return;const rec=recOf(d.rec);
       if(d.mode==='chords'){const e=chordEvs.find(x=>Math.abs(x.b-b)<1e-6),inside=!e&&chordEvs.some(x=>x.b<b&&b<x.b+(x.d||0));return `<button class="cell${on?' sel':''}${k%2?'':' beat'}" data-cell="${bar},${k}">${e?`<span class="ev">${esc(e.c)}<i>${e.st==='U'?'↑':'↓'}</i></span>`:inside?'<span class="hold"></span>':''}</button>`;}
       const e=tabEvs.find(x=>x.s===s&&Math.abs(x.b-b)<1e-6),inside=!e&&tabEvs.some(x=>x.s===s&&x.b<b&&b<x.b+x.d);return `<button class="cell${on?' sel':''}${k%2?'':' beat'}" data-cell="${bar},${k},${s}">${e?`<span class="ev">${e.f}</span>`:inside?'<span class="hold"></span>':''}</button>`;};
     const bars=[];for(let bar=0;bar<d.bars;bar++){if(d.mode==='chords')bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small><div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k)).join('')}</div></div>`);
-      else bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small>${[5,4,3,2,1,0].map(s=>`<div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k,s)).join('')}</div>`).join('')}</div>`);}
+      else bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small>${(S.lowTop?[0,1,2,3,4,5]:[5,4,3,2,1,0]).map(s=>`<div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k,s)).join('')}</div>`).join('')}</div>`);}
     const selEv=evAt(c.bar,c.cell,c.s)||(d.mode==='chords'?d.ev.filter(x=>x.c!=null&&x.b<beatOf(c.bar,c.cell)).sort((x,y)=>y.b-x.b)[0]:null);
     el.innerHTML=topBar(`<button class="ib" data-preview aria-label="Preview">${IC.play}</button>`)+`<div class="hscroll ed">
       <header class="h-head"><h1>Edit arrangement</h1><p>${esc(d.section)} · ${fmtT(d.start)}–${fmtT(d.end)} · ${esc(rec.song)}</p></header>
       <div class="chips"><button class="opt" data-mode="chords" aria-pressed="${d.mode==='chords'}">Chords</button><button class="opt" data-mode="tab" aria-pressed="${d.mode==='tab'}">Tab</button><span class="fine inl">${d.bars} bar${d.bars>1?'s':''} · passage ≈ ${hint} at ${d.bpm} BPM</span></div>
-      <div class="grid${d.mode==='tab'?' tab':''}" id="grid">${d.mode==='tab'?`<div class="slab">${['e','B','G','D','A','E'].map(x=>`<span>${x}</span>`).join('')}</div>`:''}${bars.join('')}</div>
+      <div class="grid${d.mode==='tab'?' tab':''}" id="grid">${d.mode==='tab'?`<div class="slab">${(S.lowTop?['E','A','D','G','B','e']:['e','B','G','D','A','E']).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${bars.join('')}</div>
       ${d.mode==='chords'?`<div class="pal">${PALETTE.map(x=>`<button class="opt" data-ch="${esc(x)}" aria-pressed="${selEv&&selEv.c===x}">${esc(x)}</button>`).join('')}</div>
         <div class="frow"><span>Strum</span><span class="step"><button class="opt" data-st="D" aria-pressed="${!selEv||selEv.st!=='U'}">↓ Down</button><button class="opt" data-st="U" aria-pressed="${!!(selEv&&selEv.st==='U')}">↑ Up</button></span></div>`:
         `<div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Remove note">⌫</button><button data-k="rest">Rest</button></div>
@@ -578,7 +580,7 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
 /* timed challenges keep going until the clock runs out */
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
 Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
   const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
