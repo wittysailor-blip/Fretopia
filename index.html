@@ -484,6 +484,23 @@ svg{display:block}
 .chstrip{margin:14px 0 4px}.chstrip>small{display:block;margin:0 4px 8px;font-size:12px;color:var(--ink-3)}.chstrip>div{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .chmini{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.chmini b{font-size:14px;font-weight:600}
 .chstrip.compact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}.chstrip.compact>small{margin:0 2px 0 0}.chstrip.compact .chmini{flex-direction:row;padding:4px 10px;border-radius:999px}.chstrip.compact .chmini b{font-size:13px}
+/* What chord is this? */
+.cc-card{display:flex;flex-direction:column;align-items:center;padding:22px 16px 16px;border:1px solid var(--line);border-radius:22px;background:var(--surface);text-align:center}
+.cc-big{font-size:72px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--ink)}.cc-big.unsure{color:var(--ink-3)}
+.cc-sub{margin-top:8px;font-size:14px;color:var(--ink-2)}.cc-sub.yes{color:var(--good)}.cc-sub.no{color:#B7791F}
+.cc-dia{margin-top:10px;min-height:0}.cc-dia svg{display:block}
+.cc-meter{height:6px;margin:14px 4px 0;border-radius:3px;background:var(--line-2);overflow:hidden}.cc-meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s linear}
+.cc-hint{min-height:18px;margin:6px 4px 0;font-size:12px;color:var(--ink-3)}
+.cc-pcs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:0 4px}
+.cc-pc{display:flex;flex-direction:column;align-items:center;gap:4px}.cc-pc span{position:relative;width:100%;height:64px;border-radius:6px;background:var(--line-2);overflow:hidden}
+.cc-pc i{position:absolute;left:0;right:0;bottom:0;background:var(--ink-3);transition:height .12s linear}.cc-pc small{font-size:10px;color:var(--ink-3)}
+.cc-pc.bass i{background:var(--accent)}.cc-pc.bass small{color:var(--accent);font-weight:600}
+.cc-rank{display:flex;flex-direction:column;gap:6px;padding:0 4px}.cc-r{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:10px;font-size:14px}
+.cc-r span{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden}.cc-r i{display:block;height:100%;background:var(--ink-3)}.cc-r.best i{background:var(--good)}.cc-r small{text-align:right;color:var(--ink-3);font-size:12px}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}.cc-chip{height:34px;min-width:46px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);font-size:14px;color:var(--ink-2)}
+.cc-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cc-tick{font-size:16px;font-weight:600}.cc-tick.yes{color:var(--good)}.cc-tick.no{color:var(--ink-3)}
+.cc-save{padding:0 4px 40px}
 .chstrip.compact .chmini::after{content:'?';font-size:11px;color:var(--ink-3);margin-left:4px}
 .chcard .chhead{display:flex;align-items:center;justify-content:space-between}.chcard .chhead h2{font-size:34px}
 .chbody{display:flex;gap:16px;align-items:flex-start;margin:6px 0 4px}.chbody .chsvg{flex:none}.chsteps{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--ink-2)}.chsteps li{margin-bottom:6px}
@@ -1306,7 +1323,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
   detach(){Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
@@ -1844,8 +1861,11 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
      confirms the right chord (two engine frames, about 46 ms) or the right note inside that window, the note
      is scored and the rating appears on the line. Timing comes from the detected attack when there is one.
      If the window closes without it, the note is a miss right away rather than when the note ends.   */
-  lateWin(n){return Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
-  windowNote(b,bps){let best=null,bd=1e9;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<-.2||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
+  /* loose: the chart's timing against the recording is only a first guess (nobody has checked it in Sync), so any strum
+     while that chord is due counts, and the rating says you got the chord rather than judging timing we can't trust */
+  loose(){const P=this.part;return!!(P&&P.yt&&P.a&&typeof isChecked==='function'&&!isChecked(P.a)&&this.kind==='chords');},
+  lateWin(n){return this.loose()?Math.max(.3,n.beats/this.bps()*.95):Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
+  windowNote(b,bps){let best=null,bd=1e9;const early=this.loose()?-.5:-.2;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<early||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
   /* within this song, the target is the closest of the song's own chords and clearly close to it */
   songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.75)return false;
     if(!this._songCh)this._songCh=[...new Set(this.notes.filter(x=>x.chord).map(x=>x.snd||x.chord))].map(nm=>[nm,chordTemplate(chordParse(nm)||P)]);
@@ -1883,7 +1903,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06?1:a<=.12?.95:a<=.2?.85:.7;
-    let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
   missMic(n){if(n.judged)return;
@@ -2902,6 +2922,7 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
     ...mine.map(songRow)];
   if(saved.length)yours.unshift(`<button class="row" data-go="practice"><span class="t"><b>Saved parts</b><small>${saved.length} part${saved.length>1?'s':''} you kept after playing</small></span><span class="r">${SIC.chev}</span></button>`);
   if(yours.length)h+=`<h3 class="sh">Yours</h3><div class="list">${yours.join('')}</div>`;
+  if(guitar)h+=`<div class="list qrows"><button class="row" data-cc><span class="t"><b>What chord is this?</b><small>Strum and see what Fretopia hears</small></span><span class="r">${SIC.chev}</span></button></div>`;
   h+=`<div class="list qrows"><button class="row" data-chal><span class="t"><b>Challenge a friend</b><small>Timed runs and duels on this phone</small></span><span class="r">${SIC.trophy}</span></button></div>`;
   if(NATIVE)h+=micCheckRow();
   box.innerHTML=h;HOME.list=[...lessons,...tunes,...mine];}
@@ -2915,6 +2936,7 @@ $('#hscroll').addEventListener('click',e=>{const t=e.target;
   const m=t.closest('[data-mine]');if(m){const a=arrOf(m.dataset.mine);if(a)openRecording(a.rec,a.id);return;}
   if(t.closest('[data-go="practice"]'))return openPractice();
   if(t.closest('[data-chal]'))return openChallenges();
+  if(t.closest('[data-cc]'))return openChordCheck();
   if(t.closest('[data-miccheck]'))return openMicCheck();});
 function openChallenges(){const fam=HOME.fam;pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Challenges</h1><p>Score as many points as you can. Pass the phone for a duel.</p></header><div id="chbox"></div></div>`;wireBack(el);renderChallenges($('#chbox',el),fam);});}
 
@@ -3026,6 +3048,98 @@ function chordStrip(names,label='Chords in this song',compact){const L=[...new S
   return `<div class="chstrip" data-chords="${esc(L.join('|'))}"><small>${label} · tap to learn</small><div>${L.map(n=>`<button class="chmini" data-chord="${esc(n)}">${chordSVG(n,84)}<b>${esc(n)}</b></button>`).join('')}</div></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('.chmini[data-chord]');if(!b)return;const strip=b.closest('[data-chords]');const L=strip?strip.dataset.chords.split('|'):[b.dataset.chord];
   if(typeof Player!=='undefined'&&Player.running&&$('#player'))Player.pause();openChordSheet(b.dataset.chord,L);});
+/* ================= What chord is this? =================
+   A plain test bench for the chord listener: strum once, see what Fretopia heard. It uses the same reading
+   (engine → noteView chroma) and the same rule play-along uses (two agreeing readings, the third decides major
+   or minor), without a song around it. Pick a chord to see whether play-along would count your strum as it. */
+const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const CC_TARGETS=['G','C','D','Em','Am','E','A','Dm','F','Bm'];
+const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
+function ccAscii(v){return CC_ASCII[v.root]+v.type;}
+/* every vocabulary chord against one chroma reading, best first (4-note chords pay the same small toll as in chordFit) */
+function ccRank(c){const r=[];for(const v of CHORD_VOCAB)r.push({name:ccAscii(v),sim:cosSim(c,v.tpl)-(v.pcs.length>3?.02:0)});return r.sort((a,b)=>b.sim-a.sim);}
+/* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
+   The name comes from the strum's average reading. Plain major and minor chords win unless a 7th, sus or dim chord fits
+   clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
+function ccJudge(rd,target){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
+  for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
+  const rank=n?ccRank(avg):[],tri=rank.filter(x=>/^[A-G][b#]?m?$/.test(x.name));
+  let pick=tri[0]||rank[0];if(rank[0]&&pick&&rank[0]!==pick&&rank[0].sim-pick.sim>.08)pick=rank[0];
+  let heard=pick&&pick.sim>.62?pick.name:null;
+  /* the third decides major or minor; if it disagrees, the other one is the better guess when it fits nearly as well */
+  if(heard&&/^[A-G][b#]?m?$/.test(heard)&&!thirdOK(pe,heard)){const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);heard=a&&pick.sim-a.sim<.06?alt:null;}
+  const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
+  /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
+  const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
+  const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
+  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
+  const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):rank.slice(0,4);
+  return{heard,sure,rank:shown,avg,n,counts,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
+  w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
+
+function openChordCheck(){
+  const st={target:null,log:[],live:null,seq:-1,pend:null,lastOn:null,status:'start',ring:null,rw:0,sr:48000,timer:0,lastHeard:null};
+  window.CC=st;
+  const el=pushScreen(el=>{if(el.built)return;el.built=true;
+    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. This is the same listening play-along uses.</p></header>
+      <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div><div class="cc-dia" id="ccDia"></div></div>
+      <div class="cc-meter"><i id="ccLvl"></i></div><p class="cc-hint" id="ccHint"></p>
+      <h3 class="sh">Notes it hears<span class="shn">orange: lowest note</span></h3><div class="cc-pcs" id="ccPcs"></div>
+      <h3 class="sh">Closest chords</h3><div class="cc-rank" id="ccRank"></div>
+      <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
+      <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
+      <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
+      <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
+    wireBack(el);
+    el.querySelector('#ccChips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.target=b.dataset.t==='Any'?null:b.dataset.t;el.querySelectorAll('.cc-chip').forEach(x=>x.classList.toggle('on',x===b));
+      paintBig();if(st.target&&CHORD_SHAPES[st.target])el.querySelector('#ccDia').innerHTML=chordSVG(st.target,110);};
+    el.querySelector('#ccSave').onclick=save;});
+  const $e=id=>el.querySelector('#'+id);
+  const pcsHTML=()=>PC_NAME.map((p,i)=>`<div class="cc-pc"><span><i style="height:0%" data-pc="${i}"></i></span><small>${p}</small></div>`).join('');
+  $e('ccPcs').innerHTML=pcsHTML();
+
+  function paintLive(v){const bars=el.querySelectorAll('[data-pc]');let mx=0;for(let i=0;i<12;i++)mx=Math.max(mx,v?v.c[i]:0);
+    bars.forEach((b,i)=>{const h=v&&mx>0?v.c[i]/mx*100:0;b.style.height=h.toFixed(0)+'%';b.parentNode.parentNode.classList.toggle('bass',!!v&&v.bass!=null&&v.bass%12===i);});}
+  function paintRank(r){$e('ccRank').innerHTML=r.rank.map((x,i)=>`<div class="cc-r${i===0?' best':''}"><b>${ccPretty(x.name)}</b><span><i style="width:${Math.max(0,Math.min(100,(x.sim-.4)/.6*100)).toFixed(0)}%"></i></span><small>${Math.round(Math.max(0,x.sim)*100)}%</small></div>`).join('');}
+  function paintBig(){const r=st.lastHeard;if(!r){return;}
+    const name=r.heard||null;$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
+    let sub=name?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):`Not sure · closest is ${ccPretty(r.rank[0]&&r.rank[0].name)}`;
+    if(r.target)sub=(r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+' · '+sub;
+    $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
+    const d=name||st.target;$e('ccDia').innerHTML=d&&CHORD_SHAPES[d]?chordSVG(d,110):'';}
+  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${r.heard?ccPretty(r.heard):'Not sure'}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.heard?(r.sure?'Clear':'Close call'):'Closest: '+ccPretty(r.rank[0]&&r.rank[0].name)} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+
+  /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
+  /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
+  function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
+    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,st.target);r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintRank(r);paintLog();paintLive({c:r.avg,bass:r.bass});}
+  function tick(){if(!el.isConnected){stop();return;}
+    const lvl=Ear.level||0,g=(Mic.gate||.012);$e('ccLvl').style.width=Math.min(100,lvl/(g*12)*100).toFixed(0)+'%';
+    if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
+    /* new readings from the engine (or the older reader if the engine isn't running) */
+    const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
+    else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
+    if(fresh.length&&lvl>=g)paintLive(fresh[fresh.length-1]);
+    const on=Ear.onsets[Ear.onsets.length-1];
+    /* a strum sweeps six strings and can trip several attacks: one within 0.25 s of the last is the same strum */
+    if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str};}}
+    if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
+      const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45)finish();}}
+  function stop(){clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;if(!$('#player'))Mic.stop();}
+  el.cleanup=stop;
+  async function save(){if(!st.ring){toast('Nothing recorded yet');return;}const sr=st.sr,n=Math.min(st.rw,st.ring.length),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=st.ring[(st.rw-n+i+st.ring.length)%st.ring.length];
+    const r=st.lastHeard,name=`fretopia-strum-${(st.target||'any').replace('#','s')}-heard-${(r&&r.heard||'unsure').replace('#','s')}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.wav`,blob=wavOf(x,sr),file=new File([blob],name,{type:'audio/wav'});
+    if(NATIVE){NATIVE.sendFile(blob,name,'share');return;}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Fretopia strum'}).catch(()=>{});return;}
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved to your downloads');}
+
+  (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;const ok=await Mic.start();
+    if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
+    st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
+    Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
+    $e('ccSub').textContent='Listening. Strum a chord and let it ring.';st.timer=setInterval(tick,40);})();}
 
 /* ================= inside the Fretopia Android app =================
    The Android app injects `FretopiaNative` (a WebView message listener limited to the app's own origin).

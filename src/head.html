@@ -484,6 +484,23 @@ svg{display:block}
 .chstrip{margin:14px 0 4px}.chstrip>small{display:block;margin:0 4px 8px;font-size:12px;color:var(--ink-3)}.chstrip>div{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .chmini{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.chmini b{font-size:14px;font-weight:600}
 .chstrip.compact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}.chstrip.compact>small{margin:0 2px 0 0}.chstrip.compact .chmini{flex-direction:row;padding:4px 10px;border-radius:999px}.chstrip.compact .chmini b{font-size:13px}
+/* What chord is this? */
+.cc-card{display:flex;flex-direction:column;align-items:center;padding:22px 16px 16px;border:1px solid var(--line);border-radius:22px;background:var(--surface);text-align:center}
+.cc-big{font-size:72px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--ink)}.cc-big.unsure{color:var(--ink-3)}
+.cc-sub{margin-top:8px;font-size:14px;color:var(--ink-2)}.cc-sub.yes{color:var(--good)}.cc-sub.no{color:#B7791F}
+.cc-dia{margin-top:10px;min-height:0}.cc-dia svg{display:block}
+.cc-meter{height:6px;margin:14px 4px 0;border-radius:3px;background:var(--line-2);overflow:hidden}.cc-meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s linear}
+.cc-hint{min-height:18px;margin:6px 4px 0;font-size:12px;color:var(--ink-3)}
+.cc-pcs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:0 4px}
+.cc-pc{display:flex;flex-direction:column;align-items:center;gap:4px}.cc-pc span{position:relative;width:100%;height:64px;border-radius:6px;background:var(--line-2);overflow:hidden}
+.cc-pc i{position:absolute;left:0;right:0;bottom:0;background:var(--ink-3);transition:height .12s linear}.cc-pc small{font-size:10px;color:var(--ink-3)}
+.cc-pc.bass i{background:var(--accent)}.cc-pc.bass small{color:var(--accent);font-weight:600}
+.cc-rank{display:flex;flex-direction:column;gap:6px;padding:0 4px}.cc-r{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:10px;font-size:14px}
+.cc-r span{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden}.cc-r i{display:block;height:100%;background:var(--ink-3)}.cc-r.best i{background:var(--good)}.cc-r small{text-align:right;color:var(--ink-3);font-size:12px}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}.cc-chip{height:34px;min-width:46px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);font-size:14px;color:var(--ink-2)}
+.cc-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cc-tick{font-size:16px;font-weight:600}.cc-tick.yes{color:var(--good)}.cc-tick.no{color:var(--ink-3)}
+.cc-save{padding:0 4px 40px}
 .chstrip.compact .chmini::after{content:'?';font-size:11px;color:var(--ink-3);margin-left:4px}
 .chcard .chhead{display:flex;align-items:center;justify-content:space-between}.chcard .chhead h2{font-size:34px}
 .chbody{display:flex;gap:16px;align-items:flex-start;margin:6px 0 4px}.chbody .chsvg{flex:none}.chsteps{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--ink-2)}.chsteps li{margin-bottom:6px}

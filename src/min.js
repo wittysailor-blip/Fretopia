@@ -280,8 +280,11 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
      confirms the right chord (two engine frames, about 46 ms) or the right note inside that window, the note
      is scored and the rating appears on the line. Timing comes from the detected attack when there is one.
      If the window closes without it, the note is a miss right away rather than when the note ends.   */
-  lateWin(n){return Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
-  windowNote(b,bps){let best=null,bd=1e9;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<-.2||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
+  /* loose: the chart's timing against the recording is only a first guess (nobody has checked it in Sync), so any strum
+     while that chord is due counts, and the rating says you got the chord rather than judging timing we can't trust */
+  loose(){const P=this.part;return!!(P&&P.yt&&P.a&&typeof isChecked==='function'&&!isChecked(P.a)&&this.kind==='chords');},
+  lateWin(n){return this.loose()?Math.max(.3,n.beats/this.bps()*.95):Math.min(.3,Math.max(.14,n.beats/this.bps()*.9));},
+  windowNote(b,bps){let best=null,bd=1e9;const early=this.loose()?-.5:-.2;for(const n of this.notes){if(n.rest||n.judged)continue;const d=(b-n.start)/bps;if(d<early||d>this.lateWin(n))continue;if(Math.abs(d)<bd){bd=Math.abs(d);best=n;}}return best;},
   /* within this song, the target is the closest of the song's own chords and clearly close to it */
   songFit(c,n){const want=n.snd||n.chord,P=chordParse(want);if(!P)return false;const sim=cosSim(c,chordTemplate(P));if(sim<.75)return false;
     if(!this._songCh)this._songCh=[...new Set(this.notes.filter(x=>x.chord).map(x=>x.snd||x.chord))].map(nm=>[nm,chordTemplate(chordParse(nm)||P)]);
@@ -319,7 +322,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06?1:a<=.12?.95:a<=.2?.85:.7;
-    let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
   missMic(n){if(n.judged)return;
