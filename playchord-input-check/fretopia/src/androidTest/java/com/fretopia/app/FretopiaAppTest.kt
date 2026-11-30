@@ -130,6 +130,8 @@ class FretopiaAppTest {
             assertTrue("too few samples reached the app: $st", st.getLong("w") > 44_100L * 2)
             assertEquals("frame gaps: $st", 0, st.getInt("gaps"))
             s.onActivity { a -> assertEquals("RUNNING", a.bridge.snapshot.state.name) }
+            // The screen stays on while the app is open.
+            s.onActivity { a -> assertTrue("screen may sleep", a.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0) }
             // The PlayChord processing engine (Part 2) turns those blocks into feature frames on the phone.
             val eng = JSONObject(js(s, "JSON.stringify({ok:Hear.ok,worker:!!Hear.worker,seq:Hear.last?Hear.last.seq:-1,profile:Hear.profile,d:Hear.last?Hear.last.n0.length:0})") as String)
             assertTrue("engine frames are not arriving: $eng", eng.getBoolean("ok") && eng.getInt("seq") > 40 && eng.getInt("d") == 54)

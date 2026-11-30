@@ -2104,7 +2104,7 @@ function loop(){const t=now();runGhosts(t);
   if(!$('#landing').hidden)Landing.draw(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
 /* ================= always the latest version on the same link ================= */
-const APP_V='23';
+const APP_V='24';
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(()=>{});}
@@ -3156,6 +3156,21 @@ function nativeBack() {
   return false;
 }
 function openMicCheck() { if (NATIVE) { if (Mic.active) Mic.stop(); NATIVE.send({ t: 'open-mic-check' }); } }
+
+/* Keep the screen on while Fretopia is open and in front, in browsers and the home-screen app (Screen Wake Lock).
+   The Android app keeps it on natively. The lock drops when the tab is hidden, so it is asked for again on return,
+   and on any tap in case the browser wanted a tap first. */
+const Awake = {
+  lock: null,
+  async on() {
+    if (NATIVE || this.lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    try { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); }
+    catch (e) { this.lock = null; }
+  },
+};
+document.addEventListener('visibilitychange', () => Awake.on());
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => Awake.on(), { passive: true }));
+Awake.on();
 
 </script>
 </body>

@@ -26,7 +26,7 @@ import java.security.MessageDigest
  */
 class WebUpdater(
     private val context: Context,
-    private val siteUrl: String = SITE,
+    private val siteUrls: List<String> = SITES,
     private val appVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
 ) {
     private val root = File(context.filesDir, "web")
@@ -83,21 +83,28 @@ class WebUpdater(
     /** Checks the site and downloads a newer copy if there is one. Blocking: call off the main thread. */
     @Synchronized
     fun check(): Result = try {
-        val remoteBytes = get("$siteUrl/$MANIFEST")
+        // The first site that answers serves the whole update (the backup takes over if the main site is down).
+        var siteUrl = siteUrls.first()
+        var lastError: Exception? = null
+        var remoteBytes: ByteArray? = null
+        for (u in siteUrls) {
+            try { remoteBytes = get("$u/$MANIFEST"); siteUrl = u; break } catch (e: Exception) { lastError = e }
+        }
+        if (remoteBytes == null) throw lastError ?: IOException("no site answered")
         val remote = JSONObject(remoteBytes.decodeToString())
         val current = currentManifest()
         when {
             remote.optInt("bridge", 1) > BRIDGE -> Result.Skipped("needs a newer app")
             (remote.optString("v").toIntOrNull() ?: 0) < (current.optString("v").toIntOrNull() ?: 0) -> Result.Skipped("older than this copy")
             sameFiles(remote, current) -> Result.UpToDate
-            else -> download(remote, remoteBytes, current)
+            else -> download(siteUrl, remote, remoteBytes, current)
         }
     } catch (e: Exception) {
         Log.i(TAG, "web update check failed: $e")
         Result.Failed(e.toString())
     }
 
-    private fun download(remote: JSONObject, remoteBytes: ByteArray, current: JSONObject): Result {
+    private fun download(siteUrl: String, remote: JSONObject, remoteBytes: ByteArray, current: JSONObject): Result {
         val want = remote.getJSONObject("files")
         val have = current.getJSONObject("files")
         val id = sha256(remoteBytes).take(16)
@@ -166,6 +173,8 @@ class WebUpdater(
     companion object {
         private const val TAG = "WebUpdater"
         const val SITE = "https://fretopia.vercel.app"
+        /** Where updates come from, in order: the main site, then the GitHub Pages backup. */
+        val SITES = listOf(SITE, "https://wittysailor-blip.github.io/Fretopia")
         const val MANIFEST = "app-files.json"
         /** The native features this app offers the page (see tools/app_files.py). */
         const val BRIDGE = 1
