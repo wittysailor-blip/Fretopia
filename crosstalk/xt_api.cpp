@@ -1,6 +1,7 @@
 // C entry points (used by the WebAssembly build in the app and by the host tests).
 // Buffers live inside the engine; JavaScript writes inputs into them and reads outputs back.
 #include "xt.h"
+#include "xt_front.h"
 
 #ifdef __wasm__
 #define XT_EXPORT(name) __attribute__((export_name(#name)))
@@ -18,11 +19,13 @@ alignas(16) static unsigned char HEAP[6 << 20];
 static Engine G;
 static float BUF_L[8192], BUF_R[8192], BUF_MIC[8192];
 static bool configured = false;
+static Front FR;  // noise-handling front end (PlayChord_Audio_Processing_and_Noise_Handling.md)
 
 extern "C" {
 
 XT_EXPORT(xt_init) int xt_init(float Fs, double maxDeviceRoundTrip) {
     configured = G.configure(HEAP, sizeof(HEAP), Fs, maxDeviceRoundTrip > 0 ? maxDeviceRoundTrip : .35);
+    if (configured) FR.init(G.arena, &G.spec, Fs);
     return configured ? 1 : 0;
 }
 // geometry: 0 n, 1 h, 2 L, 3 M, 4 B, 5 R, 6 latency N, 7 H, 8 Q, 9 Rm, 10 Rp, 11 J, 12 lo0, 13 arena bytes used
@@ -97,7 +100,38 @@ XT_EXPORT(xt_stat) double xt_stat(int k) {
     return -1;
 }
 
+// ---------------------------------------------------------------- front end (noise-handling spec)
+// pitch range from the tuning and the chart's highest pitch; returns the minimum MIDI note
+XT_EXPORT(xt_front_range) int xt_front_range(int minOpen, int maxOpen, int highestChart) { FR.setRange(minOpen, maxOpen, highestChart); return FR.grid.m0; }
+// 0 m0, 1 N notes, 2 K fine bins, 3 centre index of note k-100 (k >= 100)
+XT_EXPORT(xt_front_dim) int xt_front_dim(int k) {
+    if (k >= 100) return FR.grid.center[k - 100];
+    switch (k) { case 0: return FR.grid.m0; case 1: return FR.grid.N; case 2: return FR.grid.K; }
+    return -1;
+}
+XT_EXPORT(xt_front_reduction) void xt_front_reduction(int left, int right) { FR.left = left; FR.right = right; }
+// one frame: working = the canceller's W when it was applied this frame, else A; raw = A; samples = the frame
+XT_EXPORT(xt_front_process) void xt_front_process(int useCancelled) { FR.process(useCancelled ? G.W : G.A, G.A, G.frame); }
+// 20 NoteSals[N], 21 RawNoteSals[N], 22 floor V[K], 23 per-note 3-bin floor[N], 24 preboost working salience[K],
+// 25 boosted working salience[K], 26 preboost raw salience[K], 27 boosted raw salience[K], 28 last ERB gains[M], 29 fine Hz[K]
+XT_EXPORT(xt_front_buf) float* xt_front_buf(int k) {
+    switch (k) {
+        case 20: return FR.notes; case 21: return FR.rawNotes; case 22: return FR.floor.V; case 23: return FR.floorNote3;
+        case 24: return FR.salW; case 25: return FR.bstW; case 26: return FR.salR; case 27: return FR.bstR; case 28: return FR.erb.g; case 29: return FR.grid.freq;
+    }
+    return nullptr;
+}
+// 0 MicStdCubeRootShort, 1 MicStdCubeRootLong, 2 MaxSalienceFollower, 3 MaxSal, 4 MeanSal, 5 floor leak a
+XT_EXPORT(xt_front_level) float xt_front_level(int k) {
+    switch (k) { case 0: return FR.lev.micShort; case 1: return FR.lev.micLong; case 2: return FR.lev.follower; case 3: return FR.lev.maxSal; case 4: return FR.lev.meanSal; case 5: return FR.floor.a; }
+    return -1;
+}
+
 }  // extern "C"
+
+#ifndef __wasm__
+xt::Front& xt_front() { return FR; }
+#endif
 
 // host tests reach the engine object directly
 #ifndef __wasm__

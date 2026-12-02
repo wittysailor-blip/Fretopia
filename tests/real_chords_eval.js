@@ -14,6 +14,11 @@ eval(HEAR.slice(HEAR.indexOf('function noteView('), HEAR.indexOf('const PROFILE_
 const LIB = fs.readFileSync(path.join(ROOT, 'src/lib.js'), 'utf8');
 eval(LIB.slice(LIB.indexOf('const CHORD_SHAPES'), LIB.indexOf('const CHORD_SONGS')).replace('const CHORD_SHAPES', 'var CHORD_SHAPES'));
 Object.assign(CHORD_SHAPES, { Bm: [-1, 2, 4, 4, 3, 2] });
+// XT front end (C++ via WebAssembly, as in the app's worker) and the §11 chord gate
+const XTW = fs.readFileSync(path.join(ROOT, 'src/xtwork.js'), 'utf8'), XTB = fs.readFileSync(path.join(ROOT, 'src/xt_wasm.js'), 'utf8');
+const XT_MAKE = new Function(XTW + ';return XTWorkerModule();')(), XT_B64 = XTB.match(/XT_WASM_B64="([^"]+)"/)[1];
+const XG = new Function('S', fs.readFileSync(path.join(ROOT, 'src/xtgate.js'), 'utf8') + ';return XG;')({});
+const OPENS = [40, 45, 50, 55, 59, 64];
 const NAMES = { a: 'A', am: 'Am', bm: 'Bm', c: 'C', d: 'D', dm: 'Dm', e: 'E', em: 'Em', f: 'F', g: 'G' };
 
 function readWav(f) {
@@ -36,15 +41,19 @@ function view(fr, V) {
 /* Stark & Plumbley style: energy left after masking the chord's expected notes (lower is better), from their ICMC 2009 paper */
 function residual(c, pcs) { let tot = 0, out = 0; for (let i = 0; i < 12; i++) { tot += c[i] * c[i]; if (!pcs.includes(i)) out += c[i] * c[i]; } return tot ? out / tot : 1; }
 function appView(fr) { const D = fr.D, fl = new Float32Array(D); for (let j = 0; j < D; j++) { let m = 0; for (let k = 0; k < 7; k++) m = Math.max(m, fr.noiseFloor[7 * j + k]); fl[j] = m; }
-  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, m0: fr.midiMin, max: R.max }; }
+  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, m0: fr.midiMin, max: R.max,
+    xg: fr.xtGate ? { ns: fr.note[0], f3: fr.xtGate.f3, ml: fr.xtGate.ml, m0: fr.xtGate.m0 } : null }; }
+function gateOK(frs, ch) { const last = frs[frs.length - 1].xg; if (!last) return true; const P = chordParse(ch); const sh = CHORD_SHAPES[ch]; if (!sh) return true;
+  return XG.chordGate(sh.map((f, i) => { if (f < 0) return { active: false, ns: [] }; const j = OPENS[i] + f - last.m0; return { active: true, ns: frs.map(v => v.xg.ns[j]), ml: frs.map(v => v.xg.ml), F: last.f3[j] }; }), false).ok; }
 const TEST = {
   app: (v, ch) => chordFit(v.c, ch).ok && thirdOK(v.pe, ch) && outsiderRatio(v.c, ch) <= OUTSIDER_MAX,
   fit: (v, ch) => chordFit(v.c, ch).ok,
   resid: (v, ch) => { const P = chordParse(ch); const r = residual(v.c, P.pcs); let best = 1; for (const x of CHORD_VOCAB) { const q = residual(v.c, x.pcs) * (x.pcs.length > 3 ? 1.1 : 1); if (q < best) best = q; } return r < .35 && r <= best + .05; },
 };
-function frames(x, sr, V) { const out = []; const E = new PCE.Engine({ onFrame: fr => out.push(V === 'app' ? appView(fr) : view(fr, V)) }); E.onBlock({ samples: x, firstOutputFrame: 0, generation: 1, firstFrameTimeNs: 0, timingQuality: 0, anchorRevision: 0 }); return out; }
+function frames(x, sr, V) { const out = []; let xt = null; if (V === 'xt') { const A = XT_MAKE(XT_B64, .35); A.setReduction(1, 1); xt = (y, tm, M, C) => A.frame(y, tm, M, C); }
+  const E = new PCE.Engine({ xt, onFrame: fr => out.push(V === 'app' || V === 'xt' ? appView(fr) : view(fr, V)) }); E.onBlock({ samples: x, firstOutputFrame: 0, generation: 1, firstFrameTimeNs: 0, timingQuality: 0, anchorRevision: 0 }); return out; }
 function run(dir, V, testName, limit) {
-  const test = TEST[testName]; const per = {}; let acc = 0, accN = 0, fa = 0, faN = 0;
+  const test = TEST[testName.replace('+gate', '')]; const per = {}; let acc = 0, accN = 0, fa = 0, faN = 0;
   for (const k of Object.keys(NAMES)) {
     const files = fs.readdirSync(path.join(dir, k)).filter(f => f.endsWith('.wav')).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, ''))).filter((_, i) => i % (+process.env.STEP || 1) === (+process.env.OFF || 0)).slice(0, limit);
     let ok = 0;
@@ -52,7 +61,8 @@ function run(dir, V, testName, limit) {
       const { x, sr } = readWav(path.join(dir, k, f)); const fr = frames(x, sr, V);
       let peak = 0; for (const v of fr) peak = Math.max(peak, v.rms); const start = fr.find(v => v.rms > peak * .3); if (!start) continue;
       const win = fr.filter(v => v.t >= start.t && v.t <= start.t + .35 && v.max > 0);
-      const decide = ch => { let run2 = 0; for (const v of win) { if (test(v, ch)) { if (++run2 >= 2) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
+      const gate = testName.endsWith('+gate');
+      const decide = ch => { let run2 = 0; for (let i = 0; i < win.length; i++) { const v = win[i]; if (test(v, ch)) { if (++run2 >= 2 && (!gate || gateOK(win.slice(0, i + 1), ch))) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
       if (decide(NAMES[k])) { ok++; acc++; } accN++;
       for (const o of Object.values(NAMES)) if (o !== NAMES[k]) { faN++; if (decide(o)) fa++; }
     }
@@ -63,7 +73,7 @@ function run(dir, V, testName, limit) {
 if (require.main === module) {
   const dir = process.argv[2], lim = +process.env.LIMIT || 200;
   const base = { thr: 1.6, ghost: true, g2: .6, g3: .8, g4: .5, cut: .12, pow: .5 };
-  const variants = { app: ['app', 'app'], v22: [base, 'fit'], noghost: [{ ...base, ghost: false }, 'fit'], resid: [base, 'resid'], residNoGhost: [{ ...base, ghost: false }, 'resid'] };
+  const variants = { app: ['app', 'app'], xt: ['xt', 'app'], 'xt+gate': ['xt', 'app+gate'], v22: [base, 'fit'], noghost: [{ ...base, ghost: false }, 'fit'], resid: [base, 'resid'], residNoGhost: [{ ...base, ghost: false }, 'resid'] };
   for (const name of (process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(variants))) {
     const [V, t] = variants[name]; const r = run(dir, V, t, lim);
     console.log(`${name.padEnd(14)} right chord accepted ${r.accept}%   wrong chord accepted ${r.falseAccept}%   per chord ${JSON.stringify(r.per)}`);

@@ -3,7 +3,7 @@ name: playchord-input-check
 on:
   push:
     branches: [playchord-input-check, main, crosstalk-xt]
-    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", "crosstalk/**", "tests/xt_wasm_test.js", ".github/workflows/playchord-input-check.yml"]
+    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", "crosstalk/**", "tests/xt_wasm_test.js", "tests/xt_gate_test.js", ".github/workflows/playchord-input-check.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
           make -C ../crosstalk test xt_dump
           timeout 60 ../crosstalk/xt_dump | tail -1
           timeout 120 node ../tests/xt_wasm_test.js
+          node ../tests/xt_gate_test.js
       - name: Unit tests and debug APK
         run: |
           node ../tests/engine_test.js

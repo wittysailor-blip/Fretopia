@@ -20,6 +20,14 @@ const XT={build:true,tap:null,mod:false,sink:null,
       node.port.onmessage=e=>{const d=e.data;Hear.pushPlayback(d.l,d.r,d.t-1024/ctx.sampleRate,ctx.sampleRate);};
       this.tap=node;this.sink=sink;Hear.post({t:'lrt',s:this.roundTrip()});}catch(e){this.err=String(e);}},
   stopTap(){try{this.tap&&ctx.__out.disconnect(this.tap);this.tap&&this.tap.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.tap)this.tap.port.onmessage=null;this.tap=null;this.sink=null;},
+  /* the noise-handling front end (C++): on by default; A/B switch for testing */
+  frontOn(){return S.xtFront!==false;},
+  setFront(on){S.xtFront=!!on;saveS();Hear.post({t:'xtfront',on:!!on});},
+  red:[1,1],hi:0,
+  /* App. B reduction neighbourhood and pitch range for what is being played (ADAPTER: chosen per song, not per event):
+     chords (four or more strings) (1,1); single guitar notes (2,3); the range top follows the chart's highest pitch */
+  configureFor(kind,notes){this.red=kind==='tab'?[2,3]:[1,1];let hi=0;if(kind==='tab'&&notes)for(const n of notes)if(n.midi!=null&&n.midi>hi)hi=n.midi;this.hi=hi;
+    Hear.post({t:'xtred',l:this.red[0],r:this.red[1]});Hear.post({t:'xtrange',hi});},
   /* a seek, restart or pause: the playback history restarts (stale history must never meet new microphone frames) */
   playbackJump(){Hear.post({t:'pbreset'});},
   route(){Hear.post({t:'route'});},

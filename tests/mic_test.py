@@ -114,6 +114,7 @@ async def run_case(p, url, inst, sid, label, opts):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(url); await pg.wait_for_timeout(900)
     await pg.evaluate("try{localStorage.setItem('fretopia.lat','0.000')}catch(e){}")
+    if os.environ.get('PAGE_JS'): await pg.evaluate(os.environ['PAGE_JS'])
     await pg.evaluate(f"""(()=>{{openHome('{inst}');const s=HOME.cat.find(x=>x.id==='{sid}');Player.open(s,HOME.cat);Player.mode='mic';Player.wait=false;Player.guide=false;Player.opts();Player.pad();}})()""")
     await pg.evaluate("(()=>{window._lags=[];const h=Player.hitMic;Player.hitMic=function(n,off){if(!n.judged)window._lags.push((this.t-n.start)/this.bps());return h.call(this,n,off);};})()")
     await pg.click('#plPlay'); await pg.wait_for_timeout(int(total * 1000) + 1500)

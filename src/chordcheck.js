@@ -23,8 +23,11 @@ function ccJudge(rd,target){const avg=new Float32Array(12),pe=new Float32Array(1
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
   let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)&&outsiderRatio(v.c,target)<=OUTSIDER_MAX){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
+  /* XT §11 conventional chord gate over the strum's frames, floor from the last one */
+  let gate=null;if(target&&typeof XG!=='undefined'&&XG.on()&&rd.length&&rd[rd.length-1].xg){const P=chordParse(target),sh=P&&(CHORD_SHAPES[CC_ASCII[P.root]+P.type]||CHORD_SHAPES[target]),last=rd[rd.length-1].xg,fr=rd.filter(v=>v.xg&&v.xg.m0===last.m0);
+    if(sh){gate=XG.chordGate(sh.map((f,i)=>{if(f<0)return{active:false,ns:[]};const j=OPEN[i]+f-last.m0;return{active:true,ns:fr.map(v=>v.xg.ns[j]),ml:fr.map(v=>v.xg.ml),F:last.f3[j]};}));if(counts&&!gate.ok)counts=false;}}
   const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):rank.slice(0,4);
-  return{heard,sure,rank:shown,avg,n,counts,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  return{heard,sure,rank:shown,avg,n,counts,gate,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
@@ -41,7 +44,7 @@ function openChordCheck(){
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <h3 class="sh">Backing test<span class="shn">crosstalk cancellation</span></h3>
-      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button></div>
+      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button><button class="cc-chip${XG.on()?' on':''}" id="ccGate">${XG.on()?'Noise gate on':'Noise gate off'}</button><button class="cc-chip${XT.frontOn()?' on':''}" id="ccFront">${XT.frontOn()?'XT front end':'App front end'}</button></div>
         <p class="fine" id="ccXtStat">The app plays a G, C, D, Em loop. Strum a different chord over it with cancelling on and off and compare what it hears.</p></div>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
@@ -50,7 +53,9 @@ function openChordCheck(){
       paintBig();if(st.target&&CHORD_SHAPES[st.target])el.querySelector('#ccDia').innerHTML=chordSVG(st.target,110);};
     el.querySelector('#ccSave').onclick=save;
     el.querySelector('#ccLoop').onclick=e=>{if(XTLoop.on){XTLoop.stop();e.target.textContent='Play backing on the speaker';e.target.classList.remove('on');}else{XTLoop.start();e.target.textContent='Stop backing';e.target.classList.add('on');}};
-    el.querySelector('#ccXt').onclick=e=>{XT.set(!XT.on());e.target.textContent=XT.on()?'Cancel on':'Cancel off';e.target.classList.toggle('on',XT.on());};});
+    el.querySelector('#ccXt').onclick=e=>{XT.set(!XT.on());e.target.textContent=XT.on()?'Cancel on':'Cancel off';e.target.classList.toggle('on',XT.on());};
+    el.querySelector('#ccGate').onclick=e=>{S.xtGate=!XG.on();saveS();e.target.textContent=XG.on()?'Noise gate on':'Noise gate off';e.target.classList.toggle('on',XG.on());};
+    el.querySelector('#ccFront').onclick=e=>{XT.setFront(!XT.frontOn());e.target.textContent=XT.frontOn()?'XT front end':'App front end';e.target.classList.toggle('on',XT.frontOn());};});
   const $e=id=>el.querySelector('#'+id);
   const pcsHTML=()=>PC_NAME.map((p,i)=>`<div class="cc-pc"><span><i style="height:0%" data-pc="${i}"></i></span><small>${p}</small></div>`).join('');
   $e('ccPcs').innerHTML=pcsHTML();
@@ -64,7 +69,7 @@ function openChordCheck(){
     if(r.target)sub=(r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+' · '+sub;
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
     const d=name||st.target;$e('ccDia').innerHTML=d&&CHORD_SHAPES[d]?chordSVG(d,110):'';}
-  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${r.heard?ccPretty(r.heard):'Not sure'}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.heard?(r.sure?'Clear':'Close call'):'Closest: '+ccPretty(r.rank[0]&&r.rank[0].name)} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${r.heard?ccPretty(r.heard):'Not sure'}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.heard?(r.sure?'Clear':'Close call'):'Closest: '+ccPretty(r.rank[0]&&r.rank[0].name)} · ${r.n} readings${r.gate?` · noise gate ${r.gate.chordNoise.toFixed(2)} ${r.gate.ok?'✓':'✗ (needs 1.5)'}`:''}</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
 
   /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
@@ -93,6 +98,7 @@ function openChordCheck(){
     if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Fretopia strum'}).catch(()=>{});return;}
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved to your downloads');}
 
+  XT.configureFor('chords');
   (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;const ok=await Mic.setEcho(false)||await Mic.start();
     if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
     st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;

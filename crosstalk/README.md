@@ -29,6 +29,69 @@ make -C crosstalk test
 make -C crosstalk wasm xt_dump && node tests/xt_wasm_test.js
 ```
 
+## Noise handling and the recognition front end
+
+These come from `PlayChord_Audio_Processing_and_Noise_Handling.md` and live in `xt_front.h` / `xt_front.cpp`.
+
+**Implemented as specified:**
+- §7 56-band ERB whitening:
+  - triangular band power and the guarded band-power floor;
+  - §8 cube-root compression of band amplitude;
+  - knot interpolation of per-bin gains.
+- Appendix B pitch grid:
+  - range 38..84 for standard tuning, 329 fine bins; it grows with the chart's highest pitch;
+  - forward-search note centres;
+  - harmonic tuples (19 harmonics, period-spread bounds, ERB weights);
+  - salience with bias 52 and divisor 3;
+  - low-pitch boost up to 182.4 Hz;
+  - per-note reduction (chords (1,1), single guitar notes (2,3)).
+- §9 / §10 adaptive noise floor on the boosted working salience:
+  - harmonic exclusion mask;
+  - leak coefficient;
+  - prefix-sum average with radius 21;
+  - lifetime on range change.
+- §12 level monitor (0.1667 exponent) and salience follower.
+- §1 capture ring and feeder time; §2 sample-clock estimator (host only, see below).
+- §11 gates are in `src/xtgate.js`: the ordinary single-note gate (mode-0 threshold) and the conventional chord gate (pitched-string average ≥ 1.5; microphone ratio ≥ 1.15 when enabled).
+
+**Routing:**
+- Working pass: the crosstalk W when cancelled, else A. It is the only pass that teaches the floor.
+- Raw pass: A.
+- The front end's enhanced note levels and noise floor replace the app engine's in the frames the recogniser reads.
+- The gates run before a hit is scored (`Player.gatePass`, `src/min.js`) and in the chord screen's "would it count".
+
+**App decisions (ADAPTER):**
+
+| Area | Decision |
+|---|---|
+| Timestamps | The AudioContext clock, as before. The §2 estimator assumes a fixed 44,100 Hz native counter, which is not the browser's or the phone's clock. It is built and tested on the host but not used in the app. It also needs a fused multiply-add, which WebAssembly MVP lacks. |
+| Floor peak | The supplied peak is the −1 sentinel (first maximum of the vector). |
+| Evaluation mode | 0 (the worked example's). |
+| Tonal start | The note's detected attack, else its first matching reading. |
+| Chord evaluation window | 300 ms (the stated maximum tolerance). |
+| Chord microphone-ratio check | Off unless `S.xtMic` is set. |
+
+**Measured (this build):**
+- Real strums (jim2012Chords, every 10th file, evaluation only):
+  - app front end: 97.0% right chord accepted, 2.1% wrong chord accepted;
+  - XT front end: the same.
+  - First 60 per chord: XT 98.5% / 2.2%.
+  - Am↔Em and C↔G confusions: 0 of 40 each, both front ends.
+- Fan and hum noise alone: 1 of 90 windows accepted by the chord rule, 0 with the §11 gate.
+- Synthetic room render, `tests/mic_test.py` case 8 (Am and C played over an Em/G song): wrong chords score about 30% with the XT front end, against 8–16% with the app front end (3 runs each).
+  - This regression is real, but it shows only on the synthetic render (noise-convolved reverb tail).
+  - Making the app's harmonic subtraction or floor margin stronger made the real strums worse (up to 3.9% or 7.7% wrong), so neither was changed.
+  - Use the "App front end" chip to compare on a real guitar.
+- Backing-only cancellation (`tests/xt_integration_test.py`): 7%, the same with either front end. An earlier 34% run came with a 125 ms round-trip estimate instead of 99 ms, so it is estimator variance, not the front end.
+| Follower epsilon | The §11 epsilon. |
+| Reduction neighbourhood | Chosen per song rather than per chart event. |
+| Other acceptance conditions | Tonal level ≥ 70, competition, octave and the neural route are not specified in enough detail. The app's own chord and pitch rules still decide those parts. |
+
+**Measured on the 2,000 real guitar strums (1-in-10 sample):**
+- With the XT front end, right chords are accepted 97.0% and wrong chords 2.1%, the same as the app's own front end.
+- With the chord noise gate added, the numbers are unchanged. Per-chord gate values: true chord 5th percentile 1.99, median 3.07.
+- On fan-like noise plus 50/100/150 Hz hum, 1 of 90 chord questions passed the chord rule and none passed the gate.
+
 ## The app's play-along path, and where the engine sits
 
 One play-along session runs like this:

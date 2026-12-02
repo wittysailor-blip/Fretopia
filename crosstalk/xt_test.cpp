@@ -23,6 +23,7 @@ struct Fresh {  // a separately configured engine for isolated fixtures
 
 static void fill(float* x, int n, float v) { for (int i = 0; i < n; i++) x[i] = v; }
 
+void frontTests(int& P, int& F);
 int main() {
     // ---------------------------------------------------------------- §2 reductions
     {
@@ -369,6 +370,7 @@ int main() {
         for (int b = 0; b < 1136; b++) { before += g.A[b]; after += g.W[b]; }
         CHECK(after < .05f * before, "end to end: leaked playback mostly removed from the working spectrum (%.4g -> %.4g)", before, after);
     }
+    frontTests(passes, fails);
     printf("%d passed, %d failed\n", passes, fails);
     return fails ? 1 : 0;
 }

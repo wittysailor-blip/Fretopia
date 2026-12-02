@@ -120,5 +120,11 @@ float m_powf(float a, float b) {
 }
 float m_log10f(float x) { return (float)(xlog((double)x) / 2.30258509299404568402); }
 double m_cos(double x) { return xcos(x); }
+double m_pow(double a, double b) {
+    if (b == 0.0) return 1.0;
+    if (a == 0.0) return b > 0 ? 0.0 : __builtin_inf();
+    if (a < 0.0) return __builtin_nan("");
+    return xexp(b * xlog(a));
+}
 
 }  // namespace xt
