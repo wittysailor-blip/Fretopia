@@ -54,16 +54,19 @@ async def main():
         sig = sig[start:]
         W.write(os.path.join(M.ROOT, 'tests', '.cache_xt_guitar.wav'), M.SR, (np.clip(sig * .8, -1, 1) * 32767).astype(np.int16))
         total = 4 * beat + max(n['s'] + n['b'] for n in info['notes']) * beat + 1.5
+        only = os.environ.get('ONLY')
         cases = [('backing only, cancel off', dict(xt=False, gtr=0), lambda r: r['score'] >= 30),
                  ('backing only, cancel on', dict(xt=True, gtr=0), lambda r: r['score'] <= 15),
                  ('guitar + backing, cancel on', dict(xt=True, gtr=1), lambda r: r['score'] >= 70),
                  ('guitar + backing, cancel off', dict(xt=False, gtr=1), lambda r: True),
                  ('guitar + backing, cancel on, seek at 9 s', dict(xt=True, gtr=1, seekAt=9), lambda r: True)]
         results = {}
+        if only: cases = [c for c in cases if only in c[0]]
         for label, o, ok in cases:
             br = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
             pg = await br.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(url); await pg.wait_for_timeout(800)
+            if os.environ.get('PAGE_JS'): await pg.evaluate(os.environ['PAGE_JS'])
             started = await pg.evaluate(SETUP, {'delay': .08, 'leak': .6, 'gtr': o['gtr'], 'xt': o['xt'], 'arr': ARR, 'wav': 'tests/.cache_xt_guitar.wav' if o['gtr'] else None})
             r = await pg.evaluate(RUN, {'lead': lead, 'ms': int(total * 1000) + 800, 'seekAt': o.get('seekAt')})
             await br.close()

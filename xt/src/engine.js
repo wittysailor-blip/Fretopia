@@ -198,6 +198,8 @@ Engine.prototype={
       midrangePeak:mp,midrangeMeanSquare:mc?ms/mc:0,rawMicRms:rms(M),residualMicRms:rms(C),playbackValid,cancellationApplied:applied,xt:xtd,fedSum,alignmentDelaySamples:null,alignmentConfidence:null,
       frameStart:s,timeStartNs:this.T(2*s),timeCenterNs:this.T(2*s+W-1),timeEndExclusiveNs:this.T(2*(s+W)),generation:a.gen,processingEpoch:ep,anchorRevision:a.rev,timingQuality:a.q,
       discontinuityBefore:this.firstInEpoch,deliveryGapBefore:false,historyValid1:!!h1,historyValid3:!!h3,frameSequence:seq,onsetTensor:this.tensor.slice(),validRowCount:Math.min(seq+1,11)};
+    /* XT: the front end's note levels and noise floor replace this engine's (its other features are kept) */
+    if(xtd&&xtd.front){const F=xtd.front;fr.note=[F.notes,F.raw];fr.noiseFloor=F.V;fr.midiMin=F.m0;fr.midiMax=F.m0+F.N-1;fr.D=F.N;fr.G=F.K;fr.xtGate={f3:F.f3,ml:F.ml,ms:F.ms,m0:F.m0};}
     this.firstInEpoch=false;this.seq++;this.diag.frames++;if(this.onFrame)this.onFrame(fr);return fr;}};
 const FFT8192=makeFFT(F);
 return{Engine,winDiff,tables,gridIndex,BANDS,WINDOW,makeFFT,magSpectrum,whiten,salience,Crosstalk,Latency,Win,FS,W,J,F,PROFILES,ARRIVAL_ESTIMATE,HARDWARE,roundAway,E32,H32};}

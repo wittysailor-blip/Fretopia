@@ -15,7 +15,7 @@ function XTWorkerModule(){return function create(b64,maxDev){
   function Resampler(){this.frac=0;this.prev=0;}
   Resampler.prototype.run=function(x,sr){if(sr===44100)return{y:x,shift:0};const step=sr/44100,o=[];let p=this.frac;const shift=p/sr;
     while(p<x.length-1){const k=Math.floor(p),z=p-k,a=k<0?this.prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}this.frac=p-x.length;this.prev=x[x.length-1];return{y:Float32Array.from(o),shift};};
-  const st={on:true,written:0,lastTp:null,rl:new Resampler(),rr:new Resampler(),fallback:0,lat:{lag:0,rel:0,code:1},frames:0,applied:0};
+  const st={front:true,on:true,written:0,lastTp:null,rl:new Resampler(),rr:new Resampler(),fallback:0,lat:{lag:0,rel:0,code:1},frames:0,applied:0};
   const api={
     /* known playback: both channels saved, then summed to mono by the engine (§3.2); tp is the block's end time (ns) */
     playback(l,r,t0,sr){const a=st.rl.run(l,sr),b=st.rr.run(r,sr),n=Math.min(a.y.length,b.y.length);if(!n)return;
@@ -35,7 +35,12 @@ function XTWorkerModule(){return function create(b64,maxDev){
       if(st.on&&ref){X.xt_align(tm,rt);level=X.xt_cancel();const W=buf(3,MB);for(let k=0;k<MB;k++){C[k]=W[k];sA+=A[k];sW+=W[k];}applied=true;st.applied++;}
       else for(let k=0;k<MB;k++)sA+=A[k];
       st.frames++;
-      return{applied,ref,level,rawRms:applied?X.xt_raw_rms():null,sumA:sA,sumW:applied?sW:sA,rtMs:rt/1e4,rtFrom:useEst?'estimate':'app',
+      /* the noise-handling front end (C++): whitening, harmonic salience, boost, noise floor, note levels, mic levels.
+         Working pass = W when cancelled this frame, else A; raw pass = A */
+      let front=null;
+      if(st.front){X.xt_front_process(applied?1:0);const fb=(k,n)=>new Float32Array(X.memory.buffer,X.xt_front_buf(k),n).slice(),FN=X.xt_front_dim(1),FK=X.xt_front_dim(2);
+        front={m0:X.xt_front_dim(0),N:FN,K:FK,notes:fb(20,FN),raw:fb(21,FN),V:fb(22,FK),f3:fb(23,FN),ms:X.xt_front_level(0),ml:X.xt_front_level(1),fol:X.xt_front_level(2)};}
+      return{front,applied,ref,level,rawRms:applied?X.xt_raw_rms():null,sumA:sA,sumW:applied?sW:sA,rtMs:rt/1e4,rtFrom:useEst?'estimate':'app',
         lagMs:st.lat.lag*1000,rel:st.lat.rel,code:st.lat.code,past:X.xt_stat(2),future:X.xt_stat(3),on:st.on};},
     /* ADAPTER: playback discontinuity (seek, pause, restart): the recovered aligner reset, so stale playback history is
        never paired with new microphone frames (§10 ResetAudioBufferReadAndWritePointers, which also resets latency fills) */
@@ -44,6 +49,11 @@ function XTWorkerModule(){return function create(b64,maxDev){
     route(){api.resetPlayback();X.xt_reset_response();X.xt_reset_correlations();X.xt_reset_estimate();},
     micGap(){X.xt_reset_lat_buffers();},
     setOn(on){st.on=!!on;},
+    /* the front end: on by default in XT; the reduction neighbourhood (chords (1,1), single guitar notes (2,3)) and the
+       pitch range (a chart pitch above 83 raises the top) */
+    setFront(on){st.front=!!on;},
+    setReduction(l,r){X.xt_front_reduction(l,r);},
+    setRange(hi){X.xt_front_range(40,64,hi|0);},
     /* ADAPTER: the non-adapting round trip (§9.1): the app's own latency figure, in 100 ns ticks */
     setFallback(sec){st.fallback=Math.round(Math.max(0,sec)*1e7);}};
   return api;};}

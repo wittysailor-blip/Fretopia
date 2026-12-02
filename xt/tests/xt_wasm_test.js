@@ -29,11 +29,13 @@ for (let step = 0; step < 40; step++) {
   X.xt_mic_spectrum();
   X.xt_align((step + 1) * 23219954.0, 600000);
   const lev = X.xt_cancel();
-  lines.push(`${step} ${hex(hashArr(buf(1, M)))} ${hex(hashArr(buf(2, M)))} ${hex(hashArr(buf(3, M)))} ${hex(bits(lev))} ${code} ${hex(bits(X.xt_lat_last(0)))} ${hex(bits(X.xt_lat_last(1)))}`);
+  X.xt_front_process(step & 1);
+  const N = X.xt_front_dim(1), K = X.xt_front_dim(2), fb = (k, n) => new Float32Array(X.memory.buffer, X.xt_front_buf(k), n);
+  lines.push(`${step} ${hex(hashArr(buf(1, M)))} ${hex(hashArr(buf(2, M)))} ${hex(hashArr(buf(3, M)))} ${hex(bits(lev))} ${code} ${hex(bits(X.xt_lat_last(0)))} ${hex(bits(X.xt_lat_last(1)))} | ${hex(hashArr(fb(20, N)))} ${hex(hashArr(fb(21, N)))} ${hex(hashArr(fb(22, K)))} ${hex(hashArr(fb(23, N)))} ${hex(bits(X.xt_front_level(1)))} ${hex(bits(X.xt_front_level(2)))}`);
 }
 const host = execFileSync(path.join(ROOT, 'crosstalk/xt_dump')).toString().trim().split('\n');
 let same = 0, diffs = [];
 for (let i = 0; i < lines.length; i++) { if (lines[i] === host[i]) same++; else diffs.push(`wasm ${lines[i]}\nhost ${host[i]}`); }
-console.log(`WebAssembly vs host: ${same} of ${lines.length} steps bit-identical (A, P, W, level, latency)`);
+console.log(`WebAssembly vs host: ${same} of ${lines.length} steps bit-identical (A, P, W, level, latency, note levels, raw note levels, noise floor, local floors, mic level, follower)`);
 if (diffs.length) console.log(diffs.slice(0, 4).join('\n'));
 process.exit(diffs.length ? 1 : 0);

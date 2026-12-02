@@ -221,7 +221,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
-  reset(){this.flushTime();if(typeof XT!=='undefined')XT.playbackJump();this.bleed=false;this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
+  reset(){this.flushTime();if(typeof XT!=='undefined'){XT.playbackJump();XT.configureFor(this.kind,this.notes);}this.xgHist=[];this.bleed=false;this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
     this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
@@ -300,6 +300,9 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
     return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
   listenTick(det,pv,dt,bps){const items=[];
+    /* XT: keep the front end's gate features (enhanced note levels, local floors, long mic level) by beat */
+    if(typeof XG!=='undefined'&&Hear.ok){const H=this.xgHist||(this.xgHist=[]);for(const v of Hear.frames){if(v.seq<=(this.xgSeq==null?-1:this.xgSeq)&&v.gen===this.xgGen)continue;this.xgSeq=v.seq;this.xgGen=v.gen;
+        if(v.chroma&&v.chroma.xg)H.push({b:this.beatAt(v.chroma.t),xg:v.chroma.xg});}while(H.length>64)H.shift();}
     if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*(this.bleed?.8:.5))continue;items.push({b:this.beatAt(v.chroma.t),dt:1024/44100,ch:v.chroma,fresh:true});}}
     else if(det){const p=Ear.pitch,fresh=this.kind==='chords'?det.chroma!==this.lastCh:p!==this.lastP;this.lastP=p;this.lastCh=det.chroma;
       items.push({b:this.kind==='chords'?this.t:(p&&p.t!=null?this.beatAt(p.t):this.t),dt,ch:det.chroma,pv,rms:det.rms,fresh});}
@@ -321,8 +324,20 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
         if(this.repeatOf(n)&&n.onsetOff==null)continue;
         /* two fresh readings agree, or (single notes) one reading right after a detected attack: score it now.
            Chords always need two: at the attack the last chord still rings into the new one (G ringing + Am's E reads as Em) */
-        if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
+        if((n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))&&this.gatePass(n,bps))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
       else if(loud)n.other+=it.dt;}},
+  /* XT §11 local noise gates, on the front end's features. Tonal start (ADAPTER): the note's detected attack, else
+     its first matching reading. The floor is the current frame's, as the document's decision rule reads it. */
+  gatePass(n,bps){if(typeof XG==='undefined'||!XG.on()||S.inst!=='guitar')return true;const H=this.xgHist||[];if(!H.length)return true;
+    const last=H[H.length-1].xg,start=n.start+(n.onsetOff!=null?n.onsetOff*bps:(n.firstT!=null?n.firstT-n.start:0)),m0=last.m0;
+    if(this.kind==='chords'){const name=n.snd||n.chord,P=chordParse(name);if(!P)return true;const sh=CHORD_SHAPES[CC_ASCII[P.root]+P.type]||CHORD_SHAPES[name];if(!sh)return true;
+      const win=H.filter(h=>h.b>=start-.001&&h.b<=start+XG.CHORD_WINDOW*bps&&h.xg.m0===m0);if(!win.length)return true;
+      const strings=sh.map((f,i)=>{if(f<0)return{active:false,ns:[]};const j=OPEN[i]+f-m0;return{active:true,ns:win.map(h=>h.xg.ns[j]),ml:win.map(h=>h.xg.ml),F:last.f3[j]};});
+      const g=XG.chordGate(strings);n.gate=g;return g.ok;}
+    if(this.kind==='tab'&&n.midi!=null){const j=n.midi-m0;if(j<0||j>=last.ns.length)return true;
+      const win=H.filter(h=>h.b>=start-.001&&h.b<=start+.08*bps&&h.xg.m0===m0);if(!win.length)return true;
+      const g=XG.noteGate(XG.meanTarget(win.map(h=>Math.fround(h.xg.ns[j]))),last.f3[j],j);n.gate=g;return g.ok;}
+    return true;},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06?1:a<=.12?.95:a<=.2?.85:.7;
     let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
