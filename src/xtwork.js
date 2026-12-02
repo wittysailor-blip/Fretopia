@@ -1,0 +1,49 @@
+/* ================= Crosstalk cancellation inside the recognition worker (Fretopia XT test build) =================
+   The C++ engine (crosstalk/xt.cpp, compiled to WebAssembly) sits between the microphone spectrum and the recogniser:
+   raw microphone magnitudes A and the aligned playback magnitudes P go in; the working spectrum W feeds the first
+   salience pass and A stays for the second (spec §11). Only playback the app itself renders (everything through its
+   master output) can be cancelled; a YouTube video plays in YouTube's player, so there is no reference for it.
+   App-specific decisions (not recovered behaviour) are marked ADAPTER. */
+function XTWorkerModule(){return function create(b64,maxDev){
+  const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const X=new WebAssembly.Instance(new WebAssembly.Module(bytes),{}).exports;
+  X.xt_init(44100,maxDev);
+  const MB=X.xt_dim(3),N=X.xt_dim(0),CH=8192;
+  const buf=(k,len)=>new Float32Array(X.memory.buffer,X.xt_buf(k),len);
+  /* ADAPTER: one analysis rate. The playback tap runs at the AudioContext rate; it is brought to 44.1 kHz with the same
+     linear resampler the app already uses for the microphone (the reference's rate converter is unresolved, U07). */
+  function Resampler(){this.frac=0;this.prev=0;}
+  Resampler.prototype.run=function(x,sr){if(sr===44100)return{y:x,shift:0};const step=sr/44100,o=[];let p=this.frac;const shift=p/sr;
+    while(p<x.length-1){const k=Math.floor(p),z=p-k,a=k<0?this.prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}this.frac=p-x.length;this.prev=x[x.length-1];return{y:Float32Array.from(o),shift};};
+  const st={on:true,written:0,lastTp:null,rl:new Resampler(),rr:new Resampler(),fallback:0,lat:{lag:0,rel:0,code:1},frames:0,applied:0};
+  const api={
+    /* known playback: both channels saved, then summed to mono by the engine (§3.2); tp is the block's end time (ns) */
+    playback(l,r,t0,sr){const a=st.rl.run(l,sr),b=st.rr.run(r,sr),n=Math.min(a.y.length,b.y.length);if(!n)return;
+      const start=t0+a.shift;let at=0;while(at<n){const k=Math.min(CH,n-at);buf(4,k).set(a.y.subarray(at,at+k));buf(5,k).set(b.y.subarray(at,at+k));
+        at+=k;const tp=Math.round((start+at/44100)*1e9);if(X.xt_play_write(k,tp)){st.written+=k;st.lastTp=tp;}}},
+    /* microphone samples (already at 44.1 kHz) into the latency estimator, then one update (§8.3-§8.6) */
+    mic(x,t0){if(st.lastTp==null)return;let at=0;while(at<x.length){const k=Math.min(CH,x.length-at);buf(6,k).set(x.subarray(at,at+k));X.xt_lat_add_mic(k);at+=k;}
+      const end=Math.round((t0+x.length/44100)*1e9),code=X.xt_lat_update(end,st.lastTp),lag=X.xt_lat_last(0),rel=X.xt_lat_last(1);st.lat={lag,rel,code};
+      /* ADAPTER (U06): every native tuple goes to the managed handler with threshold 0.15 (the native reliability
+         threshold), cadence T = 1 s and audible = accepted; rejected tuples carry negative reliability and are refused */
+      X.xt_est_report(lag,rel,.15,code===0?1:0,end);},
+    /* one analysis frame: x = the 4,096 microphone samples, tm = frame end (ns). Writes raw A over Mraw[0..1136) and the
+       working spectrum into C; above bin 1136 the app's own spectrum is unchanged (its whitening stops at bin 1135). */
+    frame(x,tm,Mraw,C){buf(0,N).set(x);X.xt_mic_spectrum();const A=buf(1,MB);for(let k=0;k<MB;k++)Mraw[k]=A[k];C.set(Mraw);
+      const ref=st.written>=N&&st.lastTp!=null&&Math.abs(tm-st.lastTp)<1e9,est=X.xt_est_ticks(),useEst=est>=0,rt=useEst?est:st.fallback;
+      let applied=false,level=null,sA=0,sW=0;
+      if(st.on&&ref){X.xt_align(tm,rt);level=X.xt_cancel();const W=buf(3,MB);for(let k=0;k<MB;k++){C[k]=W[k];sA+=A[k];sW+=W[k];}applied=true;st.applied++;}
+      else for(let k=0;k<MB;k++)sA+=A[k];
+      st.frames++;
+      return{applied,ref,level,rawRms:applied?X.xt_raw_rms():null,sumA:sA,sumW:applied?sW:sA,rtMs:rt/1e4,rtFrom:useEst?'estimate':'app',
+        lagMs:st.lat.lag*1000,rel:st.lat.rel,code:st.lat.code,past:X.xt_stat(2),future:X.xt_stat(3),on:st.on};},
+    /* ADAPTER: playback discontinuity (seek, pause, restart): the recovered aligner reset, so stale playback history is
+       never paired with new microphone frames (§10 ResetAudioBufferReadAndWritePointers, which also resets latency fills) */
+    resetPlayback(){X.xt_reset_aligner();st.written=0;st.lastTp=null;st.rl=new Resampler();st.rr=new Resampler();},
+    /* ADAPTER: audio route change: a new acoustic path, so the response histories, correlations and estimate restart too */
+    route(){api.resetPlayback();X.xt_reset_response();X.xt_reset_correlations();X.xt_reset_estimate();},
+    micGap(){X.xt_reset_lat_buffers();},
+    setOn(on){st.on=!!on;},
+    /* ADAPTER: the non-adapting round trip (§9.1): the app's own latency figure, in 100 ns ticks */
+    setFallback(sec){st.fallback=Math.round(Math.max(0,sec)*1e7);}};
+  return api;};}

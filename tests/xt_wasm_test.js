@@ -1,0 +1,39 @@
+// The crosstalk engine's WebAssembly build against its host build: the same scripted session (crosstalk/xt_dump.cpp)
+// must give the same output bits. Run: make -C crosstalk wasm xt_dump && node tests/xt_wasm_test.js
+'use strict';
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(ROOT, 'src/xt_wasm.js'), 'utf8');
+const b64 = src.match(/XT_WASM_B64="([^"]+)"/)[1];
+const f = Math.fround;
+const env = { cosf: x => f(Math.cos(x)), sinf: x => f(Math.sin(x)), atanf: x => f(Math.atan(x)), powf: (a, b) => f(Math.pow(a, b)), log10f: x => f(Math.log10(x)), cos: Math.cos };
+const inst = new WebAssembly.Instance(new WebAssembly.Module(Buffer.from(b64, 'base64')), { env });
+const X = inst.exports, mem = () => X.memory.buffer;
+const buf = (k, n) => new Float32Array(mem(), X.xt_buf(k), n);
+let st = 12345 >>> 0;
+const rnd = () => { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return f(f(((st >>> 8) & 0xffff) / 65536) - .5); };
+const bits = x => { const a = new Float32Array([x]); return new Uint32Array(a.buffer)[0]; };
+const hex = u => (u >>> 0).toString(16).padStart(8, '0');
+const hashArr = a => { let h = 2166136261 >>> 0; for (let i = 0; i < a.length; i++) { h = (h ^ bits(a[i])) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h; };
+X.xt_init(44100, .35);
+const M = X.xt_dim(3), n = X.xt_dim(0), lines = [];
+for (let step = 0; step < 40; step++) {
+  const L = buf(4, 1024), R = buf(5, 1024), mic = buf(6, 1024);
+  for (let i = 0; i < 1024; i++) { L[i] = rnd(); R[i] = f(rnd() * .5); }
+  X.xt_play_write(1024, (step + 1) * 23219954.0);
+  for (let i = 0; i < 1024; i++) { const a = f(rnd() * f(.3)); mic[i] = f(a + f(L[i] * f(.2))); }
+  X.xt_lat_add_mic(1024);
+  const code = X.xt_lat_update((step + 1) * 23219954.0, (step + 1) * 23219954.0);
+  const fr = buf(0, n);
+  for (let i = 0; i < n; i++) fr[i] = f(rnd() * f(.4));
+  X.xt_mic_spectrum();
+  X.xt_align((step + 1) * 23219954.0, 600000);
+  const lev = X.xt_cancel();
+  lines.push(`${step} ${hex(hashArr(buf(1, M)))} ${hex(hashArr(buf(2, M)))} ${hex(hashArr(buf(3, M)))} ${hex(bits(lev))} ${code} ${hex(bits(X.xt_lat_last(0)))} ${hex(bits(X.xt_lat_last(1)))}`);
+}
+const host = execFileSync(path.join(ROOT, 'crosstalk/xt_dump')).toString().trim().split('\n');
+let same = 0, diffs = [];
+for (let i = 0; i < lines.length; i++) { if (lines[i] === host[i]) same++; else diffs.push(`wasm ${lines[i]}\nhost ${host[i]}`); }
+console.log(`WebAssembly vs host: ${same} of ${lines.length} steps bit-identical (A, P, W, level, latency)`);
+if (diffs.length) console.log(diffs.slice(0, 4).join('\n'));
+process.exit(diffs.length ? 1 : 0);

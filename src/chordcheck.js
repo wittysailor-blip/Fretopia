@@ -40,12 +40,17 @@ function openChordCheck(){
       <h3 class="sh">Closest chords</h3><div class="cc-rank" id="ccRank"></div>
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
+      <h3 class="sh">Backing test<span class="shn">crosstalk cancellation</span></h3>
+      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button></div>
+        <p class="fine" id="ccXtStat">The app plays a G, C, D, Em loop. Strum a different chord over it with cancelling on and off and compare what it hears.</p></div>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
     wireBack(el);
     el.querySelector('#ccChips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.target=b.dataset.t==='Any'?null:b.dataset.t;el.querySelectorAll('.cc-chip').forEach(x=>x.classList.toggle('on',x===b));
       paintBig();if(st.target&&CHORD_SHAPES[st.target])el.querySelector('#ccDia').innerHTML=chordSVG(st.target,110);};
-    el.querySelector('#ccSave').onclick=save;});
+    el.querySelector('#ccSave').onclick=save;
+    el.querySelector('#ccLoop').onclick=e=>{if(XTLoop.on){XTLoop.stop();e.target.textContent='Play backing on the speaker';e.target.classList.remove('on');}else{XTLoop.start();e.target.textContent='Stop backing';e.target.classList.add('on');}};
+    el.querySelector('#ccXt').onclick=e=>{XT.set(!XT.on());e.target.textContent=XT.on()?'Cancel on':'Cancel off';e.target.classList.toggle('on',XT.on());};});
   const $e=id=>el.querySelector('#'+id);
   const pcsHTML=()=>PC_NAME.map((p,i)=>`<div class="cc-pc"><span><i style="height:0%" data-pc="${i}"></i></span><small>${p}</small></div>`).join('');
   $e('ccPcs').innerHTML=pcsHTML();
@@ -68,6 +73,9 @@ function openChordCheck(){
   function tick(){if(!el.isConnected){stop();return;}
     const lvl=Ear.level||0,g=(Mic.gate||.012);$e('ccLvl').style.width=Math.min(100,lvl/(g*12)*100).toFixed(0)+'%';
     if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
+    {const x=Hear.xtLast,o=$e('ccXtStat');if(o&&x){const rm=x.applied&&x.sumA>0?Math.round((1-x.sumW/x.sumA)*100):0;
+      o.textContent=!x.on?'Cancelling is off: the recogniser gets the raw microphone spectrum.':!x.ref?'No app audio playing: nothing to cancel, raw spectrum used.':
+        `Cancelling: ${rm}% of the spectrum removed · round trip ${Math.round(x.rtMs)} ms (${x.rtFrom==='estimate'?'estimated':'app figure'})${XTLoop.on&&XTLoop.cur?' · backing on '+ccPretty(XTLoop.cur):''} · estimator ${x.code===0?'locked '+Math.round(x.lagMs)+' ms':'code '+x.code}`;}}
     /* new readings from the engine (or the older reader if the engine isn't running) */
     const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
     else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
@@ -77,7 +85,7 @@ function openChordCheck(){
     if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str};}}
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
       const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45)finish();}}
-  function stop(){clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;if(!$('#player'))Mic.stop();}
+  function stop(){XTLoop.stop();clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;if(!$('#player'))Mic.stop();}
   el.cleanup=stop;
   async function save(){if(!st.ring){toast('Nothing recorded yet');return;}const sr=st.sr,n=Math.min(st.rw,st.ring.length),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=st.ring[(st.rw-n+i+st.ring.length)%st.ring.length];
     const r=st.lastHeard,name=`fretopia-strum-${(st.target||'any').replace('#','s')}-heard-${(r&&r.heard||'unsure').replace('#','s')}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.wav`,blob=wavOf(x,sr),file=new File([blob],name,{type:'audio/wav'});

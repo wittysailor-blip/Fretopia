@@ -141,7 +141,7 @@ function Engine(opts={}){this.profile=opts.profile||'guitar';this.A4=opts.A4||44
   this.ring=new Float32Array(W);this.x=new Float32Array(W);this.re=new Float64Array(F);this.im=new Float64Array(F);this.M=new Float32Array(NBIN);this.C=new Float32Array(NBIN);
   this.work=new Float32Array(L);this.resp=new Float32Array(L);this.wh=new Float32Array(L);this.en=new Float32Array(NB);
   this.state=new Float32Array(G);this.P=new Float32Array(G);this.hist=[];for(let i=0;i<4;i++)this.hist.push({tag:null,note:[new Float32Array(D),new Float32Array(D)],erb:new Float32Array(NB),loud:0});
-  this.tensor=new Float32Array(11*NB*2);this.gen=null;this.rev=null;this.epoch=0;this.pendingDisc=false;this.onFrame=opts.onFrame||null;this.crosstalk=new Crosstalk();this.diag={invalid:0,stale:0,frames:0};this.reset();}
+  this.tensor=new Float32Array(11*NB*2);this.gen=null;this.rev=null;this.epoch=0;this.pendingDisc=false;this.onFrame=opts.onFrame||null;this.crosstalk=new Crosstalk();this.xt=opts.xt||null;this.diag={invalid:0,stale:0,frames:0};this.reset();}
 Engine.prototype={
   reset(){this.w=0;this.fill=0;this.hop=0;this.nextExpected=null;this.alpha=0;this.state.fill(0);this.tensor.fill(0);this.seq=0;for(const h of this.hist)h.tag=null;this.epoch++;this.firstInEpoch=true;this.crosstalk.reset();},
   configure(profile,A4){if(profile===this.profile&&(A4||440)===this.A4)return;const t=tables(profile,A4||440);this.profile=profile;this.A4=A4||440;this.t=t;const G=t.G,D=t.D;
@@ -163,8 +163,12 @@ Engine.prototype={
     this.nextExpected=b.firstOutputFrame+n;},
   T(q2){/* q2: twice the sample ordinal (half-sample precision) */const a=this.anchor;return a.ns+roundAway(((q2-2*a.frame)*1e9)/(2*FS));},
   frame(s,playback){const t=this.t,G=t.G,D=t.D,M=magSpectrum(FFT8192,F,this.x,WINDOW,W,this.re,this.im,this.M);
-    let C=this.C,playbackValid=false,applied=false;
-    if(playback&&playback.P){playbackValid=true;applied=this.crosstalk.cancel(M,playback.P,!!playback.calibrating,playback.session,C);}else C.set(M);
+    let C=this.C,playbackValid=false,applied=false,xtd=null;
+    /* XT test build: the crosstalk engine writes the raw spectrum A into M and the working spectrum into C */
+    if(this.xt){xtd=this.xt(this.x,this.T(2*(s+W)),M,C);playbackValid=xtd.ref;applied=xtd.applied;}
+    else if(playback&&playback.P){playbackValid=true;applied=this.crosstalk.cancel(M,playback.P,!!playback.calibrating,playback.session,C);}else C.set(M);
+    /* what each salience pass actually receives (first: working, second: raw), for the integration test */
+    const fedSum=[0,0];if(xtd)for(let k=0;k<1136;k++){fedSum[0]+=C[k];fedSum[1]+=M[k];}
     const pass=[];for(const src of[C,M]){const erb=new Float32Array(NB);whiten(src,this.work,this.resp,this.wh,erb,this.en);const raw=new Float32Array(G),boost=new Float32Array(G),note=new Float32Array(D);
       salience(t,this.wh,raw);for(let i=0;i<G;i++)boost[i]=f(raw[i]*t.gain[i]);for(let j=0;j<D;j++){let m=boost[7*j];for(let k=1;k<7;k++)if(boost[7*j+k]>m)m=boost[7*j+k];note[j]=m;}
       let loud=0;for(let b=0;b<NB;b++)loud+=erb[b];pass.push({raw,boost,note,erb,loud:f(loud)});}
@@ -191,7 +195,7 @@ Engine.prototype={
       rawSalience:[pass[0].raw,pass[1].raw],boostedSalience:[pass[0].boost,pass[1].boost],erb:[pass[0].erb,pass[1].erb],note:[pass[0].note,pass[1].note],noiseFloor:floor,
       spectrumDown:(()=>{const o=new Float32Array(2049);for(let j=0;j<=2048;j++)o[j]=M[2*j];return o;})(),loudness:[pass[0].loud,pass[1].loud],loudnessScale:Math.max(1e-6,pass[0].loud),normalizedLoudness:pass[0].loud/(pass[0].loud+0.1),
       fluxScaled:flux,noteDiff1:nd1,noteDiff3:nd3,maxWindowDiff1:win(nd1,false),meanWindowDiff1:win(nd1,true),maxWindowDiff3:win(nd3,false),meanWindowDiff3:win(nd3,true),maxDiffBin:mdb,maxSalienceBin:pk,
-      midrangePeak:mp,midrangeMeanSquare:mc?ms/mc:0,rawMicRms:rms(M),residualMicRms:rms(C),playbackValid,cancellationApplied:applied,alignmentDelaySamples:null,alignmentConfidence:null,
+      midrangePeak:mp,midrangeMeanSquare:mc?ms/mc:0,rawMicRms:rms(M),residualMicRms:rms(C),playbackValid,cancellationApplied:applied,xt:xtd,fedSum,alignmentDelaySamples:null,alignmentConfidence:null,
       frameStart:s,timeStartNs:this.T(2*s),timeCenterNs:this.T(2*s+W-1),timeEndExclusiveNs:this.T(2*(s+W)),generation:a.gen,processingEpoch:ep,anchorRevision:a.rev,timingQuality:a.q,
       discontinuityBefore:this.firstInEpoch,deliveryGapBefore:false,historyValid1:!!h1,historyValid3:!!h3,frameSequence:seq,onsetTensor:this.tensor.slice(),validRowCount:Math.min(seq+1,11)};
     this.firstInEpoch=false;this.seq++;this.diag.frames++;if(this.onFrame)this.onFrame(fr);return fr;}};

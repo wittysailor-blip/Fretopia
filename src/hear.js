@@ -19,17 +19,24 @@ function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
-  glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,frac=0,prev=0,ratio=1,gen=0;
+  glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,frac=0,prev=0,ratio=1,gen=0,XT=null;
+    const XT_MAKE=(${XTWorkerModule.toString()})(),XT_B64="${XT_WASM_B64}";
     function view(fr){const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
       const v={seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
-        up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};postMessage(v,[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer]);}
-    onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;frac=0;prev=0;ratio=44100/m.sr;return;}
+        up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore,xt:fr.xt,fed:fr.fedSum};postMessage(v,[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer]);}
+    onmessage=e=>{const m=e.data;if(m.t==='start'){XT=null;if(m.xt){try{XT=XT_MAKE(XT_B64,m.maxDev||.35);XT.setOn(m.xtOn!==false);XT.setFallback(m.lrt||0);}catch(err){XT=null;postMessage({t:'xterr',msg:String(err)});}}
+        E=new PCE.Engine({profile:m.profile,onFrame:view,xt:XT?(x,tm,M,C)=>XT.frame(x,tm,M,C):null});gen=m.gen;pos=0;frac=0;prev=0;ratio=44100/m.sr;return;}
+      if(m.t==='pb'){XT&&m.gen===gen&&XT.playback(m.l,m.r,m.t0,m.sr);return;}
+      if(m.t==='pbreset'){XT&&XT.resetPlayback();return;}
+      if(m.t==='route'){XT&&XT.route();return;}
+      if(m.t==='xton'){XT&&XT.setOn(m.on);return;}
+      if(m.t==='lrt'){XT&&XT.setFallback(m.s);return;}
       if(m.t==='profile'){E&&E.configure(m.profile,440);return;}
       if(m.t==='block'&&E&&m.gen===gen){let x=m.x,t0=m.t0;if(ratio!==1){const n=x.length,step=1/ratio,o=[];let p=frac;t0=m.t0+p/m.sr;
           while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];x=Float32Array.from(o);}
-        if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
-  start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
-    const msg={t:'start',profile:this.profile,gen:this.gen,sr};
+        if(!x.length)return;if(XT){if(m.disc)XT.micGap();XT.mic(x,t0);}const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
+  start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;this.xtLast=null;
+    const msg={t:'start',profile:this.profile,gen:this.gen,sr,xt:XT.build,xtOn:XT.on(),maxDev:(typeof NATIVE!=="undefined"&&NATIVE)?0.87:0.35,lrt:XT.roundTrip()};
     try{if(!this.url)this.url=URL.createObjectURL(new Blob([this.glue()],{type:'text/javascript'}));this.worker=new Worker(this.url);this.worker.onmessage=e=>this.onView(e.data);this.worker.onerror=()=>this.fallback(msg);this.worker.postMessage(msg);}
     catch(e){this.fallback(msg);}},
   fallback(msg){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;const PCE=PCEngineModule();const self=this;
@@ -44,7 +51,10 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
      octave and twelfth "ghosts" helped on sampled audio but hurt on real guitars. On guitar nothing below drop-D counts. */
-  onView(v){if(v.gen!==this.gen)return;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
+  /* XT: known playback from the app's output, and the resets that keep it from pairing with the wrong mic frames */
+  pushPlayback(l,r,t0,sr){if(this.worker&&this.ok)this.worker.postMessage({t:'pb',gen:this.gen,l,r,t0,sr},[l.buffer,r.buffer]);},
+  post(m){if(this.worker&&this.ok)this.worker.postMessage(m);},
+  onView(v){if(v.t==='xterr'){this.xtErr=v.msg;return;}if(v.gen!==this.gen)return;if(v.xt)this.xtLast=v.xt;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
     v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */

@@ -33,6 +33,8 @@ A=rep(A,"const SAMPLES={};const GTR=['G2','B2','D3','G3','B3','G4'];","const SAM
 A=rep(A,"function loadSamples(){ac();GTR.forEach(n=>{fetch('sounds/'+n+'.mp3')","function loadSamples(){ac();SAMPLE_NOTES.forEach(n=>{fetch('sounds/guitar/'+n+'.mp3')")
 A=rep(A,"const ready=()=>ctx&&ctx.state==='running';","const ready=()=>{if(!ctx)return false;if(ctx.state!=='running'){try{ctx.resume();}catch(e){}}return ctx.state!=='closed';};")
 A=rep(A,"comp.threshold.value=-16;comp.ratio.value=3.5;","comp.threshold.value=-20;comp.ratio.value=4;comp.knee.value=12;")
+# XT test build: the final output node, tapped as the known playback for crosstalk cancellation
+A=rep(A,"comp.connect(ctx.destination);","comp.connect(ctx.destination);ctx.__out=comp;")
 # --- ink look: plain thin strokes, no stars, accent for highlights ---
 A=re.sub(r"const col=\(e,a=1\)=>\{.*?\};","const col=(e,a=1)=>e>=.45?`rgba(232,87,42,${a})`:`rgba(17,17,19,${a})`;",A,count=1,flags=re.S)
 A=rep(A,"const LINE=a=>`rgba(200,222,255,${a})`;","const LINE=a=>`rgba(17,17,19,${a})`;")
@@ -59,8 +61,8 @@ for a,c in [(".06+.4*Math.pow(vel,1.4)",".12+.7*Math.pow(vel,1.3)"),("lp.frequen
     assert SHARED.count(a)==1,a; SHARED=SHARED.replace(a,c)
 head=S('head.html')
 mn=S('min.js')
-lib=S('lib.js')+S('engine.js')+S('listen.js')+S('hear.js')+S('game.js')
-out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('chordcheck.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
+lib=S('lib.js')+S('engine.js')+S('xt_wasm.js')+S('xtwork.js')+S('listen.js')+S('hear.js')+S('game.js')
+out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('chordcheck.js')+S('xtapp.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(out)
 print('built index.html',len(out),'bytes')
 import sys;sys.path.insert(0,os.path.join(ROOT,'tools'));import app_files;app_files.write()

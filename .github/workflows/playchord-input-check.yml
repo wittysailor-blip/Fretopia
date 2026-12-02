@@ -2,8 +2,8 @@ name: playchord-input-check
 
 on:
   push:
-    branches: [playchord-input-check, main]
-    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", ".github/workflows/playchord-input-check.yml"]
+    branches: [playchord-input-check, main, crosstalk-xt]
+    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", "crosstalk/**", "tests/xt_wasm_test.js", ".github/workflows/playchord-input-check.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,11 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Crosstalk engine (C++ host tests, and the embedded WebAssembly matches the source bit for bit)
+        if: hashFiles('crosstalk/Makefile') != ''
+        run: |
+          make -C ../crosstalk test xt_dump
+          node ../tests/xt_wasm_test.js
       - name: Unit tests and debug APK
         run: |
           node ../tests/engine_test.js

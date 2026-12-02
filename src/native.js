@@ -96,7 +96,7 @@ if (NATIVE) {
   Ear.attachNative = function (rate) {
     this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = [];
     this.pitch = null; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
-    Hear.start(rate, S.inst);
+    Hear.start(rate, S.inst); if (typeof XT !== 'undefined') XT.startTap();
   };
   Mic.start = async function () {
     if (this.active) return true;

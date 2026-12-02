@@ -16,7 +16,7 @@ android {
     namespace = "com.fretopia.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.fretopia.app"
+        applicationId = "com.fretopia.xt" // Fretopia XT: the crosstalk test build installs next to Fretopia
         minSdk = 26
         targetSdk = 35
         // Release builds get their numbers from CI (android-release workflow): -PappVersionCode / -PappVersionName.
@@ -43,7 +43,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            buildConfigField("boolean", "UPDATES", "true")
+            buildConfigField("boolean", "UPDATES", "false") // XT: no GitHub Releases updates (they are the main app)
             buildConfigField("boolean", "WEB_UPDATES", "true")
             if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }

@@ -174,7 +174,8 @@ class WebUpdater(
         private const val TAG = "WebUpdater"
         const val SITE = "https://fretopia.vercel.app"
         /** Where updates come from, in order: the main site, then the GitHub Pages backup. */
-        val SITES = listOf(SITE, "https://wittysailor-blip.github.io/Fretopia")
+        // Fretopia XT updates only from its own copy, so it never picks up the main app
+        val SITES = listOf("https://wittysailor-blip.github.io/Fretopia/xt")
         const val MANIFEST = "app-files.json"
         /** The native features this app offers the page (see tools/app_files.py). */
         const val BRIDGE = 1
