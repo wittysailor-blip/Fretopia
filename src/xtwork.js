@@ -15,7 +15,7 @@ function XTWorkerModule(){return function create(b64,maxDev){
   function Resampler(){this.frac=0;this.prev=0;}
   Resampler.prototype.run=function(x,sr){if(sr===44100)return{y:x,shift:0};const step=sr/44100,o=[];let p=this.frac;const shift=p/sr;
     while(p<x.length-1){const k=Math.floor(p),z=p-k,a=k<0?this.prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}this.frac=p-x.length;this.prev=x[x.length-1];return{y:Float32Array.from(o),shift};};
-  const st={front:true,on:true,written:0,lastTp:null,rl:new Resampler(),rr:new Resampler(),fallback:0,lat:{lag:0,rel:0,code:1},frames:0,applied:0};
+  const st={pend:[],front:true,on:true,written:0,lastTp:null,rl:new Resampler(),rr:new Resampler(),fallback:0,lat:{lag:0,rel:0,code:1},frames:0,applied:0};
   const api={
     /* known playback: both channels saved, then summed to mono by the engine (§3.2); tp is the block's end time (ns) */
     playback(l,r,t0,sr){const a=st.rl.run(l,sr),b=st.rr.run(r,sr),n=Math.min(a.y.length,b.y.length);if(!n)return;
@@ -40,7 +40,18 @@ function XTWorkerModule(){return function create(b64,maxDev){
       let front=null;
       if(st.front){X.xt_front_process(applied?1:0);const fb=(k,n)=>new Float32Array(X.memory.buffer,X.xt_front_buf(k),n).slice(),FN=X.xt_front_dim(1),FK=X.xt_front_dim(2);
         front={m0:X.xt_front_dim(0),N:FN,K:FK,notes:fb(20,FN),raw:fb(21,FN),V:fb(22,FK),f3:fb(23,FN),ms:X.xt_front_level(0),ml:X.xt_front_level(1),fol:X.xt_front_level(2)};}
-      return{front,applied,ref,level,rawRms:applied?X.xt_raw_rms():null,sumA:sA,sumW:applied?sW:sA,rtMs:rt/1e4,rtFrom:useEst?'estimate':'app',
+      /* note recognition (C++, the pitch / note spec): the frame goes into the 201-frame history at its centre time
+         (end minus half the 4,096-sample duration, in 100 ns ticks), then every queued note whose window has passed is
+         decided on the first frame at which its onset window has closed and its tonal window is in (its floor is that frame's). ADAPTER: residual/total levels are the canceller's when it
+         ran, else the microphone level for both (a diagnostic only) */
+      let xn=null;
+      if(front){const DUR2=464399,c=Math.round(tm/100)-DUR2;let rA,rT;if(applied){rA=level;rT=X.xt_raw_rms();}else{let q=0;for(let k=0;k<MB;k++)q+=A[k]*A[k];rA=rT=Math.sqrt(q/MB);}
+        X.xt_notes_push(c,rA,rT);const latest=X.xt_notes_stat(0);
+        if(st.pend.length){const keep=[];for(const p of st.pend){if(latest<p.h){keep.push(p);continue;}
+            new Float64Array(X.memory.buffer,X.xt_ev_in(),32).set(p.v);if(X.xt_ev_try()<0){keep.push(p);continue;}const o=new Float64Array(X.memory.buffer,X.xt_ev_out(),32);
+            (xn||(xn=[])).push({id:p.id,acc:o[0]===1,reason:o[1],level:o[2],u:o[3],v:o[4],t1:o[5],t2:o[6],er:o[7],dyn:o[8],nm:o[9],fr:o[10],ft:o[11],cand:o[12],conf:o[13],onset:o[14]/1e7,attack:o[15]/1e7,comp:o[16]===1,onsetOK:o[17]===1,floorOK:o[18]===1,at:latest/1e7});}
+          st.pend=keep;}}
+      return{front,xn,applied,ref,level,rawRms:applied?X.xt_raw_rms():null,sumA:sA,sumW:applied?sW:sA,rtMs:rt/1e4,rtFrom:useEst?'estimate':'app',
         lagMs:st.lat.lag*1000,rel:st.lat.rel,code:st.lat.code,past:X.xt_stat(2),future:X.xt_stat(3),on:st.on};},
     /* ADAPTER: playback discontinuity (seek, pause, restart): the recovered aligner reset, so stale playback history is
        never paired with new microphone frames (§10 ResetAudioBufferReadAndWritePointers, which also resets latency fills) */
@@ -52,8 +63,12 @@ function XTWorkerModule(){return function create(b64,maxDev){
     /* the front end: on by default in XT; the reduction neighbourhood (chords (1,1), single guitar notes (2,3)) and the
        pitch range (a chart pitch above 83 raises the top) */
     setFront(on){st.front=!!on;},
+    /* a charted single note to decide (v = the 21 event inputs, see xt_api.cpp); queued until its window has passed */
+    noteEvent(id,v){const b=new Float64Array(X.memory.buffer,X.xt_ev_in(),32);b.fill(0);b.set(v);st.pend=st.pend.filter(p=>p.id!==id);st.pend.push({id,v:Float64Array.from(v),h:X.xt_ev_horizon()});},
+    /* song restart: the frame history and stable-pitch state start again (the floor is kept, as in the reference) */
+    notesReset(){X.xt_notes_reset();st.pend=[];},
     setReduction(l,r){X.xt_front_reduction(l,r);},
-    setRange(hi){X.xt_front_range(40,64,hi|0);},
+    setRange(hi){X.xt_front_range(40,64,hi|0);st.pend=[];},
     /* ADAPTER: the non-adapting round trip (§9.1): the app's own latency figure, in 100 ns ticks */
     setFallback(sec){st.fallback=Math.round(Math.max(0,sec)*1e7);}};
   return api;};}

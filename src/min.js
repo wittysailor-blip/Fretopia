@@ -204,12 +204,12 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     $('#plRec').onclick=()=>Clip.on?Clip.stop():Clip.start();
     $('#plOpts').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
-      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='strings'){S.lowTop=!S.lowTop;saveS();}if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
+      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='xn')XN.set(!XN.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='strings'){S.lowTop=!S.lowTop;saveS();}if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
   /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
   echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
   opts(){if(this.part&&!this.challenge)return Parts.opts(this);const o=[],b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
-    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
+    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.mode==='mic'&&this.kind==='tab'&&S.inst==='guitar'&&typeof XN!=='undefined')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
     o.push(b('speed',Math.round(this.speed*100)+'%',this.speed!==1),b('guide','Guide',this.guide));if(this.kind==='tab')o.push(b('strings',S.lowTop?'Low E on top':'Low E at bottom',false));$('#plOpts').innerHTML=o.join('');},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
   pad(){this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
@@ -221,7 +221,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
-  reset(){this.flushTime();if(typeof XT!=='undefined'){XT.playbackJump();XT.configureFor(this.kind,this.notes);}this.xgHist=[];this.bleed=false;this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
+  reset(){this.flushTime();if(typeof XT!=='undefined'){XT.playbackJump();XT.configureFor(this.kind,this.notes);}this.xgHist=[];if(typeof XN!=='undefined'&&S.inst==='guitar')XN.reset();this.bleed=false;this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
     this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
@@ -265,10 +265,11 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       const bt=adv?this.beatAt(o.t):this.t;let best=null,bd=.3;for(const n of this.notes){if(n.rest||n.judged)continue;const d=Math.abs(bt-n.start)/bps;if(d<bd){bd=d;best=n;}}
       if(best&&(best.onsetOff==null||bd<Math.abs(best.onsetOff)))best.onsetOff=adv?(bt-best.start)/bps:0;}
     const cur=this.current();
+    if(mic&&adv&&typeof XN!=='undefined'&&XN.active(this)){XN.send(this,bps);XN.apply(this);}
     if(mic&&this.kind!=='bols'&&adv)this.listenTick(det,pv,dt,bps);
     this.notes.forEach(n=>{if(n.rest||n.judged)return;
       if(this.listen||this.mode==='off'){if(this.t>=n.start+n.beats){n.judged=true;n.state='demo';}return;}
-      if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+.12)this.missMic(n);}
+      if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+(n.xnSent&&!n.xn?1.2:.12))this.missMic(n);}
       else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();const h=$('#plHear'),lv=$('#plLvl');if(lv)lv.style.width=clamp(Mic.level/Math.max(.02,Mic.gate*4)*100,0,100)+'%';
       if(h){let txt='Listening';if(this.kind==='chords'){const tgt=cur||this.notes.find(n=>!n.rest&&!n.judged);if(det&&det.chroma&&det.rms>Mic.gate&&tgt){const f=chordFit(det.chroma.c,tgt.snd||tgt.chord);if(f.best)txt='Hearing '+(f.ok?tgt.chord:f.best);}}
@@ -324,7 +325,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
         if(this.repeatOf(n)&&n.onsetOff==null)continue;
         /* two fresh readings agree, or (single notes) one reading right after a detected attack: score it now.
            Chords always need two: at the attack the last chord still rings into the new one (G ringing + Am's E reads as Em) */
-        if((n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))&&this.gatePass(n,bps))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
+        if(!n.xnSent&&(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))&&this.gatePass(n,bps))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,-.16,.3));}
       else if(loud)n.other+=it.dt;}},
   /* XT §11 local noise gates, on the front end's features. Tonal start (ADAPTER): the note's detected attack, else
      its first matching reading. The floor is the current frame's, as the document's decision rule reads it. */
@@ -343,6 +344,9 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     let txt=a<=.06||n.byMic?'Perfect':a<=.12?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
+  /* XT note decision rejected the note: say why in the player's words (reason codes from the document) */
+  missXT(n,r){if(n.judged)return;n.judged=true;n.state='miss';n.score=0;this.combo(false);
+    this.pops.push({txt:r.reason===3?'Missed':r.reason===12?'Too quiet':'Not quite',t:now(),n});},
   missMic(n){if(n.judged)return;
     if(this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;

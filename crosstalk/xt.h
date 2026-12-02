@@ -13,6 +13,7 @@ namespace xt {
 float m_cosf(float), m_sinf(float), m_atanf(float), m_powf(float, float), m_log10f(float);
 double m_cos(double);
 double m_pow(double, double);  // binary64 pow (pow_binary64 in the noise-handling spec)
+double m_log(double);          // binary64 natural log (cents distance, mechanism 12)
 inline float m_sqrtf(float x) { return __builtin_sqrtf(x); }
 inline double m_floor(double x) { return __builtin_floor(x); }
 inline double m_ceil(double x) { return __builtin_ceil(x); }

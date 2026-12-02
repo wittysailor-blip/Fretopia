@@ -2,6 +2,7 @@
 // Buffers live inside the engine; JavaScript writes inputs into them and reads outputs back.
 #include "xt.h"
 #include "xt_front.h"
+#include "xt_notes.h"
 
 #ifdef __wasm__
 #define XT_EXPORT(name) __attribute__((export_name(#name)))
@@ -20,12 +21,14 @@ static Engine G;
 static float BUF_L[8192], BUF_R[8192], BUF_MIC[8192];
 static bool configured = false;
 static Front FR;  // noise-handling front end (PlayChord_Audio_Processing_and_Noise_Handling.md)
+static NoteRecognizer NR;  // pitch and note recognition (PlayChord_Pitch_Note_Recognition_and_Noise_Handling.md)
+static double EVB[32], EVO[32];
 
 extern "C" {
 
 XT_EXPORT(xt_init) int xt_init(float Fs, double maxDeviceRoundTrip) {
     configured = G.configure(HEAP, sizeof(HEAP), Fs, maxDeviceRoundTrip > 0 ? maxDeviceRoundTrip : .35);
-    if (configured) FR.init(G.arena, &G.spec, Fs);
+    if (configured) { FR.init(G.arena, &G.spec, Fs); NR.init(G.arena, &FR, Fs); }
     return configured ? 1 : 0;
 }
 // geometry: 0 n, 1 h, 2 L, 3 M, 4 B, 5 R, 6 latency N, 7 H, 8 Q, 9 Rm, 10 Rp, 11 J, 12 lo0, 13 arena bytes used
@@ -102,7 +105,7 @@ XT_EXPORT(xt_stat) double xt_stat(int k) {
 
 // ---------------------------------------------------------------- front end (noise-handling spec)
 // pitch range from the tuning and the chart's highest pitch; returns the minimum MIDI note
-XT_EXPORT(xt_front_range) int xt_front_range(int minOpen, int maxOpen, int highestChart) { FR.setRange(minOpen, maxOpen, highestChart); return FR.grid.m0; }
+XT_EXPORT(xt_front_range) int xt_front_range(int minOpen, int maxOpen, int highestChart) { FR.setRange(minOpen, maxOpen, highestChart); NR.onRange(); return FR.grid.m0; }
 // 0 m0, 1 N notes, 2 K fine bins, 3 centre index of note k-100 (k >= 100)
 XT_EXPORT(xt_front_dim) int xt_front_dim(int k) {
     if (k >= 100) return FR.grid.center[k - 100];
@@ -127,10 +130,76 @@ XT_EXPORT(xt_front_level) float xt_front_level(int k) {
     return -1;
 }
 
+// ---------------------------------------------------------------- note recognition (pitch / note spec)
+// after xt_front_process: store the frame centred at tTicks (100 ns ticks on the frame clock)
+XT_EXPORT(xt_notes_push) void xt_notes_push(double tTicks, float rmsAfter, float rmsTotal) { NR.push((int64_t)tTicks, rmsAfter, rmsTotal); }
+XT_EXPORT(xt_notes_reset) void xt_notes_reset() { NR.reset(); }
+// 0 latest frame time (ticks, -1 none), 1 ring capacity, 2 stable-pitch frames of the latest frame, 3 current slot
+XT_EXPORT(xt_notes_stat) double xt_notes_stat(int k) {
+    switch (k) {
+        case 0: return NR.ring.started ? (double)NR.ring.ts[NR.ring.cur] : -1.0;
+        case 1: return NR.ring.cap; case 2: return NR.ring.started ? NR.ring.stable[NR.ring.cur] : 0; case 3: return NR.ring.cur;
+    }
+    return -1;
+}
+// event input [32] / result [32] (doubles). Input: 0 target MIDI, 1 string (0 high E..5 low E), 2..7 open strings
+// (same order, -1 none), 8 onset type, 9 onset (ticks, frame clock), 10 tolerance (ticks), 11 previous interval,
+// 12 next interval, 13 previous repeat interval, 14 next repeat interval (ticks, -1 absent), 15 playback speed,
+// 16 arpeggio permission, 17 first event, 18 previous event is a single note of the same MIDI, 19 gap to it (ticks),
+// 20 previous event accepted
+XT_EXPORT(xt_ev_in) double* xt_ev_in() { return EVB; }
+static NoteEvent readEvent() {
+    NoteEvent e;
+    e.target = (int32_t)EVB[0]; e.s = (int32_t)EVB[1];
+    for (int i = 0; i < 6; i++) e.open[i] = (int32_t)EVB[2 + i];
+    e.onsetType = (int32_t)EVB[8]; e.onset = (int64_t)EVB[9]; e.tol = (int64_t)EVB[10];
+    e.dPrev = (int64_t)EVB[11]; e.dNext = (int64_t)EVB[12]; e.rPrev = (int64_t)EVB[13]; e.rNext = (int64_t)EVB[14];
+    e.speed = EVB[15] > 0 ? EVB[15] : 1.0; e.arpeggio = EVB[16] != 0; e.first = EVB[17] != 0;
+    e.prevSingleSameMidi = EVB[18] != 0; e.prevGap = (int64_t)EVB[19]; e.prevAccepted = EVB[20] != 0;
+    return e;
+}
+// ADAPTER (event readiness is not in the document): an event is decided on the first frame at which both searches are
+// complete, i.e. its onset window has closed and the frames of the 80 ms tonal window after the selected tonal start
+// are in. xt_ev_horizon gives the earliest such time (the window close); xt_ev_try decides only when ready.
+XT_EXPORT(xt_ev_horizon) double xt_ev_horizon() {
+    NoteEvent e = readEvent(); int64_t b, a; NR.tolerances(e, &b, &a);
+    return (double)e.onset + (e.speed == 1.0 ? (double)a : (double)(int64_t)((double)a / e.speed));
+}
+static int writeResult(const NoteResult& r) {
+    double o[20] = {r.accepted ? 1.0 : 0.0, (double)r.reason, r.level, r.punchU, r.punchV, r.thr1, r.thr2, r.enhRaw, r.dynThr, r.noteMic,
+                    r.noiseRatio, r.noiseThr, (double)r.candidate, r.confidence, (double)r.onsetTs, (double)r.attackTs,
+                    r.competition ? 1.0 : 0.0, r.onsetOK ? 1.0 : 0.0, r.noiseOK ? 1.0 : 0.0, r.resid};
+    for (int i = 0; i < 20; i++) EVO[i] = o[i];
+    return r.accepted ? 1 : 0;
+}
+// returns -1 not ready yet, else 0 / 1 (rejected / accepted) with the result in xt_ev_out
+XT_EXPORT(xt_ev_try) int xt_ev_try() {
+    if (!NR.ring.started) return -1;
+    NoteEvent e = readEvent();
+    int64_t latest = NR.ring.ts[NR.ring.cur], b, a; NR.tolerances(e, &b, &a);
+    int64_t close = e.onset + (e.speed == 1.0 ? a : (int64_t)((double)a / e.speed));
+    if (latest < close) return -1;
+    int32_t j = e.target - FR.grid.m0;
+    if (j >= 0 && j < NR.ring.N) {
+        float t1, t2, raw; NR.punchThresholds(e, &t1, &t2);
+        int32_t q = NR.tonalStart(NR.detectOnset(e, j, (double)t2, &raw), j);
+        int64_t win = e.speed == 1.0 ? 800000 : (int64_t)(800000.0 / e.speed);
+        if (latest < NR.ring.ts[q] + win) return -1;
+    }
+    return writeResult(NR.evaluate(e));
+}
+XT_EXPORT(xt_ev_out) double* xt_ev_out() { return EVO; }
+// Result: 0 accepted, 1 reason, 2 tonal level, 3 mic-relative punch, 4 onset-relative punch, 5 threshold 1,
+// 6 threshold 2, 7 enhanced/raw, 8 dynamic threshold, 9 note/long-mic, 10 floor ratio, 11 floor threshold,
+// 12 loudest-note MIDI, 13 its confidence, 14 tonal-start time, 15 attack time (ticks), 16 competition, 17 onset ok,
+// 18 floor ok, 19 residual/total
+XT_EXPORT(xt_ev_eval) int xt_ev_eval() { return writeResult(NR.evaluate(readEvent())); }
+
 }  // extern "C"
 
 #ifndef __wasm__
 xt::Front& xt_front() { return FR; }
+xt::NoteRecognizer& xt_notes() { return NR; }
 #endif
 
 // host tests reach the engine object directly
