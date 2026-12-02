@@ -5,7 +5,7 @@
 # overwrites the other. Pushes gh-pages.
 set -euo pipefail
 MAIN=${1:-origin/main}; XTREF=${2:-origin/crosstalk-xt}
-git fetch -q origin
+git fetch -q origin +refs/heads/main:refs/remotes/origin/main +refs/heads/gh-pages:refs/remotes/origin/gh-pages +refs/heads/crosstalk-xt:refs/remotes/origin/crosstalk-xt
 export GIT_INDEX_FILE=$(mktemp -u)
 git read-tree --empty
 git read-tree "$MAIN"
