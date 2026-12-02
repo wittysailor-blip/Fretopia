@@ -6,6 +6,7 @@ chords are fed to Chrome's fake microphone on the beat of the part. Cases:
   - player strumming in time                  → scored like a lesson, rated within 250 ms of the line
   - player strumming, the song also on the speaker → still scored; the app warns the song reaches the mic
   - only the song on the speaker, nobody playing   → must not score
+  - open strings strummed while the song plays the chords → must not score (the song's chord is not the player's)
 
 Run: python3 tests/yt_sync_test.py   (needs what tests/mic_test.py needs; build first)
 """
@@ -36,7 +37,7 @@ async def run(p, url, wav, label):
     b = await p.chromium.launch(args=args); c = await b.new_context(permissions=['microphone']); pg = await c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(url); await pg.wait_for_timeout(900)
-    await pg.evaluate("localStorage.setItem('fretopia.lat','0.000');S.inst='guitar';S.input='mic';saveS()")
+    await pg.evaluate("localStorage.setItem('fretopia.lat','0.000');S.inst='guitar';S.input='mic';" + (f"S.out='{os.environ['OUT']}';" if os.environ.get('OUT') else '') + "saveS()")
     await pg.evaluate(f"playArr(arrOf('{ARR}'))"); await pg.wait_for_timeout(500)
     mode = await pg.evaluate('Player.mode')
     await pg.evaluate(FAKE)
@@ -61,9 +62,13 @@ async def main():
         song = np.convolve(song, np.ones(6) / 6, 'same')[:len(player)] * .3
         song = np.pad(song, (0, max(0, len(player) - len(song))))
         song = np.roll(song, -int(4 * beat * M.SR))  # its lead-in starts with the count-in
+        # the player strums all six open strings on every chord while the song plays the real chords
+        opens, _ = M.render({**r, 'shapes': {**r['shapes'], 'OPEN': [0, 0, 0, 0, 0, 0]}}, wrongchord={n['ch']: 'OPEN' for n in r['notes']}, room=True, level=.25)
+        opens = np.pad(opens, (0, max(0, len(player) - len(opens))))[:len(player)]
         cases = [('player in time', player, lambda x: x['pct'] >= 85 and x['med'] is not None and x['med'] <= .25),
                  ('player + song on speaker', player + song, lambda x: x['pct'] >= 75 and x['bleed']),
-                 ('song on speaker only', song + np.random.randn(len(song)) * .002, lambda x: x['pct'] <= 20)]
+                 ('song on speaker only', song + np.random.randn(len(song)) * .002, lambda x: x['pct'] <= 20),
+                 ('open strums + song on speaker', opens + song, lambda x: x['pct'] <= 20)]
         for label, sig, ok in cases:
             f = os.path.join(M.CACHE, 'yt_case.wav'); W.write(f, M.SR, (np.clip(sig, -1, 1) * 32767).astype(np.int16))
             x = await run(p, url, f, label)
@@ -76,7 +81,7 @@ async def main():
                   + (f"clock error {drift*1000:.0f} ms (95th pct)  " if drift is not None else '') + (f"song in mic: {x['bleed']} (gate {x['gate']:.3f})" if 'song' in label else '')
                   + (f"  errors {x['errs']}" if x['errs'] else '') + ('' if x['startMode'] == 'mic' else f"  started with mic {x['startMode']}")
                   + ('  ' + ' '.join((s or '-')[0] for s in x['states']) if not good or os.environ.get('DETAIL') else ''), flush=True)
-    httpd.shutdown(); print(f"\n{3 - fails} of 3 passed"); sys.exit(1 if fails else 0)
+    httpd.shutdown(); print(f"\n{len(cases) - fails} of {len(cases)} passed"); sys.exit(1 if fails else 0)
 
 
 if __name__ == '__main__':

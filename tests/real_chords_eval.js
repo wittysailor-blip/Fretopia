@@ -38,7 +38,7 @@ function residual(c, pcs) { let tot = 0, out = 0; for (let i = 0; i < 12; i++) {
 function appView(fr) { const D = fr.D, fl = new Float32Array(D); for (let j = 0; j < D; j++) { let m = 0; for (let k = 0; k < 7; k++) m = Math.max(m, fr.noiseFloor[7 * j + k]); fl[j] = m; }
   const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, m0: fr.midiMin, max: R.max }; }
 const TEST = {
-  app: (v, ch) => chordFit(v.c, ch).ok && thirdOK(v.pe, ch),
+  app: (v, ch) => chordFit(v.c, ch).ok && thirdOK(v.pe, ch) && outsiderRatio(v.c, ch) <= OUTSIDER_MAX,
   fit: (v, ch) => chordFit(v.c, ch).ok,
   resid: (v, ch) => { const P = chordParse(ch); const r = residual(v.c, P.pcs); let best = 1; for (const x of CHORD_VOCAB) { const q = residual(v.c, x.pcs) * (x.pcs.length > 3 ? 1.1 : 1); if (q < best) best = q; } return r < .35 && r <= best + .05; },
 };

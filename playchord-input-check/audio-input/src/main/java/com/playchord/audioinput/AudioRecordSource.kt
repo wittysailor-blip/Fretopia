@@ -4,6 +4,10 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.AudioEffect
+import android.media.audiofx.AutomaticGainControl
+import android.media.audiofx.NoiseSuppressor
 import android.os.Process
 
 /**
@@ -15,6 +19,20 @@ import android.os.Process
 class AudioRecordSourceFactory(
     private val audioSource: Int = MediaRecorder.AudioSource.DEFAULT,
 ) : PcmSourceFactory {
+
+    /**
+     * Echo mode, read when the next session opens. When the app plays a song through the phone speaker that it has no
+     * audio for (a YouTube player), the system echo canceller is the only part that has the song's samples: capture then
+     * uses the voice-communication source with the platform canceller on, and noise suppression and gain control off
+     * (both flatten a sustained chord). Whether a phone actually cancels media playback this way is device-dependent.
+     */
+    @Volatile
+    var echoCancel: Boolean = false
+
+    /** What the last opened session got: null before any, else whether a platform echo canceller was enabled. */
+    @Volatile
+    var lastEchoEnabled: Boolean? = null
+        private set
 
     @SuppressLint("MissingPermission") // the caller requests RECORD_AUDIO; a SecurityException is reported as PermissionDenied
     override fun open(request: CaptureRequest): OpenResult {
@@ -30,8 +48,9 @@ class AudioRecordSourceFactory(
         val framesPerRead = minBytes / bytesPerFrame
         val recorderBytes = Math.multiplyExact(minBytes, 2)
 
+        val echo = echoCancel
         val record = try {
-            AudioRecord(audioSource, request.sampleRateHz, channelMask, encoding, recorderBytes)
+            AudioRecord(sourceFor(echo, audioSource), request.sampleRateHz, channelMask, encoding, recorderBytes)
         } catch (e: SecurityException) {
             return OpenResult.Failed(CaptureError.PermissionDenied)
         } catch (e: IllegalArgumentException) {
@@ -41,6 +60,9 @@ class AudioRecordSourceFactory(
             record.release()
             return OpenResult.Failed(CaptureError.InitFailed("AudioRecord did not initialise (is another app using the microphone?)"))
         }
+
+        val effects = if (echo) voiceEffects(record.audioSessionId) else emptyList()
+        lastEchoEnabled = echo && effects.any { it is AcousticEchoCanceler && it.enabled }
 
         val observed = StreamFormat(
             sampleRateHz = record.sampleRate,
@@ -52,11 +74,35 @@ class AudioRecordSourceFactory(
                 else -> PcmEncoding.OTHER
             },
         )
-        return OpenResult.Opened(AudioRecordSource(record, observed, framesPerRead, minBytes, recorderBytes))
+        return OpenResult.Opened(AudioRecordSource(record, observed, framesPerRead, minBytes, recorderBytes, effects))
     }
 
-    private companion object {
-        const val BYTES_PER_PCM16_SAMPLE = 2
+    /** Echo canceller on; noise suppression and gain control off where the phone offers them as effects. */
+    private fun voiceEffects(session: Int): List<AudioEffect> {
+        val out = ArrayList<AudioEffect>(3)
+        fun keep(e: AudioEffect?, on: Boolean) {
+            if (e == null) return
+            try {
+                e.enabled = on
+                out.add(e)
+            } catch (_: Exception) {
+                e.release()
+            }
+        }
+        try {
+            if (AcousticEchoCanceler.isAvailable()) keep(AcousticEchoCanceler.create(session), true)
+            if (NoiseSuppressor.isAvailable()) keep(NoiseSuppressor.create(session), false)
+            if (AutomaticGainControl.isAvailable()) keep(AutomaticGainControl.create(session), false)
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    companion object {
+        private const val BYTES_PER_PCM16_SAMPLE = 2
+
+        /** The capture source for a session: voice communication (the one the platform canceller is tuned for) in echo mode. */
+        fun sourceFor(echo: Boolean, plain: Int): Int = if (echo) MediaRecorder.AudioSource.VOICE_COMMUNICATION else plain
     }
 }
 
@@ -66,6 +112,7 @@ internal class AudioRecordSource(
     override val framesPerRead: Int,
     override val minBufferBytes: Int,
     override val recorderBufferBytes: Int,
+    private val effects: List<AudioEffect> = emptyList(),
 ) : PcmSource {
 
     override fun start() {
@@ -91,6 +138,7 @@ internal class AudioRecordSource(
     }
 
     override fun release() {
+        for (e in effects) try { e.release() } catch (_: Exception) {}
         record.release()
     }
 

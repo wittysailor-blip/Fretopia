@@ -103,9 +103,9 @@ if (NATIVE) {
     this.err = null; ac();
     try { if (ctx.state !== 'running') await ctx.resume().catch(() => {}); } catch (e) {}
     if (localStorage.getItem('fretopia.lat') == null) Ear.lat = clamp((ctx.outputLatency || 0) + (ctx.baseLatency || 0) + .02, .02, .25);
-    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start' }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
+    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
     if (!r.ok) { this.err = r.err || 'other'; this.release(); return false; }
-    this.hist = []; this.active = true; this.native = true; return true;
+    this.hist = []; this.active = true; this.native = true; this.echoOn = !!this.echo; return true;
   };
   /* local teardown only (the engine has already stopped or is being told to) */
   Mic.release = function () {

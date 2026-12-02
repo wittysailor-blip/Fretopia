@@ -12,6 +12,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.playchord.audioinput.AudioInputEngine
 import com.playchord.audioinput.AudioRecordSourceFactory
+import com.playchord.audioinput.EngineState
 import com.playchord.audioinput.CaptureError
 import com.playchord.audioinput.InputConsumer
 import com.playchord.audioinput.OutputBlock
@@ -30,8 +31,12 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class NativeBridge(
     private val host: Host,
-    private val engine: AudioInputEngine = AudioInputEngine(AudioRecordSourceFactory()),
+    private val capture: AudioRecordSourceFactory = AudioRecordSourceFactory(),
+    private val engine: AudioInputEngine = AudioInputEngine(capture),
 ) : WebViewCompat.WebMessageListener {
+
+    /** A start asked for while the last session is still stopping (an echo-mode switch): run it once that has stopped. */
+    private var pendingStart = false
 
     interface Host {
         fun hasMicPermission(): Boolean
@@ -77,7 +82,15 @@ class NativeBridge(
     }
 
     init {
-        engine.addListener { s -> main.post { sendState(s) } }
+        engine.addListener { s ->
+            main.post {
+                sendState(s)
+                if (pendingStart && !s.state.let { it == EngineState.STOPPING || it == EngineState.STARTING || it == EngineState.OPENING }) {
+                    pendingStart = false
+                    if (!engine.snapshot.isCapturing) startMic()
+                }
+            }
+        }
     }
 
     /** Registers the bridge on [webView] for [origin]. Returns false if this WebView is too old. */
@@ -106,7 +119,19 @@ class NativeBridge(
         when (m.optString("t")) {
             "hello" -> sendState(engine.snapshot)
             "orient" -> host.setLandscape(m.optBoolean("land", false))
-            "mic-start" -> startMic()
+            "mic-start" -> {
+                val echo = m.optBoolean("echo", false)
+                if (echo != capture.echoCancel) {
+                    capture.echoCancel = echo
+                    // the running session was opened in the other mode: reopen it
+                    if (engine.snapshot.isCapturing) {
+                        pendingStart = true
+                        engine.stop()
+                        return
+                    }
+                }
+                startMic()
+            }
             "mic-stop" -> engine.stop()
             "open-mic-check" -> {
                 engine.stop()
@@ -123,6 +148,10 @@ class NativeBridge(
     fun startMic() {
         if (!host.hasMicPermission()) {
             host.requestMicPermission()
+            return
+        }
+        if (engine.snapshot.state == EngineState.STOPPING) {
+            pendingStart = true
             return
         }
         if (!engine.start(consumer)) sendState(engine.snapshot) // already starting or running
@@ -154,6 +183,7 @@ class NativeBridge(
     private fun sendState(s: SessionSnapshot) {
         val o = JSONObject().put("t", "mic-state").put("state", s.state.name).put("gen", s.generation)
         s.info?.let { o.put("rate", it.format.sampleRateHz).put("channels", it.format.channelCount) }
+        capture.lastEchoEnabled?.let { if (s.state == EngineState.RUNNING) o.put("echo", it) }
         errorCode(s.error)?.let { o.put("error", it) }
         send(o)
     }

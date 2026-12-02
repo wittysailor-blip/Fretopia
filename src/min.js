@@ -164,7 +164,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       <div class="pl-ctrl"><button class="round" id="plListen" aria-label="Hear it first">${IC.ear}</button><button class="round big" id="plPlay" aria-label="Play">${IC.play}</button><button class="round" id="plRestart" aria-label="Restart">${IC.restart}</button>${Parts.recBtn()}</div>
       <div class="opts" id="plOpts"></div><div class="pad-area" id="plPad"></div>`;
     SCREEN.appendChild(el);if(this.part)Parts.decorate(this,el);if(this.challenge)Parts.chDecorate(this,el);this.wire();this.opts();this.pad();this.reset();;this.enter(cont)},
-  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();closeSheet();const el=$('#player');if(!el)return;el.id='';
+  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;closeSheet();const el=$('#player');if(!el)return;el.id='';
     const done=()=>{el.remove();if(!instant){$('.pl-back')?.remove();Orient.release();}if(!silent)renderHome();};
     if(instant){done();return;}this.leave(el,done);},
   /* ---------- landscape: rotate in, rotate out ---------- */
@@ -206,6 +206,8 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
       if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='strings'){S.lowTop=!S.lowTop;saveS();}if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
+  /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
+  echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
   opts(){if(this.part&&!this.challenge)return Parts.opts(this);const o=[],b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
     o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
     o.push(b('speed',Math.round(this.speed*100)+'%',this.speed!==1),b('guide','Guide',this.guide));if(this.kind==='tab')o.push(b('strings',S.lowTop?'Low E on top':'Low E at bottom',false));$('#plOpts').innerHTML=o.join('');},
@@ -222,7 +224,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   reset(){this.flushTime();this.bleed=false;this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;
     this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
-    if(!listen&&this.mode==='mic'){const ok=await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
+    if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
@@ -309,7 +311,8 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6))continue;
         /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
            right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
-        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);const t3=thirdAcc(n,it.ch.pe,n.snd||n.chord,it.dt,it.rms!=null?it.rms*it.rms:null);good=(fit.ok||this.songFit(it.ch.c,n))&&t3&&thirdOK(it.ch.pe,n.snd||n.chord);loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
+        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))continue;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;this.noteMissing(it.ch,n);const t3=thirdAcc(n,it.ch.pe,n.snd||n.chord,it.dt,it.rms!=null?it.rms*it.rms:null);good=(fit.ok||this.songFit(it.ch.c,n))&&t3&&thirdOK(it.ch.pe,n.snd||n.chord)&&outsiderRatio(it.ch.c,n.snd||n.chord)<=OUTSIDER_MAX;
+          loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
       else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);
         /* a pitch that was already ringing before this note began (the last note carrying on) is not this note */
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const ref=this.kind==='tab'?n.midi:n.semi,c=((((it.pv-ref)%12)+18)%12-6)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
@@ -481,11 +484,16 @@ function chime(){try{ac();const t=ctx.currentTime+.02;[[1318.5,0,.11],[1975.5,.0
 
 /* ================= microphone ================= */
 const IN_APP=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|LinkedInApp|GSA\/|; wv\)/i.test(navigator.userAgent);
+/* switch the echo canceller on or off; a running mic restarts in the new mode */
+Mic.setEcho=async function(on){on=!!on;this.echo=on;if(this.active&&this.echoOn!==on){this.stop();return this.start();}return this.active;};
 Mic.start=async function(){if(this.active)return true;this.err=null;
   if(!window.isSecureContext){this.err='insecure';return false;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){this.err=IN_APP?'inapp':'unsupported';return false;}
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(e){}
-  try{ac();this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  /* echo: with the song on the phone speaker, the system's echo canceller (it has the song's audio, the app doesn't) takes it
+     back out of the mic. Noise suppression and gain control stay off: they flatten a sustained chord. */
+  try{ac();const echo=!!this.echo;this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:echo,noiseSuppression:false,autoGainControl:false}});
+    const st=this.stream.getAudioTracks()[0]&&this.stream.getAudioTracks()[0].getSettings?this.stream.getAudioTracks()[0].getSettings():{};this.echoOn=echo;this.echoReal=st.echoCancellation==null?echo:!!st.echoCancellation;}
   catch(e){const n=e&&e.name;this.err=n==='NotAllowedError'||n==='SecurityError'?(IN_APP?'inapp':'denied'):n==='NotFoundError'||n==='OverconstrainedError'?'nomic':n==='NotReadableError'||n==='AbortError'?'busy':(IN_APP?'inapp':'other');this.stop();return false;}
   try{if(ctx.state!=='running')await ctx.resume().catch(()=>{});
     if(localStorage.getItem('fretopia.lat')==null)Ear.lat=clamp((ctx.outputLatency||0)+(ctx.baseLatency||0)+.02,.02,.25);
@@ -543,7 +551,7 @@ function loop(){const t=now();runGhosts(t);
   if(!$('#landing').hidden)Landing.draw(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
 /* ================= always the latest version on the same link ================= */
-const APP_V='24';
+const APP_V='25';
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(()=>{});}

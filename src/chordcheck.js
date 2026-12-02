@@ -15,14 +15,14 @@ function ccJudge(rd,target){const avg=new Float32Array(12),pe=new Float32Array(1
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
   const rank=n?ccRank(avg):[],tri=rank.filter(x=>/^[A-G][b#]?m?$/.test(x.name));
   let pick=tri[0]||rank[0];if(rank[0]&&pick&&rank[0]!==pick&&rank[0].sim-pick.sim>.08)pick=rank[0];
-  let heard=pick&&pick.sim>.62?pick.name:null;
+  let heard=pick&&pick.sim>.62&&outsiderRatio(avg,pick.name)<=OUTSIDER_MAX?pick.name:null;
   /* the third decides major or minor; if it disagrees, the other one is the better guess when it fits nearly as well */
   if(heard&&/^[A-G][b#]?m?$/.test(heard)&&!thirdOK(pe,heard)){const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);heard=a&&pick.sim-a.sim<.06?alt:null;}
   const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
-  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
+  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)&&outsiderRatio(v.c,target)<=OUTSIDER_MAX){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
   const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):rank.slice(0,4);
   return{heard,sure,rank:shown,avg,n,counts,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
@@ -85,7 +85,7 @@ function openChordCheck(){
     if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Fretopia strum'}).catch(()=>{});return;}
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved to your downloads');}
 
-  (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;const ok=await Mic.start();
+  (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;const ok=await Mic.setEcho(false)||await Mic.start();
     if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
     st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
     Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
