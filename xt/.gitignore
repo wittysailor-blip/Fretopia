@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+tests/.cache/
+__pycache__/
+tests/.shots/
+crosstalk/xt_test
+crosstalk/xt_dump
+crosstalk/xt.wasm
+tests/.cache_xt_guitar.wav

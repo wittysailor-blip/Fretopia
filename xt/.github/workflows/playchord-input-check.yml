@@ -1,0 +1,159 @@
+name: playchord-input-check
+
+on:
+  push:
+    branches: [playchord-input-check, main, crosstalk-xt]
+    paths: ["playchord-input-check/**", "src/**", "index.html", "tools/**", "crosstalk/**", "tests/xt_wasm_test.js", ".github/workflows/playchord-input-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: playchord-input-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Crosstalk engine (C++ host tests, and the embedded WebAssembly matches the source bit for bit)
+        if: hashFiles('crosstalk/Makefile') != ''
+        run: |
+          make -C ../crosstalk test xt_dump
+          node ../tests/xt_wasm_test.js
+      - name: Unit tests and debug APK
+        run: |
+          node ../tests/engine_test.js
+          python3 ../tools/app_files.py
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :audio-input:testDebugUnitTest :input-check:testDebugUnitTest :fretopia:testDebugUnitTest :app:assembleDebug :fretopia:assembleDebug
+      - name: APK checksums
+        run: |
+          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
+          sha256sum fretopia/build/outputs/apk/debug/fretopia-debug.apk | tee fretopia/build/outputs/apk/debug/fretopia-debug.apk.sha256
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("**/test-results/**/TEST-*.xml", recursive=True) + glob.glob("**/androidTest-results/**/TEST-*.xml", recursive=True))
+          total = bad = 0
+          for f in files:
+              root = ET.parse(f).getroot()
+              for tc in root.iter("testcase"):
+                  total += 1
+                  failed = any(ch.tag in ("failure", "error") for ch in tc)
+                  skipped = any(ch.tag == "skipped" for ch in tc)
+                  bad += failed
+                  print("RESULT", "FAIL" if failed else "SKIP" if skipped else "PASS", tc.get("classname"), tc.get("name"), tc.get("time"))
+          print(f"RESULT-TOTAL {total} tests, {bad} failed")
+          PY
+      - name: Publish APK and results to a branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/unit
+          cp app/build/outputs/apk/debug/app-debug.apk* /tmp/pub/ 2>/dev/null || true
+          cp fretopia/build/outputs/apk/debug/fretopia-debug.apk* /tmp/pub/ 2>/dev/null || true
+          cp -r audio-input/build/test-results /tmp/pub/unit/audio-input 2>/dev/null || true
+          cp -r input-check/build/test-results /tmp/pub/unit/input-check 2>/dev/null || true
+          cp -r fretopia/build/test-results /tmp/pub/unit/fretopia 2>/dev/null || true
+          echo "${GITHUB_SHA}" > /tmp/pub/SOURCE_COMMIT
+          cd /tmp/pub && git init -q -b out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out:playchord-input-check-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: |
+            playchord-input-check/app/build/outputs/apk/debug/app-debug.apk
+            playchord-input-check/app/build/outputs/apk/debug/app-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: |
+            playchord-input-check/audio-input/build/test-results/
+            playchord-input-check/input-check/build/test-results/
+            playchord-input-check/audio-input/build/reports/tests/
+            playchord-input-check/app/build/reports/tests/
+
+  device-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 30, gpu: swiftshader_indirect, tag: "30" }
+          - { api: 34, gpu: swiftshader_indirect, tag: "34" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instrumented tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: playchord-input-check
+          script: python3 ../tools/app_files.py && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :fretopia:connectedDebugAndroidTest
+      - name: Device test summary
+        if: always()
+        working-directory: playchord-input-check
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("**/test-results/**/TEST-*.xml", recursive=True) + glob.glob("**/androidTest-results/**/TEST-*.xml", recursive=True))
+          total = bad = 0
+          for f in files:
+              root = ET.parse(f).getroot()
+              for tc in root.iter("testcase"):
+                  total += 1
+                  failed = any(ch.tag in ("failure", "error") for ch in tc)
+                  skipped = any(ch.tag == "skipped" for ch in tc)
+                  bad += failed
+                  print("RESULT", "FAIL" if failed else "SKIP" if skipped else "PASS", tc.get("classname"), tc.get("name"), tc.get("time"))
+          print(f"RESULT-TOTAL {total} tests, {bad} failed")
+          PY
+      - name: Publish device results to a branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          mkdir -p /tmp/pub/input-check /tmp/pub/fretopia /tmp/pub/screens/input-check /tmp/pub/screens/fretopia
+          cp -r playchord-input-check/app/build/outputs/androidTest-results /tmp/pub/input-check/ 2>/dev/null || true
+          cp -r playchord-input-check/fretopia/build/outputs/androidTest-results /tmp/pub/fretopia/ 2>/dev/null || true
+          find playchord-input-check/app/build/outputs/connected_android_test_additional_output -name "*.png" -exec cp {} /tmp/pub/screens/input-check/ \; 2>/dev/null || true
+          find playchord-input-check/fretopia/build/outputs/connected_android_test_additional_output \( -name "*.png" -o -name "*.txt" \) -exec cp {} /tmp/pub/screens/fretopia/ \; 2>/dev/null || true
+          echo "${GITHUB_SHA}" > /tmp/pub/SOURCE_COMMIT
+          cd /tmp/pub && git init -q -b out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "device tests of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out:playchord-input-check-device-${{ matrix.tag }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-test-results-${{ matrix.tag }}
+          path: |
+            playchord-input-check/app/build/outputs/androidTest-results/
+            playchord-input-check/app/build/reports/androidTests/
