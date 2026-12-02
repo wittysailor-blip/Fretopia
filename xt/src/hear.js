@@ -17,7 +17,7 @@ function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=
   if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
   return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
-const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
+const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,frac=0,prev=0,ratio=1,gen=0,XT=null;
     const XT_MAKE=(${XTWorkerModule.toString()})(),XT_B64="${XT_WASM_B64}";
@@ -32,6 +32,8 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
       if(m.t==='route'){XT&&XT.route();return;}
       if(m.t==='xton'){XT&&XT.setOn(m.on);return;}
       if(m.t==='xtfront'){XT&&XT.setFront(m.on);return;}
+      if(m.t==='xtev'){XT&&m.gen===gen&&XT.noteEvent(m.id,m.v);return;}
+      if(m.t==='xtnreset'){XT&&XT.notesReset();return;}
       if(m.t==='xtred'){XT&&XT.setReduction(m.l,m.r);return;}
       if(m.t==='xtrange'){XT&&XT.setRange(m.hi);return;}
       if(m.t==='lrt'){XT&&XT.setFallback(m.s);return;}
@@ -39,7 +41,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
       if(m.t==='block'&&E&&m.gen===gen){let x=m.x,t0=m.t0;if(ratio!==1){const n=x.length,step=1/ratio,o=[];let p=frac;t0=m.t0+p/m.sr;
           while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];x=Float32Array.from(o);}
         if(!x.length)return;if(XT){if(m.disc)XT.micGap();XT.mic(x,t0);}const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
-  start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;this.xtLast=null;
+  start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;this.xtLast=null;this.xnRes=[];
     const msg={t:'start',profile:this.profile,gen:this.gen,sr,xt:XT.build,xtOn:XT.on(),xtFront:XT.frontOn(),red:XT.red,hi:XT.hi,maxDev:(typeof NATIVE!=="undefined"&&NATIVE)?0.87:0.35,lrt:XT.roundTrip()};
     try{if(!this.url)this.url=URL.createObjectURL(new Blob([this.glue()],{type:'text/javascript'}));this.worker=new Worker(this.url);this.worker.onmessage=e=>this.onView(e.data);this.worker.onerror=()=>this.fallback(msg);this.worker.postMessage(msg);}
     catch(e){this.fallback(msg);}},
@@ -58,7 +60,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   /* XT: known playback from the app's output, and the resets that keep it from pairing with the wrong mic frames */
   pushPlayback(l,r,t0,sr){if(this.worker&&this.ok)this.worker.postMessage({t:'pb',gen:this.gen,l,r,t0,sr},[l.buffer,r.buffer]);},
   post(m){if(this.worker&&this.ok)this.worker.postMessage(m);},
-  onView(v){if(v.t==='xterr'){this.xtErr=v.msg;return;}if(v.gen!==this.gen)return;if(v.xt)this.xtLast=v.xt;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
+  onView(v){if(v.t==='xterr'){this.xtErr=v.msg;return;}if(v.gen!==this.gen)return;if(v.xt){this.xtLast=v.xt;if(v.xt.xn)for(const r of v.xt.xn)this.xnRes.push(r);}const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
     v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx,xg:v.xg?{ns:v.n0,f3:v.xg.f3,ml:v.xg.ml,m0:v.xg.m0}:null};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */

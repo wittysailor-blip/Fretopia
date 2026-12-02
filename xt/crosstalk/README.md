@@ -17,8 +17,11 @@ It lives on the `crosstalk-xt` branch and is published as a separate app: **Fret
 |---|---|
 | `xt.h`, `xt.cpp` | The engine. <br>• §2: reductions (Dot, SumElements by address). <br>• §5: main spectrum, i.e. the selected real FFT: tables, pair bit reversal, four-way and two-way stages, real postprocessing, 1/L scaling, M = 1136 bins, low-prefix clear. <br>• §6–§7: canceller (150 Hz bands, peak-power EMA, eligibility-filtered rank histories, median cap, interpolation, energy diagnostics and parity, separate 1.13/1.70 factors, bypass, response reset). <br>• §3.2/§4.1: aligner. <br>• §8: latency estimator (N = 256 features, means, variance, D/E caches, correlation recurrence with the unsigned slot index, candidate and rejection order). <br>• §9.2: managed estimate handler. |
 | `xt_math.cpp` | `cosf`, `sinf`, `atanf`, `powf`, `log10f` and `cos`, written in plain binary64. The host build and the WebAssembly build therefore give the same bits. On 200,000 test points each these are correctly rounded; glibc's versions are not. They are stand-ins for the reference's CRT functions (U09); they don't copy them. |
+| `xt_front.h`, `xt_front.cpp` | The noise-handling front end (see the section below). |
+| `xt_notes.h`, `xt_notes.cpp` | Pitch and note recognition: frame history, onset search, tonal features, rival-note and neighbour checks, stable pitch, the single-note decision (see "Pitch and note recognition" below). |
+| `front_test.cpp`, `notes_test.cpp` | Host checks for the front end and the note decision; with `xt_test.cpp`, 202 checks in all. |
 | `xt_api.cpp` | C entry points: the spectrum-level `xt_cancel` plus buffers, alignment, latency, handler and resets. |
-| `xt_test.cpp` | 126 host checks, listed under Tests below. |
+| `xt_test.cpp` | The crosstalk engine's host checks, listed under Tests below. |
 | `xt_dump.cpp`, `../tests/xt_wasm_test.js` | The same scripted session run on the host build and the WebAssembly build. All outputs (A, P, W, level, latency) are compared bit for bit: 40 of 40 steps are identical. |
 | `../src/xt_wasm.js` | The WebAssembly module (42 KB, no imports, no libc), base64-encoded. `make wasm` rebuilds it. |
 
@@ -91,6 +94,55 @@ These come from `PlayChord_Audio_Processing_and_Noise_Handling.md` and live in `
 - With the XT front end, right chords are accepted 97.0% and wrong chords 2.1%, the same as the app's own front end.
 - With the chord noise gate added, the numbers are unchanged. Per-chord gate values: true chord 5th percentile 1.99, median 3.07.
 - On fan-like noise plus 50/100/150 Hz hum, 1 of 90 chord questions passed the chord rule and none passed the gate.
+
+## Pitch and note recognition
+
+Source: `PlayChord_Pitch_Note_Recognition_and_Noise_Handling.md`, implemented in `xt_notes.*` on top of the front end. It runs in the recognition worker. The app gives it each guitar tab note and plays its verdict ("XT notes" chip; "App notes" switches back to the app's own rules).
+
+**What is implemented, by mechanism:**
+
+| Mechanism | In this build |
+|---|---|
+| 1–4, 6 Grid, harmonic salience, weighting, low-note boost, note reduction | The front end (above). The integer-note boost table is added for rival confidence. |
+| 5 Pitch tolerance | (2,3) for guitar tab parts (all single notes), (1,1) for chords; the same radii drive the fine differences. |
+| 7 Onset | 201-frame history (`ceil(4.6 s / hop) + 2`), reset sentinel and oldest-slot boundary. Fine D3 then D1 on the preboost copy; note one- and three-hop changes. Property dispatcher (codes 0, 1, 6, 7), relative-punch filter. Backward search, then first-seeded, strictly-greater maximum search. Constrained tolerances (repeat priority, TimeSpan halving with ties to even). Punch thresholds with the repeated-note and octave-below-open relaxations. Normalised punches. Tonal start by the property-0 search over `[o−2 frames − 1 ms, o + 1 ms]`. |
+| 8 Tonal features | The seven fields, in binary32 accumulation order. Coefficient table, parameter set 0, both conditions. Clip and level ≥ 70. |
+| 9 Rival note | Seed by property 7, two-step forward walk, first-equal loudest note, confidence with boost-ratio correction. Independent validation (onset, tonal, competition, mic ratio, enhanced/raw). |
+| 10 Octave | Ordinary mode passes, as the document says. The wait-for-note outer-string test is not used (see below). |
+| 11 Neighbour comparison | Window around the target excluding octaves and fifths, weighted median (lower value on equality, minimum on zero weights), `GetThreshold` on the mono path (base 0.27). |
+| 12 Stable pitch | The nullable counter with onset, lock, ±1.33 search, octave/0.8 retention and jump rules, `RoundToInt` ties to even. Computed every frame; it is consumed only by wait-for-note continuation, which the app does not use. |
+| Noise gate and decision | Live floor of the decision frame, `h = clamp((40−j)/40)`, mode-0 threshold `double(h)·1.6`, strict. Acceptance conjunction and the reason order 3 → 4 → 12 → 2 → 5 → 13 → 1. Unplucked branch (advance up to 150 ms) and the K rule are present, though tab parts are all plucked. |
+
+**App decisions (ADAPTER):**
+
+| Area | Decision |
+|---|---|
+| Route | PerformingExercise only. With "Wait for me" on, the app's own rules judge (the document's wait-for-note route needs duration and continuation scheduling it leaves partly open). |
+| Clock | Frame times are the AudioContext clock at the frame centre (end − `trunc(0.5 × trunc(4096/44100 s))`). Chart onsets are mapped onto that clock plus the app's input latency, instead of subtracting the latency from frames. Song-time windows are divided by the playback speed. |
+| Readiness | Not in the document. A note is decided on the first frame at which its onset window has closed and its 80 ms tonal window is complete. The floor is that frame's. |
+| Chart inputs | Tab notes are single pitched strings. String index 0 = high E. Standard tuning. Configured tolerance 150 ms. Arpeggio permission = the chart-overlap rule (earlier note within 2 s still sounding past onset − 30 ms), per note rather than per batch. |
+| Rival's tonal start | The document gives no start frame for the candidate's tonal check. It is selected the same way as the target's. |
+| Residual/total level | The canceller's level and raw level when it ran, else the microphone level for both. It is a diagnostic only. |
+| Unknown | Song-restart readiness, publication queue, device-change resets and wait-for-note duration are left as the document leaves them. |
+
+**One discrepancy:** the worked check prints the j = 26 floor threshold as `.5599999904632568`, but `double(h)·1.6` is the next double up (`.55999999046325688`). The formula is implemented; the test accepts either, within one unit in the last place.
+
+**Measured:**
+- **Worked check (host):** level 80.81524658203125. Low floor: ratio 3.5, accepted. Elevated floor: ratio 0.5, rejected with reason 12. Silence: rejected with reason 3.
+- **WebAssembly vs host:** 40 of 40 steps bit-identical, including each step's note decision.
+- **Synthetic guitar in the app (`tests/mic_test.py`):**
+
+| Case | XT notes | App notes |
+|---|---|---|
+| Clean (two songs) | 100%, 99% | 100%, 100% |
+| Quiet room | 96% | 100% |
+| Distant guitar | 99% | 100% |
+| Strum during count-in | 97% | 100% |
+| Wrong notes (two semitones off) | 0% | 3% |
+| Silence | 0% | 0% |
+
+- **Speed of the verdict:** about 245–258 ms after the note reaches the line, against 136–171 ms with the app's rules. The suite asks for 250 ms, so two cases miss it by a few milliseconds.
+  - The floor is the document's: the attack search runs to 150 ms after the onset (the constrained tolerance), and frames are timed at their centre (46 ms).
 
 ## The app's play-along path, and where the engine sits
 
