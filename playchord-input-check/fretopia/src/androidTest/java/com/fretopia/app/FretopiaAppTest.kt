@@ -133,8 +133,8 @@ class FretopiaAppTest {
             // The screen stays on while the app is open.
             s.onActivity { a -> assertTrue("screen may sleep", a.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0) }
             // The PlayChord processing engine (Part 2) turns those blocks into feature frames on the phone.
-            val eng = JSONObject(js(s, "JSON.stringify({ok:Hear.ok,worker:!!Hear.worker,seq:Hear.last?Hear.last.seq:-1,profile:Hear.profile,d:Hear.last?Hear.last.n0.length:0})") as String)
-            assertTrue("engine frames are not arriving: $eng", eng.getBoolean("ok") && eng.getInt("seq") > 40 && eng.getInt("d") == 54)
+            val eng = JSONObject(js(s, "JSON.stringify({ok:Hear.ok,worker:!!Hear.worker,seq:Hear.last?Hear.last.seq:-1,profile:Hear.profile,d:Hear.last?Hear.last.n0.length:0,xg:!!(Hear.last&&Hear.last.xg)})") as String)
+            assertTrue("engine frames are not arriving: $eng", eng.getBoolean("ok") && eng.getInt("seq") > 40 && eng.getInt("d") == (if (eng.getBoolean("xg")) 47 else 54))  // 47: the XT front end's MIDI 38..84 grid; 54: the app engine's
 
             js(s, "HV.tab='learn';renderHome();Player.open(HOME.cat[0],HOME.cat)")
             Thread.sleep(800)
