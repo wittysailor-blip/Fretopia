@@ -266,10 +266,18 @@ Parts.videoFail=function(P,er){const p=P.part,v=$('#plVid');p.err=er;if(!v)retur
 Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const mine=performance.now()-(p.own||0)<700;
   if(s===2&&P.running&&!mine){P.running=false;P.btn();}
   if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
-Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
-  const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
-  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(P.mode==='mic'&&!p.yt)o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(P.mode==='mic')o.push(b('boost',MicGain.on()?'Boost ×'+Math.max(1,Math.round(MicGain.g)):'Boost off',MicGain.on()));if(P.mode==='mic'&&P.kind==='tab'&&S.inst==='guitar')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
-Parts.optClick=function(P,c){const p=P.part;
+/* the song part's settings, shown in the player's one settings sheet */
+Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
+  R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
+  if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
+  if(p.yt&&p.song)R.push({c:'out',l:'Using headphones',d:'Off: the phone takes the song out of what the mic hears',v:S.out==='phones'?'On':'Off',changed:false});
+  R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
+  /* XT test build: its switches stay in the sheet, on by default, so it can still be compared against the app's own path */
+  if(P.mode==='mic'&&!p.yt)R.push({c:'xt',l:'Cancel the app\u2019s own sound',d:'XT test build',v:XT.on()?'On':'Off',changed:!XT.on(),short:'Cancel off'});
+  if(P.mode==='mic')R.push({c:'boost',l:'Lift soft playing',d:'XT mic boost',v:MicGain.on()?'On':'Off',changed:!MicGain.on(),short:'Boost off'});
+  if(P.mode==='mic'&&P.kind==='tab'&&S.inst==='guitar')R.push({c:'xn',l:'XT note reader',d:'Off: the app\u2019s own rules',v:XN.on()?'On':'Off',changed:!XN.on(),short:'App notes'});
+  if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
+Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.opts();return true;}
   if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
   if(c==='xn'){XN.set(!XN.on());P.opts();P.msg(XN.on()?'Notes judged by the XT note recogniser':'Notes judged by the app\u2019s own rules');return true;}
   if(c==='boost'){S.micBoost=!MicGain.on();saveS();MicGain.reset();P.opts();P.msg(MicGain.on()?'Mic boost on: soft playing is lifted before listening':'Mic boost off: the mic as it is');return true;}

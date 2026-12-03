@@ -17,6 +17,11 @@ function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=
   if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
   return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
+/* linear resampler to the engine's 44.1 kHz, shared by the worker and the inline fallback (a 48 kHz phone used to
+   get no chord frames at all when the worker failed) */
+function Resampler(sr){const ratio=44100/sr,step=sr/44100;let frac=0,prev=0;
+  return(x,t0)=>{if(ratio===1)return[x,t0];const n=x.length,o=[];let p=frac;const t=t0+p/sr;
+    while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];return[Float32Array.from(o),t];};}
 const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,frac=0,prev=0,ratio=1,gen=0,XT=null;
@@ -47,12 +52,12 @@ const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr
     catch(e){this.fallback(msg);}},
   fallback(msg){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;const PCE=PCEngineModule();const self=this;
     this.inline={E:new PCE.Engine({profile:msg.profile,onFrame:fr=>{const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
-      self.onView({seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen};},
+      self.onView({seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen,rs:Resampler(msg.sr)};},
   stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
   setInstrument(inst){const p=PROFILE_OF[inst]||'guitar';if(p===this.profile)return;this.profile=p;if(this.worker)this.worker.postMessage({t:'profile',profile:p});else if(this.inline)this.inline.E.configure(p,440);},
   /* one block: samples x at the capture rate, t0 = AudioContext time of its first sample, disc = a gap before it */
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
-    else if(this.inline&&this.sr===44100){const I=this.inline,first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
+    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
   /* Part 3, Fretopia's side: chroma and note levels from one view */
   /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing

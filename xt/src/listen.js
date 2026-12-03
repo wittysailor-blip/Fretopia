@@ -61,11 +61,11 @@ const MicGain={g:1,nf:0,pk:0,init:false,n:0,REF:.0012,TARGET:.1,MAX:24,
     return out;}};
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
-  want:{chroma:false},onsets:[],pitch:null,chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
+  want:{chroma:false,pitch:true,voice:null},onsets:[],vgl:[],vons:[],viv:[],pitch:null,chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
     MicGain.reset();this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -83,8 +83,10 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const L=this.L,P=this.prevL,kmax=Math.min(1024,Math.round(8000/sr*2048)),f0=Math.round(100/sr*2048),f1=Math.round(5000/sr*2048);let fl=0,lo=0,hi=0,gl=0,ga=0;
     for(let k=1;k<=kmax;k++){const mag=Math.hypot(re[k],im[k]),f=k*sr/2048;L[k]=Math.log1p(60*mag);const ref=Math.max(P[k-1]||0,P[k],P[k+1]||0),dv=L[k]-ref;if(dv>0)fl+=dv;const p=mag*mag;if(f>=45&&f<190)lo+=p;else if(f>=240&&f<2600)hi+=p;if(k>=f0&&k<=f1){gl+=Math.log(p+1e-12);ga+=p;}}const nb=f1-f0+1,flat=ga>0?Math.exp(gl/nb)/(ga/nb):1;
     this.prevL.set(L);const tc=this.timeOf(end-1024);this.flux.push(fl);this.fluxT.push(tc);this.bands.push([lo,hi,rms,flat]);if(this.flux.length>64){this.flux.shift();this.fluxT.shift();this.bands.shift();}
-    this.pick();
-    this.hopN++;if(this.hopN%2===0)this.pitchAt(end);
+    this.voiceHop(rms);this.pick();
+    /* pitch every other hop: for single notes and the tuner, and on guitar for the voice check (talking vs playing).
+       Only tabla play-along, which needs neither, skips it */
+    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.voicePitch(end);}
     if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
@@ -94,7 +96,48 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(rmsMax<before*1.35&&rmsMax<before+gate*2)return;if(v<med*1.6+4)return;
     const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
     let lo=0,hi=0;for(let j=i;j<n;j++){lo=Math.max(lo,B[j][0]);hi=Math.max(hi,B[j][1]);}const flat=(B[i+1][3]+B[i+2][3])/2;
-    this.onsets.push({raw:t,t:t-this.lat,str:v-med,lo,hi,flat});if(this.onsets.length>32)this.onsets.shift();},
+    const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
+    if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
+  /* ---------- talking is not playing ----------
+     Speech and singing reach the mic too, and a spoken vowel has enough harmonics to pass for a chord. Two things tell
+     them apart from a plucked string (measured through this listener: 117 spoken attacks from LibriSpeech against
+     1,220 attacks from real strums of a chord dataset, played alone and in quick strumming sequences):
+     · after an attack a string only dies away, while a voice swells again with every syllable (re-rise above 3.5× the
+       dip before it), and a voice is clearly pitched much of the time (clarity over 0.85 on more than a fifth of reads).
+       Both together over 0.45 s flag 65% of spoken attacks and 0.25% of strum attacks. Most strums show neither early on
+       (no swell, hardly pitched after 0.15 s: 78% of strum attacks, 10% of spoken ones), so they're cleared after
+       0.13 s and rated then; the rest wait for the full 0.45 s. Chords only: single notes are clearly pitched and
+       follow each other quickly, which this rule mistakes for syllables (15% of plucked notes in a test phrase).
+       Notes use the glide check alone, and for them a glide counts even right after an attack.
+     · a voice glides: across six pitch reads (~128 ms) it wanders more than 80 cents in small continuous steps.
+       A fretted melody jumps in one step and holds, so it doesn't count (21% of speech frames, 0.1% of strum frames,
+       0.5% of a fast melody). A glide marks the next 0.6 s as voice.
+     Guitar only: sitar meend, singing and flute are meant to glide. */
+  voiceOn(){return typeof Hear==='undefined'||!Hear.profile||Hear.profile==='guitar';},
+  voiceHop(rms){if(!this.vons.length)return;const need=Math.floor(.45*this.sr/this.hop),early=Math.floor(.13*this.sr/this.hop),
+      riseOf=r=>{let pk=0;for(let k=1;k<Math.min(8,r.length);k++)if(r[k]>r[pk])pk=k;let mn=r[pk],x=0;for(let k=pk+1;k<r.length;k++){mn=Math.min(mn,r[k]);x=Math.max(x,r[k]/(mn+1e-9));}return x;},
+      /* a string holds its pitch; a voice drifts. Three or more clear reads within 25 cents of each other (octaves folded) */
+      steady=ps=>{if(!ps||ps.length<3)return false;const m=ps.slice().sort((a,b)=>a-b)[ps.length>>1];let lo=1e9,hi=-1e9;for(const f of ps){const d=1200*Math.log2(f/m),c=((d+600)%1200+1200)%1200-600;lo=Math.min(lo,c);hi=Math.max(hi,c);}return hi-lo<25;};
+    for(const v of this.vons){if(v.o.vs!=='pending')continue;v.r.push(rms);if(v.r.length===early){const cf=v.nc/Math.max(1,v.np),st=steady(v.ps),ri=riseOf(v.r);if(ri<1.6&&(cf<.2||st)){v.o.vs='clear';continue;}
+        /* not clearly a pluck yet: only a sound that is pitched and drifting, or swelling again, is held for the full look */
+        v.o.hold=(cf>=.4&&!st)||(ri>=1.6&&cf>=.2);}if(v.r.length<need)continue;
+      const rise=riseOf(v.r);v.rise=rise;v.clear=v.nc/Math.max(1,v.np);v.o.vs=rise>3.5&&v.clear>.2?'voice':'clear';}
+    const t=this.timeOf(this.endW)-this.lat;while(this.vons.length&&(this.vons[0].o.vs!=='pending'&&t-this.vons[0].o.t>3))this.vons.shift();},
+  voicePitch(end){const p=this.pitch,ok=!!(p&&p.f&&p.clar>.85);for(const v of this.vons)if(v.o.vs==='pending'){v.np++;if(ok){v.nc++;(v.ps||(v.ps=[])).push(p.f);}}
+    const G=this.vgl;G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
+    const m=f.slice().sort((a,b)=>a-b)[f.length>>1],c=f.map(x=>{const d=1200*Math.log2(x/m);return((d+600)%1200+1200)%1200-600;});
+    let lo=1e9,hi=-1e9,small=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);if(d>12&&d<150)small++;}}
+    if(hi-lo<=80||small<3||!this.voiceOn())return;const t=this.timeOf(end-1024)-this.lat,a=t-6*2*this.hop/this.sr,b=t+.6,I=this.viv,L=I[I.length-1];
+    if(L&&a<=L[1])L[1]=Math.max(L[1],b);else I.push([a,b]);while(I.length&&I[0][1]<t-3)I.shift();},
+  /* at time t (onset clock): 'voice' (drop it), 'pending' (an attack whose kind is still being decided: hold it) or 'clear'.
+     Chords: a clean strum owns the next 1.2 s even if someone talks or sings over it; outside one, a glide marks voice. */
+  voiceAt(t){if(!this.voiceOn())return'clear';if(this.want.voice!=='chords')return this.inGlide(t)?'voice':'clear';let last=null;for(const v of this.vons)if(v.o.t<=t+.03&&t-v.o.t<1.2)last=v.o;
+    /* one strum sweeping six strings trips several attacks within a quarter second: they stand or fall together,
+       and any one of them clearly plucked clears the strum */
+    if(last){let pend=false,clear=false;for(const v of this.vons){if(Math.abs(v.o.t-last.t)>.25)continue;if(v.o.vs==='clear')clear=true;else if(v.o.vs==='pending'&&v.o.hold!==false)pend=true;else if(v.o.vs==='pending')clear=true;}
+      return clear?'clear':pend?'pending':'voice';}
+    for(const[a,b]of this.viv)if(t>=a&&t<=b)return'voice';return'clear';},
+  inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
   pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
     if(this.rms<((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6){this.pitch={f:null,t:this.timeOf(end-1024)};return;}

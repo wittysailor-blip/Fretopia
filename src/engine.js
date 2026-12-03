@@ -165,9 +165,13 @@ Engine.prototype={
   frame(s,playback){const t=this.t,G=t.G,D=t.D,M=magSpectrum(FFT8192,F,this.x,WINDOW,W,this.re,this.im,this.M);
     let C=this.C,playbackValid=false,applied=false;
     if(playback&&playback.P){playbackValid=true;applied=this.crosstalk.cancel(M,playback.P,!!playback.calibrating,playback.session,C);}else C.set(M);
-    const pass=[];for(const src of[C,M]){const erb=new Float32Array(NB);whiten(src,this.work,this.resp,this.wh,erb,this.en);const raw=new Float32Array(G),boost=new Float32Array(G),note=new Float32Array(D);
+    /* with no playback reference the working spectrum is a copy of the mic spectrum: analyse it once and copy the
+       result for the raw pass (separate buffers, as the worker transfers them) */
+    const same=!applied;
+    const pass=[];for(const src of(same?[C]:[C,M])){const erb=new Float32Array(NB);whiten(src,this.work,this.resp,this.wh,erb,this.en);const raw=new Float32Array(G),boost=new Float32Array(G),note=new Float32Array(D);
       salience(t,this.wh,raw);for(let i=0;i<G;i++)boost[i]=f(raw[i]*t.gain[i]);for(let j=0;j<D;j++){let m=boost[7*j];for(let k=1;k<7;k++)if(boost[7*j+k]>m)m=boost[7*j+k];note[j]=m;}
       let loud=0;for(let b=0;b<NB;b++)loud+=erb[b];pass.push({raw,boost,note,erb,loud:f(loud)});}
+    if(same){const p=pass[0];pass.push({raw:p.raw.slice(),boost:p.boost.slice(),note:p.note.slice(),erb:p.erb.slice(),loud:p.loud});}
     const r0=pass[0].raw;let pk=-1,pv=0;for(let i=0;i<G;i++)if(r0[i]>pv){pv=r0[i];pk=i;}
     /* adaptive noise floor */
     const mask=new Uint8Array(G);if(pk>=0)for(const h of[-36,-24,-19,-12,-7,0,7,12,19,24,36]){const c=pk+7*h;for(let i=Math.max(0,c-4);i<=Math.min(G-1,c+4);i++)mask[i]=1;}

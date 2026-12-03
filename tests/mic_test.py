@@ -21,6 +21,7 @@ SR = 48000
 NAMES = 'E2 G2 A2 B2 D3 E3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5'.split()
 NM = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 OPEN = [40, 45, 50, 55, 59, 64]
+SPEECH = os.environ.get('SPEECH_DIR', '/tmp/speech')
 CHROME = os.environ.get('CHROME')  # optional path to a Chrome binary; Playwright's Chromium is used otherwise
 
 # case: (instrument, song id, label, options, (min accuracy, max accuracy))
@@ -36,7 +37,13 @@ CASES = [
     ('guitar', 'c-emg', 'wrong chords', {'room': True, 'level': .25, 'wrongchord': {'Em': 'Am', 'G': 'C'}}, (0, 15)),
     ('guitar', 'ode', 'silence', {'room': True, 'level': 0.0}, (0, 5)),
 ]
+if os.path.isdir(SPEECH) and any(f.endswith('.wav') for f in os.listdir(SPEECH)):  # talking near the phone must not score
+    CASES += [('guitar', 'c-gcd', 'talking, no guitar', {'room': True, 'level': 0.0, 'speech': .03}, (0, 5)),
+              ('guitar', 'ode', 'talking, no guitar (notes)', {'room': True, 'level': 0.0, 'speech': .03}, (0, 5)),
+              ('guitar', 'c-gcd', 'chords while talking', {'room': True, 'level': .25, 'speech': .02}, (80, 100))]
 QUICK = [0, 4, 7, 9]
+if os.environ.get('CASES_JSON'):  # ad-hoc cases: [[inst, song, label, opts, [lo, hi]], ...]
+    CASES = [tuple(c[:4]) + (tuple(c[4]),) for c in json.loads(os.environ['CASES_JSON'])]
 
 
 def wav_samples():
@@ -58,7 +65,7 @@ def note(m, dur):
     return np.interp(idx, np.arange(len(x)), x)
 
 
-def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, warmup=False):
+def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, warmup=False, gain=1.0, speech=0.0):
     np.random.seed(5)  # the same room and noise every run, so a result can be reproduced
     beat = 60 / r['bpm']; lead = 4 * beat + .08
     total = lead + max(n['s'] + n['b'] for n in r['notes']) * beat + 2
@@ -86,6 +93,10 @@ def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, wa
         w = np.random.randn(len(out)); b = np.cumsum(w); b -= np.convolve(b, np.ones(400) / 400, 'same')
         out += (w * .6 + b * .02) * .0035
     out += np.random.randn(len(out)) * .002
+    if speech:  # someone talking near the phone (LibriSpeech readings, CC BY 4.0, from librosa's sample data), at this RMS
+        sp = np.concatenate([W.read(os.path.join(SPEECH, f))[1].astype(np.float32) / 32768 for f in sorted(os.listdir(SPEECH)) if f.endswith('.wav')])
+        sp = np.tile(sp, int(np.ceil(len(out) / len(sp))))[:len(out)]; sp *= speech / (np.sqrt(np.mean(sp ** 2)) + 1e-9); out += sp
+    out *= gain
     return out, total
 
 
@@ -131,7 +142,9 @@ async def main():
         for inst, sid, label, opts, (lo, hi) in cases:
             res, errs = await run_case(p, url, inst, sid, label, opts)
             lags = sorted(res.get('lags') or []); med = lags[len(lags) // 2] if lags else None
-            lag_ok = med is None or lo < 50 or med <= 0.25   # feedback must come while the note is still at the line
+            # feedback must come while the note is still at the line. A chord waits up to 0.13 s more after the strum,
+            # until the listener knows it's a strum and not someone talking, and its window stays open longer (0.3+ s)
+            lag_ok = med is None or lo < 50 or med <= (0.3 if sid.startswith('c-') else 0.25)
             ok = lo <= res['pct'] <= hi and not errs and lag_ok
             failed += not ok
             if os.environ.get('DETAIL'): print('   ', res.get('detail'))

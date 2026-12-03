@@ -35,9 +35,7 @@ function openChordCheck(){
   const el=pushScreen(el=>{if(el.built)return;el.built=true;
     el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. This is the same listening play-along uses.</p></header>
       <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div><div class="cc-dia" id="ccDia"></div></div>
-      <div class="cc-meter"><i id="ccLvl"></i></div><p class="cc-hint" id="ccHint"></p>
-      <h3 class="sh">Notes it hears<span class="shn">orange: lowest note</span></h3><div class="cc-pcs" id="ccPcs"></div>
-      <h3 class="sh">Closest chords</h3><div class="cc-rank" id="ccRank"></div>
+<p class="cc-hint" id="ccHint"></p>
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
@@ -47,12 +45,6 @@ function openChordCheck(){
       paintBig();if(st.target&&CHORD_SHAPES[st.target])el.querySelector('#ccDia').innerHTML=chordSVG(st.target,110);};
     el.querySelector('#ccSave').onclick=save;});
   const $e=id=>el.querySelector('#'+id);
-  const pcsHTML=()=>PC_NAME.map((p,i)=>`<div class="cc-pc"><span><i style="height:0%" data-pc="${i}"></i></span><small>${p}</small></div>`).join('');
-  $e('ccPcs').innerHTML=pcsHTML();
-
-  function paintLive(v){const bars=el.querySelectorAll('[data-pc]');let mx=0;for(let i=0;i<12;i++)mx=Math.max(mx,v?v.c[i]:0);
-    bars.forEach((b,i)=>{const h=v&&mx>0?v.c[i]/mx*100:0;b.style.height=h.toFixed(0)+'%';b.parentNode.parentNode.classList.toggle('bass',!!v&&v.bass!=null&&v.bass%12===i);});}
-  function paintRank(r){$e('ccRank').innerHTML=r.rank.map((x,i)=>`<div class="cc-r${i===0?' best':''}"><b>${ccPretty(x.name)}</b><span><i style="width:${Math.max(0,Math.min(100,(x.sim-.4)/.6*100)).toFixed(0)}%"></i></span><small>${Math.round(Math.max(0,x.sim)*100)}%</small></div>`).join('');}
   function paintBig(){const r=st.lastHeard;if(!r){return;}
     const name=r.heard||null;$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
     let sub=name?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):`Not sure · closest is ${ccPretty(r.rank[0]&&r.rank[0].name)}`;
@@ -63,21 +55,20 @@ function openChordCheck(){
 
   /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
-  function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
-    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,st.target);r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintRank(r);paintLog();paintLive({c:r.avg,bass:r.bass});}
+  /* talking or singing is not a strum: an attack the listener marks as voice, or readings mostly inside a voice glide, show nothing */
+  function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;if(p.on&&p.on.vs==='voice')return;if(p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2)return;let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
+    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,st.target);r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintLog();}
   function tick(){if(!el.isConnected){stop();return;}
-    const lvl=Ear.level||0,g=(Mic.gate||.012);$e('ccLvl').style.width=Math.min(100,lvl/(g*12)*100).toFixed(0)+'%';
-    if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
+    const lvl=Ear.level||0,g=(Mic.gate||.012);if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
     /* new readings from the engine (or the older reader if the engine isn't running) */
     const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
     else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
-    if(fresh.length&&lvl>=g)paintLive(fresh[fresh.length-1]);
     const on=Ear.onsets[Ear.onsets.length-1];
     /* a strum sweeps six strings and can trip several attacks: one within 0.25 s of the last is the same strum */
-    if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str};}}
+    if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str,on};}}
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
-      const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45)finish();}}
-  function stop(){clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;if(!$('#player'))Mic.stop();}
+      const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45&&!(st.pend.on.vs==='pending'&&lastT-st.pend.t<1.2))finish();}}
+  function stop(){clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}
   el.cleanup=stop;
   async function save(){if(!st.ring){toast('Nothing recorded yet');return;}const sr=st.sr,n=Math.min(st.rw,st.ring.length),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=st.ring[(st.rw-n+i+st.ring.length)%st.ring.length];
     const r=st.lastHeard,name=`fretopia-strum-${(st.target||'any').replace('#','s')}-heard-${(r&&r.heard||'unsure').replace('#','s')}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.wav`,blob=wavOf(x,sr),file=new File([blob],name,{type:'audio/wav'});
@@ -85,7 +76,7 @@ function openChordCheck(){
     if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Fretopia strum'}).catch(()=>{});return;}
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved to your downloads');}
 
-  (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;const ok=await Mic.setEcho(false)||await Mic.start();
+  (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;st.wasVoice=Ear.want.voice;Ear.want.voice='chords';const ok=await Mic.setEcho(false)||await Mic.start();
     if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
     st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
     Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
