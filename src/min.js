@@ -204,12 +204,12 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     $('#plRec').onclick=()=>Clip.on?Clip.stop():Clip.start();
     $('#plOpts').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
-      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='xn')XN.set(!XN.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
+      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='boost'){S.micBoost=!MicGain.on();saveS();MicGain.reset();}if(c==='xn')XN.set(!XN.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
   /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
   echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
   opts(){if(this.part&&!this.challenge)return Parts.opts(this);const o=[],b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
-    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.mode==='mic'&&this.kind==='tab'&&S.inst==='guitar'&&typeof XN!=='undefined')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
+    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.mode==='mic')o.push(b('boost',MicGain.on()?'Boost ×'+Math.max(1,Math.round(MicGain.g)):'Boost off',MicGain.on()));if(this.mode==='mic'&&this.kind==='tab'&&S.inst==='guitar'&&typeof XN!=='undefined')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
     o.push(b('speed',Math.round(this.speed*100)+'%',this.speed!==1),b('guide','Guide',this.guide));$('#plOpts').innerHTML=o.join('');},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
   pad(){this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
@@ -254,7 +254,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       if(this.part&&this.part.yt&&this.part.song&&this.mode==='mic'){
         /* the recording plays through the speaker during the lead-in: set the gate above it, and keep the
            count-in calibration away from the recording's own beats */
-        const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
+        const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;if(this.part)Parts.opts(this);else this.opts();
         if(this.bleed)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');}
       else{if(this.floor.length>=5){const f=[...this.floor].sort((a,b)=>a-b)[Math.floor(this.floor.length*.1)];Mic.gate=clamp(f*3,.004,.02);}else Mic.gate=.008;this.calibrate();}}
     while(this.nextIdx<this.notes.length&&this.t>=this.notes[this.nextIdx].start){const n=this.notes[this.nextIdx];if(this.listen||this.guide)this.sound(n,this.listen?.4:.22);this.nextIdx++;}
@@ -350,8 +350,12 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   missMic(n){if(n.judged)return;
     if(this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
-    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
-    n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
+    /* a chord that was heard but lacked one string's note: name that string, the most useful thing to fix (real D strums
+       mostly fail because the thin e string, which carries the F#, isn't ringing) */
+    const silent=n.chord&&n.heardN>=4&&n.uniq?n.uniq.map((u,i)=>u&&n.strSum[i]/n.heardN<MUTED_MAX?i:-1).filter(i=>i>=0):[];
+    const ring=silent.length===1&&(n.good>=.02||(n.close||0)>=.05)?`Ring the ${STR_NAME[silent[0]]} string`:null;
+    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:ring||'Almost',t:now(),n});return;}
+    n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:ring||(n.other>.06?'Not quite':'Missed'),t:now(),n});},
   calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
   /* what to work on: timing tendency, pitch tendency, one tip */

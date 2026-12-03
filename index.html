@@ -1450,6 +1450,24 @@ function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m',
 function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
   const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
 
+/* ================= mic boost: soft playing lifted before anything listens =================
+   A phone mic at arm's length captures a soft strum 30–40 dB down, under the fixed "is anything playing?" levels.
+   One gain for the whole signal (the guitar's tone is unchanged): it lifts the room's noise floor up to a reference
+   level and keeps strums under clipping; it settles during the count-in, then rises slowly (≈1.5 s) and falls fast, never goes below 1× and stops at 24×.
+   At normal levels it stays at 1×. Applied to every mic block (web and Android) before the engines see it. */
+const MicGain={g:1,nf:0,pk:0,init:false,n:0,REF:.0012,TARGET:.1,MAX:24,
+  on(){return typeof S==='undefined'||S.micBoost!==false;},
+  reset(){this.g=1;this.nf=0;this.pk=0;this.init=false;this.n=0;},
+  process(d){if(!this.on()||!d||!d.length){this.g=1;return d;}
+    let s=0;for(let k=0;k<d.length;k++)s+=d[k]*d[k];const r=Math.sqrt(s/d.length);
+    if(!this.init){this.nf=r;this.init=true;}else this.nf=r<this.nf?this.nf+(r-this.nf)*.05:Math.min(r,this.nf*1.0015);
+    if(r>this.nf*3)this.pk=r>this.pk?r:this.pk*.9995;else this.pk*=.9998;
+    let want=Math.min(this.MAX,this.REF/Math.max(this.nf,1e-7));if(this.pk>1e-7)want=Math.min(want,this.TARGET/this.pk);want=Math.max(1,want);
+    const g0=this.g;this.n++;this.g+=(want-this.g)*(want<this.g?.3:this.n<400?.02:.004);  // settles within the count-in, then slowly
+    if(g0===1&&this.g===1)return d;
+    const out=new Float32Array(d.length),n=d.length;
+    for(let k=0;k<n;k++){let y=d[k]*(g0+(this.g-g0)*k/n);const a=Math.abs(y);if(a>.9)y=Math.sign(y)*(.9+.1*Math.tanh((a-.9)/.1));out[k]=y;}
+    return out;}};
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
   want:{chroma:false},onsets:[],pitch:null,chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
@@ -1457,7 +1475,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
   async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
-    this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
+    MicGain.reset();this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
@@ -1465,7 +1483,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);if(typeof XT!=='undefined')XT.startTap();},
   detach(){Hear.stop();if(typeof XT!=='undefined')XT.stopTap();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  push(d,t,disc){if(!this.active)return;d=MicGain.process(d);Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
@@ -1943,12 +1961,12 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     $('#plRec').onclick=()=>Clip.on?Clip.stop():Clip.start();
     $('#plOpts').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
-      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='xn')XN.set(!XN.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
+      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='xt')XT.set(!XT.on());if(c==='boost'){S.micBoost=!MicGain.on();saveS();MicGain.reset();}if(c==='xn')XN.set(!XN.on());if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();};
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
   /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
   echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
   opts(){if(this.part&&!this.challenge)return Parts.opts(this);const o=[],b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
-    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.mode==='mic'&&this.kind==='tab'&&S.inst==='guitar'&&typeof XN!=='undefined')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
+    o.push(b('mic','Mic',this.mode==='mic'),b('tap','Tap',this.mode==='tap'));if(this.mode==='mic')o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(this.mode==='mic')o.push(b('boost',MicGain.on()?'Boost ×'+Math.max(1,Math.round(MicGain.g)):'Boost off',MicGain.on()));if(this.mode==='mic'&&this.kind==='tab'&&S.inst==='guitar'&&typeof XN!=='undefined')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(this.kind!=='bols')o.push(b('wait','Wait for me',this.wait));
     o.push(b('speed',Math.round(this.speed*100)+'%',this.speed!==1),b('guide','Guide',this.guide));$('#plOpts').innerHTML=o.join('');},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
   pad(){this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
@@ -1993,7 +2011,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       if(this.part&&this.part.yt&&this.part.song&&this.mode==='mic'){
         /* the recording plays through the speaker during the lead-in: set the gate above it, and keep the
            count-in calibration away from the recording's own beats */
-        const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
+        const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;if(this.part)Parts.opts(this);else this.opts();
         if(this.bleed)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');}
       else{if(this.floor.length>=5){const f=[...this.floor].sort((a,b)=>a-b)[Math.floor(this.floor.length*.1)];Mic.gate=clamp(f*3,.004,.02);}else Mic.gate=.008;this.calibrate();}}
     while(this.nextIdx<this.notes.length&&this.t>=this.notes[this.nextIdx].start){const n=this.notes[this.nextIdx];if(this.listen||this.guide)this.sound(n,this.listen?.4:.22);this.nextIdx++;}
@@ -2089,8 +2107,12 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   missMic(n){if(n.judged)return;
     if(this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
-    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
-    n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
+    /* a chord that was heard but lacked one string's note: name that string, the most useful thing to fix (real D strums
+       mostly fail because the thin e string, which carries the F#, isn't ringing) */
+    const silent=n.chord&&n.heardN>=4&&n.uniq?n.uniq.map((u,i)=>u&&n.strSum[i]/n.heardN<MUTED_MAX?i:-1).filter(i=>i>=0):[];
+    const ring=silent.length===1&&(n.good>=.02||(n.close||0)>=.05)?`Ring the ${STR_NAME[silent[0]]} string`:null;
+    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:ring||'Almost',t:now(),n});return;}
+    n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:ring||(n.other>.06?'Not quite':'Missed'),t:now(),n});},
   calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
   /* what to work on: timing tendency, pitch tendency, one tip */
@@ -2594,10 +2616,11 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
   if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
 Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
   const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
-  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(P.mode==='mic'&&!p.yt)o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(P.mode==='mic'&&P.kind==='tab'&&S.inst==='guitar')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
+  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(P.mode==='mic'&&!p.yt)o.push(b('xt',XT.on()?'Cancel on':'Cancel off',XT.on()));if(P.mode==='mic')o.push(b('boost',MicGain.on()?'Boost ×'+Math.max(1,Math.round(MicGain.g)):'Boost off',MicGain.on()));if(P.mode==='mic'&&P.kind==='tab'&&S.inst==='guitar')o.push(b('xn',XN.on()?'XT notes':'App notes',XN.on()));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
 Parts.optClick=function(P,c){const p=P.part;
   if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
   if(c==='xn'){XN.set(!XN.on());P.opts();P.msg(XN.on()?'Notes judged by the XT note recogniser':'Notes judged by the app\u2019s own rules');return true;}
+  if(c==='boost'){S.micBoost=!MicGain.on();saveS();MicGain.reset();P.opts();P.msg(MicGain.on()?'Mic boost on: soft playing is lifted before listening':'Mic boost off: the mic as it is');return true;}
   if(c==='xt'){XT.set(!XT.on());P.opts();P.msg(XT.on()?'Crosstalk cancellation on: the app takes its own backing out of the mic':'Crosstalk cancellation off: the mic as it is');return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted());return true;}
@@ -3478,7 +3501,7 @@ function openChordCheck(){
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <h3 class="sh">Backing test<span class="shn">crosstalk cancellation</span></h3>
-      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button><button class="cc-chip${XG.on()?' on':''}" id="ccGate">${XG.on()?'Noise gate on':'Noise gate off'}</button><button class="cc-chip${XT.frontOn()?' on':''}" id="ccFront">${XT.frontOn()?'XT front end':'App front end'}</button></div>
+      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button><button class="cc-chip${MicGain.on()?' on':''}" id="ccBoost">${MicGain.on()?'Mic boost on':'Mic boost off'}</button><button class="cc-chip${XG.on()?' on':''}" id="ccGate">${XG.on()?'Noise gate on':'Noise gate off'}</button><button class="cc-chip${XT.frontOn()?' on':''}" id="ccFront">${XT.frontOn()?'XT front end':'App front end'}</button></div>
         <p class="fine" id="ccXtStat">The app plays a G, C, D, Em loop. Strum a different chord over it with cancelling on and off and compare what it hears.</p></div>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
@@ -3488,6 +3511,7 @@ function openChordCheck(){
     el.querySelector('#ccSave').onclick=save;
     el.querySelector('#ccLoop').onclick=e=>{if(XTLoop.on){XTLoop.stop();e.target.textContent='Play backing on the speaker';e.target.classList.remove('on');}else{XTLoop.start();e.target.textContent='Stop backing';e.target.classList.add('on');}};
     el.querySelector('#ccXt').onclick=e=>{XT.set(!XT.on());e.target.textContent=XT.on()?'Cancel on':'Cancel off';e.target.classList.toggle('on',XT.on());};
+    el.querySelector('#ccBoost').onclick=e=>{S.micBoost=!MicGain.on();saveS();MicGain.reset();e.target.textContent=MicGain.on()?'Mic boost on':'Mic boost off';e.target.classList.toggle('on',MicGain.on());};
     el.querySelector('#ccGate').onclick=e=>{S.xtGate=!XG.on();saveS();e.target.textContent=XG.on()?'Noise gate on':'Noise gate off';e.target.classList.toggle('on',XG.on());};
     el.querySelector('#ccFront').onclick=e=>{XT.setFront(!XT.frontOn());e.target.textContent=XT.frontOn()?'XT front end':'App front end';e.target.classList.toggle('on',XT.frontOn());};});
   const $e=id=>el.querySelector('#'+id);

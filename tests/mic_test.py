@@ -31,12 +31,15 @@ CASES = [
     ('guitar', 'g-open', 'distant guitar', {'room': True, 'level': .07}, (85, 100)),
     ('guitar', 'ode', 'strum in count-in', {'room': True, 'level': .25, 'warmup': True}, (85, 100)),
     ('guitar', 'c-gcd', 'chords, distant', {'room': True, 'level': .07}, (80, 100)),
+    ('guitar', 'c-gcd', 'chords, very quiet capture', {'room': True, 'level': .25, 'gain': .015}, (80, 100)),
     ('harmonium', 'twinkle', 'harmonium, room', {'room': True, 'level': .15}, (90, 100)),
     ('guitar', 'ode', 'wrong notes', {'room': True, 'level': .25, 'transpose': 2}, (0, 30)),
     ('guitar', 'c-emg', 'wrong chords', {'room': True, 'level': .25, 'wrongchord': {'Em': 'Am', 'G': 'C'}}, (0, 15)),
     ('guitar', 'ode', 'silence', {'room': True, 'level': 0.0}, (0, 5)),
 ]
 QUICK = [0, 4, 7, 9]
+if os.environ.get('CASES_JSON'):  # ad-hoc cases: [[inst, song, label, opts, [lo, hi]], ...]
+    CASES = [tuple(c[:4]) + (tuple(c[4]),) for c in json.loads(os.environ['CASES_JSON'])]
 
 
 def wav_samples():
@@ -58,7 +61,7 @@ def note(m, dur):
     return np.interp(idx, np.arange(len(x)), x)
 
 
-def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, warmup=False):
+def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, warmup=False, gain=1.0):
     np.random.seed(5)  # the same room and noise every run, so a result can be reproduced
     beat = 60 / r['bpm']; lead = 4 * beat + .08
     total = lead + max(n['s'] + n['b'] for n in r['notes']) * beat + 2
@@ -86,6 +89,7 @@ def render(r, transpose=0, wrongchord=None, mute=None, room=False, level=1.0, wa
         w = np.random.randn(len(out)); b = np.cumsum(w); b -= np.convolve(b, np.ones(400) / 400, 'same')
         out += (w * .6 + b * .02) * .0035
     out += np.random.randn(len(out)) * .002
+    out *= gain  # a quiet capture: soft playing in a quiet room, or a phone mic with low gain (signal and noise alike)
     return out, total
 
 

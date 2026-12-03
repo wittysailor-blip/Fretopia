@@ -41,6 +41,24 @@ function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m',
 function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
   const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
 
+/* ================= mic boost: soft playing lifted before anything listens =================
+   A phone mic at arm's length captures a soft strum 30–40 dB down, under the fixed "is anything playing?" levels.
+   One gain for the whole signal (the guitar's tone is unchanged): it lifts the room's noise floor up to a reference
+   level and keeps strums under clipping; it settles during the count-in, then rises slowly (≈1.5 s) and falls fast, never goes below 1× and stops at 24×.
+   At normal levels it stays at 1×. Applied to every mic block (web and Android) before the engines see it. */
+const MicGain={g:1,nf:0,pk:0,init:false,n:0,REF:.0012,TARGET:.1,MAX:24,
+  on(){return typeof S==='undefined'||S.micBoost!==false;},
+  reset(){this.g=1;this.nf=0;this.pk=0;this.init=false;this.n=0;},
+  process(d){if(!this.on()||!d||!d.length){this.g=1;return d;}
+    let s=0;for(let k=0;k<d.length;k++)s+=d[k]*d[k];const r=Math.sqrt(s/d.length);
+    if(!this.init){this.nf=r;this.init=true;}else this.nf=r<this.nf?this.nf+(r-this.nf)*.05:Math.min(r,this.nf*1.0015);
+    if(r>this.nf*3)this.pk=r>this.pk?r:this.pk*.9995;else this.pk*=.9998;
+    let want=Math.min(this.MAX,this.REF/Math.max(this.nf,1e-7));if(this.pk>1e-7)want=Math.min(want,this.TARGET/this.pk);want=Math.max(1,want);
+    const g0=this.g;this.n++;this.g+=(want-this.g)*(want<this.g?.3:this.n<400?.02:.004);  // settles within the count-in, then slowly
+    if(g0===1&&this.g===1)return d;
+    const out=new Float32Array(d.length),n=d.length;
+    for(let k=0;k<n;k++){let y=d[k]*(g0+(this.g-g0)*k/n);const a=Math.abs(y);if(a>.9)y=Math.sign(y)*(.9+.1*Math.tanh((a-.9)/.1));out[k]=y;}
+    return out;}};
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
   want:{chroma:false},onsets:[],pitch:null,chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
@@ -48,7 +66,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
   async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
-    this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
+    MicGain.reset();this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
@@ -56,7 +74,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);if(typeof XT!=='undefined')XT.startTap();},
   detach(){Hear.stop();if(typeof XT!=='undefined')XT.stopTap();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  push(d,t,disc){if(!this.active)return;d=MicGain.process(d);Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
