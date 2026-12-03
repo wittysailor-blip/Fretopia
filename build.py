@@ -1,5 +1,5 @@
 """Build index.html from src/. Run: python3 build.py (no dependencies)."""
-import re,os
+import re,os,json
 ROOT=os.path.dirname(os.path.abspath(__file__))
 S=lambda f:open(os.path.join(ROOT,'src',f),encoding='utf-8').read()
 P=os.path.join(ROOT,'src','base.html')
@@ -58,7 +58,7 @@ SHARED=SHARED.replace("const starStr=","const starStr_=")
 for a,c in [(".06+.4*Math.pow(vel,1.4)",".12+.7*Math.pow(vel,1.3)"),("lp.frequency.value=900+vel*vel*4000;","lp.frequency.value=1400+vel*vel*6000;"),("reed(f,.05+.08*vel)","reed(f,.09+.12*vel)"),("flute(f,.06+.09*vel)","flute(f,.1+.13*vel)"),("voiceSyn(f,.05+.07*vel)","voiceSyn(f,.08+.1*vel)")]:
     assert SHARED.count(a)==1,a; SHARED=SHARED.replace(a,c)
 head=S('head.html')
-mn=S('min.js')
+mn=S('min.js').replace("__APP_V__",json.load(open(os.path.join(ROOT,'version.json')))['v'])
 lib=S('lib.js')+S('engine.js')+S('listen.js')+S('hear.js')+S('game.js')
 out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('chordcheck.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(out)

@@ -266,10 +266,14 @@ Parts.videoFail=function(P,er){const p=P.part,v=$('#plVid');p.err=er;if(!v)retur
 Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const mine=performance.now()-(p.own||0)<700;
   if(s===2&&P.running&&!mine){P.running=false;P.btn();}
   if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
-Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
-  const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
-  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
-Parts.optClick=function(P,c){const p=P.part;
+/* the song part's settings, shown in the player's one settings sheet */
+Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
+  R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
+  if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
+  if(p.yt&&p.song)R.push({c:'out',l:'Using headphones',d:'Off: the phone takes the song out of what the mic hears',v:S.out==='phones'?'On':'Off',changed:false});
+  R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
+  if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
+Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.opts();return true;}
   if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted());return true;}
