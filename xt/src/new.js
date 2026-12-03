@@ -66,65 +66,16 @@ const SA_NAME={harmonium:'Sa · Safed 1 (C4)',bansuri:'Sa · Safed 5 (G4)',vocal
 function playSwara(key,semi,dur=.55,vel=.5){if(!ready())return;const f=SA[key]*Math.pow(2,semi/12);
   if(key==='sitar'){pluckSound(f,'sitar',vel*.8,0,.1);return;}const v=key==='harmonium'?reed(f,.05+.08*vel):key==='bansuri'?flute(f,.06+.09*vel):voiceSyn(f,.05+.07*vel);setTimeout(()=>v.stop(),dur*1000);}
 
-/* ================= mic pitch detection (YIN) ================= */
-function yin(buf,sr){const half=buf.length>>1,maxTau=Math.min(half-2,Math.floor(sr/65)),minTau=Math.floor(sr/1500),d=new Float32Array(maxTau+2);
-  for(let tau=1;tau<=maxTau+1;tau++){let s=0;for(let i=0;i<half;i++){const x=buf[i]-buf[i+tau];s+=x*x;}d[tau]=s;}
-  let run=0;d[0]=1;for(let tau=1;tau<=maxTau+1;tau++){run+=d[tau];d[tau]=run?d[tau]*tau/run:1;}
-  let tau=-1;for(let t=minTau;t<=maxTau;t++){if(d[t]<.15){while(t+1<=maxTau&&d[t+1]<d[t])t++;tau=t;break;}}if(tau<2)return null;
-  const x0=d[tau-1],x1=d[tau],x2=d[tau+1],a=(x0+x2-2*x1)/2,b=(x2-x0)/2;return{freq:sr/(a?tau-b/(2*a):tau),clarity:1-x1};}
-const Mic={active:false,gate:.012,hist:[],env:0,lastOnset:0,level:0,
-  async start(){if(this.active)return true;try{ac();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
-    this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=ctx.createMediaStreamSource(this.stream);this.an=ctx.createAnalyser();this.an.fftSize=2048;src.connect(this.an);this.buf=new Float32Array(2048);this.active=true;return true;}catch(e){return false;}},
-  read(){if(!this.active)return null;this.an.getFloatTimeDomainData(this.buf);let rms=0;for(const v of this.buf)rms+=v*v;rms=Math.sqrt(rms/this.buf.length);this.level=this.level*.8+rms*.2;
-    const tt=ctx.currentTime;let onset=false;if(rms>Math.max(this.gate*1.6,this.env*1.9)&&tt-this.lastOnset>.09){onset=true;this.lastOnset=tt;}this.env=this.env*.9+rms*.1;
-    if(rms<this.gate){this.hist=[];return{freq:null,rms,onset};}const r=yin(this.buf,ctx.sampleRate);if(!r||r.clarity<.8)return{freq:null,rms,onset};
-    this.hist.push(r.freq);if(this.hist.length>3)this.hist.shift();return{freq:[...this.hist].sort((a,b)=>a-b)[this.hist.length>>1],rms,onset};}};
+/* ================= mic ================= */
+const Mic={active:false,gate:.012,hist:[],level:0};
 
 /* ================= song library ================= */
-const SONGS={
-  guitar:{warm:[
-    {id:'g-open',title:'Open strings',sub:'Each string, low to high and back',lvl:1,bpm:66,kind:'tab',notes:'E2:2 A2:2 D3:2 G3:2 B3:2 E4:2 E4:2 B3:2 G3:2 D3:2 A2:2 E2:2'},
-    {id:'g-first',title:'First notes',sub:'E, F and G on the high E string',lvl:1,bpm:70,kind:'tab',notes:'E4 F4 G4:2 G4 F4 E4:2 E4 G4 F4 E4 F4:2 E4:2'},
-    {id:'g-sargam',title:'Sargam on guitar',sub:'Sa Re Ga Ma Pa Dha Ni Sa in C',lvl:1,bpm:72,kind:'tab',notes:'C3 D3 E3 F3 G3 A3 B3 C4:2 C4 B3 A3 G3 F3 E3 D3 C3:2'}],
-   songs:[
-    {id:'g-twinkle',title:'Twinkle Twinkle',sub:'Traditional',lvl:1,bpm:88,kind:'tab',notes:'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'},
-    {id:'g-ode',title:'Ode to Joy',sub:'Beethoven',lvl:2,bpm:96,kind:'tab',notes:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'},
-    {id:'g-bday',title:'Happy Birthday',sub:'Traditional',lvl:2,bpm:96,kind:'tab',notes:'G3:.75 G3:.25 A3 G3 C4 B3:2 G3:.75 G3:.25 A3 G3 D4 C4:2 G3:.75 G3:.25 G4 E4 C4 B3 A3:2 F4:.75 F4:.25 E4 C4 D4 C4:2'},
-    {id:'g-jingle',title:'Jingle Bells',sub:'J. Pierpont',lvl:2,bpm:112,kind:'tab',notes:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2'}]},
-  melodic:{warm:[
-    {id:'m-sa',title:'Find your Sa',sub:'Hold Sa steady with the tanpura',lvl:1,bpm:60,kind:'sargam',notes:'S:4 _:2 S:4 _:2 S:4'},
-    {id:'m-srg',title:'Sa Re Ga',sub:'Your first three swaras',lvl:1,bpm:66,kind:'sargam',notes:'S:2 R:2 G:2 R:2 S:4 _:2 S R G R S:2'},
-    {id:'m-aaroh',title:'Aaroh and avaroh',sub:'The full saptak, up and down',lvl:1,bpm:72,kind:'sargam',notes:"S R G m P D N S':2 S' N D P m G R S:2"},
-    {id:'m-alankar',title:'Alankar',sub:'S R G, R G m, G m P…',lvl:2,bpm:76,kind:'sargam',notes:"S R G R G m G m P m P D P D N D N S':2 S' N D N D P D P m P m G m G R G R S:2"}],
-   songs:[
-    {id:'m-twinkle',title:'Twinkle Twinkle',sub:'Traditional · in sargam',lvl:1,bpm:84,kind:'sargam',notes:'S S P P D D P:2 m m G G R R S:2 P P m m G G R:2 P P m m G G R:2 S S P P D D P:2 m m G G R R S:2'},
-    {id:'m-bday',title:'Happy Birthday',sub:'Traditional · in sargam',lvl:2,bpm:90,kind:'sargam',notes:'.P:.75 .P:.25 .D .P S .N:2 .P:.75 .P:.25 .D .P R S:2 .P:.75 .P:.25 P G S .N .D:2 m:.75 m:.25 G S R S:2'},
-    {id:'m-bhupali',title:'Bhupali geet',sub:'Raag Bhupali · teentaal',lvl:2,bpm:80,kind:'sargam',notes:"G G R S R G P G D P G R S:2 S:2 G P D S' D P G R G P G R S:4"},
-    {id:'m-yaman',title:'Raag Yaman',sub:'Evening raag with tivra Ma',lvl:3,bpm:60,kind:'sargam',notes:".N R G M D N S':2 S' N D P M G R S:2 .N R G R S:2 P M G R S:4"}]},
-  tabla:{warm:[
-    {id:'t-na',title:'Na on the dayan',sub:'The ringing right-hand stroke',lvl:1,bpm:70,kind:'bols',bols:'Na Na Na Na Na Na Na Na'},
-    {id:'t-ge',title:'Ge on the bayan',sub:'The deep left-hand stroke',lvl:1,bpm:70,kind:'bols',bols:'Ge Ge Ge Ge Na Na Na Na'},
-    {id:'t-dha',title:'Dha = Na + Ge',sub:'Both drums together',lvl:1,bpm:70,kind:'bols',bols:'Dha _ Dha _ Na Ge Dha _ Dha Dha Na Na Dha _ _ _'}],
-   songs:[
-    {id:'t-keherwa',title:'Keherwa groove',sub:'8 matras · film and bhajan songs',lvl:1,bpm:80,kind:'bols',taal:'keherwa',cycles:2},
-    {id:'t-dadra',title:'Dadra groove',sub:'6 matras · light classical',lvl:1,bpm:84,kind:'bols',taal:'dadra',cycles:3},
-    {id:'t-teentaal',title:'Teentaal',sub:'16 matras · the king of taals',lvl:2,bpm:72,kind:'bols',taal:'teentaal',cycles:1},
-    {id:'t-dugun',title:'Keherwa dugun',sub:'Double speed',lvl:3,bpm:60,kind:'bols',taal:'keherwa',cycles:2,dugun:true}]}};
 const TAALS={dadra:{matras:6,bols:'Dha Dhi Na Dha Ti Na',vibhag:[3,3],marks:['X','0']},keherwa:{matras:8,bols:'Dha Ge Na Ti Na Ke Dhi Na',vibhag:[4,4],marks:['X','0']},teentaal:{matras:16,bols:'Dha Dhin Dhin Dha Dha Dhin Dhin Dha Dha Tin Tin Ta Ta Dhin Dhin Dha',vibhag:[4,4,4,4],marks:['X','2','0','3']}};
 for(const k in TAALS)TAALS[k].bols=TAALS[k].bols.split(' ');
 const famOf=k=>k==='guitar'?'guitar':k==='tabla'?'tabla':'melodic';
 const LET=['S','r','R','g','G','m','M','P','d','D','n','N'],DEVA=['सा','रे','रे','ग','ग','म','म॑','प','ध','ध','नि','नि'],KOMAL=[0,1,0,1,0,0,0,0,1,0,1,0];
 const OPEN=[40,45,50,55,59,64],SNAME=['E','A','D','G','B','e'];
 function tabPos(m){for(let s=5;s>=0;s--){const f=m-OPEN[s];if(f>=0&&f<=5)return{s,f};}let b={s:0,f:Math.max(0,m-40)};for(let s=0;s<6;s++){const f=m-OPEN[s];if(f>=0&&f<b.f)b={s,f};}return b;}
-function parseSong(song){let t=0;const out=[];
-  if(song.kind==='bols'){let seq=[],dur=1;if(song.bols)seq=song.bols.split(/\s+/);else{const T=TAALS[song.taal];for(let r=0;r<song.cycles*(song.dugun?2:1);r++)seq.push(...T.bols);dur=song.dugun?.5:1;}
-    seq.forEach(b=>{out.push({bol:b,rest:b==='_',start:t,beats:dur,lanes:bolLanes(b)});t+=dur;});return{notes:out,total:t};}
-  for(const tok of song.notes.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1;if(nm==='_'){out.push({rest:true,start:t,beats});t+=beats;continue;}
-    if(song.kind==='tab'){const midi=nameMidi(nm);out.push({midi,...tabPos(midi),start:t,beats});}
-    else{let lo=0,hi=0;while(nm.startsWith('.')){lo++;nm=nm.slice(1);}while(nm.endsWith("'")){hi++;nm=nm.slice(0,-1);}out.push({semi:LET.indexOf(nm)+12*(hi-lo),start:t,beats});}t+=beats;}
-  return{notes:out,total:t};}
-function bolLanes(b){b=b.toLowerCase();if(b==='_')return[];if(['na','ta','tin','ti','te','tun','ra'].includes(b))return['d'];if(['ge','ghe','ke','ka','kat','ga'].includes(b))return['b'];return['b','d'];}
 const songSecs=s=>{const p=parseSong(s);return Math.round((p.total+4)*60/s.bpm);};
 const fmtDur=s=>s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
@@ -132,7 +83,6 @@ const fmtDur=s=>s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const SKEY='fretopia.c1';
 let S=(()=>{try{return Object.assign({inst:null,stars:{},input:null},JSON.parse(localStorage.getItem(SKEY)||'{}'));}catch(e){return{inst:null,stars:{},input:null};}})();
 const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}};
-const starStr=n=>[0,1,2].map(i=>`<span class="${i<n?'':'off'}">★</span>`).join('');
 
 /* ================= instrument home ================= */
 const IC={play:'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>',

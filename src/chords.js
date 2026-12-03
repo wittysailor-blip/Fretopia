@@ -8,7 +8,7 @@ const CHORD_FINGERS={E:[0,2,3,1,0,0],Em:[0,2,3,0,0,0],A:[-1,0,1,2,3,0],Am:[-1,0,
   Am7:[-1,0,2,0,1,0],Em7:[0,2,0,0,0,0],Dsus4:[-1,-1,0,1,3,4],Asus2:[-1,0,1,2,0,0],Bm:[-1,1,3,4,2,1],Bm7:[-1,2,0,3,0,4],'F#m':[1,3,4,1,1,1],Cadd9:[-1,2,1,0,3,0],Gsus4:[2,3,0,0,1,4]};
 /* barre: [fret, from string, to string] (0 = low E) */
 const CHORD_BARRE={F:[1,0,5],Bm:[2,1,5],'F#m':[2,0,5]};
-const STR_NAME=['low E','A','D','G','B','high e'],STR_NUM=['6th','5th','4th','3rd','2nd','1st'],FINGER_NAME=['','index','middle','ring','little'];
+const STR_NAME=['low E','A','D','G','B','high e'],FINGER_NAME=['','index','middle','ring','little'];
 const ordn=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
 function chordBase(sh){const fr=sh.filter(f=>f>0);return fr.length&&Math.max(...fr)>4?Math.min(...fr):1;}
 

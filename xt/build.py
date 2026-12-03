@@ -37,7 +37,6 @@ A=rep(A,"comp.threshold.value=-16;comp.ratio.value=3.5;","comp.threshold.value=-
 A=rep(A,"comp.connect(ctx.destination);","comp.connect(ctx.destination);ctx.__out=comp;")
 # --- ink look: plain thin strokes, no stars, accent for highlights ---
 A=re.sub(r"const col=\(e,a=1\)=>\{.*?\};","const col=(e,a=1)=>e>=.45?`rgba(232,87,42,${a})`:`rgba(17,17,19,${a})`;",A,count=1,flags=re.S)
-A=rep(A,"const LINE=a=>`rgba(200,222,255,${a})`;","const LINE=a=>`rgba(17,17,19,${a})`;")
 A=re.sub(r"function glowStroke\(g,glow,w=1\.6,a=\.85\)\{.*?\}\n","function glowStroke(g,glow,w=1.6,a=.85){g.lineWidth=w*.6;g.lineCap='round';g.lineJoin='round';g.strokeStyle=`rgba(17,17,19,${Math.min(1,a*1.05)})`;g.stroke();}\n",A,count=1,flags=re.S)
 A=re.sub(r"function star\(g,x,y,r,a=1,warm=0\)\{.*?\}\n","function star(){}\n",A,count=1,flags=re.S)
 assert 'function star(){}' in A and 'w*.6' in A
@@ -56,7 +55,6 @@ CAR=rep(CAR,"l.textContent='Start with '+name;","l.textContent='Continue with '+
 d=re.search(r' d="([^"]+)"',S('guitar.svg')).group(1)
 new=S('new.js')
 SHARED=new[new.index("/* ================= guitar sampler"):new.index("/* ================= instrument home")]
-SHARED=SHARED.replace("const starStr=","const starStr_=")
 for a,c in [(".06+.4*Math.pow(vel,1.4)",".12+.7*Math.pow(vel,1.3)"),("lp.frequency.value=900+vel*vel*4000;","lp.frequency.value=1400+vel*vel*6000;"),("reed(f,.05+.08*vel)","reed(f,.09+.12*vel)"),("flute(f,.06+.09*vel)","flute(f,.1+.13*vel)"),("voiceSyn(f,.05+.07*vel)","voiceSyn(f,.08+.1*vel)")]:
     assert SHARED.count(a)==1,a; SHARED=SHARED.replace(a,c)
 head=S('head.html')

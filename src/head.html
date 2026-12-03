@@ -76,7 +76,6 @@ svg{display:block}
 .framed #begin{bottom:36px}
 
 /* picker */
-.ptitle{padding:6px 24px 0;font-size:26px;font-weight:600;letter-spacing:-.035em}
 #picker{touch-action:none}
 .viewport{position:relative;flex:1;overflow:hidden;perspective:1200px}
 .card{position:absolute;top:22px;bottom:10px;left:0;background:var(--surface);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;will-change:transform;cursor:grab}
@@ -87,8 +86,6 @@ svg{display:block}
 .nm h2{font-size:18px;font-weight:600;letter-spacing:-.02em}
 .nm .hi{font-family:var(--deva);font-size:14px;color:var(--ink-3)}
 .how{margin-top:3px;font-size:13px;color:var(--ink-2)}
-.pfoot{padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:18px;flex:none}
-.framed .pfoot{padding-bottom:36px}
 .dots{display:flex;gap:6px;justify-content:center}
 .dots i{width:6px;height:6px;border-radius:3px;background:#DADAD6;transition:width .35s var(--ease),background .35s}
 .dots i.on{width:18px;background:var(--ink)}
@@ -140,7 +137,8 @@ svg{display:block}
 .pl-title b{display:block;font-size:15px;font-weight:600;letter-spacing:-.015em}
 .pl-title small{font-size:12px;color:var(--ink-3)}
 .pl-prog{height:2px;background:var(--line);margin:4px 20px 0;border-radius:1px;overflow:hidden;flex:none}
-.pl-prog i{display:block;height:100%;width:0;background:var(--ink)}
+/* progress moves by transform (no layout each frame); the seek bar of song parts keeps width, for its rounded ends */
+.pl-prog i{display:block;height:100%;width:100%;transform:translateX(-100%);will-change:transform;background:var(--ink)}
 .pl-meta{display:flex;justify-content:center;gap:18px;padding:12px 0 0;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
 .pl-meta b{color:var(--ink);font-weight:550}
 .pl-stage{position:relative;flex:1;min-height:180px;margin:6px 0}
@@ -408,7 +406,7 @@ svg{display:block}
 .player:not(.land) .pl-vid{height:204px;aspect-ratio:auto}
 .pl-prog.seek{height:4px;overflow:visible;position:relative;cursor:pointer;touch-action:none;border-radius:2px}
 .pl-prog.seek::before{content:'';position:absolute;left:0;right:0;top:-12px;bottom:-12px}
-.pl-prog.seek i{border-radius:2px}.pl-prog .knob{display:none}
+.pl-prog.seek i{border-radius:2px;width:0;transform:none;will-change:auto}.pl-prog .knob{display:none}
 .round.rec{background:var(--bad);border-color:var(--bad);color:#fff}
 .pl-cam{position:absolute;right:10px;bottom:10px;width:92px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#111113;border:2px solid #fff;box-shadow:0 8px 24px rgba(17,17,19,.2);z-index:3}
 .pl-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
@@ -496,15 +494,19 @@ svg{display:block}
 .gp-node button:active .gp-dot{transform:scale(.9)}
 .gp-node.done .gp-dot{background:var(--ink);border-color:var(--ink);color:#fff}
 .gp-st{font-size:10.5px;letter-spacing:.5px}.gp-st i{font-style:normal;opacity:.28}
-.gp-node.cur .gp-dot{background:var(--accent);border-color:var(--accent);color:#fff;animation:gpPulse 1.9s ease-in-out infinite}
+/* the pulse is a ring behind the dot that grows and fades (transform and opacity only, so the compositor runs it
+   without repainting the page every frame, unlike an animated box-shadow) */
+.gp-node.cur button{isolation:isolate}
+.gp-node.cur .gp-dot{background:var(--accent);border-color:var(--accent);color:#fff;position:relative}
+.gp-node.cur .gp-dot::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:rgba(232,87,42,.35);z-index:-1;pointer-events:none;animation:gpPulse 1.9s ease-in-out infinite}
 .gp-node.cur .gp-dot svg{width:22px;height:22px}
 .gp-node.lock .gp-dot{border-color:var(--line);background:var(--line-2);color:var(--ink-3)}
 .gp-node.lock .gp-t b{color:var(--ink-2)}
 .gp-t{flex:1;min-width:0}.gp-t b{display:block;font-size:15px;font-weight:550;letter-spacing:-.01em}
 .gp-t small{display:block;margin-top:1px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-t em{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;background:rgba(232,87,42,.1);font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent)}
-@keyframes gpPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,87,42,.35)}60%{box-shadow:0 0 0 9px rgba(232,87,42,0)}}
-@media (prefers-reduced-motion:reduce){.gp-node.cur .gp-dot{animation:none;box-shadow:0 0 0 5px rgba(232,87,42,.18)}}
+@keyframes gpPulse{0%,100%{transform:scale(1);opacity:1}60%{transform:scale(1.34615);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gp-node.cur .gp-dot{box-shadow:0 0 0 5px rgba(232,87,42,.18)}.gp-node.cur .gp-dot::after{display:none}}
 .gp-win{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:rgba(232,87,42,.08);animation:psIn .5s var(--ease) both}
 .gp-win .gp-meter{flex:none}.gp-win .eyebrow{color:var(--accent);font-weight:600;font-size:12px}.gp-win b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}.gp-win small{display:block;margin-top:2px;font-size:13px;color:var(--ink-2)}
 .gp-jump h2{margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-.03em}.gp-jump p:last-child{margin-top:8px;font-size:14px;color:var(--ink-2)}
@@ -542,14 +544,7 @@ svg{display:block}
 .cc-big{font-size:72px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--ink)}.cc-big.unsure{color:var(--ink-3)}
 .cc-sub{margin-top:8px;font-size:14px;color:var(--ink-2)}.cc-sub.yes{color:var(--good)}.cc-sub.no{color:#B7791F}
 .cc-dia{margin-top:10px;min-height:0}.cc-dia svg{display:block}
-.cc-meter{height:6px;margin:14px 4px 0;border-radius:3px;background:var(--line-2);overflow:hidden}.cc-meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s linear}
 .cc-hint{min-height:18px;margin:6px 4px 0;font-size:12px;color:var(--ink-3)}
-.cc-pcs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:0 4px}
-.cc-pc{display:flex;flex-direction:column;align-items:center;gap:4px}.cc-pc span{position:relative;width:100%;height:64px;border-radius:6px;background:var(--line-2);overflow:hidden}
-.cc-pc i{position:absolute;left:0;right:0;bottom:0;background:var(--ink-3);transition:height .12s linear}.cc-pc small{font-size:10px;color:var(--ink-3)}
-.cc-pc.bass i{background:var(--accent)}.cc-pc.bass small{color:var(--accent);font-weight:600}
-.cc-rank{display:flex;flex-direction:column;gap:6px;padding:0 4px}.cc-r{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:10px;font-size:14px}
-.cc-r span{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden}.cc-r i{display:block;height:100%;background:var(--ink-3)}.cc-r.best i{background:var(--good)}.cc-r small{text-align:right;color:var(--ink-3);font-size:12px}
 .cc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}.cc-chip{height:34px;min-width:46px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);font-size:14px;color:var(--ink-2)}
 .cc-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .cc-tick{font-size:16px;font-weight:600}.cc-tick.yes{color:var(--good)}.cc-tick.no{color:var(--ink-3)}

@@ -6,7 +6,7 @@
 const SIC={clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
   yt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>',
-  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+  chev:PIC.chev,
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>'};
 const FILE_ACCEPT='.txt,.tab,.crd,.cho,.chopro,.chordpro,.pro,.mid,.midi,audio/midi,audio/x-midi,text/plain,.gp,.gp3,.gp4,.gp5,.gpx,.gp7';
 
@@ -121,11 +121,4 @@ function parseTextTab(text){const OPEN_HI=[64,59,55,50,45,40],lines=text.split(/
     Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(c=>ev.push({col:base+c,midi:cols[c]}));base+=w+2;i+=5;}
   if(ev.length<2)return null;const gaps=[];for(let k=1;k<ev.length;k++)gaps.push(ev[k].col-ev[k-1].col);const unit=gaps.slice().sort((a,b)=>a-b)[gaps.length>>1]||2;
   return ev.map((e,k)=>{const s=(e.col-ev[0].col)/unit*.5,nx=k+1<ev.length?(ev[k+1].col-ev[0].col)/unit*.5:s+1;return{midi:e.midi,s:Math.round(s*4)/4,e:Math.round(Math.min(nx,s+2)*4)/4};});}
-/* melody (midi, start, end in beats) → the library's sargam-relative notation, like a MIDI import */
-function melToLib(mel){const prof=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],hist=new Array(12).fill(0);mel.forEach(n=>hist[n.midi%12]+=n.e-n.s||.25);
-  let key=0,ks=-1;for(let k=0;k<12;k++){let s=0;for(let i=0;i<12;i++)s+=hist[(k+i)%12]*prof[i];if(s>ks){ks=s;key=k;}}
-  const mid=mel.reduce((a,n)=>a+n.midi,0)/mel.length,tonic=key+12*Math.round((mid-6-key)/12),toks=[];let t=mel[0].s;
-  mel.forEach((n,i)=>{if(n.s>t+.01)toks.push('_:'+(n.s-t));const nx=mel[i+1]?mel[i+1].s:n.e,dur=Math.max(.25,Math.min(nx,Math.max(n.e,n.s+.25))-n.s);
-    let semi=n.midi-tonic;const o=Math.floor(semi/12),pc=semi-12*o;toks.push((o<0?'.'.repeat(-o):'')+LET[pc]+(o>0?"'".repeat(o):'')+(dur!==1?':'+dur:''));t=n.s+dur;});
-  return{bpm:90,notes:toks.slice(0,600).join(' ')};}
 function userChords(){try{return JSON.parse(localStorage.getItem('fretopia.mychords')||'[]');}catch(e){return[];}}

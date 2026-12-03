@@ -18,15 +18,12 @@ const IMETA={
   tabla:{cat:'Percussion',line:'Bols, thekas and taals',alias:'drums percussion rhythm'},
   bansuri:{cat:'Wind',line:'Melodies, sargam and raags',alias:'flute basuri wind'},
   vocals:{cat:'Voice',line:'Sing sargam, raags and melodies',alias:'singing voice vocal gaana'}};
-const ICATS=['All','Strings','Keys','Percussion','Wind','Voice'];
 const goalOf=()=>GOALS.find(g=>g.id===S.goal);
 function goalTab(){const g=goalOf();return g?g.tab:'learn';}
-const FIC={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
-  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'};
+const FIC={back:PIC.back,
+  chev:PIC.chev};
 
 const Flow={
-  /* the landing button: first time → goal; afterwards straight back to your instrument */
-  begin(){$('#begin').classList.add('lit');if(S.goal&&S.inst)return this.go('home');this.go('goal');},
   go(to){const from=['landing','goal','picker','home'].find(id=>!$('#'+id).hidden);if(from)$('#'+from).classList.add('leave');
     setTimeout(()=>{if(to==='goal')this.renderGoal();if(to==='picker')this.renderPicker();showScene(to);if(to==='home'){renderHome();$('#hscroll').scrollTop=0;}
       if(to==='picker')requestAnimationFrame(()=>this.drawThumbs());if(to==='landing')requestAnimationFrame(()=>Landing.layout());},from==='landing'?320:120);},
@@ -47,24 +44,6 @@ const Flow={
 
   /* ---------- instruments: everything on one page, like a menu ---------- */
   F:{q:'',cat:'All'},
-  renderPicker(){const el=$('#picker'),g=goalOf(),F=this.F;
-    const sub={learn:'Every instrument starts from the first note.',songs:'Guitar plays along with real recordings. The others have melodies and raags to play.',
-      create:'Chord and tab charts are on guitar. On the others, bring songs in as MIDI files.',chal:'Challenges work on every instrument.'}[g?g.id:'learn'];
-    el.innerHTML=`<div class="top"><button class="ib" data-back aria-label="Back">${FIC.back}</button>${this.onboarding()?'<span class="stepn">Step 2 of 2</span>':''}<span class="sp"></span></div>
-      <div class="hscroll"><header class="h-head"><h1>Choose your instrument</h1><p class="lede">${sub}</p></header>
-      <label class="search">${ICS}<input id="iq" type="search" inputmode="search" autocomplete="off" placeholder="Search instruments" value="${esc(F.q)}"></label>
-      <div class="chips" id="icats">${ICATS.map(c=>`<button class="opt" data-cat="${c}" aria-pressed="${F.cat===c}">${c}</button>`).join('')}</div>
-      <div class="ilist" id="ilist"></div>${NATIVE?'<button class="import" id="micCheck">Check your microphone</button><p class="fine">Plays nothing. Shows whether your guitar reaches the app, with a meter and a self-test.</p>':''}</div>`;
-    el.querySelector('[data-back]').onclick=()=>this.go('goal');
-    const mc=el.querySelector('#micCheck');if(mc)mc.onclick=openMicCheck;
-    $('#iq').addEventListener('input',e=>{F.q=e.target.value;this.fillPicker();this.drawThumbs();});
-    $('#icats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;F.cat=b.dataset.cat;$$('#icats .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));this.fillPicker();this.drawThumbs();};
-    $('#ilist').onclick=e=>{const b=e.target.closest('[data-inst]');if(!b)return;this.choose(b.dataset.inst);};
-    this.fillPicker();},
-  tags(key){const g=goalOf(),fam=famOf(key),out=[];
-    if(g&&g.id==='songs'){if(key==='guitar')out.push(['Real songs','ok']);else if(fam==='tabla')out.push(['Taals, no songs yet','mute']);}
-    if(g&&g.id==='create'){if(key==='guitar')out.push(['Chart chords and tab','ok']);else if(fam!=='tabla')out.push(['Import MIDI songs','mute']);}
-    if(S.onboarded&&S.inst===key)out.push(['Last played','mute']);return out;},
   counts(key){const fam=famOf(key),cat=catalog(fam),L=LEARN_C[fam]||[],nl=cat.filter(s=>L.includes(s.coll)).length,ns=fam==='tabla'?0:cat.filter(s=>SONG_C.includes(s.coll)).length+(fam==='guitar'?allRecs().length:0);
     return[nl&&`${nl} lessons`,ns&&`${ns} songs`].filter(Boolean).join(' · ');},
   fillPicker(){const F=this.F,q=F.q.trim().toLowerCase(),keys=ORDER.filter(k=>{const m=IMETA[k],inst=I[k];

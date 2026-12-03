@@ -1,7 +1,7 @@
 /* ================= minimal look ================= */
 try{Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{set(){},get(){return 0},configurable:true});}catch(e){}
 const Sky={off:0,init(){},draw(){}};
-const DEVAF="'Kohinoor Devanagari','Noto Sans Devanagari','Devanagari Sangam MN',Inter,sans-serif",INKC='#111113',ACC='#E8572A',GOOD='#1F9D55',GOOD2='#5FBF85',ALMOST='#D9962B',MISSC='#9A9AA0',BAD='#E5484D',FONT='Inter,system-ui,-apple-system,sans-serif';
+const DEVAF="'Kohinoor Devanagari','Noto Sans Devanagari','Devanagari Sangam MN',Inter,sans-serif",INKC='#111113',ACC='#E8572A',GOOD='#1F9D55',GOOD2='#5FBF85',ALMOST='#D9962B',MISSC='#9A9AA0',FONT='Inter,system-ui,-apple-system,sans-serif';
 
 /* ================= strings: small, realistic motion that flows ================= */
 /* Real strings barely move: a hard strum is a couple of pixels, seen as a soft blur.
@@ -69,53 +69,13 @@ const LVL=['','Easy','Medium','Hard'];
 
 /* ================= instrument home ================= */
 const sk=s=>(S.inst||'guitar')+':'+s.id,starsOf=s=>S.stars[sk(s)]||0;
-const COLLS={guitar:['all','drill','chords','classical','folk','kids','festive','indian','raag','mine'],melodic:['all','drill','raag','indian','classical','folk','kids','festive','mine'],tabla:['all','drill','taal']};
 const COLL_NAME={all:'All',drill:'Technique',classical:'Classical',folk:'Folk',kids:'Rhymes',festive:'Festive',indian:'Indian',raag:'Raag',mine:'My songs',taal:'Taals',chords:'Chords'};
 const HV={q:'',lc:'all',sc:'all',sq:'',tab:null};let HOME={cat:[],list:[]};
 const ICS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
 /* what's under each tab: lessons build skills, songs are things to play */
 const LEARN_C={guitar:['all','drill','chords','raag'],melodic:['all','drill','raag'],tabla:['all','drill','taal']},SONG_C=['all','indian','classical','folk','kids','festive','mine'];
-const HICON={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
-function homeTabs(fam){const t=[['learn','Learn']];if(fam!=='tabla')t.push(['songs','Songs'],['create','Create']);t.push(['chal','Challenges']);return t;}
-function renderHome(){const key=S.inst||'guitar',fam=famOf(key),inst=I[key],cat=catalog(fam);HOME={fam,cat,list:cat};
-  const hs=$('#hStars');hs.innerHTML=riyazChip();$('#hRiyaz').onclick=openRiyaz;const st=Game.streak();if(renderHome.shown!=null&&st>renderHome.shown)requestAnimationFrame(()=>refreshChip(true));renderHome.shown=st;
-  const tabs=homeTabs(fam);if(!HV.tab)HV.tab=goalTab();if(!tabs.some(x=>x[0]===HV.tab))HV.tab='learn';
-  $('#hscroll').innerHTML=`<header class="h-head"><h1>${inst.name}</h1><p><span class="hi">${inst.hi}</span> · ${SA_NAME[key]}</p></header>
-    <div class="chips tabs" id="htabs" role="tablist">${tabs.map(([k,l])=>`<button class="opt" role="tab" data-tab="${k}" aria-pressed="${HV.tab===k}" aria-selected="${HV.tab===k}">${l}</button>`).join('')}</div><div id="ptab"></div>`;
-  $('#htabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===HV.tab)return;HV.tab=b.dataset.tab;renderHome();$('#hscroll').scrollTop=0;});
-  const box=$('#ptab');({learn:renderLearn,songs:renderSongs,create:renderCreate,chal:b=>renderChallenges(b,fam)})[HV.tab](box,fam);}
-const ALL_ORDER=['kids','folk','festive','classical','indian','mine','chords','taal','drill','raag'];
 function songRow(s){const st=starsOf(s);return `<button class="row" data-song="${s.id}"><span class="t"><b>${s.title}</b><small>${s.sub} · ${fmtDur(songSecs(s))}</small></span>${st?`<span class="r st">${starStr2(st)}</span>`:`<span class="r">${LVL[s.lvl]||''}</span>`}</button>`;}
-/* a searchable list of one tab's collections */
-function libBlock(box,{colls,ck,qk,place,empty,search=true}){const avail=colls.filter(c=>c==='all'||c==='mine'||HOME.cat.some(s=>s.coll===c));if(!avail.includes(HV[ck]))HV[ck]='all';
-  const pool=HOME.cat.filter(s=>avail.includes(s.coll));
-  box.insertAdjacentHTML('beforeend',`${search?searchBox(place(pool.length),HV[qk]):''}
-    <div class="chips lc">${avail.map(c=>`<button class="opt" data-coll="${c}" aria-pressed="${c===HV[ck]}">${COLL_NAME[c]}</button>`).join('')}</div><div class="list lsongs"></div>`);
-  const list=box.querySelector('.lsongs');
-  const fill=()=>{let L=pool.filter(s=>HV[ck]==='all'||s.coll===HV[ck]);if(HV[ck]==='all')L=L.map((s,i)=>[s,i]).sort((x,y)=>(ALL_ORDER.indexOf(x[0].coll)-ALL_ORDER.indexOf(y[0].coll))||x[1]-y[1]).map(x=>x[0]);
-    const q=(HV[qk]||'').trim().toLowerCase();if(q)L=L.filter(s=>(s.title+' '+(s.sub||'')+' '+(COLL_NAME[s.coll]||'')).toLowerCase().includes(q));HOME.list=L;
-    list.innerHTML=L.length?L.map(songRow).join(''):`<p class="empty">${empty(q)}</p>`;};
-  fill();if(search)box.querySelector('.lq').addEventListener('input',e=>{HV[qk]=e.target.value;fill();});
-  box.querySelector('.lc').addEventListener('click',e=>{const b=e.target.closest('[data-coll]');if(!b)return;HV[ck]=b.dataset.coll;box.querySelectorAll('.lc .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));fill();});return fill;}
-function searchBox(place,val){return `<label class="search">${ICS}<input class="lq" type="search" inputmode="search" autocomplete="off" placeholder="${place}" value="${(val||'').replace(/"/g,'&quot;')}"></label>`;}
 function micCheckRow(){return NATIVE?'<button class="import" data-miccheck>Check your microphone</button>':'';}
-function renderLearn(box,fam){const colls=LEARN_C[fam],pool=HOME.cat.filter(s=>colls.includes(s.coll));
-  const next=pool.find(s=>s.coll==='drill'&&!starsOf(s))||pool.find(s=>!starsOf(s))||pool.find(s=>starsOf(s)<3)||pool[0];HOME.next=next;
-  box.innerHTML=next?`<button class="next" data-song="${next.id}"><span class="eyebrow">Up next</span><b>${next.title}</b><span class="meta">${next.sub} · ${fmtDur(songSecs(next))}</span><span class="go">${IC.play}</span></button><h3 class="sh">All lessons</h3>`:'';
-  libBlock(box,{colls,ck:'lc',qk:'q',place:n=>`Search ${n} lessons`,empty:()=>'No lessons match.'});
-  if(NATIVE){box.insertAdjacentHTML('beforeend',micCheckRow());box.querySelector('[data-miccheck]').onclick=openMicCheck;}}
-function renderSongs(box,fam){const opts={colls:SONG_C,ck:'sc',qk:'sq',place:n=>`Search ${n} songs`,empty:q=>HV.sc==='mine'&&!q?'Songs you add in Create show up here.':'No songs match.'};
-  if(fam!=='guitar'){box.innerHTML='';libBlock(box,opts);return;}
-  box.innerHTML=searchBox('Search songs and artists',HV.sq)+'<div class="ptop"></div><h3 class="sh">Tunes to play</h3><p class="shsub">Melodies and chord songs the app plays with you</p><div class="ltunes"></div>';
-  const top=box.querySelector('.ptop');Parts.songsTop(top);const fill=libBlock(box.querySelector('.ltunes'),{...opts,search:false,empty:q=>q?'No tunes match.':opts.empty(q)});
-  box.querySelector('.lq').addEventListener('input',e=>{HV.sq=e.target.value;Parts.songsTop(top);fill();});}
-function renderCreate(box,fam){if(fam==='guitar')return Parts.renderCreate(box);
-  const mine=HOME.cat.filter(s=>s.coll==='mine');
-  box.innerHTML=`<button class="next" id="impBig"><span class="eyebrow">Add a song</span><b>Import a MIDI file</b><span class="meta">Its melody becomes a song you can play along to</span><span class="go">${HICON.plus}</span></button>
-    <input type="file" id="impf" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
-    <h3 class="sh">My songs</h3><div class="list">${mine.map(songRow).join('')||'<p class="empty">Songs you import show up here.</p>'}</div>
-    <p class="fine">Imported songs stay on this phone. Use files you have the rights to.<br>Writing chords and tabs for YouTube songs is on guitar for now.</p>`;
-  HOME.list=mine;$('#impBig').onclick=()=>$('#impf').click();$('#impf').onchange=e=>importMidi(e.target.files[0]);}
 async function importMidi(f){if(!f)return;try{const r=parseMidi(await f.arrayBuffer());const title=f.name.replace(/\.(mid|midi)$/i,'').replace(/[_-]+/g,' ').trim()||'My song';
     const mine=userSongs();mine.push({id:'u'+Date.now().toString(36),title,by:'Imported',coll:'mine',lvl:2,bpm:clamp(r.bpm,40,200),notes:r.notes});localStorage.setItem('fretopia.mysongs',JSON.stringify(mine));
     buildLibrary();HV.sc='mine';HV.sq='';renderHome();toast('Added “'+title+'”. Find it in Songs.');}catch(e){toast('Not a MIDI file');}}
@@ -282,7 +242,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
       if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+.12&&!(this.vq&&this.vq.some(it=>(it.b-n.start)/bps<=this.lateWin(n))))this.missMic(n);}
       else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();}
-    $('#plProg').style.width=clamp(this.t/this.total*100,0,100)+'%';
+    {const f=clamp(this.t/this.total,0,1),pb=$('#plProg');if(pb.parentNode.classList.contains('seek'))pb.style.width=f*100+'%';else pb.style.transform=`translateX(${(f-1)*100}%)`;}
     if(this.challenge){Parts.chHud(this);if(Parts.chTick(this))return;}
     if(this.t>=this.total+.6){if(!this.listen&&this.part&&Parts.loop(this))return;if(!this.listen&&this.challenge&&Parts.chLoop(this))return;this.finish();}},
   /* ---------- listening, Guitar Hero style ----------
@@ -563,7 +523,6 @@ let lastTouchEnd=0;document.addEventListener('touchend',e=>{const t=e.timeStamp;
 /* ================= scenes ================= */
 let pickerOpen=false;
 function showScene(id){['landing','goal','picker','home'].forEach(s=>{const el=$('#'+s);el.hidden=s!==id;el.classList.remove('enter','leave');});const el=$('#'+id);void el.offsetWidth;el.classList.add('enter');pickerOpen=false;}
-function openPicker(){Flow.go('picker');}
 function openHome(key){S.inst=key;saveS();showScene('home');renderHome();$('#hscroll').scrollTop=0;}
 if(S.goal&&S.onboarded)$('#begin .lbl').textContent='Continue';
 $('#begin').onclick=()=>Flow.begin();$('#hback').onclick=()=>Flow.go('picker');

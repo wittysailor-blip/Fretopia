@@ -42,7 +42,6 @@ const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr
       if(m.t==='xtred'){XT&&XT.setReduction(m.l,m.r);return;}
       if(m.t==='xtrange'){XT&&XT.setRange(m.hi);return;}
       if(m.t==='lrt'){XT&&XT.setFallback(m.s);return;}
-      if(m.t==='profile'){E&&E.configure(m.profile,440);return;}
       if(m.t==='block'&&E&&m.gen===gen){let x=m.x,t0=m.t0;if(ratio!==1){const n=x.length,step=1/ratio,o=[];let p=frac;t0=m.t0+p/m.sr;
           while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];x=Float32Array.from(o);}
         if(!x.length)return;if(XT){if(m.disc)XT.micGap();XT.mic(x,t0);}const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
@@ -54,7 +53,6 @@ const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr
     this.inline={E:new PCE.Engine({profile:msg.profile,onFrame:fr=>{const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
       self.onView({seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen,rs:Resampler(msg.sr)};},
   stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
-  setInstrument(inst){const p=PROFILE_OF[inst]||'guitar';if(p===this.profile)return;this.profile=p;if(this.worker)this.worker.postMessage({t:'profile',profile:p});else if(this.inline)this.inline.E.configure(p,440);},
   /* one block: samples x at the capture rate, t0 = AudioContext time of its first sample, disc = a gap before it */
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
     else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
