@@ -478,6 +478,45 @@ svg{display:block}
 .ytcard{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin-top:12px;padding:12px;border-radius:18px;background:var(--ink);color:#fff}
 .ytcard img{width:96px;height:54px;border-radius:10px;object-fit:cover;flex:none}.ytcard .t{flex:1;min-width:0}.ytcard b{display:block;font-size:16px;font-weight:600}.ytcard small{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.7)}.ytcard .go svg{width:20px;height:20px}
 .sh .shn{float:right;font-weight:450}
+/* ---- guitar path: units that bring in one more string each ---- */
+.gp-unit{margin-top:12px;padding:16px 16px 8px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.gp-uh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.gp-uh .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.gp-uh h3{margin-top:3px;font-size:20px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.gp-sub{margin-top:2px;font-size:13px;color:var(--ink-3)}
+.gp-ur{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;padding-top:2px}
+.gp-meter{width:44px;height:34px}
+.gp-ur small{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.gp-unit.done .gp-ur small{color:var(--accent);font-weight:600}
+.gp-nodes{list-style:none;margin:10px 0 2px;padding:0}
+.gp-node button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:7px 0 7px calc(var(--x)*24px)}
+.gp-dot{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--ink);background:var(--surface);color:var(--ink);transition:transform .15s var(--ease)}
+.gp-dot svg{width:20px;height:20px}.gp-node.open .gp-dot svg,.gp-node.cur .gp-dot svg{margin-left:2px}
+.gp-node button:active .gp-dot{transform:scale(.9)}
+.gp-node.done .gp-dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.gp-st{font-size:10.5px;letter-spacing:.5px}.gp-st i{font-style:normal;opacity:.28}
+.gp-node.cur .gp-dot{background:var(--accent);border-color:var(--accent);color:#fff;animation:gpPulse 1.9s ease-in-out infinite}
+.gp-node.cur .gp-dot svg{width:22px;height:22px}
+.gp-node.lock .gp-dot{border-color:var(--line);background:var(--line-2);color:var(--ink-3)}
+.gp-node.lock .gp-t b{color:var(--ink-2)}
+.gp-t{flex:1;min-width:0}.gp-t b{display:block;font-size:15px;font-weight:550;letter-spacing:-.01em}
+.gp-t small{display:block;margin-top:1px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-t em{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;background:rgba(232,87,42,.1);font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent)}
+@keyframes gpPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,87,42,.35)}60%{box-shadow:0 0 0 9px rgba(232,87,42,0)}}
+@media (prefers-reduced-motion:reduce){.gp-node.cur .gp-dot{animation:none;box-shadow:0 0 0 5px rgba(232,87,42,.18)}}
+.gp-win{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:rgba(232,87,42,.08);animation:psIn .5s var(--ease) both}
+.gp-win .gp-meter{flex:none}.gp-win .eyebrow{color:var(--accent);font-weight:600;font-size:12px}.gp-win b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}.gp-win small{display:block;margin-top:2px;font-size:13px;color:var(--ink-2)}
+.gp-jump h2{margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-.03em}.gp-jump p:last-child{margin-top:8px;font-size:14px;color:var(--ink-2)}
+/* ---- lesson 1: hold your guitar ---- */
+.tbtn{height:40px;padding:0 12px;font-size:15px;font-weight:550;color:var(--ink-2)}
+.hg{padding-top:2px}
+.hg-dots{display:flex;gap:6px;margin:2px 0 18px}.hg-dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}.hg-dots i.on{background:var(--ink)}
+.hg .eyebrow{font-size:12.5px;color:var(--ink-3)}
+.hg h1{margin-top:4px;font-size:28px;font-weight:600;letter-spacing:-.04em;line-height:1.12}
+.hg-fig{margin:18px 0 4px;padding:12px;border-radius:22px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;animation:psIn .4s var(--ease) both}
+.hg-art{width:100%;max-width:340px;height:auto;display:block}.hg-art text{font-family:var(--font)}
+.hg-list{margin:16px 0 0;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.45;color:var(--ink-2)}.hg-list li::marker{color:var(--accent)}
+.hg-btns{display:flex;gap:10px;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px));flex:none}.hg-btns .btn{flex:1}.hg-btns .btn.pri{flex:1.7}
 #home #hback{visibility:hidden}
 .list .morer{color:var(--ink-3)}.list .morer b{font-weight:500;font-size:14px}.list .morer svg{width:18px;height:18px}
 /* chords: how to hold them */

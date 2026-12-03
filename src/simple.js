@@ -44,21 +44,28 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
     if(vid&&guitar){box.innerHTML=`<button class="ytcard" data-yt><img alt="" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg"><span class="t"><b>Chart this song</b><small>Mark the part you want, then add chords or tab. It plays along with the video.</small></span><span class="go">${SIC.chev}</span></button>`;HOME.list=[];return;}
     if(vid){box.innerHTML=`<p class="empty">Charting YouTube songs is on guitar for now.</p>`;return;}
     const m=s=>(s.title+' '+(s.sub||'')+' '+(s.by||'')+' '+(COLL_NAME[s.coll]||'')).toLowerCase().includes(ql);
-    const L=[...lessons,...tunes,...mine].filter(m),R=recs.filter(r=>(r.song+' '+r.artist).toLowerCase().includes(ql));HOME.list=L;
+    const L=[...lessons,...(guitar&&typeof GPath!=='undefined'?GPath.songs().filter(s=>s.coll==='path'):[]),...tunes,...mine].filter(m),R=recs.filter(r=>(r.song+' '+r.artist).toLowerCase().includes(ql));HOME.list=L;
     box.innerHTML=(R.length?`<h3 class="sh">Real songs</h3><div class="list">${R.map(recRow).join('')}</div>`:'')+(L.length?`<h3 class="sh">${R.length?'Lessons and tunes':'Results'}</h3><div class="list">${L.map(songRow).join('')}</div>`:'')+
       (!R.length&&!L.length?`<div class="emptybox"><b>Nothing called “${esc(q)}” yet</b><p>${guitar?'Paste the song’s YouTube link here to chart it, or add a chord sheet or tab file with the + button.':'Add it as a MIDI file or a text tab with the + button.'}</p></div>`:'');return;}
   /* nothing typed: next lesson, lessons in order, songs, yours, challenges */
-  const next=lessons.find(s=>s.coll==='drill'&&!starsOf(s))||lessons.find(s=>!starsOf(s))||lessons.find(s=>starsOf(s)<3)||lessons[0];HOME.next=next;
+  const gp=guitar&&typeof GPath!=='undefined',gpIds=gp?GPath.ids():null;
+  const next=gp?GPath.next():lessons.find(s=>s.coll==='drill'&&!starsOf(s))||lessons.find(s=>!starsOf(s))||lessons.find(s=>starsOf(s)<3)||lessons[0];HOME.next=next;
+  const nextAttr=s=>gp?`data-gp="${esc(s.id)}"`:`data-song="${s.id}"`;
   const last=guitar&&PS.last&&arrOf(PS.last.arr),lr=last&&recOf(last.rec);
   const drafts=guitar?Object.values(PS.drafts).filter(d=>recOf(d.rec)).sort((x,y)=>y.at-x.at):[],pub=guitar?Object.values(PS.arrs).filter(a=>recOf(a.rec)):[],saved=guitar?Object.keys(PS.saved).filter(id=>arrOf(id)):[];
   const done=lessons.filter(s=>starsOf(s)).length;
   let h='';
   if(lr)h+=`<button class="next" data-resume><span class="eyebrow">Pick up where you left off</span><b>${esc(lr.song)} · ${esc(last.section)}</b><span class="meta">${esc(last.part)} · ${esc(last.level)}</span><span class="go">${IC.play}</span></button>`;
-  else if(next)h+=`<button class="next" data-song="${next.id}"><span class="eyebrow">Up next</span><b>${next.title}</b><span class="meta">${next.sub} · ${fmtDur(songSecs(next))}</span><span class="go">${IC.play}</span></button>`;
-  if(lr&&next)h+=`<div class="list qrows"><button class="row" data-song="${next.id}"><span class="t"><b>Next lesson: ${next.title}</b><small>${next.sub}</small></span><span class="r">${IC.play}</span></button></div>`;
-  h+=`<h3 class="sh">Lessons<span class="shn">${done} of ${lessons.length} done</span></h3><div class="list path">${more('l',lessons,s=>songRow(s),5)}</div>`;
+  else if(next)h+=`<button class="next" ${nextAttr(next)}><span class="eyebrow">${gp&&next.gp?`Unit ${GPath.unitOf(next.gp.unit).n} · Up next`:'Up next'}</span><b>${next.title}</b><span class="meta">${next.sub}${gp&&next.gp&&next.gp.guide&&!S.gpHeld?'':' · '+fmtDur(songSecs(next))}</span><span class="go">${IC.play}</span></button>`;
+  if(lr&&next)h+=`<div class="list qrows"><button class="row" ${nextAttr(next)}><span class="t"><b>Next lesson: ${next.title}</b><small>${next.sub}</small></span><span class="r">${IC.play}</span></button></div>`;
+  if(gp){const L=GPath.songs(),got=L.filter(s=>starsOf(s)).length,rest=lessons.filter(s=>!gpIds.has(s.id));
+    h+=`<h3 class="sh">Your path<span class="shn">${got} of ${L.length} done</span></h3>${GPath.html()}`;
+    h+=`<div class="list qrows"><button class="row" data-hold><span class="t"><b>How to hold your guitar</b><small>Posture, hands and the six strings</small></span><span class="r">${SIC.chev}</span></button></div>`;
+    HOME.rest=rest;}
+  else h+=`<h3 class="sh">Lessons<span class="shn">${done} of ${lessons.length} done</span></h3><div class="list path">${more('l',lessons,s=>songRow(s),5)}</div>`;
   if(guitar&&recs.length)h+=`<h3 class="sh">Real songs</h3><div class="list">${more('r',recs,recRow,5)}</div>`;
   if(tunes.length)h+=`<h3 class="sh">${guitar?'Tunes':'Songs'}</h3><div class="list">${more('t',tunes,songRow,4)}</div>`;
+  if(gp&&HOME.rest&&HOME.rest.length)h+=`<h3 class="sh">More lessons</h3><div class="list">${more('l',HOME.rest,s=>songRow(s),3)}</div>`;
   const yours=[...drafts.map(d=>`<button class="row rrow" data-draft="${d.id}">${thumb(recOf(d.rec))}<span class="t"><b>${esc(recOf(d.rec).song)} · ${esc(d.section)}</b><small>Draft · edited ${ago(d.at)}</small></span><span class="r">${SIC.chev}</span></button>`),
     ...pub.map(a=>`<button class="row rrow" data-mine="${a.id}">${thumb(recOf(a.rec))}<span class="t"><b>${esc(recOf(a.rec).song)} · ${esc(a.section)}</b><small>${esc(a.part)} · ${esc(a.level)}</small></span><span class="r">${SIC.chev}</span></button>`),
     ...mine.map(songRow)];
@@ -71,6 +78,8 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
 
 $('#hscroll').addEventListener('click',e=>{const t=e.target;
   const mr=t.closest('[data-more]');if(mr){HS.more[mr.dataset.more]=true;fillHome();return;}
+  const gpb=t.closest('[data-gp]');if(gpb&&typeof GPath!=='undefined')return GPath.tap(gpb.dataset.gp);
+  if(t.closest('[data-hold]')&&typeof GPath!=='undefined')return openHoldGuide(GPath.songs()[0]);
   if(t.closest('[data-yt]'))return openCreate(HS.q);
   const r=t.closest('[data-rec]');if(r)return openRecording(r.dataset.rec);
   if(t.closest('[data-resume]')){const a=PS.last&&arrOf(PS.last.arr);if(a)playArr(a);return;}
