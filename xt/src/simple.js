@@ -56,9 +56,9 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
   const done=lessons.filter(s=>starsOf(s)).length;
   let h='';
   if(lr)h+=`<button class="next" data-resume><span class="eyebrow">Pick up where you left off</span><b>${esc(lr.song)} · ${esc(last.section)}</b><span class="meta">${esc(last.part)} · ${esc(last.level)}</span><span class="go">${IC.play}</span></button>`;
-  else if(next)h+=`<button class="next" ${nextAttr(next)}><span class="eyebrow">${gp&&next.gp?`Unit ${GPath.unitOf(next.gp.unit).n} · Up next`:'Up next'}</span><b>${next.title}</b><span class="meta">${next.sub}${gp&&next.gp&&next.gp.guide&&!S.gpHeld?'':' · '+fmtDur(songSecs(next))}</span><span class="go">${IC.play}</span></button>`;
+  else if(next){const ns=gp?next.song:next;h+=`<button class="next" ${nextAttr(next)}><span class="eyebrow">${gp?`Unit ${GPath.unitOf(next.unit).n} · Up next`:'Up next'}</span><b>${next.title}</b><span class="meta">${next.sub}${ns?' · '+fmtDur(songSecs(ns)):''}</span><span class="go">${gp?GPath.icon(next):IC.play}</span></button>`;}
   if(lr&&next)h+=`<div class="list qrows"><button class="row" ${nextAttr(next)}><span class="t"><b>Next lesson: ${next.title}</b><small>${next.sub}</small></span><span class="r">${IC.play}</span></button></div>`;
-  if(gp){const L=GPath.songs(),got=L.filter(s=>starsOf(s)).length,rest=lessons.filter(s=>!gpIds.has(s.id));
+  if(gp){const L=GPath.nodes(),got=L.filter(n=>GPath.stars(n)).length,rest=lessons.filter(s=>!gpIds.has(s.id));
     h+=`<h3 class="sh">Your path<span class="shn">${got} of ${L.length} done</span></h3>${GPath.html()}`;
     h+=`<div class="list qrows"><button class="row" data-hold><span class="t"><b>How to hold your guitar</b><small>Posture, hands and the six strings</small></span><span class="r">${SIC.chev}</span></button></div>`;
     HOME.rest=rest;}
@@ -79,7 +79,7 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
 $('#hscroll').addEventListener('click',e=>{const t=e.target;
   const mr=t.closest('[data-more]');if(mr){HS.more[mr.dataset.more]=true;fillHome();return;}
   const gpb=t.closest('[data-gp]');if(gpb&&typeof GPath!=='undefined')return GPath.tap(gpb.dataset.gp);
-  if(t.closest('[data-hold]')&&typeof GPath!=='undefined')return openHoldGuide(GPath.songs()[0]);
+  if(t.closest('[data-hold]')&&typeof GPath!=='undefined')return openHoldGuide();
   if(t.closest('[data-yt]'))return openCreate(HS.q);
   const r=t.closest('[data-rec]');if(r)return openRecording(r.dataset.rec);
   if(t.closest('[data-resume]')){const a=PS.last&&arrOf(PS.last.arr);if(a)playArr(a);return;}
