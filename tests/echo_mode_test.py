@@ -1,5 +1,5 @@
 """Song on the speaker → the mic asks for the system echo canceller; headphones → plain mic. Checks what the app asks
-getUserMedia for in a YouTube part, the Speaker/Headphones chip switching a running mic, and that lessons stay plain.
+getUserMedia for in a YouTube part, the 'Using headphones' setting switching a running mic, and that lessons stay plain.
 Run: python3 tests/echo_mode_test.py"""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
@@ -11,7 +11,7 @@ JS = """async()=>{const asked=[];const g=navigator.mediaDevices.getUserMedia.bin
   S.inst='guitar';S.input='mic';delete S.out;saveS();const out={};
   const s=partSong(arrOf('kd-b'));Player.open(s,[s]);const P=Player;P.mode='mic';
   out.wantSpeaker=P.echoWanted();await Mic.setEcho(P.echoWanted())||await Mic.start();out.first=asked.slice();
-  Parts.optClick(P,'out');await new Promise(r=>setTimeout(r,600));out.afterHeadphones=asked.slice();out.wantPhones=P.echoWanted();out.chip=document.querySelector('[data-c="out"]').textContent;
+  Parts.optClick(P,'out');await new Promise(r=>setTimeout(r,600));out.afterHeadphones=asked.slice();out.wantPhones=P.echoWanted();out.chip=Parts.optRows(P).find(r=>r.c==='out').v;
   Parts.optClick(P,'out');await new Promise(r=>setTimeout(r,600));out.afterSpeaker=asked.slice();
   P.close(true,true);out.echoAfterClose=Mic.echo;
   const l=HOME&&HOME.cat?HOME.cat.find(x=>x.kind==='chords'):null;if(l){Player.open(l,HOME.cat);Player.mode='mic';out.lessonWants=Player.echoWanted();Player.close(true,true);}
@@ -28,7 +28,7 @@ async def main():
         r = await pg.evaluate(JS); await b.close()
     httpd.shutdown()
     checks = [('song on the speaker asks for the echo canceller', r['wantSpeaker'] and r['first'] == [True]),
-              ('Headphones restarts the mic without it', not r['wantPhones'] and r['afterHeadphones'] == [True, False] and r['chip'] == 'Headphones'),
+              ('Headphones restarts the mic without it', not r['wantPhones'] and r['afterHeadphones'] == [True, False] and r['chip'] == 'On'),
               ('Speaker turns it back on', r['afterSpeaker'] == [True, False, True]),
               ('closing the player resets the mode', r['echoAfterClose'] is False),
               ('lessons (the app’s own sound) stay plain', r.get('lessonWants') is False),

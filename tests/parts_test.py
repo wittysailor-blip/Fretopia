@@ -70,9 +70,11 @@ async def main():
         await pg.click('.arow[data-arr="saints-intro-b"]'); await pg.wait_for_timeout(100)
         await pg.click('[data-play]'); await pg.wait_for_timeout(600)
         check(await pg.locator('#player').count() == 1, 'part player opens')
-        mode = await pg.evaluate('Player.mode'); check(mode == 'off', f'mic off by default ({mode})')
-        opts = await pg.locator('#plOpts .opt').all_inner_texts(); check('Loop' in opts and 'Song' in opts, f'part options {opts}')
+        mode = await pg.evaluate('Player.mode'); check(mode in ('mic', 'off'), f'mic on by default where there is one ({mode})')
+        opts = await pg.evaluate("[document.querySelectorAll('#plOpts .opt').length, Parts.optRows(Player).map(r=>r.l)]")
+        check(opts[0] == 1 and 'Loop this part' in opts[1] and 'Hear the song' in opts[1], f'one settings button; loop and song inside ({opts})')
         await pg.screenshot(path=f'{SHOTS}/04-player.png')
+        if mode == 'mic': await pg.evaluate("Parts.optClick(Player,'pmic')")   # the unscored path: mic off from settings
         await pg.evaluate("Player.speed=1"); await pg.click('#plPlay')
         tot = await pg.evaluate('(Player.total+4)*60/Player.bpm'); await pg.wait_for_timeout(int(tot * 1000) + 1500)
         sh = await pg.locator('#sheet h2').count(); check(sh == 1, 'results sheet after the passage')
