@@ -268,10 +268,9 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
   if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
 Parts.opts=function(P){const p=P.part,b=(c,l,on)=>`<button class="opt" data-c="${c}" aria-pressed="${on}">${l}</button>`;
   const o=[b('pmic','Mic '+(P.mode==='mic'?'on':'off'),P.mode==='mic'),b('loop','Loop',p.loop),b('speed',Math.round(P.speed*100)+'%',P.speed!==1)];
-  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));if(P.kind==='tab')o.push(b('strings',S.lowTop?'Low E on top':'Low E at bottom',false));$('#plOpts').innerHTML=o.join('');};
+  if(p.yt||p.r.src==='demo')o.push(b('song','Song',p.song));if(p.yt&&p.song)o.push(b('out',S.out==='phones'?'Headphones':'Speaker',false));if(!p.yt&&P.mode==='mic')o.push(b('wait','Wait for me',P.wait));$('#plOpts').innerHTML=o.join('');};
 Parts.optClick=function(P,c){const p=P.part;
   if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
-  if(c==='strings'){S.lowTop=!S.lowTop;saveS();P.opts();return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted());return true;}
   /* where the song comes out: on the speaker the phone's echo canceller takes it out of the mic; headphones need none */
@@ -426,12 +425,12 @@ function openEditor(id){const d=draftOf(id);if(!d)return;const rec=recOf(d.rec);
       if(d.mode==='chords'){const e=chordEvs.find(x=>Math.abs(x.b-b)<1e-6),inside=!e&&chordEvs.some(x=>x.b<b&&b<x.b+(x.d||0));return `<button class="cell${on?' sel':''}${k%2?'':' beat'}" data-cell="${bar},${k}">${e?`<span class="ev">${esc(e.c)}<i>${e.st==='U'?'↑':'↓'}</i></span>`:inside?'<span class="hold"></span>':''}</button>`;}
       const e=tabEvs.find(x=>x.s===s&&Math.abs(x.b-b)<1e-6),inside=!e&&tabEvs.some(x=>x.s===s&&x.b<b&&b<x.b+x.d);return `<button class="cell${on?' sel':''}${k%2?'':' beat'}" data-cell="${bar},${k},${s}">${e?`<span class="ev">${e.f}</span>`:inside?'<span class="hold"></span>':''}</button>`;};
     const bars=[];for(let bar=0;bar<d.bars;bar++){if(d.mode==='chords')bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small><div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k)).join('')}</div></div>`);
-      else bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small>${(S.lowTop?[0,1,2,3,4,5]:[5,4,3,2,1,0]).map(s=>`<div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k,s)).join('')}</div>`).join('')}</div>`);}
+      else bars.push(`<div class="gbar${c.bar===bar?' cur':''}"><small>${bar+1}</small>${[5,4,3,2,1,0].map(s=>`<div class="grow">${Array.from({length:cp},(_,k)=>cellHTML(bar,k,s)).join('')}</div>`).join('')}</div>`);}
     const selEv=evAt(c.bar,c.cell,c.s)||(d.mode==='chords'?d.ev.filter(x=>x.c!=null&&x.b<beatOf(c.bar,c.cell)).sort((x,y)=>y.b-x.b)[0]:null);
     el.innerHTML=topBar(`<button class="ib" data-preview aria-label="Preview">${IC.play}</button>`)+`<div class="hscroll ed">
       <header class="h-head"><h1>Edit arrangement</h1><p>${esc(d.section)} · ${fmtT(d.start)}–${fmtT(d.end)} · ${esc(rec.song)}</p></header>
       <div class="chips"><button class="opt" data-mode="chords" aria-pressed="${d.mode==='chords'}">Chords</button><button class="opt" data-mode="tab" aria-pressed="${d.mode==='tab'}">Tab</button><span class="fine inl">${d.bars} bar${d.bars>1?'s':''} · passage ≈ ${hint} at ${d.bpm} BPM</span></div>
-      <div class="grid${d.mode==='tab'?' tab':''}" id="grid">${d.mode==='tab'?`<div class="slab">${(S.lowTop?['E','A','D','G','B','e']:['e','B','G','D','A','E']).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${bars.join('')}</div>
+      <div class="grid${d.mode==='tab'?' tab':''}" id="grid">${d.mode==='tab'?`<div class="slab">${['e','B','G','D','A','E'].map(x=>`<span>${x}</span>`).join('')}</div>`:''}${bars.join('')}</div>
       ${d.mode==='chords'?`<div class="pal">${PALETTE.map(x=>`<button class="opt" data-ch="${esc(x)}" aria-pressed="${selEv&&selEv.c===x}">${esc(x)}</button>`).join('')}</div>
         <div class="frow"><span>Strum</span><span class="step"><button class="opt" data-st="D" aria-pressed="${!selEv||selEv.st!=='U'}">↓ Down</button><button class="opt" data-st="U" aria-pressed="${!!(selEv&&selEv.st==='U')}">↑ Up</button></span></div>`:
         `<div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Remove note">⌫</button><button data-k="rest">Rest</button></div>

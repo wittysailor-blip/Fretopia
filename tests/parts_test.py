@@ -42,7 +42,7 @@ async def main():
         check(await pg.locator('#htabs').count() == 0, 'no tabs on home')
         check(await pg.locator('#home input[type=search]').count() == 1, 'one search box on home')
         heads = await pg.locator('#oRes .sh').all_inner_texts()
-        check([h.split('\n')[0].split(' ')[0] for h in heads][:3] == ['Lessons', 'Real', 'Tunes'], f'home sections {heads}')
+        check([h.split('\n')[0].split(' ')[0] for h in heads][:3] == ['Your', 'Real', 'Tunes'], f'home sections {heads}')
         await pg.click('#instSw'); await pg.wait_for_timeout(500)
         check(await pg.locator('#ilist').count() == 1, 'the instrument name opens the instruments')
         await pg.click('#picker [data-back]'); await pg.wait_for_timeout(500)
