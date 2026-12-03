@@ -157,10 +157,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
 const DPR=Math.min(2,window.devicePixelRatio||1);
 const now=()=>performance.now()/1000;
 const SCREEN=$('.screen');
-const COOL=[208,226,255],WARM=[255,198,132];
 const col=(e,a=1)=>{e=clamp(e,0,1);return `rgba(${Math.round(lerp(COOL[0],WARM[0],e))},${Math.round(lerp(COOL[1],WARM[1],e))},${Math.round(lerp(COOL[2],WARM[2],e))},${a})`;};
-const LINE=a=>`rgba(200,222,255,${a})`;
-let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
 
 /* ================= audio ================= */
 let ctx=null,master,unlocked=false;
@@ -248,40 +245,10 @@ class VString{
     this.fv=8.5+(1-this.gauge)*10;this.tau=1.1+this.gauge*1.3;this.modes=[];this.ph=[];this.t0=-9;this.tn=1;this.amp=0;this.held=false;this.bend=0;this.bendP=.5;this.side=0;}
   setLine(ax,ay,bx,by){this.a={x:ax,y:ay};this.b={x:bx,y:by};const dx=bx-ax,dy=by-ay;this.len=Math.hypot(dx,dy);this.u={x:dx/this.len,y:dy/this.len};this.n={x:-this.u.y,y:this.u.x};}
   local(p){const rx=p.x-this.a.x,ry=p.y-this.a.y;return{s:(rx*this.u.x+ry*this.u.y)/this.len,d:rx*this.n.x+ry*this.n.y};}
-  excite(amp,s,vel,delay){s=clamp(s,.04,.96);const t=now()+delay;this.modes=[];this.ph=[];
-    for(let n=1;n<=6;n++){this.modes.push(2*amp*Math.sin(n*Math.PI*s)/(n*n*Math.PI*Math.PI*s*(1-s)));this.ph.push(Math.random()*6.283);}
-    this.t0=t;this.amp=Math.abs(amp);this.tn=this.tau*(.75+.5*vel);this.fvj=this.fv*(.97+Math.random()*.06);}
-  pluck(amp,s,vel,delay=0){amp*=.85+Math.random()*.3;this.excite(amp,s,vel,delay);playString(this,vel,clamp(s,.04,.96),delay);
-    const o=this.owner;if(o&&o.strings)o.strings.forEach(x=>{if(x!==this&&Math.abs(x.idx-this.idx)===1&&!x.held&&now()-x.t0>.5&&x.energy(now())<.04)x.excite(amp*.07,.5,.3,delay+.03);});
-    if(o&&o.parts&&vel>.75){const px=this.a.x+this.u.x*this.len*s,py=this.a.y+this.u.y*this.len*s;setTimeout(()=>sparks(o.parts,px,py,2,.4),delay*1000);}
-    if(o&&o.onPluck)o.onPluck(this,vel);if(vel>.5)buzz(5);}
   touch(){if(this.modes.length){const t=now();this.modes=this.modes.map((m,i)=>m*Math.exp(-(t-this.t0)/this.tn*(1+.9*i))*.25);this.t0=t;}damp(this);}
-  envAt(n,dt){return Math.exp(-dt/this.tn*(1+.9*(n-1)));}
-  disp(s,t){let d=0;const dt=t-this.t0;if(this.modes.length&&dt>0&&dt<this.tn*7){for(let n=1;n<=6;n++)d+=this.modes[n-1]*this.envAt(n,dt)*Math.sin(n*Math.PI*s)*Math.cos(6.2832*this.fvj*n*dt+this.ph[n-1]);}
-    if(this.held){const p=this.bendP;d+=this.bend*(s<p?s/p:(1-s)/(1-p));}return d;}
-  spread(s,t){const dt=t-this.t0;if(!this.modes.length||dt<=0||dt>this.tn*7)return 0;let e=0;for(let n=1;n<=6;n++)e+=Math.abs(this.modes[n-1]*this.envAt(n,dt)*Math.sin(n*Math.PI*s));return e;}
-  energy(t){const dt=t-this.t0;const v=this.modes.length&&dt>0?Math.min(1,this.amp/5)*Math.exp(-dt/this.tn):0;return Math.max(this.held?Math.min(1,Math.abs(this.bend)/8):0,v);}
-  draw(g,t,glow=1){const e=this.energy(t),N=64,pts=[],env=[];
-    for(let i=0;i<=N;i++){const s=i/N;pts.push(this.disp(s,t));env.push(this.spread(s,t));}
-    const X=(s,d)=>this.a.x+this.u.x*this.len*s+this.n.x*d,Y=(s,d)=>this.a.y+this.u.y*this.len*s+this.n.y*d;
-    if(e>.004){g.beginPath();for(let i=0;i<=N;i++){const s=i/N;i?g.lineTo(X(s,env[i]),Y(s,env[i])):g.moveTo(X(s,env[i]),Y(s,env[i]));}
-      for(let i=N;i>=0;i--){const s=i/N;g.lineTo(X(s,-env[i]),Y(s,-env[i]));}g.closePath();g.fillStyle=col(e*.5,.07+.16*e);g.fill();}
-    g.beginPath();for(let i=0;i<=N;i++){const s=i/N;i?g.lineTo(X(s,pts[i]),Y(s,pts[i])):g.moveTo(X(s,pts[i]),Y(s,pts[i]));}
-    g.lineCap='round';g.shadowColor=col(e*.6,.9);g.shadowBlur=(3+7*e)*DPR*(.55+.45*glow);g.strokeStyle=col(e*.45,(.5+.5*glow)*(.62+.33*e));g.lineWidth=this.w;g.stroke();g.shadowBlur=0;}
 }
 function vel(speed){return clamp(.16+speed*.42,.14,1);}
 const strikeAmp=(st,v)=>(1+v*3.4)*(.65+st.gauge*.7);
-/* finger on strings: a slow push bends the string a few px then it slips off; a fast stroke plucks on contact.
-   Crossings within one move are spread in time like a real strum; resting on a string damps it. */
-function strum(strings,p0,p1,dt,push,velOverride){
-  const speed=Math.hypot(p1.x-p0.x,p1.y-p0.y)/Math.max(1,dt);
-  for(const st of strings){const L1=st.local(p1),L0=st.local(p0),v=velOverride??vel(speed);
-    if(L1.s<-.01||L1.s>1.01){if(st.held){st.held=false;st.pluck(strikeAmp(st,.25)*Math.sign(st.bend),st.bendP,.25);}st.side=0;continue;}
-    const sd=Math.sign(L1.d)||st.side||1;if(!st.side){st.side=Math.sign(L0.d)||sd;if(st.side===sd)continue;}
-    if(!st.held){if(sd!==st.side){if(Math.abs(L1.d)<push&&speed<.45){st.held=true;st.bend=L1.d;st.bendP=clamp(L1.s,.06,.94);st.touch();}
-        else{const f=L0.d!==L1.d?clamp(L0.d/(L0.d-L1.d),0,1):0;st.pluck(strikeAmp(st,v)*sd,lerp(L0.s,L1.s,f),v,f*dt/1000);st.side=sd;}}}
-    else{st.bend=clamp(L1.d,-push,push);st.bendP=clamp(L1.s,.06,.94);if(sd===st.side){st.held=false;st.bend=0;}
-      else if(Math.abs(L1.d)>=push){st.held=false;st.bend=0;const sv=Math.max(.22,v);st.pluck(strikeAmp(st,sv)*.8*sd,L1.s,sv);st.side=sd;}}}}
 function tapString(strings,p,reach=9){let best=null,bd=reach;for(const st of strings){const L=st.local(p);if(L.s<0||L.s>1)continue;if(Math.abs(L.d)<bd){bd=Math.abs(L.d);best=st;}}
   if(best){const L=best.local(p);best.pluck((L.d>0?-1:1)*strikeAmp(best,.45),L.s,.45);best.side=Math.sign(L.d)||1;return true;}return false;}
 function releaseAll(strings){strings.forEach(st=>{if(st.held){st.held=false;st.pluck(strikeAmp(st,.25)*Math.sign(st.bend||1),st.bendP,.25);}st.side=0;});}
@@ -423,7 +390,6 @@ I.vocals={name:'Vocals',hi:'गायन',how:'Pluck the tanpura · sing along t
   down(p){this.strings.forEach(st=>{st.side=Math.sign(st.local(p).d)||1;});tapString(this.strings,p,13);},move(p0,p,dt){strum(this.strings,p0,p,dt,this.push);},up(){releaseAll(this.strings);},
   preview(){const s=this.strings[0];s.pluck(3,.55,.32);}};
 const ORDER=['guitar','sitar','harmonium','tabla','bansuri','vocals'];
-const HOWICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.6 15a1.5 1.5 0 0 1 2.3-1.9L9 15"/></svg>';
 
 /* ================= carousel ================= */
 const Car={i:0,pos:0,vel:0,target:0,step:0,cw:0,drag:null,cards:[],settledAt:0,previewed:-1,
@@ -437,25 +403,7 @@ const Car={i:0,pos:0,vel:0,target:0,step:0,cw:0,drag:null,cards:[],settledAt:0,p
   apply(){const off=(this.vw-this.cw)/2;this.cards.forEach((c,i)=>{const r=(i*this.step-this.pos)/this.step,ar=Math.min(1.4,Math.abs(r));
       c.el.style.transform=`translate3d(${off+i*this.step-this.pos}px,0,0) rotateY(${clamp(-r*9,-14,14)}deg) scale(${1-.085*Math.min(1,ar)})`;c.el.style.opacity=1-.55*Math.min(1,ar);c.el.style.zIndex=10-Math.round(ar*3);c.r=r;
       c.canvas.style.transform=`translateX(${clamp(-r*26,-40,40)}px)`;});Sky.off=this.pos;},
-  go(i,fromVel=0){i=clamp(i,0,ORDER.length-1);if(i!==this.i){this.i=i;tick();buzz(4);this.cards.forEach((c,j)=>c.el.classList.toggle('active',j===i));$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i));setChoose(I[ORDER[i]].name);}this.target=i*this.step;this.vel=fromVel;this.settledAt=0;},
-  update(dt){if(!this.drag){const k=210,c=2*Math.sqrt(k)*.86,x=this.pos-this.target,a=-k*x-c*this.vel;this.vel+=a*dt;this.pos+=this.vel*dt;
-      if(Math.abs(x)<.4&&Math.abs(this.vel)<6){this.pos=this.target;this.vel=0;if(!this.settledAt)this.settledAt=now();}}
-    this.apply();if(this.settledAt&&now()-this.settledAt>.35&&this.previewed!==this.i&&pickerOpen){this.previewed=this.i;const inst=this.cards[this.i].inst;if(inst.preview)inst.preview();}},
   local(c,e){const r=c.canvas.getBoundingClientRect(),k=r.width/c.canvas.clientWidth,X=(e.clientX-r.left)/k,Y=(e.clientY-r.top)/k;return c.inst.rot?{x:c.canvas.clientHeight-Y,y:X,t:performance.now()}:{x:X,y:Y,t:performance.now()};},
-  wire(){const vp=$('#vp');
-    vp.addEventListener('pointerdown',e=>{const cardEl=e.target.closest('.card');const ci=cardEl?+cardEl.dataset.i:-1;const c=this.cards[ci];
-      if(c&&ci===this.i&&e.target.tagName==='CANVAS'&&!this.drag&&Math.abs(this.pos-this.target)<2){e.preventDefault();c.canvas.setPointerCapture?.(e.pointerId);const p=this.local(c,e);c.ptrs[e.pointerId]=p;c.inst.down(p,e.pointerId);return;}
-      this.drag={x0:e.clientX,pos0:this.pos,id:e.pointerId,ci,moved:0,samples:[[performance.now(),e.clientX]]};vp.setPointerCapture?.(e.pointerId);this.cards.forEach(c=>c.el.style.cursor='grabbing');});
-    vp.addEventListener('pointermove',e=>{const c=this.cards[this.i];if(c.ptrs[e.pointerId]){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const p=this.local(c,ev),p0=c.ptrs[e.pointerId];c.inst.move(p0,p,p.t-p0.t,e.pointerId);c.ptrs[e.pointerId]=p;}return;}
-      const d=this.drag;if(!d||d.id!==e.pointerId)return;const s=parseFloat(getComputedStyle($('.device')).getPropertyValue('--s'))||1;const dx=(e.clientX-d.x0)/s;d.moved=Math.max(d.moved,Math.abs(dx));
-      let p=d.pos0-dx;const max=(ORDER.length-1)*this.step;if(p<0)p=p*.32;if(p>max)p=max+(p-max)*.32;this.pos=p;d.samples.push([performance.now(),e.clientX/s]);if(d.samples.length>6)d.samples.shift();});
-    const end=e=>{const c=this.cards[this.i];if(c.ptrs[e.pointerId]){c.inst.up(e.pointerId);delete c.ptrs[e.pointerId];return;}
-      const d=this.drag;if(!d||d.id!==e.pointerId)return;this.drag=null;this.cards.forEach(c=>c.el.style.cursor='');
-      const sm=d.samples,a=sm[0],b=sm[sm.length-1],v=b[0]>a[0]?-(b[1]-a[1])/(b[0]-a[0])*1000:0;
-      if(d.moved<6&&d.ci>=0&&d.ci!==this.i){this.go(d.ci);return;}
-      let idx=Math.round((this.pos+v*.16)/this.step);if(idx===this.i&&Math.abs(v)>380)idx+=Math.sign(v);this.go(idx,v);};
-    vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
-    vp.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)||Math.abs(e.deltaX)<2)return;e.preventDefault();this.pos=clamp(this.pos+e.deltaX,-40,(ORDER.length-1)*this.step+40);this.target=this.pos;clearTimeout(this.wt);this.wt=setTimeout(()=>this.go(Math.round(this.pos/this.step)),110);},{passive:false});},
   draw(t){this.cards.forEach((c,i)=>{const act=i===this.i&&!this.drag&&Math.abs(this.pos-this.target)<30;c.glow=lerp(c.glow,act?1:0,.08);if(Math.abs(c.r)>1.3)return;const f=fitCanvas(c.canvas);if(!f)return;if(c.W!==f.W||c.H!==f.H){c.W=f.W;c.H=f.H;initInst(c);}f.g.clearRect(0,0,f.W,f.H);if(c.inst.rot){f.g.save();f.g.translate(0,f.H);f.g.rotate(-Math.PI/2);c.inst.draw(f.g,t,c.glow);f.g.restore();}else c.inst.draw(f.g,t,c.glow);});}};
 function initInst(c){c.inst.rot?c.inst.init(c.H,c.W):c.inst.init(c.W,c.H);}
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
