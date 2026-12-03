@@ -52,13 +52,16 @@ const TEST = {
 };
 function frames(x, sr, V) { const out = []; let xt = null; if (V === 'xt') { const A = XT_MAKE(XT_B64, .35); A.setReduction(1, 1); xt = (y, tm, M, C) => A.frame(y, tm, M, C); }
   const E = new PCE.Engine({ xt, onFrame: fr => out.push(V === 'app' || V === 'xt' ? appView(fr) : view(fr, V)) }); E.onBlock({ samples: x, firstOutputFrame: 0, generation: 1, firstFrameTimeNs: 0, timingQuality: 0, anchorRevision: 0 }); return out; }
+/* SOFT=gain (e.g. .1 = 20 dB softer) and NOISE=rms of added mic-like noise (white plus 50 Hz hum), seeded */
+function soften(w) { const g = +process.env.SOFT || 1, nz = +process.env.NOISE || 0; if (g === 1 && !nz) return w; let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  const y = new Float32Array(w.x.length); for (let i = 0; i < y.length; i++) { let n = 0; if (nz) { let u = 0; for (let k = 0; k < 6; k++) u += rnd(); n = (u - 3) * nz * 1.41 + nz * .5 * Math.sin(2 * Math.PI * 50 * i / w.sr); } y[i] = w.x[i] * g + n; } return { x: y, sr: w.sr }; }
 function run(dir, V, testName, limit) {
   const test = TEST[testName.replace('+gate', '')]; const per = {}; let acc = 0, accN = 0, fa = 0, faN = 0;
   for (const k of Object.keys(NAMES)) {
     const files = fs.readdirSync(path.join(dir, k)).filter(f => f.endsWith('.wav')).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, ''))).filter((_, i) => i % (+process.env.STEP || 1) === (+process.env.OFF || 0)).slice(0, limit);
     let ok = 0;
     for (const f of files) {
-      const { x, sr } = readWav(path.join(dir, k, f)); const fr = frames(x, sr, V);
+      const { x, sr } = soften(readWav(path.join(dir, k, f))); const fr = frames(x, sr, V);
       let peak = 0; for (const v of fr) peak = Math.max(peak, v.rms); const start = fr.find(v => v.rms > peak * .3); if (!start) continue;
       const win = fr.filter(v => v.t >= start.t && v.t <= start.t + .35 && v.max > 0);
       const gate = testName.endsWith('+gate');

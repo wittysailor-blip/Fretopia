@@ -44,7 +44,7 @@ function openChordCheck(){
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <h3 class="sh">Backing test<span class="shn">crosstalk cancellation</span></h3>
-      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button><button class="cc-chip${XG.on()?' on':''}" id="ccGate">${XG.on()?'Noise gate on':'Noise gate off'}</button><button class="cc-chip${XT.frontOn()?' on':''}" id="ccFront">${XT.frontOn()?'XT front end':'App front end'}</button></div>
+      <div class="cc-xt"><div class="cc-chips"><button class="cc-chip" id="ccLoop">Play backing on the speaker</button><button class="cc-chip${XT.on()?' on':''}" id="ccXt">${XT.on()?'Cancel on':'Cancel off'}</button><button class="cc-chip${MicGain.on()?' on':''}" id="ccBoost">${MicGain.on()?'Mic boost on':'Mic boost off'}</button><button class="cc-chip${XG.on()?' on':''}" id="ccGate">${XG.on()?'Noise gate on':'Noise gate off'}</button><button class="cc-chip${XT.frontOn()?' on':''}" id="ccFront">${XT.frontOn()?'XT front end':'App front end'}</button></div>
         <p class="fine" id="ccXtStat">The app plays a G, C, D, Em loop. Strum a different chord over it with cancelling on and off and compare what it hears.</p></div>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
@@ -54,6 +54,7 @@ function openChordCheck(){
     el.querySelector('#ccSave').onclick=save;
     el.querySelector('#ccLoop').onclick=e=>{if(XTLoop.on){XTLoop.stop();e.target.textContent='Play backing on the speaker';e.target.classList.remove('on');}else{XTLoop.start();e.target.textContent='Stop backing';e.target.classList.add('on');}};
     el.querySelector('#ccXt').onclick=e=>{XT.set(!XT.on());e.target.textContent=XT.on()?'Cancel on':'Cancel off';e.target.classList.toggle('on',XT.on());};
+    el.querySelector('#ccBoost').onclick=e=>{S.micBoost=!MicGain.on();saveS();MicGain.reset();e.target.textContent=MicGain.on()?'Mic boost on':'Mic boost off';e.target.classList.toggle('on',MicGain.on());};
     el.querySelector('#ccGate').onclick=e=>{S.xtGate=!XG.on();saveS();e.target.textContent=XG.on()?'Noise gate on':'Noise gate off';e.target.classList.toggle('on',XG.on());};
     el.querySelector('#ccFront').onclick=e=>{XT.setFront(!XT.frontOn());e.target.textContent=XT.frontOn()?'XT front end':'App front end';e.target.classList.toggle('on',XT.frontOn());};});
   const $e=id=>el.querySelector('#'+id);
