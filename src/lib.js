@@ -48,7 +48,6 @@ newworld|Largo (New World Symphony)|Dvořák|classical|1|56|G P:1.5 P:.5 P:2 G R
 toccata|Toccata in D minor (opening)|J. S. Bach|classical|2|60|P:.25 m:.25 P:3 m:.25 g:.25 R:.25 S:.25 .N S:3
 jgm|Jana Gana Mana (opening)|Rabindranath Tagore|indian|2|76|S R G G G G G G G G R G m:2 G G G R R R .N R S:2 S P P P P P P P P m P m:2 m m m G G G R m G:2
 `;
-const LIB_COLL={kids:'Rhymes',folk:'Folk & traditional',festive:'Festive',classical:'Western classical',indian:'Indian',raag:'Raag practice',drill:'Technique',mine:'My songs'};
 
 /* raag practice is generated: aaroh-avaroh plus three alankars for every raag */
 const RAAGS=[['Yaman','Evening · tivra Ma','.N R G M D N S\'','S\' N D P M G R S'],['Bhupali','Evening · pentatonic','S R G P D S\'','S\' D P G R S'],
@@ -149,10 +148,11 @@ function parseMidi(buf){const d=new DataView(buf);let p=0;const str=n=>{let s=''
   let best=null,bs=-1;for(const k in groups){const g=groups[k],avg=g.reduce((a,n)=>a+n.midi,0)/g.length,score=g.length*(avg>52&&avg<84?1:.3);if(score>bs){bs=score;best=g;}}
   best.sort((a,b)=>a.s-b.s||b.midi-a.midi);const q=x=>Math.round(x*4)/4,mel=[];
   for(const n of best){const s=q(n.s);if(mel.length&&q(mel[mel.length-1].s)===s)continue;mel.push({midi:n.midi,s,e:q(n.e)});}
-  const prof=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],hist=new Array(12).fill(0);mel.forEach(n=>hist[n.midi%12]+=n.e-n.s||.25);
+  return{bpm:Math.round(60000000/tempo),notes:melToLib(mel).notes};}
+/* melody (midi, start, end in beats) → the library's sargam-relative notation, like a MIDI import */
+function melToLib(mel){const prof=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],hist=new Array(12).fill(0);mel.forEach(n=>hist[n.midi%12]+=n.e-n.s||.25);
   let key=0,ks=-1;for(let k=0;k<12;k++){let s=0;for(let i=0;i<12;i++)s+=hist[(k+i)%12]*prof[i];if(s>ks){ks=s;key=k;}}
-  const mid=mel.reduce((a,n)=>a+n.midi,0)/mel.length,tonic=key+12*Math.round((mid-6-key)/12);
-  const toks=[];let t=mel[0].s;
+  const mid=mel.reduce((a,n)=>a+n.midi,0)/mel.length,tonic=key+12*Math.round((mid-6-key)/12),toks=[];let t=mel[0].s;
   mel.forEach((n,i)=>{if(n.s>t+.01)toks.push('_:'+(n.s-t));const nx=mel[i+1]?mel[i+1].s:n.e,dur=Math.max(.25,Math.min(nx,Math.max(n.e,n.s+.25))-n.s);
     let semi=n.midi-tonic;const o=Math.floor(semi/12),pc=semi-12*o;toks.push((o<0?'.'.repeat(-o):'')+LET[pc]+(o>0?"'".repeat(o):'')+(dur!==1?':'+dur:''));t=n.s+dur;});
-  return{bpm:Math.round(60000000/tempo),notes:toks.slice(0,600).join(' ')};}
+  return{bpm:90,notes:toks.slice(0,600).join(' ')};}
