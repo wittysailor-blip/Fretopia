@@ -1925,8 +1925,8 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
-  reset(){this.flushTime();if(typeof XT!=='undefined'){XT.playbackJump();XT.configureFor(this.kind,this.notes);}this.xgHist=[];if(typeof XN!=='undefined'&&S.inst==='guitar')XN.reset();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+  reset(){this.flushTime();if(typeof XT!=='undefined'){XT.playbackJump();XT.configureFor(this.kind,this.notes);}this.xgHist=[];if(typeof XN!=='undefined'&&S.inst==='guitar')XN.reset();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
+    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
@@ -2027,7 +2027,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     /* XT: keep the front end's gate features (enhanced note levels, local floors, long mic level) by beat */
     if(typeof XG!=='undefined'&&Hear.ok){const H=this.xgHist||(this.xgHist=[]);for(const v of Hear.frames){if(v.seq<=(this.xgSeq==null?-1:this.xgSeq)&&v.gen===this.xgGen)continue;this.xgSeq=v.seq;this.xgGen=v.gen;
         if(v.chroma&&v.chroma.xg)H.push({b:this.beatAt(v.chroma.t),xg:v.chroma.xg});}while(H.length>64)H.shift();}
-    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*(this.bleed?.8:.3))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true});}}
+    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*(this.bleed?.8:.3))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true,lv:v.rms});}}
     else if(det){const p=Ear.pitch,fresh=this.kind==='chords'?det.chroma!==this.lastCh:p!==this.lastP;this.lastP=p;this.lastCh=det.chroma;
       items.push({b:this.kind==='chords'?this.t:(p&&p.t!=null?this.beatAt(p.t):this.t),tw:p&&p.t!=null?p.t:tw,dt,ch:det.chroma,pv,rms:det.rms,fresh});}
     /* talking or singing near the mic is not playing: voice is dropped, and readings right after an attack wait (≤0.45 s)
@@ -2036,12 +2036,17 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     /* with the song itself coming through the speaker into the mic, the wait can't tell a voice from the recording: don't wait */
     while(q.length){const it=q[0],vs=Ear.voiceAt(it.tw);if(vs==='pending'&&!this.bleed&&T-it.at<1)break;q.shift();if(vs!=='voice')this.scoreItem(it,bps);}},
   scoreItem(it,bps){
+    /* a second attack signal for chords: the level jumping back up (1.6× over its fall since the last jump). A chord
+       left ringing only falls, while a new strum lifts it even when the onset picker misses it (it found 42 of 64
+       repeated strums in the sync test). Like an onset, the jump belongs to the nearest unjudged chord */
+    if(this.kind==='chords'&&it.lv!=null){if(this.envLo==null||it.lv<this.envLo)this.envLo=it.lv;else if(it.lv>this.envLo*1.6){this.envLo=it.lv;
+      let best=null,bd=.4;for(const n of this.notes){if(n.rest||n.judged)continue;const d=Math.abs(it.b-n.start)/bps;if(d<bd){bd=d;best=n;}}if(best)best.lvAtk=true;}}
     /* when the heard pitch last changed: the start of the current run of one pitch */
     if(this.kind!=='chords'){const v=it.pv;if(v==null||this.runPv==null||Math.abs(v-this.runPv)>.6){this.runPv=v;this.runStart=v==null?null:it.b;}}
     {const n=this.windowNote(it.b,bps);if(!n)return;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)return;n.frames+=it.dt;let good,loud;
-      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!this.bleed))return;
+      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!n.lvAtk&&!this.bleed))return;
         /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
            right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
         if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
@@ -2052,7 +2057,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const c=this.pitchError(it.pv,n)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
       if(good){n.good+=it.dt;if(it.fresh)n.hits2=(n.hits2||0)+1;if(n.firstT==null)n.firstT=it.b;
         /* a repeated chord or note keeps ringing from the one before, so it needs its own attack to score early */
-        if(this.repeatOf(n)&&n.onsetOff==null)return;
+        if(this.repeatOf(n)&&n.onsetOff==null&&!n.lvAtk)return;
         /* two fresh readings agree, or (single notes) one reading right after a detected attack: score it now.
            Chords always need two: at the attack the last chord still rings into the new one (G ringing + Am's E reads as Em) */
         if(!n.xnSent&&(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))&&this.gatePass(n,bps))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,this.kind==='chords'?-.32:-.16,this.kind==='chords'?.55:.3));}
@@ -2314,7 +2319,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='32';let lastCheck=0;
+const APP_V='34';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -2417,19 +2422,23 @@ function twoStringEv(chart,meter){const ev=[];let pb=1,pe=0;
     for(let fb=0;fb<=5;fb++)for(let fe=0;fe<=5;fe++){const a=(OPEN[4]+fb)%12,e=(OPEN[5]+fe)%12;if(!pcs.includes(a)||!pcs.includes(e))continue;
       const cost=Math.abs(fb-pb)+Math.abs(fe-pe)+(Math.abs(fb-fe)>3?3:0)+(a===e?2:0);if(!best||cost<best.cost)best={fb,fe,cost};}
     if(!best)continue;ev.push({b:sl.b,d:sl.d,s:4,f:best.fb},{b:sl.b,d:sl.d,s:5,f:best.fe});pb=best.fb;pe=best.fe;}return ev;}
-/* fingerstyle: bass note on the beat (alternating), a treble string on every off-beat */
-function arpEv(chart){const ev=[];let b=0,k=0;for(const[c,d]of chart){const sh=CHORD_SHAPES[c];if(!sh){b+=d;continue;}const root=sh.findIndex(f=>f>=0),alt=sh.findIndex((f,i)=>i>root&&f>=0);
-  for(let i=0;i<d;i++){const at=b+i,bs=(Math.round(at)%2===0||alt<0)?root:alt;ev.push({b:at,d:.5,s:bs,f:sh[bs]});const ts=[3,4,5,4][k++%4];if(sh[ts]>=0)ev.push({b:at+.5,d:.5,s:ts,f:sh[ts]});}b+=d;}return ev;}
+/* three strings (G, B and e): a small chord shape on the top strings every bar, frets 0 to 5 */
+function threeStringEv(chart,meter){const ev=[];let pv=[0,0,0];
+  for(const sl of chartSlots(chart,meter)){const pcs=chordPcs(sl.c),sh=CHORD_SHAPES[sl.c];let best=null;
+    if(sh&&sh.slice(3).every(f=>f>=0&&f<=5))best=sh.slice(3);
+    else for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)for(let c=0;c<=5;c++){const F=[a,b,c],P=F.map((f,k)=>(OPEN[3+k]+f)%12);if(!P.every(x=>pcs.includes(x)))continue;
+      const cost=F.reduce((x,f,k)=>x+Math.abs(f-pv[k]),0)+(Math.max(...F)-Math.min(...F)>3?4:0)+(new Set(P).size<2?3:0);if(!best||cost<best.cost)best=Object.assign(F,{cost});}
+    if(!best)continue;best.forEach((f,k)=>ev.push({b:sl.b,d:sl.d,s:3+k,f}));pv=[...best];}return ev;}
 /* beginner shapes: no barre chords, nothing shorter than two beats */
 const EASY_SUB={F:'Fmaj7',Bm:'Bm7','F#m':'D',Eb:'G',Bb:'G'};
 function easyChart(chart){const out=[];for(const[c0,d]of chart){const c=EASY_SUB[c0]||c0;if(out.length&&(d<2||out[out.length-1][0]===c))out[out.length-1][1]+=d;else out.push([c,d]);}return out;}
-/* the levels every shipped recording gets, easiest first */
-function ownLevels(mk,base,k,chart,meter){const ids=['1','2','c','s','f'].map(x=>k+'-'+x),easy=easyChart(chart),subs=easy.length!==chart.length||easy.some(([c],i)=>chart[i]&&c!==chart[i][0]);
-  mk({...base,id:ids[0],part:'One string',level:'Starter',mode:'tab',goal:'Just the thin e string: one note each bar, frets 0 to 7',next:ids[1],ev:oneStringEv(chart,meter)});
-  mk({...base,id:ids[1],part:'Two strings',level:'Starter',mode:'tab',goal:'B and e strings together, one pair of notes each bar',next:ids[2],ev:twoStringEv(chart,meter)});
-  mk({...base,id:ids[2],part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum at the start of every bar'+(subs?', with easier shapes':''),next:ids[3],ev:strums(easy,meter,'bar')});
-  mk({...base,id:ids[3],part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Strum pattern: down, down-up, up-down-up, every chord as played',next:ids[4],ev:strums(chart,meter,'ddu')});
-  mk({...base,id:ids[4],part:'Fingerstyle',level:'Advanced',mode:'tab',goal:'Pick it: bass note on every beat, a treble string in between',ev:arpEv(chart)});}
+/* each shipped song is one step of the journey, at the difficulty of that step */
+const OWN_KIND={
+  one:{part:'One string',level:'Beginner',mode:'tab',goal:'Just the thin e string: one note each bar, frets 0 to 7',ev:(c,m)=>oneStringEv(c,m)},
+  two:{part:'Two strings',level:'Beginner',mode:'tab',goal:'The B and e strings together, one pair of notes each bar',ev:(c,m)=>twoStringEv(c,m)},
+  three:{part:'Three strings',level:'Beginner',mode:'tab',goal:'G, B and e together: a small chord shape each bar',ev:(c,m)=>threeStringEv(c,m)},
+  chords:{part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Full chords, a strum on every beat (easier shapes for F and Eb)',ev:(c,m)=>strums(easyChart(c),m,'beat')}};
+function ownPart(mk,base,id,kind,chart,meter){const K=OWN_KIND[kind];mk({...base,id,part:K.part,level:K.level,mode:K.mode,goal:K.goal,ev:K.ev(chart,meter)});}
 function seedArrs(){const out=[];
   const mk=(o)=>out.push(Object.assign({author:'Fretopia',tuning:'std',capo:0,rev:1,seed:true,checked:true},o));
   for(const[key,rid]of[['saints','demo:saints'],['grace','demo:grace']]){const D=DEMO_SONGS[key],spb=60/D.bpm;
@@ -2449,16 +2458,13 @@ function seedArrs(){const out=[];
     const easy=chart.map(([c,d])=>[c==='F'?'Fmaj7':c==='Bm'?'Bm7':c,d]);
     mk({...base,id:k+'-b',part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum on each chord change'+(easy.some(([c],i)=>c!==chart[i][0])?', with easier shapes':''),next:k+'-i',ev:strums(easy,4,null)});
     mk({...base,id:k+'-i',part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Strum pattern: down, down-up, up-down-up',ev:strums(chart,4,'ddu')});}
-  /* shipped recordings: timing anchored to every tracked beat */
-  for(const k of['tumi','something','trip']){const O=OWN_SONGS[k],n=O.chart.reduce((a,c)=>a+c[1],0),B=O.beats,spb=(B[B.length-1]-B[0])/(B.length-1);
+  /* shipped recordings: timing anchored to every tracked beat; one part each, at its step of the path */
+  for(const[k,id,kind]of[['tumi','tumi-whole-1','one'],['trip','trip-whole-3','three'],['something','something-whole-c','chords']]){const O=OWN_SONGS[k],n=O.chart.reduce((a,c)=>a+c[1],0),B=O.beats,spb=(B[B.length-1]-B[0])/(B.length-1);
     const anchors=B.map((t,b)=>({b,t})),end=B[n]!=null?B[n]:B[B.length-1]+(n-B.length+1)*spb;
-    ownLevels(mk,{rec:O.rec,section:'Whole song',bpm:Math.round(60/spb),meter:4,bars:Math.ceil(n/4),start:B[0],end,anchors},k+'-whole',O.chart,4);}
+    ownPart(mk,{rec:O.rec,section:'Whole song',bpm:Math.round(60/spb),meter:4,bars:Math.ceil(n/4),start:B[0],end,anchors},id,kind,O.chart,4);}
   /* Choo Lo backing: made by the app's own arranger, so its timing is exact */
-  {const O=OWN_SONGS.cl,spb=60/O.bpm,n=O.chart.reduce((a,c)=>a+c[1],0),base={rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo};
-    const sec=(name,bar,bars)=>({...base,section:name,bars,start:O.start+bar*4*spb,end:O.start+(bar+bars)*4*spb,anchors:[{b:0,t:O.start+bar*4*spb}]});
-    const ch=O.sections.find(x=>x[0]==='Chorus 1');
-    ownLevels(mk,sec('Chorus',ch[1],ch[2]),'clb-chorus',O.chart.slice(ch[1],ch[1]+ch[2]),4);
-    ownLevels(mk,sec('Whole song',0,n/4),'clb-whole',O.chart,4);}
+  {const O=OWN_SONGS.cl,spb=60/O.bpm,ch=O.sections.find(x=>x[0]==='Chorus 1'),t0=O.start+ch[1]*4*spb;
+    ownPart(mk,{rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo,section:'Chorus',bars:ch[2],start:t0,end:t0+ch[2]*4*spb,anchors:[{b:0,t:t0}]},'clb-chorus-2','two',O.chart.slice(ch[1],ch[1]+ch[2]),4);}
   return out;}
 const SEED_ARRS=seedArrs();
 
@@ -2595,7 +2601,7 @@ Parts.renderCreate=function(box){const drafts=Object.values(PS.drafts).filter(d=
   box.onclick=e=>{if(e.target.closest('[data-go="create"]'))return openCreate();const d=e.target.closest('[data-draft]');if(d)return openEditor(d.dataset.draft);const m=e.target.closest('[data-mine]');if(m){const a=arrOf(m.dataset.mine);return openRecording(a.rec,a.id);}};};
 
 /* ================= recording: choose an arrangement ================= */
-const LEVELS=['Starter','Beginner','Intermediate','Advanced'],PARTS=['One string','Two strings','Rhythm','Lead','Fingerstyle'];
+const LEVELS=['Beginner','Intermediate','Advanced'],PARTS=['One string','Two strings','Three strings','Rhythm','Lead','Fingerstyle'];
 function openRecording(rid,selId){const r=recOf(rid);if(!r)return;const F={level:'',section:'',part:''};let media=null,previewing=false,sel=selId||PS.sel[rid]||null;
   return pushScreen(el=>{
     if(!el.built){el.built=true;el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>${esc(r.song)}</h1><p>${esc(r.artist)} · ${esc(r.kind)}${recDur(r)?' · '+fmtT(recDur(r)):''}</p></header>
@@ -2637,7 +2643,7 @@ function openSongRecs(r){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscr
   wireBack(el);el.onclick=e=>{const b=e.target.closest('[data-rec]');if(b){popScreen();openRecording(b.dataset.rec);}};});}
 
 /* ================= practice one part ================= */
-function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
+function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:a.part==='Three strings'?[3,4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
   part:Object.assign({a,r,map:tmap(a),yt:extRec(r),file:r.src==='file',loop:false,song:true,passes:0,seeked:false},o)};}
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
 Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||0,out=[];let prev=null;
@@ -3324,31 +3330,28 @@ const GPATH=[
       gpMel('gp-hotcross','hotcross','Hot Cross Buns','Your first song · frets 0, 2 and 4',64,[5]),
       gpMel('gp-mary','mary','Mary Had a Little Lamb','Frets 0, 2, 4 and 7',64,[5]),
       gpMel('gp-ode1','ode','Ode to Joy','Beethoven, on one string',64,[5]),
-      {part:'tumi-whole-1',title:'Tumi Suwa Jetiya',by:'Zubeen Garg · play along with a real recording'},
-      {part:'trip-whole-1',title:'The Trip',by:'Still Corners · one string, real recording'}]},
+      {part:'tumi-whole-1',title:'Tumi Suwa Jetiya',by:'Zubeen Garg · your first real recording, one note a bar'}]},
   {id:'two',n:3,title:'Two strings',sub:'Add the B string and more songs open up',strings:[4,5],
     lessons:[{id:'gp-tune2',tune:[4],title:'Tune the B string',by:'String 2'},
       gpMel('gp-b','','Meet the B string','C and D on the B string, then on to e',60,[4,5],{notes:'S R G m P:2 _ P m G R S:2',bpm:72}),
       gpMel('gp-twinkle','twinkle','Twinkle Twinkle Little Star','On the B and e strings',60,[4,5]),
       gpMel('gp-jingle','jingle','Jingle Bells','On the B and e strings',60,[4,5]),
       gpMel('gp-saints','saints','When the Saints Go Marching In','On the B and e strings',60,[4,5]),
-      {part:'clb-chorus-2',title:'Choo Lo · chorus',by:'The Local Train · B and e strings with the backing track'},
-      {part:'something-whole-2',title:'Something',by:'The Beatles · two strings under the lead guitar'}]},
+      {part:'clb-chorus-2',title:'Choo Lo · chorus',by:'The Local Train · B and e together with the band'}]},
   {id:'three',n:4,title:'Three strings',sub:'Add the G string for lower notes',strings:[3,4,5],
     lessons:[{id:'gp-tune3',tune:[3],title:'Tune the G string',by:'String 3'},
       gpMel('gp-g','','Meet the G string','G and A on the G string, B and C above',60,[3,4,5],{notes:'.P .D .N S:2 _ S .N .D .P:2',bpm:72}),
       gpMel('gp-bday','bday','Happy Birthday','On the G, B and e strings',60,[3,4,5]),
       gpMel('gp-frere','frere','Frère Jacques','On the G, B and e strings',60,[3,4,5]),
-      gpMel('gp-grace','grace','Amazing Grace','On the G, B and e strings',60,[3,4,5])]},
+      gpMel('gp-grace','grace','Amazing Grace','On the G, B and e strings',60,[3,4,5]),
+      {part:'trip-whole-3',title:'The Trip',by:'Still Corners · three-string shapes, a faster song'}]},
   {id:'six',n:5,title:'All six strings',sub:'Tune the whole guitar, then scales across the neck',strings:[0,1,2,3,4,5],
     lessons:[{id:'gp-tuneall',tune:[0,1,2,3,4,5],title:'Tune all six strings',by:'Low E to high e'},
       {ref:'g-open',title:'Open strings',by:'All six, low to high and back'},
       ...['g-chromatic','g-cmaj','g-gmaj','g-empenta','g-ampenta','g-spider'].map(ref=>({ref}))]},
   {id:'chords',n:6,title:'First chords',sub:'Strum full chords',strings:[0,1,2,3,4,5],chords:true,
     lessons:[...['c-emg','c-strum','c-gcd','c-ade','c-amcg','c-blues'].map(ref=>({ref})),
-      {part:'tumi-whole-c',title:'Tumi Suwa Jetiya · chords',by:'D, G and A with the recording'},
-      {part:'trip-whole-c',title:'The Trip · chords',by:'Em, Bm7, D and A, one strum a bar'},
-      {part:'clb-chorus-c',title:'Choo Lo · chords',by:'Capo 2: Bm7, A and G'}]}];
+      {part:'something-whole-c',title:'Something',by:'The Beatles · full chords under the lead guitar'}]}];
 
 const GPath={
   _nodes:null,
