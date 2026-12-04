@@ -86,19 +86,23 @@ function twoStringEv(chart,meter){const ev=[];let pb=1,pe=0;
     for(let fb=0;fb<=5;fb++)for(let fe=0;fe<=5;fe++){const a=(OPEN[4]+fb)%12,e=(OPEN[5]+fe)%12;if(!pcs.includes(a)||!pcs.includes(e))continue;
       const cost=Math.abs(fb-pb)+Math.abs(fe-pe)+(Math.abs(fb-fe)>3?3:0)+(a===e?2:0);if(!best||cost<best.cost)best={fb,fe,cost};}
     if(!best)continue;ev.push({b:sl.b,d:sl.d,s:4,f:best.fb},{b:sl.b,d:sl.d,s:5,f:best.fe});pb=best.fb;pe=best.fe;}return ev;}
-/* fingerstyle: bass note on the beat (alternating), a treble string on every off-beat */
-function arpEv(chart){const ev=[];let b=0,k=0;for(const[c,d]of chart){const sh=CHORD_SHAPES[c];if(!sh){b+=d;continue;}const root=sh.findIndex(f=>f>=0),alt=sh.findIndex((f,i)=>i>root&&f>=0);
-  for(let i=0;i<d;i++){const at=b+i,bs=(Math.round(at)%2===0||alt<0)?root:alt;ev.push({b:at,d:.5,s:bs,f:sh[bs]});const ts=[3,4,5,4][k++%4];if(sh[ts]>=0)ev.push({b:at+.5,d:.5,s:ts,f:sh[ts]});}b+=d;}return ev;}
+/* three strings (G, B and e): a small chord shape on the top strings every bar, frets 0 to 5 */
+function threeStringEv(chart,meter){const ev=[];let pv=[0,0,0];
+  for(const sl of chartSlots(chart,meter)){const pcs=chordPcs(sl.c),sh=CHORD_SHAPES[sl.c];let best=null;
+    if(sh&&sh.slice(3).every(f=>f>=0&&f<=5))best=sh.slice(3);
+    else for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)for(let c=0;c<=5;c++){const F=[a,b,c],P=F.map((f,k)=>(OPEN[3+k]+f)%12);if(!P.every(x=>pcs.includes(x)))continue;
+      const cost=F.reduce((x,f,k)=>x+Math.abs(f-pv[k]),0)+(Math.max(...F)-Math.min(...F)>3?4:0)+(new Set(P).size<2?3:0);if(!best||cost<best.cost)best=Object.assign(F,{cost});}
+    if(!best)continue;best.forEach((f,k)=>ev.push({b:sl.b,d:sl.d,s:3+k,f}));pv=[...best];}return ev;}
 /* beginner shapes: no barre chords, nothing shorter than two beats */
 const EASY_SUB={F:'Fmaj7',Bm:'Bm7','F#m':'D',Eb:'G',Bb:'G'};
 function easyChart(chart){const out=[];for(const[c0,d]of chart){const c=EASY_SUB[c0]||c0;if(out.length&&(d<2||out[out.length-1][0]===c))out[out.length-1][1]+=d;else out.push([c,d]);}return out;}
-/* the levels every shipped recording gets, easiest first */
-function ownLevels(mk,base,k,chart,meter){const ids=['1','2','c','s','f'].map(x=>k+'-'+x),easy=easyChart(chart),subs=easy.length!==chart.length||easy.some(([c],i)=>chart[i]&&c!==chart[i][0]);
-  mk({...base,id:ids[0],part:'One string',level:'Starter',mode:'tab',goal:'Just the thin e string: one note each bar, frets 0 to 7',next:ids[1],ev:oneStringEv(chart,meter)});
-  mk({...base,id:ids[1],part:'Two strings',level:'Starter',mode:'tab',goal:'B and e strings together, one pair of notes each bar',next:ids[2],ev:twoStringEv(chart,meter)});
-  mk({...base,id:ids[2],part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum at the start of every bar'+(subs?', with easier shapes':''),next:ids[3],ev:strums(easy,meter,'bar')});
-  mk({...base,id:ids[3],part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Strum pattern: down, down-up, up-down-up, every chord as played',next:ids[4],ev:strums(chart,meter,'ddu')});
-  mk({...base,id:ids[4],part:'Fingerstyle',level:'Advanced',mode:'tab',goal:'Pick it: bass note on every beat, a treble string in between',ev:arpEv(chart)});}
+/* each shipped song is one step of the journey, at the difficulty of that step */
+const OWN_KIND={
+  one:{part:'One string',level:'Beginner',mode:'tab',goal:'Just the thin e string: one note each bar, frets 0 to 7',ev:(c,m)=>oneStringEv(c,m)},
+  two:{part:'Two strings',level:'Beginner',mode:'tab',goal:'The B and e strings together, one pair of notes each bar',ev:(c,m)=>twoStringEv(c,m)},
+  three:{part:'Three strings',level:'Beginner',mode:'tab',goal:'G, B and e together: a small chord shape each bar',ev:(c,m)=>threeStringEv(c,m)},
+  chords:{part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Full chords, a strum on every beat (easier shapes for F and Eb)',ev:(c,m)=>strums(easyChart(c),m,'beat')}};
+function ownPart(mk,base,id,kind,chart,meter){const K=OWN_KIND[kind];mk({...base,id,part:K.part,level:K.level,mode:K.mode,goal:K.goal,ev:K.ev(chart,meter)});}
 function seedArrs(){const out=[];
   const mk=(o)=>out.push(Object.assign({author:'Fretopia',tuning:'std',capo:0,rev:1,seed:true,checked:true},o));
   for(const[key,rid]of[['saints','demo:saints'],['grace','demo:grace']]){const D=DEMO_SONGS[key],spb=60/D.bpm;
@@ -118,16 +122,13 @@ function seedArrs(){const out=[];
     const easy=chart.map(([c,d])=>[c==='F'?'Fmaj7':c==='Bm'?'Bm7':c,d]);
     mk({...base,id:k+'-b',part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum on each chord change'+(easy.some(([c],i)=>c!==chart[i][0])?', with easier shapes':''),next:k+'-i',ev:strums(easy,4,null)});
     mk({...base,id:k+'-i',part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Strum pattern: down, down-up, up-down-up',ev:strums(chart,4,'ddu')});}
-  /* shipped recordings: timing anchored to every tracked beat */
-  for(const k of['tumi','something','trip']){const O=OWN_SONGS[k],n=O.chart.reduce((a,c)=>a+c[1],0),B=O.beats,spb=(B[B.length-1]-B[0])/(B.length-1);
+  /* shipped recordings: timing anchored to every tracked beat; one part each, at its step of the path */
+  for(const[k,id,kind]of[['tumi','tumi-whole-1','one'],['trip','trip-whole-3','three'],['something','something-whole-c','chords']]){const O=OWN_SONGS[k],n=O.chart.reduce((a,c)=>a+c[1],0),B=O.beats,spb=(B[B.length-1]-B[0])/(B.length-1);
     const anchors=B.map((t,b)=>({b,t})),end=B[n]!=null?B[n]:B[B.length-1]+(n-B.length+1)*spb;
-    ownLevels(mk,{rec:O.rec,section:'Whole song',bpm:Math.round(60/spb),meter:4,bars:Math.ceil(n/4),start:B[0],end,anchors},k+'-whole',O.chart,4);}
+    ownPart(mk,{rec:O.rec,section:'Whole song',bpm:Math.round(60/spb),meter:4,bars:Math.ceil(n/4),start:B[0],end,anchors},id,kind,O.chart,4);}
   /* Choo Lo backing: made by the app's own arranger, so its timing is exact */
-  {const O=OWN_SONGS.cl,spb=60/O.bpm,n=O.chart.reduce((a,c)=>a+c[1],0),base={rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo};
-    const sec=(name,bar,bars)=>({...base,section:name,bars,start:O.start+bar*4*spb,end:O.start+(bar+bars)*4*spb,anchors:[{b:0,t:O.start+bar*4*spb}]});
-    const ch=O.sections.find(x=>x[0]==='Chorus 1');
-    ownLevels(mk,sec('Chorus',ch[1],ch[2]),'clb-chorus',O.chart.slice(ch[1],ch[1]+ch[2]),4);
-    ownLevels(mk,sec('Whole song',0,n/4),'clb-whole',O.chart,4);}
+  {const O=OWN_SONGS.cl,spb=60/O.bpm,ch=O.sections.find(x=>x[0]==='Chorus 1'),t0=O.start+ch[1]*4*spb;
+    ownPart(mk,{rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo,section:'Chorus',bars:ch[2],start:t0,end:t0+ch[2]*4*spb,anchors:[{b:0,t:t0}]},'clb-chorus-2','two',O.chart.slice(ch[1],ch[1]+ch[2]),4);}
   return out;}
 const SEED_ARRS=seedArrs();
 
@@ -264,7 +265,7 @@ Parts.renderCreate=function(box){const drafts=Object.values(PS.drafts).filter(d=
   box.onclick=e=>{if(e.target.closest('[data-go="create"]'))return openCreate();const d=e.target.closest('[data-draft]');if(d)return openEditor(d.dataset.draft);const m=e.target.closest('[data-mine]');if(m){const a=arrOf(m.dataset.mine);return openRecording(a.rec,a.id);}};};
 
 /* ================= recording: choose an arrangement ================= */
-const LEVELS=['Starter','Beginner','Intermediate','Advanced'],PARTS=['One string','Two strings','Rhythm','Lead','Fingerstyle'];
+const LEVELS=['Beginner','Intermediate','Advanced'],PARTS=['One string','Two strings','Three strings','Rhythm','Lead','Fingerstyle'];
 function openRecording(rid,selId){const r=recOf(rid);if(!r)return;const F={level:'',section:'',part:''};let media=null,previewing=false,sel=selId||PS.sel[rid]||null;
   return pushScreen(el=>{
     if(!el.built){el.built=true;el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>${esc(r.song)}</h1><p>${esc(r.artist)} · ${esc(r.kind)}${recDur(r)?' · '+fmtT(recDur(r)):''}</p></header>
@@ -306,14 +307,18 @@ function openSongRecs(r){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscr
   wireBack(el);el.onclick=e=>{const b=e.target.closest('[data-rec]');if(b){popScreen();openRecording(b.dataset.rec);}};});}
 
 /* ================= practice one part ================= */
-function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
+function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:a.part==='Three strings'?[3,4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
   part:Object.assign({a,r,map:tmap(a),yt:extRec(r),file:r.src==='file',loop:false,song:true,passes:0,seeked:false},o)};}
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
 Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||0,out=[];let prev=null;
   const ev=[...a.ev].sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
   if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,start:e.b,beats:Math.max(.25,e.d||1)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
-    out.push({chord:e.c,snd:transposeChord(e.c,capo),capo,shape:sh,midis:sh.map((f,k)=>f<0?null:tun[k]+capo+f).filter(x=>x!=null),start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
+    const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
+    const uniform=offsets.every(x=>x===offsets[0]);
+    const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
+    out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
+      capo,shape:sh,stringMidis:ms,midis,start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
   /* a guitarist plays chords and notes in order: if two notes share a start (a dyad), keep them both */
   return{notes:out,total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
 /* set up the player for a part: video, loop, seek bar, time */

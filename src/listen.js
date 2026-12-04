@@ -16,9 +16,10 @@ function makeFFT(n){const lev=Math.round(Math.log2(n)),cs=new Float32Array(n/2),
 const hann=n=>{const w=new Float32Array(n);for(let i=0;i<n;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/(n-1));return w;};
 
 /* chord vocabulary */
-const CH_TYPES={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6]};
+const CH_TYPES={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6],add9:[0,4,7,2]};
 const PC_NAME=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],PC_OF={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
-function chordParse(name){const m=/^([A-G](?:#|b)?)(.*)$/.exec(name);if(!m)return null;let ty=m[2];if(!(ty in CH_TYPES))ty=ty.startsWith('m')&&!ty.startsWith('maj')?'m':'';return{root:PC_OF[m[1]],type:ty,pcs:CH_TYPES[ty].map(i=>(PC_OF[m[1]]+i)%12)};}
+function chordParse(name){if(name&&typeof name==='object')return Number.isInteger(name.root)&&Array.isArray(name.pcs)&&name.pcs.length>=3?name:null;
+  const m=/^([A-G](?:#|♯|b|♭)?)(.*)$/.exec(name||'');if(!m)return null;const root=m[1].replace('♯','#').replace('♭','b'),ty=m[2];if(!(ty in CH_TYPES)||PC_OF[root]==null)return null;return{root:PC_OF[root],type:ty,pcs:CH_TYPES[ty].map(i=>(PC_OF[root]+i)%12)};}
 function chordTemplate(c){const v=new Float32Array(12);c.pcs.forEach((p,i)=>v[p]=i===0?1:i===c.pcs.length-1&&c.pcs.length>3?.75:.9);return v;}
 const CHORD_VOCAB=(()=>{const out=[];for(let r=0;r<12;r++)for(const t in CH_TYPES){const c={root:r,type:t,pcs:CH_TYPES[t].map(i=>(r+i)%12)};c.name=PC_NAME[r]+t;c.tpl=chordTemplate(c);out.push(c);}return out;})();
 function cosSim(a,b){let d=0,na=0,nb=0;for(let i=0;i<12;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return na&&nb?d/Math.sqrt(na*nb):0;}
@@ -40,21 +41,33 @@ function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m',
   const k=dt*(w==null?1:w);n.M3=(n.M3||0)+pe[(c.root+4)%12]*k;n.m3=(n.m3||0)+pe[(c.root+3)%12]*k;const minor=c.type==='m'||c.type==='m7';return minor?n.m3>=n.M3:n.M3>=n.m3;}
 function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
   const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
+/* All target modes use the same acoustic gates. An add9 must contain the ninth as an
+   actual chart pitch; chroma alone cannot distinguish the named extension from C. */
+function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.target||n.snd||n.chord,fit=chordFit(ch&&ch.c,name);
+  if(!ch||ch.mono||!fit.ok||!thirdOK(ch.pe,name)||outsiderRatio(ch.c,name)>OUTSIDER_MAX)return false;
+  const p=chordParse(name);if(!p)return false;
+  if(p.type==='add9'){
+    const pcs=(p.root+2)%12,ms=typeof n==='string'?null:n.midis;
+    const sh=typeof CHORD_SHAPES!=='undefined'&&CHORD_SHAPES[typeof n==='string'?name:n.chord];
+    const expected=ms||sh&&sh.map((f,i)=>f<0?null:[40,45,50,55,59,64][i]+f+(n.capo||0)).filter(m=>m!=null);
+    if(!ch.act||!expected||!expected.some(m=>m%12===pcs&&ch.act[m-ch.m0]>=.12))return false;
+  }
+  return !acc||thirdAcc(acc,ch.pe,name,dt,weight);}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
-  want:{chroma:false,pitch:true,voice:null},onsets:[],vgl:[],vons:[],viv:[],pitch:null,chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
+  want:{chroma:false,pitch:true,voice:null},onsets:[],vgl:[],vons:[],viv:[],pitch:null,pitchHistory:[],chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.pitch=null;this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
-  detach(){Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+  detach(){this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
   push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
@@ -68,7 +81,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.voiceHop(rms);this.pick();
     /* pitch every other hop: for single notes and the tuner, and on guitar for the voice check (talking vs playing).
        Only tabla play-along, which needs neither, skips it */
-    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.voicePitch(end);}
+    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
     if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
@@ -122,7 +135,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
   pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
-    if(this.rms<((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
+    const normalMin=((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6;
+    const quietTab=this.want.voice==='notes'&&this.tabPitchMinRms!=null&&this.rms<normalMin;
+    if(this.rms<(quietTab?this.tabPitchMinRms:normalMin)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
+    // Smooth only the quiet YIN frame so broadband hiss contributes less to the period estimate.
+    if(quietTab){
+      let left=x[0];
+      for(let i=0;i<2047;i++){
+        const current=x[i];
+        x[i]=(left+2*current+x[i+1])*.25;
+        left=current;
+      }
+      x[2047]=(left+3*x[2047])*.25;
+    }
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
     let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];const d=new Float32Array(maxT+2);let et=e0;d[0]=0;
@@ -130,7 +155,8 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let run=0,tau=-1;const c=new Float32Array(maxT+2);c[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];c[t]=run?d[t]*t/run:1;}
     for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;tau=t;break;}}
     if(tau<2){let bm=.3,bt=-1;for(let t=minT;t<=maxT;t++)if(c[t]<bm){bm=c[t];bt=t;}if(bt>0){tau=bt;while(tau+1<=maxT&&c[tau+1]<c[tau])tau++;}}
-    if(tau<2){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
+    // Below the normal gate require at least 0.90 YIN clarity.
+    if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
     this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
   /* note activations and chroma from an 8192 frame */
   chromaAt(end){const sr=this.sr,x=this.copy(end,8192,this.buf),re=this.re8,im=this.im8;for(let k=0;k<8192;k++){re[k]=x[k]*this.h8[k];im[k]=0;}this.f8(re,im,false);

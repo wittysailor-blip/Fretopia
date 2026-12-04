@@ -47,7 +47,9 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
      octave and twelfth "ghosts" helped on sampled audio but hurt on real guitars. On guitar nothing below drop-D counts. */
   onView(v){if(v.gen!==this.gen)return;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
-    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+    const at=v.tC-Ear.lat,history=Ear.pitchHistory||[];let p=null;
+    for(let i=history.length-1;i>=0;i--)if(Math.abs(history[i].t-at)<.035){p=history[i];break;}
+    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:at,tE:v.tE,max:mx,mono:!!(p&&p.f&&p.clar>.98)};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */
   take(){const f=this.frames;this.frames=[];return f;},

@@ -13,7 +13,7 @@
   "img/sitar.jpg": "c6744cad0ae306599d64da43fe686bab97e8c8d4fee4be1c66c738dd3d50a70b",
   "img/tabla.jpg": "c5fc031bc65b17b3440c0648ce04122dd1b72815e99b5483784ca32a15af6558",
   "img/tanpura.jpg": "35185347dc04e1760f7db55dc705228f94add80dcbacebf18f493a142edd3aef",
-  "index.html": "72c648592df99196cfad79a3b6d41f33a833e25bf9823ab45d9b5a8c67ce9e5f",
+  "index.html": "60108aaed5c4e420da306bf2e8287f3ae7e36f3f55ff5d84237c89a6b014ca95",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -36,7 +36,7 @@
   "sounds/songs/something.mp3": "4e4381d63f44866896e26efa950b7f880163f8c23f3df0ea3f78929713e2bf76",
   "sounds/songs/the-trip.mp3": "54957b5df2e32339b9282efc0fb5e87ee1ef60ee0d070e329356c41edfc6fb1e",
   "sounds/songs/tumi-suwa-jetiya.mp3": "d24eedf15c0ad38c28f1d10a9be18b934553e167cdbebdca2f03219eb45d4d98",
-  "version.json": "c249fb746da802c887f731bb35519852f4dfda4d1401c8504d97c9a805f2e978"
+  "version.json": "cb5d2e90dec925028d03cb0b728ef67c400091454ede4b3b01cba42fd732f4db"
  },
- "v": "30"
+ "v": "33"
 }
