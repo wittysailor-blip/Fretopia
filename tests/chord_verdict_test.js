@@ -5,7 +5,9 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,'src',n+'.js'),'utf8');
 function cut(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,a);return s.slice(i,j);}
 const min=read('min'),lib=read('lib'),parts=read('parts');
-const src=cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
+// In the XT build these replays test the app's own recognition with the XT engine off (its WebAssembly worker
+// can't run here); the XT engine has its own tests (xt_wasm, xt_gate, xt_integration).
+const src=(fs.existsSync(path.join(root,'src','xtapp.js'))?'var XT={build:false,red:null,hi:null,on(){return false},frontOn(){return false},roundTrip(){return 0},startTap(){},stopTap(){},playbackJump(){},configureFor(){},set(){}};':'')+cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
   cut(parts,'Object.assign(CHORD_SHAPES','const PATTERNS')+
   read('engine')+read('hear')+read('listen')+read('chordcheck')+
   cut(min,'const FLAT_MAX','/* ================= orientation')+

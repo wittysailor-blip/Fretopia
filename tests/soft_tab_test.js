@@ -14,8 +14,10 @@ function section(start, stop) {
   return playerSource.slice(first, last);
 }
 
+// In the XT build these replays test the app's own recognition with the XT engine off (its WebAssembly worker
+// can't run here); the XT engine has its own tests (xt_wasm, xt_gate, xt_integration).
 const create = new Function('ctx', 'Mic', '$', 'now', 'clamp', 'click', 'buzz',
-  source('engine') + source('hear') + source('listen') +
+  (fs.existsSync(path.join(root, 'src', 'xtapp.js'))?'var XT={build:false,red:null,hi:null,on(){return false},frontOn(){return false},roundTrip(){return 0},startTap(){},stopTap(){},playbackJump(){},configureFor(){},set(){}};':'') + source('engine') + source('hear') + source('listen') +
   section('const FLAT_MAX', '/* ================= orientation') +
   section('const Player={', 'function rr(') +
   section('Mic.read=function', 'function micWhy') + 'return {Ear,Hear,Player};');
