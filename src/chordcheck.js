@@ -3,7 +3,7 @@
    (engine → noteView chroma) and the same rule play-along uses (two agreeing readings, the third decides major
    or minor), without a song around it. Pick a chord to see whether play-along would count your strum as it. */
 const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const CC_TARGETS=['G','C','D','Em','Am','E','A','Dm','F','Bm'];
+const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
 function ccAscii(v){return CC_ASCII[v.root]+v.type;}
 /* every vocabulary chord against one chroma reading, best first (4-note chords pay the same small toll as in chordFit) */
@@ -22,7 +22,7 @@ function ccJudge(rd,target){const avg=new Float32Array(12),pe=new Float32Array(1
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
-  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)&&outsiderRatio(v.c,target)<=OUTSIDER_MAX){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
+  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){if(chordFrameOK(v,target,acc,1)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):rank.slice(0,4);
   return{heard,sure,rank:shown,avg,n,counts,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
