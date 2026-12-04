@@ -451,6 +451,14 @@ svg{display:block}
 .irow:active{transform:scale(.99);border-color:var(--ink-3)}
 .ith{width:112px;flex:none;align-self:stretch;min-height:104px;border-radius:14px;background:var(--bg);overflow:hidden;position:relative}
 .ith canvas{position:absolute;inset:0;width:100%;height:100%}
+.lab-hero{display:flex;align-items:center;gap:12px;margin:4px 0 8px;padding:18px 0 18px 18px;border-radius:22px;background:linear-gradient(180deg,#F1F1EF,#E7E7E4);overflow:hidden}.lab-hero .t{flex:1;min-width:0}.lab-hero h1{font-size:26px;line-height:1.1;margin:4px 0 8px}.lab-hero p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.4}.lab-hero img{height:230px;width:auto;flex:none;align-self:center;margin:-14px 14px -24px -4px;transform:rotate(-6deg)}
+.lab-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:12px;margin-bottom:10px}.lab-cv{display:block;width:100%;height:170px}.lab-strip{height:34px;border-radius:8px}
+.lab-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--ink-2)}.lab-key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.lab-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}.lab-st{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.lab-st small{font-size:11px;color:var(--ink-3)}.lab-st b{font-size:17px;font-variant-numeric:tabular-nums}
+.lab-big{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 12px}.lab-big b{font-size:44px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.lab-big small{font-size:13px;color:var(--ink-2);text-align:center}
+.lab-mic{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFF4EF;color:var(--accent);font-size:13px}.lab-fine{margin:6px 2px 14px}.lab .btn{width:100%;margin-top:8px}
+.ith img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.isoon{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}.isoon-i{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);opacity:.72}.isoon-i img{width:100%;aspect-ratio:4/5;object-fit:contain}.isoon-i small{font-size:11px;color:var(--ink-3)}
 .it{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:4px 0}
 .it .nm{display:flex;align-items:baseline;gap:6px}.it .nm b{font-size:17px;font-weight:600;letter-spacing:-.02em}.it .hi{font-family:var(--deva);font-size:13px;color:var(--ink-3)}
 .it .cat{font-size:11.5px;color:var(--ink-3);margin-top:1px}
@@ -1438,7 +1446,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     MicGain.reset();this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -1451,6 +1459,8 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
+    /* the room's noise floor, followed all the time: falls at once to a quieter hop, creeps up 0.4 dB a second */
+    this.nfloor=this.nfloor?Math.max(1e-4,Math.min(rms,this.nfloor*1.0005)):Math.max(1e-4,rms);
     /* spectral flux on a 2048 Hann frame */
     const re=this.re2,im=this.im2;for(let k=0;k<2048;k++){re[k]=b[k]*this.h2[k];im[k]=0;}this.f2(re,im,false);
     const L=this.L,P=this.prevL,kmax=Math.min(1024,Math.round(8000/sr*2048)),f0=Math.round(100/sr*2048),f1=Math.round(5000/sr*2048);let fl=0,lo=0,hi=0,gl=0,ga=0;
@@ -1459,7 +1469,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.voiceHop(rms);this.pick();
     /* pitch every other hop: for single notes and the tuner, and on guitar for the voice check (talking vs playing).
        Only tabla play-along, which needs neither, skips it */
-    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
+    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.holdPitch();this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
     if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
@@ -1486,6 +1496,14 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
        A fretted melody jumps in one step and holds, so it doesn't count (21% of speech frames, 0.1% of strum frames,
        0.5% of a fast melody). A glide marks the next 0.6 s as voice.
      Guitar only: sitar meend, singing and flute are meant to glide. */
+  /* a plucked string holds its pitch; speech wanders. A run of clear reads (clarity ≥ 0.85) within ±20 cents of its first
+     read: 8 reads (~170 ms) never happened in 28 s of speech, while every guitar note made one, soft ones (-40 dBFS)
+     included. held.n is the run's length in reads, held.f its median pitch */
+  holdPitch(){const p=this.pitch,H=this.held,ok=!!(p&&p.f&&p.clar>=.85);
+    if(ok&&H&&Math.abs(1200*Math.log2(p.f/H.f0))<=20){H.n++;H.miss=0;H.fs.push(p.f);if(H.fs.length>9)H.fs.shift();H.f=H.fs.slice().sort((a,b)=>a-b)[H.fs.length>>1];}
+    /* a quiet note in a noisy room drops a read now and then: up to two unclear reads in a row don't end its run */
+    else if(!ok&&H&&H.miss<2)H.miss++;
+    else this.held=ok?{f0:p.f,f:p.f,n:1,miss:0,fs:[p.f],t0:p.t}:null;},
   voiceOn(){return typeof Hear==='undefined'||!Hear.profile||Hear.profile==='guitar';},
   voiceHop(rms){if(!this.vons.length)return;const need=Math.floor(.45*this.sr/this.hop),early=Math.floor(.13*this.sr/this.hop),
       riseOf=r=>{let pk=0;for(let k=1;k<Math.min(8,r.length);k++)if(r[k]>r[pk])pk=k;let mn=r[pk],x=0;for(let k=pk+1;k<r.length;k++){mn=Math.min(mn,r[k]);x=Math.max(x,r[k]/(mn+1e-9));}return x;},
@@ -1513,7 +1531,10 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
   pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
-    const normalMin=((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6;
+    /* the pitch gate: never stricter than before, but in a quiet room it opens to 8 dB over the noise floor so soft
+       playing is heard (a -44 dBFS pluck was lost entirely under the old 0.012 gate). Loudness can't tell speech from
+       guitar, so what passes is judged by how steady its pitch holds (see holdPitch) */
+    const normalMin=Math.min(((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6,Math.max(.0012,(this.nfloor||1)*2.5));
     const quietTab=this.want.voice==='notes'&&this.tabPitchMinRms!=null&&this.rms<normalMin;
     if(this.rms<(quietTab?this.tabPitchMinRms:normalMin)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
     // Smooth only the quiet YIN frame so broadband hiss contributes less to the period estimate.
@@ -1895,7 +1916,9 @@ const Orient={
 addEventListener('resize',()=>{if($('#player')&&Player.om&&!Player.entering)Player.reorient();});
 
 /* ================= play-along ================= */
-const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
+const Player={
+  /* a tab note counts once its pitch has held this many reads (~21 ms each): speech never holds, a plucked string does */
+  noteHold:5,open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
     if(this.kind==='sargam'){const s=this.notes.filter(n=>!n.rest).map(n=>n.semi);this.min=Math.min(...s)-1;this.max=Math.max(...s)+1;}
     const micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
     const el=document.createElement('section');el.className='player';el.id='player';
@@ -1986,9 +2009,13 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
-  pitchVal(det){if(!det||!det.freq)return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
+  /* guitar notes count once their pitch has held ~110 ms (5 steady reads): speech rarely holds that long on one pitch */
+  pitchVal(det){if(!det||!det.freq)return null;if(this.kind==='tab'&&Ear.voiceOn()&&det.held<this.noteHold&&!(det.held>=2&&this.expects(69+12*Math.log2(det.freq/440))))return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
   pitchError(v,n){const delta=this.kind==='tab'?v-n.midi:v-n.semi;
     return this.kind==='tab'&&this.key==='guitar'?delta:(((delta%12)+18)%12-6);},
+  /* the note due about now: a pitch that holds two reads on it is let through early, so a soft or distant note isn't
+     rated late. Speech would have to land on the very note the lesson expects and stay there, which it rarely does */
+  expects(v){return this.notes.some(n=>!n.rest&&Math.abs(n.start-this.t)<=.75&&this.matches(v,n));},
   matches(v,n){return v!=null&&Math.abs(this.pitchError(v,n))<=.6;},
   current(){return this.notes.find(n=>!n.rest&&this.t>=n.start&&this.t<n.start+n.beats);},
   sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
@@ -2323,7 +2350,7 @@ Mic.stop=function(){Ear.detach();try{this.stream&&this.stream.getTracks().forEac
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}};
 Mic.read=function(){if(!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
   if(f){this.hist.push(f);if(this.hist.length>3)this.hist.shift();f=[...this.hist].sort((a,b)=>a-b)[this.hist.length>>1];}else this.hist=[];
-  return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma};};
+  const H=Ear.held;return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma,held:H?H.n:0,heldF:H?H.f:null};};
 function micWhy(){if(NATIVE&&Mic.err==='denied-permanent')return 'Mic blocked. Allow it in Settings, or open Check your microphone.';return{denied:'Mic blocked. Allow it in settings.',inapp:'Open in Safari or Chrome to use the mic.',insecure:'The mic needs https.',unsupported:'Mic not supported here.',nomic:'No mic found.',busy:'Mic in use by another app.',other:'Mic didn’t start. Try again.'}[Mic.err||'other'];}
 
 /* ================= picker: swipe anywhere, sound only when you play ================= */
@@ -2372,7 +2399,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='35';let lastCheck=0;
+const APP_V='36';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -2439,7 +2466,10 @@ const SEED_RECS=[
   {id:'file:tumi',song:'Tumi Suwa Jetiya',artist:'Zubeen Garg',kind:'Home recording · vocals',src:'file',url:'sounds/songs/tumi-suwa-jetiya.mp3',dur:50},
   {id:'file:something',song:'Something',artist:'The Beatles',kind:'Home recording · lead guitar',src:'file',url:'sounds/songs/something.mp3',dur:50},
   {id:'file:trip',song:'The Trip',artist:'Still Corners',kind:'Home recording',src:'file',url:'sounds/songs/the-trip.mp3',dur:85},
-  {id:'file:choolo',song:'Choo Lo',artist:'The Local Train',kind:'Fretopia backing track · chords only',src:'file',url:'sounds/songs/choolo-backing.mp3',dur:197}];
+  {id:'file:choolo',song:'Choo Lo',artist:'The Local Train',kind:'Fretopia backing track · chords only',src:'file',url:'sounds/songs/choolo-backing.mp3',dur:197},
+  {id:'file:saints',song:'When the Saints Go Marching In',artist:'Traditional',kind:'Fretopia backing track · C major, 118 bpm',src:'file',url:'sounds/songs/saints-backing.mp3',dur:152},
+  {id:'file:greensleeves',song:'Greensleeves',artist:'Traditional',kind:'Fretopia backing track · A minor, 3/4',src:'file',url:'sounds/songs/greensleeves-backing.mp3',dur:170},
+  {id:'file:auld',song:'Auld Lang Syne',artist:'Traditional',kind:'Fretopia backing track · F major, 100 bpm',src:'file',url:'sounds/songs/auld-lang-syne-backing.mp3',dur:179}];
 Object.assign(CHORD_SHAPES,{Bm:[-1,2,4,4,3,2],Bm7:[-1,2,0,2,0,2],'F#m':[2,4,4,2,2,2],Cadd9:[-1,3,2,0,3,0],Gsus4:[3,3,0,0,1,3],
   Cmaj7:[-1,3,2,0,0,0],Eb:[-1,-1,1,3,4,3],Bb:[-1,1,3,3,3,1],'C#m':[-1,4,6,6,5,4],B:[-1,2,4,4,4,2]});
 const TUNINGS={std:{name:'Standard',m:[40,45,50,55,59,64]},dropd:{name:'Drop D',m:[38,45,50,55,59,64]},half:{name:'Half step down',m:[39,44,49,54,58,63]}};
@@ -2455,6 +2485,9 @@ function fingerEvents(chart,meter){const ev=[];let b=0;for(const[c,d]of chart){c
   for(let k=0;k<d;k++){const at=b+k,s=k%meter===0?root:k%meter===1?3:4;const f=sh[s];if(f>=0)ev.push({b:at,d:1,s,f});}b+=d;}return ev;}
 function demoChart(D,from,n,easy){return D.bars.slice(from,from+n).map(c=>[easy&&c==='F'?'Fmaj7':c,D.meter]);}
 /* the team's own recordings, beat-tracked (librosa) with chords read from the audio; Choo Lo is Fretopia's own chords-only backing in E (capo 2 shapes) */
+/* the three play-along tracks Fretopia arranged (public-domain tunes; FluidSynth, FluidR3 GM): backing mix, chord map
+   with every bar's time, so the chart follows the recording exactly */
+const TRACKS={"saints":{"bpm":118,"meter":4,"dur":151.5,"t":[2.034,4.068,6.102,8.136,10.169,12.203,14.237,16.271,18.305,20.339,22.373,24.407,26.441,28.475,30.508,32.542,34.576,36.61,38.644,40.678,42.712,44.746,46.78,48.814,50.847,52.881,54.915,56.949,58.983,61.017,63.051,65.085,67.119,69.153,71.186,73.22,75.254,77.288,79.322,81.356,83.39,85.424,87.458,89.492,91.525,93.559,95.593,97.627,99.661,101.695,103.729,105.763,107.797,109.831,111.864,113.898,115.932,117.966,120.0,122.034,124.068,126.102,128.136,130.169,132.203,134.237,136.271,138.305,140.339,142.373,144.407,146.441],"ch":"C F G7 C C C C C C C G7 G7 C C7 F F C G7 C C C C C C C C G7 G7 C C7 F F C G7 C C C C C C C C G7 G7 C C7 F F C G7 C C C C C C C C G7 G7 C C7 F F C G7 C C F G7 C C","first":1,"secs":[["Intro",1,4],["Verse 1",5,16],["Verse 2",21,16],["Instrumental",37,16],["Verse 3",53,16],["Outro",69,4]]},"greensleeves":{"bpm":96,"meter":3,"dur":170.0,"t":[1.875,3.75,5.625,7.5,9.375,11.25,13.125,15.0,16.875,18.75,20.625,22.5,24.375,26.25,28.125,30.0,31.875,33.75,35.625,37.5,39.375,41.25,43.125,45.0,46.875,48.75,50.625,52.5,54.375,56.25,58.125,60.0,61.875,63.75,65.625,67.5,69.375,71.25,73.125,75.0,76.875,78.75,80.625,82.5,84.375,86.25,88.125,90.0,91.875,93.75,95.625,97.5,99.375,101.25,103.125,105.0,106.875,108.75,110.625,112.5,114.375,116.25,118.125,120.0,121.875,123.75,125.625,127.5,129.375,131.25,133.125,135.0,136.875,138.75,140.625,142.5,144.375,146.25,148.125,150.0,151.875,153.75,155.625,157.5,159.375,161.25,163.125,165.0],"ch":"Am G F E Am Am G G Am E E E Am Am G G F E Am Am C Em G G Am E E E C Em G G F E Am Am Am Am G G Am E E E Am Am G G F E Am Am C Em G G Am E E E C Em G G F E Am Am Am Am G G Am E E E Am Am G G F E Am Am G F Am Am","first":1,"secs":[["Intro",1,4],["Verse 1",5,32],["Verse 2",37,32],["Instrumental",69,16],["Outro",85,4]]},"auld-lang-syne":{"bpm":100,"meter":4,"dur":178.8,"t":[2.4,4.8,7.2,9.6,12.0,14.4,16.8,19.2,21.6,24.0,26.4,28.8,31.2,33.6,36.0,38.4,40.8,43.2,45.6,48.0,50.4,52.8,55.2,57.6,60.0,62.4,64.8,67.2,69.6,72.0,74.4,76.8,79.2,81.6,84.0,86.4,88.8,91.2,93.6,96.0,98.4,100.8,103.2,105.6,108.0,110.4,112.8,115.2,117.6,120.0,122.4,124.8,127.2,129.6,132.0,134.4,136.8,139.2,141.6,144.0,146.4,148.8,151.2,153.6,156.0,158.4,160.8,163.2,165.6,168.0,170.4,172.8],"ch":"F Bb C F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F F C F Bb F C Dm F Bb C F F","first":1,"secs":[["Intro",1,4],["Verse 1",5,16],["Verse 2",21,16],["Instrumental",37,16],["Verse 3",53,16],["Outro",69,4]]}};
 const OWN_SONGS={
   tumi:{rec:'file:tumi',beats:[2.856,3.483,4.04,4.621,5.178,5.712,6.246,6.827,7.384,7.941,8.499,9.056,9.636,10.333,10.983,11.587,12.237,12.841,13.514,14.141,14.768,15.372,15.999,16.602,17.206,17.833,18.483,19.133,19.76,20.387,21.014,21.641,22.291,22.918,23.545,24.172,24.822,25.472,26.122,26.749,27.353,27.98,28.584,29.187,29.791,30.441,31.068,31.695,32.322,32.903,33.506,34.087,34.691,35.294,35.898,36.502,37.129,37.756,38.359,38.963,39.567,40.171,40.797,41.401,42.005,42.585,43.189,43.816,44.42,45.023,45.65,46.254,46.881,47.462],chart:[['D',32],['G',4],['F#m',4],['A',6],['D',17],['G',5],['D',6]]},
   something:{rec:'file:something',beats:[3.437,4.389,5.364,6.385,7.314,8.266,9.218,10.17,11.122,12.121,13.073,14.048,15,15.975,16.951,17.926,18.947,19.9,20.852,21.827,22.779,23.777,24.706,25.728,26.68,27.609,28.561,29.536,30.511,31.509,32.485,33.437,34.412,35.387,36.339,37.314,38.29,39.265,40.217,41.169,42.121,43.119,44.095],chart:[['C',4],['Cmaj7',4],['C7',4],['F',4],['D7',4],['G',4],['Am',4],['Am7',2],['D7',2],['F',2],['Eb',1],['G',1],['A',4],['F',2],['C',4]]},
@@ -2518,6 +2551,13 @@ function seedArrs(){const out=[];
   /* Choo Lo backing: made by the app's own arranger, so its timing is exact */
   {const O=OWN_SONGS.cl,spb=60/O.bpm,ch=O.sections.find(x=>x[0]==='Chorus 1'),t0=O.start+ch[1]*4*spb;
     ownPart(mk,{rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo,section:'Chorus',bars:ch[2],start:t0,end:t0+ch[2]*4*spb,anchors:[{b:0,t:t0}]},'clb-chorus-2','two',O.chart.slice(ch[1],ch[1]+ch[2]),4);}
+  /* the three backing tracks: verse 1 with one strum each bar, then the whole song with a strum on every beat */
+  for(const[k,rid]of[['saints','file:saints'],['greensleeves','file:greensleeves'],['auld-lang-syne','file:auld']]){const T=TRACKS[k],chs=T.ch.split(' '),m=T.meter;
+    const part=(from,n)=>{const i0=from-T.first,t0=T.t[i0],tEnd=T.t[i0+n]!=null?T.t[i0+n]:T.t[i0+n-1]+m*60/T.bpm,anchors=[];for(let i=0;i<=n&&T.t[i0+i]!=null;i++)anchors.push({b:i*m,t:T.t[i0+i]});
+      return{base:{rec:rid,bpm:T.bpm,meter:m,bars:n,start:t0,end:tEnd,anchors},chart:chs.slice(i0,i0+n).map(c=>[c,m])};};
+    const v=T.secs.find(x=>x[0]==='Verse 1'),a=part(v[1],v[2]),w=part(T.first,chs.length),id=k.split('-')[0];
+    mk({...a.base,id:id+'-track-b',section:'Verse 1',part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum on each chord change'+(easyChart(a.chart).some(([c])=>/maj7|G$/.test(c))&&a.chart.some(([c])=>EASY_SUB[c])?', easier shapes for barre chords':''),next:id+'-track-i',ev:strums(easyChart(a.chart),m,null)});
+    mk({...w.base,id:id+'-track-i',section:'Whole song',part:'Rhythm',level:'Intermediate',mode:'chords',goal:m===3?'One strum at the start of every bar, the whole song':'A strum on every beat, the whole song',ev:strums(w.chart,m,m===3?null:'beat')});}
   return out;}
 const SEED_ARRS=seedArrs();
 
@@ -3130,6 +3170,9 @@ function goalTab(){const g=goalOf();return g?g.tab:'learn';}
 const FIC={back:PIC.back,
   chev:PIC.chev};
 
+/* line art rendered from the Blender models (Blender Freestyle, ~/Documents/Fretopia3D/carousel); sitar has no model yet */
+const ART={guitar:'guitar',harmonium:'harmonium',tabla:'tabla',bansuri:'bansuri',vocals:'voice'};
+const SOON=[['keyboard','Keyboard'],['violin','Violin'],['ukulele','Ukulele'],['drums','Drums'],['mridangam','Mridangam']];
 const Flow={
   go(to){const from=['landing','goal','picker','home'].find(id=>!$('#'+id).hidden);if(from)$('#'+from).classList.add('leave');
     setTimeout(()=>{if(to==='goal')this.renderGoal();if(to==='picker')this.renderPicker();showScene(to);if(to==='home'){renderHome();$('#hscroll').scrollTop=0;}
@@ -3156,11 +3199,13 @@ const Flow={
   fillPicker(){const F=this.F,q=F.q.trim().toLowerCase(),keys=ORDER.filter(k=>{const m=IMETA[k],inst=I[k];
       return(F.cat==='All'||m.cat===F.cat)&&(!q||(inst.name+' '+inst.hi+' '+m.cat+' '+m.line+' '+m.alias).toLowerCase().includes(q));});
     $('#ilist').innerHTML=keys.map(k=>{const inst=I[k],m=IMETA[k];return `<button class="irow" data-inst="${k}" aria-label="${inst.name}, ${m.line}">
-        <span class="ith${inst.rot?' rot':''}"><canvas data-k="${k}" aria-hidden="true"></canvas></span>
+        <span class="ith${inst.rot&&!ART[k]?' rot':''}">${ART[k]?`<img src="img/art/${ART[k]}.svg" alt="" loading="lazy" decoding="async">`:`<canvas data-k="${k}" aria-hidden="true"></canvas>`}</span>
         <span class="it"><span class="nm"><b>${inst.name}</b><span class="hi">${inst.hi}</span></span><small class="cat">${m.cat}</small>
           <span class="line">${m.line}</span><span class="meta">${this.counts(k)}</span>
           ${this.tags(k).map(([t,c])=>`<span class="tag ${c}">${t}</span>`).join('')}</span><span class="r">${FIC.chev}</span></button>`;}).join('')||
-      `<p class="empty">No instrument matches “${esc(F.q)}”.<br>Fretopia teaches guitar, sitar, harmonium, tabla, bansuri and singing for now.</p>`;},
+      `<p class="empty">No instrument matches “${esc(F.q)}”.<br>Fretopia teaches guitar, sitar, harmonium, tabla, bansuri and singing for now.</p>`;
+    /* the rest of the instrument set, drawn from the same 3D models: shown, not yet taught */
+    if(!q&&F.cat==='All')$('#ilist').insertAdjacentHTML('beforeend',`<h3 class="sh">Coming later</h3><div class="isoon">${SOON.map(([f,n])=>`<span class="isoon-i"><img src="img/art/${f}.svg" alt="" loading="lazy" decoding="async"><small>${n}</small></span>`).join('')}</div>`);},
   /* the same line drawings as before, drawn once as pictures */
   drawThumbs(){$$('#ilist canvas').forEach(cv=>{const inst=I[cv.dataset.k],f=fitCanvas(cv);if(!f)return;const c={inst,canvas:cv,W:f.W,H:f.H};initInst(c);f.g.clearRect(0,0,f.W,f.H);
       try{if(inst.rot){f.g.save();f.g.translate(0,f.H);f.g.rotate(-Math.PI/2);inst.draw(f.g,now(),1);f.g.restore();}else inst.draw(f.g,now(),1);}catch(e){}});},
@@ -3246,6 +3291,7 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
   if(guitar)h+=`<div class="list qrows"><button class="row" data-cc><span class="t"><b>What chord is this?</b><small>Strum and see what Fretopia hears</small></span><span class="r">${SIC.chev}</span></button></div>`;
   h+=`<div class="list qrows"><button class="row" data-chal><span class="t"><b>Challenge a friend</b><small>Timed runs and duels on this phone</small></span><span class="r">${SIC.trophy}</span></button></div>`;
   if(NATIVE)h+=micCheckRow();
+  h+=`<div class="list qrows"><button class="row" data-labopen><span class="t"><b>Lab</b><small>Try each flow, and test each part of the listener on its own</small></span><span class="r">${SIC.chev}</span></button></div>`;
   box.innerHTML=h;HOME.list=[...lessons,...tunes,...mine];}
 
 $('#hscroll').addEventListener('click',e=>{const t=e.target;
@@ -3260,6 +3306,7 @@ $('#hscroll').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-go="practice"]'))return openPractice();
   if(t.closest('[data-chal]'))return openChallenges();
   if(t.closest('[data-cc]'))return openChordCheck();
+  if(t.closest('[data-labopen]'))return openLab();
   if(t.closest('[data-miccheck]'))return openMicCheck();});
 function openChallenges(){const fam=HOME.fam;pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Challenges</h1><p>Score as many points as you can. Pass the phone for a duel.</p></header><div id="chbox"></div></div>`;wireBack(el);renderChallenges($('#chbox',el),fam);});}
 
@@ -3598,6 +3645,7 @@ function openHoldGuide(){openCards(HOLD_STEPS,{eyebrow:'How to hold your guitar'
    The open string's pitch from the mic (YIN), folded to the nearest octave so a ringing harmonic doesn't mislead.
    In tune = within ±7 cents for 0.8 s of sounding. Tighten the peg to raise the note, loosen to lower it. */
 const TUNE_MIDI=[40,45,50,55,59,64];
+let TUNER_HOLD=8;
 function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false,offT=0,said=0;const tuned=new Set();
   const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]);
   const hz=m=>440*Math.pow(2,(m-69)/12),cur=()=>strings[k],name=s=>GP_STR[s],num=s=>6-s;
@@ -3627,8 +3675,10 @@ function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,f
     if(m&&msg)m.textContent=msg;}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const r=Mic.read(),dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(Voice.loud()){if(Voice.last===sayIn&&Voice.busy())ui('Listen first, then pluck.',null);return;}
-    if(!r||!r.freq){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
-    let cents=1200*Math.log2(r.freq/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
+    /* only a pitch that has held steady for ~170 ms counts: a ringing string does, talking and room noise don't */
+    const f=r&&r.held>=TUNER_HOLD?r.heldF:null;
+    if(!f){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
+    let cents=1200*Math.log2(f/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
     if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);said=0;hint('tune_ok');setTimeout(advance,650);okT=-99;}}
     else{okT=Math.max(0,okT);offT=Math.abs(c)>12?offT+dt:0;if(offT>1.6){offT=0;hint(c<0?'tune_low':'tune_high');}ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
   if(!Voice.off()){said=performance.now();Voice.play(sayIn);}
@@ -3731,6 +3781,179 @@ function openChordCheck(){
     st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
     Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
     $e('ccSub').textContent='Listening. Strum a chord and let it ring.';st.timer=setInterval(tick,40);})();}
+/* ---------- Lab: each flow and each part of the listener on a screen of its own ----------
+   Everything here runs live from the microphone, through the same Ear and Hear the lessons and play-along use,
+   so what a screen shows is what the app hears. Settings changed here (gate, hold lengths) last until the app closes. */
+const LAB_C={silence:'#D9D9D6',noise:'#A1A1A6',voice:'#E8572A',note:'#1F9D55',strum:'#2F6FDE'};
+const LAB_N={silence:'Quiet',noise:'Room noise',voice:'Voice',note:'Guitar note',strum:'Attack'};
+const labDb=v=>v>1e-6?20*Math.log10(v):-120,labDbS=v=>labDb(v).toFixed(0)+' dB';
+const LAB_PC=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function labNote(f){if(!f)return null;const m=69+12*Math.log2(f/440),r=Math.round(m);return{name:LAB_PC[(r%12+12)%12]+(Math.floor(r/12)-1),cents:Math.round((m-r)*100),midi:r};}
+/* the pitch gate pitchAt uses: under it there's no pitch read at all */
+function labPitchGate(){return Math.min((Mic.gate||.008)*.6,Math.max(.0012,(Ear.nfloor||1)*2.5));}
+
+/* the screen owns the mic while it's open: starts it if it was off, puts Ear back the way it found it */
+function labMic(el,want={}){const was={...Ear.want};let ours=false;Object.assign(Ear.want,{pitch:true},want);
+  const say=t=>{const m=el.querySelector('[data-mic]');if(m){m.textContent=t;m.hidden=!t;}};
+  if(Mic.active){if(want.voice&&Ear.active){/* the voice check is set at attach */}say('');}
+  else{say('Starting the microphone…');Mic.start().then(ok=>{ours=ok;say(ok?'':micWhy());});}
+  el.cleanup=()=>{Object.assign(Ear.want,was);el.tick=null;if(ours&&!$('#player'))Mic.stop();};}
+
+/* a rolling plot: samples [{t,...}], series [{k,c,dash,w,dot}] mapped through y(v) into 0..1 */
+function labPlot(cv,S,series,o){const f=fitCanvas(cv);if(!f)return;const{g,W,H}=f,span=o.span||8,now=S.length?S[S.length-1].t:0,x=t=>W-(now-t)/span*W,pad=8;
+  g.clearRect(0,0,W,H);g.font='10px system-ui';g.textBaseline='middle';
+  for(const[v,l]of o.grid||[]){const y=pad+(1-o.y(v))*(H-2*pad);g.strokeStyle='#ECECEA';g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillStyle='#A1A1A6';g.fillText(l,4,y-7);}
+  for(const s of series){g.strokeStyle=g.fillStyle=s.c;g.lineWidth=s.w||1.5;g.setLineDash(s.dash||[]);
+    if(s.dot){for(const p of S){const v=p[s.k];if(v==null)continue;const y=pad+(1-o.y(v))*(H-2*pad);g.globalAlpha=s.a?s.a(p):1;g.beginPath();g.arc(x(p.t),y,s.dot,0,7);g.fill();}g.globalAlpha=1;continue;}
+    g.beginPath();let on=false;for(const p of S){const v=p[s.k];if(v==null){on=false;continue;}const X=x(p.t),Y=pad+(1-o.y(v))*(H-2*pad);on?g.lineTo(X,Y):g.moveTo(X,Y);on=true;}g.stroke();}
+  g.setLineDash([]);if(o.marks)for(const m of o.marks){const X=x(m.t);if(X<0)continue;g.strokeStyle=m.c;g.lineWidth=2;g.beginPath();g.moveTo(X,pad);g.lineTo(X,H-pad);g.stroke();}}
+const labDbY=(lo,hi)=>v=>Math.max(0,Math.min(1,(labDb(v)-lo)/(hi-lo)));
+function labStats(el,id,items){const b=el.querySelector('#'+id);if(b)b.innerHTML=items.map(([k,v,c])=>`<span class="lab-st"><small>${k}</small><b${c?` style="color:${c}"`:''}>${v}</b></span>`).join('');}
+function labShell(el,title,sub,body){el.innerHTML=topBar()+`<div class="hscroll lab"><header class="h-head"><h1>${title}</h1><p>${sub}</p></header><p class="lab-mic" data-mic hidden></p>${body}</div>`;wireBack(el);}
+const labChips=(id,vals,cur,lab=v=>v)=>`<div class="cc-chips" id="${id}">${vals.map(v=>`<button class="cc-chip${v===cur?' on':''}" data-v="${v}">${lab(v)}</button>`).join('')}</div>`;
+function labWireChips(el,id,fn){el.querySelector('#'+id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;el.querySelectorAll('#'+id+' .cc-chip').forEach(x=>x.classList.toggle('on',x===b));fn(+b.dataset.v);};}
+
+/* ---------- the list ---------- */
+function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():[];
+  const row=(k,b,s,ic)=>`<button class="row" data-lab="${k}"><span class="t"><b>${b}</b><small>${s}</small></span><span class="r">${ic||SIC.chev}</span></button>`;
+  el.innerHTML=topBar()+`<div class="hscroll lab">
+    <div class="lab-hero"><div class="t"><p class="eyebrow">Fretopia Lab</p><h1>Try each part on its own</h1><p>Every listening screen runs live from your microphone, through exactly what the lessons use. Talk, play softly, stay quiet, and watch what it hears.</p></div><img src="img/art/guitar-photo.webp" alt="" decoding="async"></div>
+    <h3 class="sh">Flows</h3><div class="list">
+      ${g?row('path','Learning path','The guitar lessons in order, from holding the guitar onwards'):''}
+      ${g?row('songs','Play along with songs',`${recs.length} songs: YouTube videos and Fretopia backing tracks`):''}
+      ${g?row('tuner','Guitar tuner','All six strings, one after another'):''}
+      ${g?row('cc','Chord recogniser','Strum a chord, such as Am, and see what it hears'):''}
+      ${row('chal','Challenges','Timed runs and duels')}</div>
+    <h3 class="sh">The listener, part by part</h3><div class="list">
+      ${row('level','Mic level and noise floor','How loud the mic hears the room, and where each gate sits')}
+      ${row('kind','What is it hearing?','Quiet, room noise, voice, a note or an attack, with the evidence')}
+      ${row('tsens','Tuner sensitivity','Every raw pitch read against the ones the tuner accepts')}
+      ${row('note','Note detector','Single notes, as tab lessons see them')}
+      ${row('strum','Attack and strum detector','Each attack it finds, and whether it was a voice')}</div>
+    <p class="fine lab-fine">Changes you make here (gate, how long a note must hold) last until you close the app.</p></div>`;
+  wireBack(el);
+  el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
+    if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
+    if(k==='cc')return openChordCheck();if(k==='chal')return openChallenges();
+    ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
+
+function labPath(){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Learning path</h1><p>Tap any step. Later ones ask before jumping ahead.</p></header>${GPath.html()}</div>`;wireBack(el);
+  el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-gp]');if(b)GPath.tap(b.dataset.gp);};});}
+
+function labSongs(){pushScreen(el=>{const R=allRecs(),files=R.filter(r=>r.src==='file'),vids=R.filter(r=>r.src!=='file');
+  const row=r=>{const n=arrsFor(r.id).length;return `<button class="row rrow" data-rec="${esc(r.id)}">${thumb(r)}<span class="t"><b>${esc(r.song)}</b><small>${esc(r.kind||r.artist)}${recDur(r)?' · '+fmtT(recDur(r)):''}</small></span><span class="r">${n?n+' part'+(n>1?'s':''):'New'}</span></button>`;};
+  el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Play along with songs</h1><p>Backing tracks play from the app itself, so they work offline. Videos play from YouTube.</p></header>
+    ${files.length?`<h3 class="sh">Backing tracks</h3><div class="list">${files.map(row).join('')}</div>`:''}
+    ${vids.length?`<h3 class="sh">YouTube songs</h3><div class="list">${vids.map(row).join('')}</div>`:''}</div>`;
+  wireBack(el);el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-rec]');if(b)openRecording(b.dataset.rec);};});}
+
+/* ---------- mic level, noise floor and gates ---------- */
+function labLevel(){const S=[];let built=false;
+  pushScreen(el=>{if(built)return;built=true;
+    labShell(el,'Mic level and noise floor','The black line is what the mic hears. Under the orange line nothing counts as an attack; under the green dashes there’s no pitch read at all.',
+      `<div class="lab-card"><canvas class="lab-cv" id="lv"></canvas><div class="lab-key"><span style="--c:#111113">Level</span><span style="--c:#A1A1A6">Room floor</span><span style="--c:#E8572A">Attack gate</span><span style="--c:#1F9D55">Pitch gate</span></div></div>
+       <div class="lab-stats" id="lvs"></div>
+       <h3 class="sh">Gate<span class="shn" id="gv"></span></h3>
+       <div class="lab-card"><input type="range" id="gr" min="-60" max="-24" step="1" aria-label="Gate"><p class="fine">Lower lets softer playing through, and more of the room. Lessons set this themselves during the count-in; this changes it until the next count-in.</p>
+       <button class="btn" id="gauto">Set from this room (2 s of quiet)</button></div>
+       <h3 class="sh">Microphone</h3><div class="lab-card"><p class="fine" id="msets">–</p></div>`);
+    const gr=el.querySelector('#gr'),gv=el.querySelector('#gv'),showG=()=>{gr.value=Math.round(labDb(Mic.gate));gv.textContent=labDbS(Mic.gate);};showG();
+    gr.oninput=()=>{Mic.gate=Math.pow(10,gr.value/20);showG();};
+    el.querySelector('#gauto').onclick=()=>{const t0=performance.now()/1000,b=el.querySelector('#gauto');b.disabled=true;b.textContent='Listening… stay quiet';
+      setTimeout(()=>{const r=S.filter(p=>p.t>=t0).map(p=>p.rms).sort((a,b)=>a-b),p10=r[Math.floor(r.length*.1)]||.004;Mic.gate=Math.max(.004,Math.min(.02,p10*3));showG();b.disabled=false;b.textContent='Set from this room (2 s of quiet)';},2000);};
+    labMic(el);
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,g=Mic.gate||.012;S.push({t,rms:Ear.rms||0,nf:Ear.nfloor||0,ag:g*1.2,pg:labPitchGate()});while(S.length&&S[0].t<t-8)S.shift();
+      labPlot(el.querySelector('#lv'),S,[{k:'nf',c:'#A1A1A6',w:1.5},{k:'ag',c:'#E8572A',dash:[5,4]},{k:'pg',c:'#1F9D55',dash:[2,3]},{k:'rms',c:'#111113',w:1.6}],
+        {span:8,y:labDbY(-80,-10),grid:[[1e-4,'-80'],[.001,'-60'],[.01,'-40'],[.1,'-20']]});
+      const last2=S.filter(p=>p.t>t-2).map(p=>labDb(p.rms)),sw=last2.length?Math.max(...last2)-Math.min(...last2):0,r=Ear.rms||0;
+      labStats(el,'lvs',[['Level',labDbS(r)],['Room floor',labDbS(Ear.nfloor)],['Swing, last 2 s',sw.toFixed(0)+' dB'],['Above floor',(labDb(r)-labDb(Ear.nfloor)).toFixed(0)+' dB'],['Over attack gate',r>=g*1.2?'Yes':'No',r>=g*1.2?LAB_C.note:''],['Pitch read',r>=labPitchGate()?'On':'Off']]);
+      if(!el.ms&&Mic.stream){el.ms=1;try{const s=Mic.stream.getAudioTracks()[0].getSettings();el.querySelector('#msets').textContent=`Echo cancellation ${s.echoCancellation?'on':'off'} · noise suppression ${s.noiseSuppression?'on':'off'} · auto gain ${s.autoGainControl?'on':'off'} · ${s.sampleRate||ctx.sampleRate} Hz. Auto gain on would make the level swing by itself; Fretopia asks for it off.`;}catch(e){}}};});}
+
+/* ---------- what is it hearing ---------- */
+/* the same evidence the guards use: a steady pitch run (8 clear reads within ±20 cents) is a string, a glide or a
+   swelling attack is a voice, an attack that passes the voice check is a pluck or strum, anything else loud is the room */
+function labClass(){const g=Mic.gate||.012,r=Ear.rms||0,nf=Ear.nfloor||0,H=Ear.held,t=Ear.endT||0,on=Ear.onsets[Ear.onsets.length-1];
+  const ph=Ear.pitchHistory.slice(-12),clear=ph.filter(p=>p&&p.f&&p.clar>=.85).length,B=Ear.bands[Ear.bands.length-1],flat=B?B[3]:1;
+  const ev={r,nf,run:H?H.n:0,clear,glide:!!Ear.inGlide(t-.05),on:on&&t-on.raw<1.5?on:null,flat};
+  if(r<Math.max(g*.5,nf*2))ev.k='silence';
+  else if(ev.run>=TUNER_HOLD)ev.k='note';
+  else if(ev.on&&ev.on.vs==='voice'&&t-ev.on.raw<.9)ev.k='voice';
+  /* clearly pitched but the clear reads don't line up into a run: a voice, attack or not */
+  else if(ev.glide||(clear>=4&&ev.run<4))ev.k='voice';
+  else if(ev.on&&t-ev.on.raw<.35)ev.k='strum';
+  else ev.k='noise';
+  return ev;}
+function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let built=false;
+  pushScreen(el=>{if(built)return;built=true;
+    labShell(el,'What is it hearing?','Talk, play a note, strum, stay quiet. The strip should show each in its own colour. Voice should never turn green.',
+      `<div class="lab-card lab-big"><b id="kb">–</b><small id="ks"></small></div>
+       <div class="lab-card"><canvas class="lab-cv lab-strip" id="kc"></canvas><div class="lab-key">${Object.keys(LAB_N).map(k=>`<span style="--c:${LAB_C[k]}">${LAB_N[k]}</span>`).join('')}</div></div>
+       <h3 class="sh">Evidence</h3><div class="lab-stats" id="ke"></div>
+       <h3 class="sh">This session<span class="shn"><button class="tbtn" id="kr">Reset</button></span></h3><div class="lab-stats" id="kt"></div>`);
+    el.querySelector('#kr').onclick=()=>{for(const k in tot)tot[k]=0;S.length=0;};
+    labMic(el,{voice:'chords'});
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,e=labClass(),dt=S.length?Math.min(.1,t-S[S.length-1].t):0;tot[e.k]+=dt;S.push({t,k:e.k});while(S.length&&S[0].t<t-10)S.shift();
+      el.querySelector('#kb').textContent=LAB_N[e.k];el.querySelector('#kb').style.color=e.k==='silence'?'var(--ink-3)':LAB_C[e.k];
+      el.querySelector('#ks').textContent={silence:'Under the gate and near the room’s floor',noise:'Loud enough, but no steady pitch and no clear attack',voice:e.on&&e.on.vs==='voice'?'The attack swelled again like a syllable':e.glide?'The pitch glided, as speech does':'Pitched, but it never held one pitch',note:`Held one pitch for ${e.run} reads (needs ${TUNER_HOLD})`,strum:e.on&&e.on.vs==='pending'?'An attack · still checking it isn’t a voice':'An attack that passed the voice check'}[e.k];
+      const cv=el.querySelector('#kc'),f=fitCanvas(cv);if(f){const{g,W,H}=f;g.clearRect(0,0,W,H);for(let i=0;i<S.length;i++){const a=S[i],b=S[i+1],x0=W-(t-a.t)/10*W,x1=b?W-(t-b.t)/10*W:W;g.fillStyle=LAB_C[a.k];g.fillRect(x0,0,Math.max(1,x1-x0+.5),H);}}
+      const st=e.on?(e.on.vs==='voice'?'Voice':e.on.vs==='pending'?'Checking':'Passed'):'–';
+      labStats(el,'ke',[['Level',labDbS(e.r)],['Above floor',(labDb(e.r)-labDb(e.nf)).toFixed(0)+' dB'],['Steady-pitch run',`${e.run} / ${TUNER_HOLD}`,e.run>=TUNER_HOLD?LAB_C.note:''],['Clear reads, last 12',e.clear],['Glide',e.glide?'Yes':'No',e.glide?LAB_C.voice:''],['Last attack',e.on?`${(Ear.endT-e.on.raw).toFixed(1)} s ago · ${st}`:'–'],['Spectral flatness',e.flat.toFixed(2)]]);
+      const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;labStats(el,'kt',Object.keys(LAB_N).map(k=>[LAB_N[k],Math.round(tot[k]/sum*100)+'%',LAB_C[k]]));};});}
+
+/* ---------- tuner sensitivity ---------- */
+function labTuner(){const S=[];let built=false,lastP=null;
+  pushScreen(el=>{if(built)return;built=true;
+    labShell(el,'Tuner sensitivity','Grey dots are every pitch read; faint ones are unclear. Green is what the tuner accepts: a pitch that held steady. Talk and you should see grey, never green.',
+      `<div class="lab-card lab-big"><b id="tn">–</b><small id="tc"></small></div>
+       <div class="lab-card"><canvas class="lab-cv" id="tv"></canvas><div class="lab-key"><span style="--c:#A1A1A6">Raw read</span><span style="--c:#1F9D55">Accepted</span></div></div>
+       <div class="lab-stats" id="ts"></div>
+       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[1,3,5,8,12],TUNER_HOLD)}
+       <p class="fine lab-fine">1 is the old behaviour: every read counts, speech included. 8 is the default. This also changes the real tuner until the app closes.</p>
+       <button class="btn" id="topen">Open the tuner</button>`);
+    labWireChips(el,'th',v=>{TUNER_HOLD=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
+    labMic(el);
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.pitch,H=Ear.held;
+      if(p&&p!==lastP){lastP=p;const n=labNote(p.f),acc=H&&H.n>=TUNER_HOLD?labNote(H.f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
+      while(S.length&&S[0].t<t-8)S.shift();
+      labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.85?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
+      const ok=H&&H.n>=TUNER_HOLD,n=ok?labNote(H.f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
+      el.querySelector('#tc').textContent=n?(n.cents>0?'+':'')+n.cents+' cents · '+H.f.toFixed(1)+' Hz':H?`Holding ${H.n} of ${TUNER_HOLD}…`:'Pluck a string';
+      const l3=S.filter(q=>q.t>t-3);labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.85).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Pitch gate',labDbS(labPitchGate())],['Level',labDbS(Ear.rms)]]);};});}
+
+/* ---------- note detector ---------- */
+function labNotes(){const log=[];let built=false,lastH=null,rej=0,lastP=null;
+  pushScreen(el=>{if(built)return;built=true;
+    labShell(el,'Note detector','Pluck single notes, softly too. A note shows once its pitch holds; tab lessons see only those, so speech doesn’t count as a note.',
+      `<div class="lab-card lab-big"><b id="nn">–</b><small id="nc"></small></div>
+       <div class="lab-stats" id="ns"></div>
+       <h3 class="sh">Hold before a note counts<span class="shn">reads in a row</span></h3>${labChips('nh',[1,3,5,8],Player.noteHold)}
+       <p class="fine lab-fine">Shorter is quicker but lets more speech through; 5 (~105 ms) is the default. This also changes tab lessons until the app closes.</p>
+       <h3 class="sh">Notes heard</h3><div class="list" id="nl"><p class="empty">Nothing yet. Pluck a string.</p></div>`);
+    labWireChips(el,'nh',v=>{Player.noteHold=v;});
+    labMic(el);
+    el.tick=()=>{if(!Mic.active)return;const H=Ear.held,p=Ear.pitch;
+      if(p&&p!==lastP){lastP=p;if(p.f&&p.clar>=.85&&!(H&&H.n>=Player.noteHold))rej++;}
+      if(H&&H.n>=Player.noteHold&&H!==lastH){lastH=H;const n=labNote(H.f);log.unshift({n,lv:Ear.rms,at:new Date()});if(log.length>14)log.pop();
+        el.querySelector('#nl').innerHTML=log.map(x=>`<div class="row"><span class="t"><b>${x.n.name}</b><small>${(x.n.cents>0?'+':'')+x.n.cents} cents · ${labDbS(x.lv)}</small></span><span class="r">${x.at.toLocaleTimeString([], {minute:'2-digit',second:'2-digit'})}</span></div>`).join('');}
+      const ok=H&&H.n>=Player.noteHold,n=ok?labNote(H.f):null;el.querySelector('#nn').textContent=n?n.name:'–';el.querySelector('#nn').style.color=n?LAB_C.note:'var(--ink-3)';
+      el.querySelector('#nc').textContent=n?`held ${H.n} reads`:H?`steadying · ${H.n} of ${Player.noteHold}`:'';
+      labStats(el,'ns',[['Notes',log.length],['Clear reads held back',rej,LAB_C.voice],['Level',labDbS(Ear.rms)],['Pitch gate',labDbS(labPitchGate())]]);};});}
+
+/* ---------- attacks and strums ---------- */
+function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
+  pushScreen(el=>{if(built)return;built=true;
+    labShell(el,'Attack and strum detector','Each line is an attack: blue passed the voice check, orange was a voice, grey is still being checked. Strum, then say “one two three”.',
+      `<div class="lab-card"><canvas class="lab-cv" id="sv"></canvas><div class="lab-key"><span style="--c:#111113">Level</span><span style="--c:#E8572A">Attack gate</span><span style="--c:#2F6FDE">Attack</span><span style="--c:#E8572A">Voice</span></div></div>
+       <div class="lab-stats" id="ss"></div>
+       <h3 class="sh">Last attacks</h3><div class="list" id="sl"><p class="empty">Nothing yet. Strum or pluck.</p></div>`);
+    labMic(el,{voice:'chords'});
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,off=t-(Ear.endT||0);S.push({t,rms:Ear.rms||0,ag:(Mic.gate||.012)*1.2});while(S.length&&S[0].t<t-8)S.shift();
+      for(const o of Ear.onsets)if(!seen.has(o)){seen.add(o);log.unshift(o);if(log.length>40)log.pop();}
+      labPlot(el.querySelector('#sv'),S,[{k:'ag',c:'#E8572A',dash:[5,4]},{k:'rms',c:'#111113',w:1.6}],{span:8,y:labDbY(-80,-10),grid:[[.001,'-60'],[.01,'-40'],[.1,'-20']],
+        marks:log.filter(o=>o.raw+off>t-8).map(o=>({t:o.raw+off,c:o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'#C9C9C6':LAB_C.strum}))});
+      const L=log.slice(0,10);const sig=L.map(o=>o.vs).join()+Math.floor(t);if(sig!==el.sig){el.sig=sig;
+        el.querySelector('#sl').innerHTML=L.length?L.map(o=>`<div class="row"><span class="t"><b style="color:${o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'var(--ink-3)':LAB_C.strum}">${o.vs==='voice'?'Voice · not counted':o.vs==='pending'?'Checking…':'Attack'}</b><small>strength ${o.str.toFixed(0)} · ${o.lo>o.hi?'bass-heavy':'bright'}</small></span><span class="r">${(Ear.endT-o.raw).toFixed(1)} s ago</span></div>`).join(''):'<p class="empty">Nothing yet. Strum or pluck.</p>';}
+      labStats(el,'ss',[['Attacks',log.filter(o=>o.vs!=='voice').length,LAB_C.strum],['Voices',log.filter(o=>o.vs==='voice').length,LAB_C.voice],['Level',labDbS(Ear.rms)],['Attack gate',labDbS((Mic.gate||.012)*1.2)]]);};});}
 /* ================= Fretopia XT: §11 local noise gates (PlayChord_Audio_Processing_and_Noise_Handling.md) =================
    Binary32 arithmetic in the stated order (Math.fround on every primitive). The features come from the C++ front end
    in the recognition worker: enhanced NoteSals per note, the published floor's three-bin maximum per note, and

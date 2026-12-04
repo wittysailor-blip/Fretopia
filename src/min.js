@@ -113,7 +113,9 @@ const Orient={
 addEventListener('resize',()=>{if($('#player')&&Player.om&&!Player.entering)Player.reorient();});
 
 /* ================= play-along ================= */
-const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
+const Player={
+  /* a tab note counts once its pitch has held this many reads (~21 ms each): speech never holds, a plucked string does */
+  noteHold:5,open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
     if(this.kind==='sargam'){const s=this.notes.filter(n=>!n.rest).map(n=>n.semi);this.min=Math.min(...s)-1;this.max=Math.max(...s)+1;}
     const micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
     const el=document.createElement('section');el.className='player';el.id='player';
@@ -204,9 +206,13 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
-  pitchVal(det){if(!det||!det.freq)return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
+  /* guitar notes count once their pitch has held ~110 ms (5 steady reads): speech rarely holds that long on one pitch */
+  pitchVal(det){if(!det||!det.freq)return null;if(this.kind==='tab'&&Ear.voiceOn()&&det.held<this.noteHold&&!(det.held>=2&&this.expects(69+12*Math.log2(det.freq/440))))return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
   pitchError(v,n){const delta=this.kind==='tab'?v-n.midi:v-n.semi;
     return this.kind==='tab'&&this.key==='guitar'?delta:(((delta%12)+18)%12-6);},
+  /* the note due about now: a pitch that holds two reads on it is let through early, so a soft or distant note isn't
+     rated late. Speech would have to land on the very note the lesson expects and stay there, which it rarely does */
+  expects(v){return this.notes.some(n=>!n.rest&&Math.abs(n.start-this.t)<=.75&&this.matches(v,n));},
   matches(v,n){return v!=null&&Math.abs(this.pitchError(v,n))<=.6;},
   current(){return this.notes.find(n=>!n.rest&&this.t>=n.start&&this.t<n.start+n.beats);},
   sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
@@ -541,7 +547,7 @@ Mic.stop=function(){Ear.detach();try{this.stream&&this.stream.getTracks().forEac
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}};
 Mic.read=function(){if(!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
   if(f){this.hist.push(f);if(this.hist.length>3)this.hist.shift();f=[...this.hist].sort((a,b)=>a-b)[this.hist.length>>1];}else this.hist=[];
-  return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma};};
+  const H=Ear.held;return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma,held:H?H.n:0,heldF:H?H.f:null};};
 function micWhy(){if(NATIVE&&Mic.err==='denied-permanent')return 'Mic blocked. Allow it in Settings, or open Check your microphone.';return{denied:'Mic blocked. Allow it in settings.',inapp:'Open in Safari or Chrome to use the mic.',insecure:'The mic needs https.',unsupported:'Mic not supported here.',nomic:'No mic found.',busy:'Mic in use by another app.',other:'Mic didn’t start. Try again.'}[Mic.err||'other'];}
 
 /* ================= picker: swipe anywhere, sound only when you play ================= */

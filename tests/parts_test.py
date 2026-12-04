@@ -53,7 +53,8 @@ async def main():
         await pg.click('[data-more=r]'); await pg.wait_for_timeout(200)
         n = await pg.locator('#oRes .rrow').count(); check(n >= 9, f'{n} recordings listed')
         await pg.fill('#oq', 'saints'); await pg.wait_for_timeout(150)
-        check(await pg.locator('#oRes .rrow').count() == 1, 'search narrows to one recording')
+        # the demo and the Saints backing track both match
+        check(await pg.locator('#oRes .rrow').count() == 2, 'search narrows to the two Saints recordings')
         check(await pg.input_value('#oq') == 'saints', 'search text kept while typing')
         await pg.fill('#oq', 'https://www.youtube.com/watch?v=CGj85pVzRJs'); await pg.wait_for_timeout(150)
         check(await pg.locator('[data-yt]').count() == 1, 'a YouTube link in the same box offers to chart it')
