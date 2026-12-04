@@ -554,6 +554,59 @@ svg{display:block}
 .chbody{display:flex;gap:16px;align-items:flex-start;margin:6px 0 4px}.chbody .chsvg{flex:none}.chsteps{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--ink-2)}.chsteps li{margin-bottom:6px}
 .chnav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 @media (max-width:420px){.chbody{flex-direction:column;align-items:center}}
+
+/* lesson player: one step per screen, voice-led */
+.lp{top:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+.lp-top{height:56px;display:flex;align-items:center;gap:10px;padding:0 10px;flex:none}
+.lp-prog{flex:1;display:flex;gap:5px}
+.lp-prog i{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.lp-prog i b{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.lp-prog i.on b{transform:scaleX(1)}
+.lp-prog i.cur b{transform:scaleX(.04);background:var(--accent);transition:transform .12s linear}
+.lp-snd[aria-pressed=false]{color:var(--ink-3)}
+.lp-snd svg,.lp-top .ib svg{width:22px;height:22px}
+.lp-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 16px 8px;animation:lpIn .42s var(--ease) both}
+.lp-body.bwd{animation-name:lpBack}
+@keyframes lpIn{from{opacity:0;transform:translateX(28px)}}
+@keyframes lpBack{from{opacity:0;transform:translateX(-28px)}}
+.lp-stage{position:relative;border-radius:24px;background:#fff;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 32px -18px rgba(17,17,19,.18);cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.lp-stage .hg-vid{width:100%;max-width:none;border-radius:0;aspect-ratio:16/10;display:block;background:#fff;object-fit:contain}
+.lp-stage .hg-art{margin:0 auto;padding:14px 10px}
+.lp-text{padding:0 6px}
+.lp-text h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 0;text-wrap:balance}
+.lp-voice{display:flex;align-items:center;gap:8px;margin-top:14px}
+.lp-say{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 12px;border-radius:19px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:550;color:var(--ink-2)}
+.lp-say svg{width:17px;height:17px}
+.lp-eq{display:none;align-items:flex-end;gap:2.5px;height:16px;width:17px}
+.lp-eq i{flex:1;border-radius:2px;background:var(--accent);height:30%;animation:lpEq .9s ease-in-out infinite}
+.lp-eq i:nth-child(2){animation-delay:-.45s}.lp-eq i:nth-child(3){animation-delay:-.2s}.lp-eq i:nth-child(4){animation-delay:-.65s}
+@keyframes lpEq{0%,100%{height:25%}50%{height:100%}}
+.lp-voice.on .lp-eq{display:inline-flex}.lp-voice.on .lp-rp{display:none}
+.lp-voice.on .lp-say{color:var(--ink);border-color:rgba(232,87,42,.35)}
+.lp-cc{height:38px;min-width:46px;padding:0 10px;border-radius:19px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3)}
+.lp-cc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.lp-cap{margin:12px 0 0;font-size:15.5px;line-height:1.45;color:var(--ink-2);max-height:0;opacity:0;overflow:hidden;transition:max-height .35s var(--ease),opacity .25s}
+.lp-cap.on{max-height:9em;opacity:1}
+.lp-btns{display:flex;gap:10px;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));flex:none}
+.lp-prev{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface);flex:none}
+.lp-go{flex:1}
+.lp-go.ready{animation:lpReady .5s var(--ease)}
+@keyframes lpReady{40%{transform:scale(1.025)}}
+.lp-go:active{transform:scale(.98)}
+.tn-tr{display:flex;align-items:center;gap:2px}
+.tn-fig{margin:14px 0 0}
+@media (orientation:landscape) and (max-height:560px){
+  .lp-body{flex-direction:row;align-items:center;gap:22px;padding:0 20px 4px}
+  .lp-stage{flex:1.45;max-height:100%}
+  .lp-stage .hg-vid{max-height:calc(100vh - 150px);width:auto;max-width:100%;margin:0 auto}
+  .lp-text{flex:1}.lp-text h1{font-size:24px}
+  .lp-btns{justify-content:flex-end}.lp-btns .lp-go{flex:0 1 320px}
+  .hscroll.tn{display:grid;grid-template-columns:1.25fr 1fr;column-gap:18px;align-content:start}
+  .tn>.eyebrow,.tn>h1,.tn>.tn-chips{grid-column:1/-1}.tn>.tn-fig{grid-column:1;align-self:start}.tn>.tn-box{grid-column:2;margin-top:14px}.tn:not(:has(.tn-fig))>.tn-box{grid-column:1/-1}
+  .tn-box{padding:12px 14px 10px}.tn-meter{margin-top:8px;height:34px}.tn-needle{height:30px}.tn-msg{margin-top:8px;min-height:0}.tn-note b{font-size:40px;line-height:1}.tn h1{font-size:24px}
+  .tn>.tn-fig .hg-vid{max-height:calc(100vh - 190px);width:100%}}
+@media (min-width:700px) and (min-height:700px){.lp-body,.lp-btns,.lp-top{width:100%;max-width:560px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.lp-body,.lp-go.ready{animation:none}.lp-eq i{animation:none;height:60%}.lp-prog i b{transition:none}}
 </style>
 </head>
 <body>
@@ -2172,7 +2225,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='34';let lastCheck=0;
+const APP_V='35';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -3278,79 +3331,153 @@ function tabArt(marks){const rows=['e','B','G','D','A','E'];let o='';rows.forEac
       <line x1="58" y1="${y}" x2="288" y2="${y}" stroke="var(--ink)" stroke-opacity="${.35+k*.09}" stroke-width="${.8+k*.42}"/>`;});
   if(marks)marks.forEach(([k,x])=>{const y=26+k*26;o+=`<circle cx="${x}" cy="${y}" r="9.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.4"/><text x="${x}" y="${y+4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">0</text>`;});
   return `<svg viewBox="0 0 300 180" class="hg-art" aria-hidden="true">${o}</svg>`;}
+/* Lesson 1 is taught by voice over short 3D clips, one idea per screen (Mayer's segmenting and modality principles:
+   learner-paced steps of a sentence or two, spoken rather than printed). The on-screen text is just a short title;
+   the spoken line is there as a caption with CC, and shows on its own when the voice is off. */
+const L1_SAY={
+"hold1":"Hi! Let's meet your guitar. The pegs tune the strings. You press the strings on the neck, and pluck them over the soundhole.",
+"hold2":"Grab a chair without armrests. Sit with your feet flat on the floor, and keep your back straight.",
+"hold3":"Rest the guitar's curve on your right leg, with its back against your body. The thickest string goes on top.",
+"hold4":"Now tilt the neck up, just a little. Your leg and body hold the guitar, so your hands stay free.",
+"hold5":"This is your fretting hand. Thumb behind the neck, fingers curved. Press with your fingertip, just behind the fret.",
+"hold6":"Hold the pick between your thumb and the side of your index finger, and pluck over the soundhole. No pick? Use your thumb.",
+"hold7":"Your guitar has six strings. The thinnest is string one. The thickest, on top, is string six.",
+"tune_s6":"Let's tune string six, the thickest one. Pluck it and let it ring. I'll tell you which way to turn the peg.",
+"tune_low":"A little low. Tighten the peg, slowly.",
+"tune_high":"A little high. Loosen the peg a touch.",
+"tune_ok":"Perfect! That's in tune.",
+"open1":"Time to play! Pluck string six with no fingers on the frets. That's called open. Let it ring. That deep note is E.",
+"open2":"This is tab. Each line is a string, and string six is the bottom line. A zero means play it open. Pluck when the ball lands.",
+"tune_s1":"Let's tune string one, the thinnest. Pluck it and let it ring, and I'll tell you which way to turn.",
+"tune_s2":"Next, string two, the B string. Pluck it and let it ring.",
+"tune_s3":"Now string three, the G string. Pluck it and let it ring.",
+"tune_all":"Let's tune all six strings, from the thickest to the thinnest. Pluck each one and let it ring."};
+const L1V=id=>`img/lesson1/lesson1_${id}`;
+const stillOnly=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function figHTML(st){if(!st.vid)return st.art||'';
+  return `<video class="hg-vid" src="${st.vid}.mp4" poster="${st.vid}.jpg" ${stillOnly()?'':'autoplay loop'} muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;}
+function wireFig(el,st){const v=el.querySelector('.hg-vid');if(!v)return null;
+  v.addEventListener('error',()=>{const f=v.parentNode;if(f){if(st.art)f.innerHTML=st.art;else f.remove();}},{once:true});
+  if(!stillOnly()){try{v.currentTime=0;}catch(e){}const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}return v;}
+
+/* the voice: short clips through Web Audio (no range requests, so it plays from the phone's cache offline too) */
+const Voice={buf:{},src:null,t0:0,dur:0,tok:0,last:null,log:[],
+  off(){return !!S.voiceOff;},
+  load(id){if(!this.buf[id])this.buf[id]=fetch('sounds/voice/'+id+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+      .then(a=>new Promise((ok,no)=>{ac();ctx.decodeAudioData(a,ok,no);})).catch(()=>{delete this.buf[id];return null;});return this.buf[id];},
+  async play(id,o={}){this.stop();const my=++this.tok;if(this.off()||!L1_SAY[id])return false;ac();const b=await this.load(id);if(my!==this.tok||!b)return false;
+    const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);
+    src.onended=()=>{if(this.src===src){this.src=null;this.endT=performance.now();if(o.onEnd)o.onEnd();}};
+    this.src=src;this.t0=ctx.currentTime;this.dur=b.duration;this.last=id;this.log.push(id);if(this.log.length>30)this.log.shift();src.start();if(o.onStart)o.onStart(b.duration);return true;},
+  stop(){this.tok++;const s=this.src;if(s){this.src=null;this.endT=performance.now();try{s.onended=null;s.stop();}catch(e){}}},
+  busy(){return !!this.src;},
+  /* true while the voice talks and for a moment after, so the tuner doesn't listen to it */
+  loud(){return !!this.src||performance.now()-(this.endT||0)<350;},
+  progress(){return this.src&&this.dur?Math.min(1,(ctx.currentTime-this.t0)/this.dur):0;}};
+const LP_IC={close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>',
+  replay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4h4"/></svg>'};
+function sndBtn(){return `<button class="ib lp-snd" data-snd aria-pressed="${!Voice.off()}" aria-label="${Voice.off()?'Turn the voice on':'Turn the voice off'}">${Voice.off()?LP_IC.off:LP_IC.on}</button>`;}
+
 const HOLD_STEPS=[
-  {t:'Meet your guitar',art:GTRART(90,`${[[289,92,289,58,'tuning pegs'],[214,108,214,150,'neck and frets'],[124,88,124,34,'soundhole'],[70,116,58,166,'body']].map(([x1,y1,x2,y2,l])=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="var(--accent)"/><text x="${x2}" y="${y2<y1?y2-6:y2+14}" text-anchor="middle" font-size="12" fill="var(--ink-2)">${l}</text>`).join('')}`,340,190,170,100,.17),
-    p:['The tuning pegs at the headstock tighten or loosen each string.','Press the strings onto the neck, between the frets, to change the note.','Pluck over the soundhole. The hollow body makes the sound loud.']},
-  {t:'Sit down to start',art:`<svg viewBox="0 0 300 196" class="hg-art" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  {id:'hold1',vid:L1V('01_meet_your_guitar'),t:'Meet your guitar',art:GTRART(90,`${[[289,92,289,58,'tuning pegs'],[214,108,214,150,'neck and frets'],[124,88,124,34,'soundhole'],[70,116,58,166,'body']].map(([x1,y1,x2,y2,l])=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="var(--accent)"/><text x="${x2}" y="${y2<y1?y2-6:y2+14}" text-anchor="middle" font-size="12" fill="var(--ink-2)">${l}</text>`).join('')}`,340,190,170,100,.17)},
+  {id:'hold2',vid:L1V('02_sit_down'),t:'Sit up straight',go:'Done',art:`<svg viewBox="0 0 300 196" class="hg-art" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M118 40v88M118 128h70M188 128v46M124 128v46M118 98h70"/></g><path d="M64 175h172" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M210 40v70" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><text x="218" y="78" font-size="12" fill="var(--ink-2)">back straight</text><text x="150" y="190" font-size="12" fill="var(--ink-2)" text-anchor="middle">feet flat on the floor</text></svg>`,
-    p:['Use a chair without armrests, with your feet flat on the floor.','Keep your back straight; don’t hunch over the guitar.','Sitting is easier than standing while you learn.']},
-  {t:'Rest it on your right leg',art:GTRART(76,`<path d="M30 168c60-18 130-18 196-6" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" opacity=".55"/><text x="40" y="186" font-size="12" fill="var(--ink-2)">your right leg</text>`),
-    p:['Rest the guitar’s waist on your right leg, with its back against your body.','The thickest string is nearest the ceiling. Keep the soundhole facing forward; don’t tilt it back to see the strings.','Left-handed guitar? Mirror all of this: it sits on your left leg.']},
-  {t:'Point the neck slightly up',art:GTRART(70,`<path d="M142 100H292" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="4 5"/><path d="M268 100A126 126 0 0 0 260.4 56.9" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><text x="236" y="122" font-size="12" fill="var(--ink-2)">a little up</text>`),
-    p:['Angle the neck a little upward, never down toward the floor.','Your leg and body hold the guitar, so your hands are free to play.']},
-  {t:'Your fretting hand',art:`<svg viewBox="0 0 300 190" class="hg-art" aria-hidden="true"><rect x="20" y="44" width="270" height="96" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+      <path d="M210 40v70" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><text x="218" y="78" font-size="12" fill="var(--ink-2)">back straight</text><text x="150" y="190" font-size="12" fill="var(--ink-2)" text-anchor="middle">feet flat on the floor</text></svg>`},
+  {id:'hold3',vid:L1V('03_rest_on_right_leg'),t:'Rest it on your right leg',go:'Done',art:GTRART(76,`<path d="M30 168c60-18 130-18 196-6" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" opacity=".55"/><text x="40" y="186" font-size="12" fill="var(--ink-2)">your right leg</text>`)},
+  {id:'hold4',vid:L1V('04_neck_slightly_up'),t:'Tilt the neck up a little',go:'Done',art:GTRART(70,`<path d="M142 100H292" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="4 5"/><path d="M268 100A126 126 0 0 0 260.4 56.9" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><text x="236" y="122" font-size="12" fill="var(--ink-2)">a little up</text>`)},
+  {id:'hold5',vid:L1V('05_fretting_hand'),t:'Your fretting hand',art:`<svg viewBox="0 0 300 190" class="hg-art" aria-hidden="true"><rect x="20" y="44" width="270" height="96" rx="6" fill="var(--surface)" stroke="var(--line)"/>
       ${[80,160,236].map(x=>`<line x1="${x}" y1="44" x2="${x}" y2="140" stroke="var(--ink-3)" stroke-width="3"/>`).join('')}
       ${[0,1,2,3,4,5].map(k=>`<line x1="20" y1="${54+k*15.4}" x2="290" y2="${54+k*15.4}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="${.8+k*.32}"/>`).join('')}
       <circle cx="146" cy="69.4" r="9" fill="var(--accent)"/><path d="M146 30v28" stroke="var(--accent)" stroke-width="1.6" marker-end=""/><text x="146" y="24" font-size="12" fill="var(--ink-2)" text-anchor="middle">fingertip, just behind the fret</text>
-      <text x="160" y="160" font-size="12" fill="var(--ink-2)" text-anchor="middle">fret</text><path d="M160 150v-8" stroke="var(--ink-3)" stroke-width="1.4"/><text x="20" y="178" font-size="12" fill="var(--ink-2)">thumb rests behind the neck</text><text x="22" y="38" font-size="11" fill="var(--ink-3)">← headstock</text></svg>`,
-    p:['Rest your thumb behind the neck, around the middle.','Curve your fingers and press with the tips, just behind the fret wire.','Keep your fretting-hand nails short.']},
-  {t:'Your picking hand',art:`<svg viewBox="0 0 300 190" class="hg-art" aria-hidden="true"><path d="M150 40c34 0 52 16 52 38 0 30-34 64-52 78-18-14-52-48-52-78 0-22 18-38 52-38z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.6"/>
-      <path d="M150 156v22" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><text x="150" y="30" font-size="12" fill="var(--ink-2)" text-anchor="middle">held between thumb and index finger</text><text x="162" y="182" font-size="12" fill="var(--ink-2)">tip touches the string</text></svg>`,
-    p:['Hold the pick between your thumb and the side of your index finger. Keep the hand relaxed.','No pick? Pluck with your thumb.','Pluck over the soundhole.']},
-  {t:'Your six strings',art:tabArt(),
-    p:['Strings are numbered 1 to 6, from the thinnest (1, high e) to the thickest (6, low E).','In tab, the top line is string 1 and the bottom line is string 6. Fretopia shows them the same way.','A number on a line is the fret to press; 0 means play the string open.']},
-];
+      <text x="160" y="160" font-size="12" fill="var(--ink-2)" text-anchor="middle">fret</text><path d="M160 150v-8" stroke="var(--ink-3)" stroke-width="1.4"/><text x="20" y="178" font-size="12" fill="var(--ink-2)">thumb rests behind the neck</text><text x="22" y="38" font-size="11" fill="var(--ink-3)">← headstock</text></svg>`},
+  {id:'hold6',vid:L1V('06_picking_hand'),t:'Your picking hand',art:`<svg viewBox="0 0 300 190" class="hg-art" aria-hidden="true"><path d="M150 40c34 0 52 16 52 38 0 30-34 64-52 78-18-14-52-48-52-78 0-22 18-38 52-38z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.6"/>
+      <path d="M150 156v22" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><text x="150" y="30" font-size="12" fill="var(--ink-2)" text-anchor="middle">held between thumb and index finger</text><text x="162" y="182" font-size="12" fill="var(--ink-2)">tip touches the string</text></svg>`},
+  {id:'hold7',vid:L1V('07_six_strings'),t:'Your six strings',art:tabArt()}];
 /* lesson 1, step 3: the open 6th string, how to pluck it and how tab writes it */
 const INTRO={open6:[
-  {t:'Play the open 6th string',art:GTRART(90,`<text x="150" y="36" text-anchor="middle" font-size="12" fill="var(--ink-2)">string 6: the thickest, nearest the ceiling</text><path d="M200 42L200 84" stroke="var(--accent)" stroke-width="1.4"/>`,340,190,170,100,.17,`<path d="M86 91.4L262 91" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`),
-    p:['Pluck the thickest string with nothing on the frets. A string played like this is “open”.','Let it ring. That deep note is E.']},
-  {t:'How tab writes it',art:tabArt([[5,110],[5,170],[5,230]]),
-    p:['String 6 is the bottom line of the tab.','A 0 on it means: play string 6 open.','Pluck when the ball lands on the note. That’s the whole lesson.']}]};
+  {id:'open1',vid:L1V('09_play_open_6th_string'),t:'Play the open 6th string',art:GTRART(90,`<text x="150" y="36" text-anchor="middle" font-size="12" fill="var(--ink-2)">string 6: the thickest, nearest the ceiling</text><path d="M200 42L200 84" stroke="var(--accent)" stroke-width="1.4"/>`,340,190,170,100,.17,`<path d="M86 91.4L262 91" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`)},
+  {id:'open2',vid:L1V('10_how_tab_writes_it'),t:'How tab writes it',art:tabArt([[5,110],[5,170],[5,230]])}]};
 
-/* staged cards: skippable, with Back; the last button continues the flow */
-function openCards(steps,o={}){let i=0;
-  pushScreen(el=>{const st=steps[i],last=i===steps.length-1;
-    el.innerHTML=topBar(`<button class="tbtn" data-skip>${last?'':'Skip'}</button>`)+`<div class="hscroll hg"><div class="hg-dots" aria-hidden="true">${steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
-      <p class="eyebrow">${esc(o.eyebrow||'')}${steps.length>1?` · ${i+1} of ${steps.length}`:''}</p><h1>${st.t}</h1><div class="hg-fig">${st.art}</div><ul class="hg-list">${st.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div class="hg-btns">${i?'<button class="btn" data-prev>Back</button>':''}<button class="btn pri" data-nx>${last?esc(o.final||'Done'):'Next'}</button></div>`;
-    wireBack(el);const go=k=>{i=k;el.render();el.querySelector('.hscroll').scrollTop=0;};
-    const sk=el.querySelector('[data-skip]');if(sk)sk.onclick=()=>go(steps.length-1);
+/* the lesson player: one step per screen. The voice starts on its own (the learner tapped to get here), the clip plays
+   in step with it, and Continue fills up as the voice talks; it never blocks. Back, swipe, replay, voice off, CC. */
+function openCards(steps,o={}){let i=0,dir=1,raf=0,tx=null;
+  const el=pushScreen(el=>{const st=steps[i],last=i===steps.length-1,cc=!!S.cc||Voice.off(),say=L1_SAY[st.id]||'';
+    el.classList.add('lp');
+    el.innerHTML=`<div class="lp-top"><button class="ib" data-back aria-label="Close">${LP_IC.close}</button>
+        <div class="lp-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${i+1}" aria-label="Step ${i+1} of ${steps.length}">${steps.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"><b></b></i>`).join('')}</div>${sndBtn()}</div>
+      <div class="lp-body ${dir>0?'fwd':'bwd'}"><div class="lp-stage" data-replay title="Tap to hear it again">${figHTML(st)}</div>
+        <div class="lp-text"><p class="eyebrow">${esc(o.eyebrow||'')}${steps.length>1?` · ${i+1} of ${steps.length}`:''}</p><h1>${st.t}</h1>
+          <div class="lp-voice"><button class="lp-say" data-say aria-label="Hear it again"><span class="lp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lp-rp">${LP_IC.replay}</span><span>Hear it again</span></button>
+            ${Voice.off()?'':`<button class="lp-cc" data-cc aria-pressed="${!!S.cc}" aria-label="Captions">CC</button>`}</div>
+          <p class="lp-cap${cc?' on':''}" aria-live="polite">${cc?esc(say):''}</p></div></div>
+      <div class="lp-btns">${i?`<button class="ib lp-prev" data-prev aria-label="Back">${LP_IC.back}</button>`:''}<button class="btn pri lp-go" data-nx><span class="lp-gl">${last?esc(o.final||'Done'):esc(st.go||'Continue')}</span></button></div>`;
+    wireBack(el,()=>{stop();popScreen();});
+    const go=k=>{if(k<0||k>=steps.length)return;dir=k>i?1:-1;i=k;try{buzz(6);}catch(e){}el.render();};
     const pv=el.querySelector('[data-prev]');if(pv)pv.onclick=()=>go(i-1);
-    el.querySelector('[data-nx]').onclick=()=>{if(!last)return go(i+1);popScreen();if(o.onDone)setTimeout(o.onDone,250);};});}
+    el.querySelector('[data-nx]').onclick=()=>{if(!last)return go(i+1);stop();popScreen();if(o.onDone)setTimeout(o.onDone,250);};
+    el.querySelector('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
+    const ccb=el.querySelector('[data-cc]');if(ccb)ccb.onclick=()=>{S.cc=!S.cc;saveS();const c=el.querySelector('.lp-cap');c.classList.toggle('on',S.cc);c.textContent=S.cc?say:'';ccb.setAttribute('aria-pressed',S.cc);};
+    const vid=wireFig(el.querySelector('.lp-stage'),st);
+    const speak=()=>{if(vid&&!stillOnly()){try{vid.currentTime=0;vid.play().catch(()=>{});}catch(e){}}
+      const vb=el.querySelector('.lp-voice'),gb=el.querySelector('.lp-go');gb.classList.remove('ready');
+      if(Voice.off()){gb.classList.add('ready');return;}
+      vb.classList.add('on');Voice.play(st.id,{onEnd:()=>{vb.classList.remove('on');gb.classList.add('ready');}}).then(ok=>{if(!ok){vb.classList.remove('on');gb.classList.add('ready');}});};
+    el.querySelector('[data-say]').onclick=speak;
+    const stage=el.querySelector('.lp-stage');stage.onclick=()=>{if(tx&&tx.moved)return;speak();};
+    stage.onpointerdown=e=>{tx={x:e.clientX,y:e.clientY,moved:false};};
+    stage.onpointermove=e=>{if(tx&&Math.abs(e.clientX-tx.x)>12)tx.moved=true;};
+    stage.onpointerup=e=>{if(!tx)return;const dx=e.clientX-tx.x,dy=e.clientY-tx.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?i+1:i-1);setTimeout(()=>{tx=null;},0);};
+    el.cleanup=stop;speak();
+    if(L1_SAY[(steps[i+1]||{}).id])Voice.load(steps[i+1].id);
+    /* the current segment of the progress bar fills as the voice talks */
+    cancelAnimationFrame(raf);const seg=el.querySelector('.lp-prog .cur b'),gb=el.querySelector('.lp-go');
+    const tick=()=>{raf=requestAnimationFrame(tick);if(seg)seg.style.transform=`scaleX(${gb.classList.contains('ready')?1:Voice.busy()?Math.max(.04,Voice.progress()):.04})`;};
+    if(stillOnly()){if(seg)seg.style.transform='scaleX(1)';}else tick();});
+  function stop(){cancelAnimationFrame(raf);Voice.stop();}
+  return el;}
 function openHoldGuide(){openCards(HOLD_STEPS,{eyebrow:'How to hold your guitar',final:'Done',onDone:()=>{GPath.complete('gp-hold');refreshHome();}});}
 
 /* ================= tuner: one string at a time =================
    The open string's pitch from the mic (YIN), folded to the nearest octave so a ringing harmonic doesn't mislead.
    In tune = within ±7 cents for 0.8 s of sounding. Tighten the peg to raise the note, loosen to lower it. */
 const TUNE_MIDI=[40,45,50,55,59,64];
-function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false;const tuned=new Set();
+function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false,offT=0,said=0;const tuned=new Set();
+  const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]);
   const hz=m=>440*Math.pow(2,(m-69)/12),cur=()=>strings[k],name=s=>GP_STR[s],num=s=>6-s;
   const el=pushScreen(el=>{const s=cur();
-    el.innerHTML=topBar(`<button class="tbtn" data-skip>${fin?'':'Skip'}</button>`)+`<div class="hscroll hg tn">
+    el.innerHTML=topBar(`<span class="tn-tr">${fin?'':'<button class="tbtn" data-skip>Skip</button>'}${sndBtn()}</span>`)+`<div class="hscroll hg tn">
       <p class="eyebrow">Tuning${strings.length>1?` · ${tuned.size} of ${strings.length} done`:''}</p><h1>${esc(o.title||'Tune your guitar')}</h1>
+      ${!fin&&strings.length===1&&strings[0]===0?`<div class="lp-stage tn-fig">${figHTML({vid:L1V('08_tune_6th_string')})}</div>`:''}
       ${strings.length>1?`<div class="tn-chips">${strings.map(x=>`<span class="${tuned.has(x)?'ok':x===s&&!fin?'on':''}">${num(x)} · ${name(x)}</span>`).join('')}</div>`:''}
       <div class="tn-box"><div class="tn-note"><b>${fin?'✓':name(s)}</b><small>${fin?'In tune':`string ${num(s)} · play it open`}</small></div>
         <div class="tn-meter" aria-hidden="true"><i class="tn-zone"></i>${[-50,-25,0,25,50].map(v=>`<em style="left:${50+v}%"></em>`).join('')}<span class="tn-needle"></span></div>
         <div class="tn-scale"><span>low</span><span>in tune</span><span>high</span></div>
         <p class="tn-msg" aria-live="polite">${fin?'Lovely.':'Pluck the open string and let it ring.'}</p></div>
-      <ul class="hg-list"><li>Too low? Tighten its tuning peg a little to raise the note.</li><li>Too high? Loosen it a little.</li><li>Turn slowly and pluck again. Small turns go a long way.</li></ul></div>
+      </div>
       <div class="hg-btns">${fin?'':'<button class="btn" data-hear>Hear it</button>'}<button class="btn pri" data-nx>${fin?esc(o.next?'Next: '+o.next:'Done'):'Skip this string'}</button></div>`;
     wireBack(el,()=>{stop();popScreen();});
     const sk=el.querySelector('[data-skip]');if(sk)sk.onclick=()=>{fin=true;stop();el.render();};
     const hr=el.querySelector('[data-hear]');if(hr)hr.onclick=()=>{ac();guitarNote(TUNE_MIDI[cur()],.42,0,2.2);};
     el.querySelector('[data-nx]').onclick=()=>{if(fin){popScreen();if(o.onDone)setTimeout(o.onDone,250);return;}advance();};
-    el.cleanup=stop;});
-  function stop(){cancelAnimationFrame(raf);raf=0;if(ours){Mic.stop();ours=false;}}
-  function advance(){k++;okT=0;c=null;if(k>=strings.length){fin=true;stop();chime();try{buzz([8,30,8]);}catch(e){}}el.render();}
+    el.querySelector('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
+    wireFig(el,{});el.cleanup=stop;});
+  function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(ours){Mic.stop();ours=false;}}
+  /* spoken hints: one at a time, only after the reading has stayed off for a while, never more than every 7 s */
+  function hint(id){const now=performance.now();if(Voice.off()||Voice.busy()||now-said<7000)return;said=now;Voice.play(id);}
+  function advance(){k++;okT=0;offT=0;c=null;if(k>=strings.length){fin=true;cancelAnimationFrame(raf);raf=0;if(ours){Mic.stop();ours=false;}chime();try{buzz([8,30,8]);}catch(e){}}el.render();}
   function ui(msg,cents){const n=el.querySelector('.tn-needle'),m=el.querySelector('.tn-msg');if(!n)return;
     if(cents==null){n.style.opacity=.25;}else{n.style.opacity=1;n.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';n.classList.toggle('ok',Math.abs(cents)<=7);}
     if(m&&msg)m.textContent=msg;}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const r=Mic.read(),dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+    if(Voice.loud()){if(Voice.last===sayIn&&Voice.busy())ui('Listen first, then pluck.',null);return;}
     if(!r||!r.freq){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
     let cents=1200*Math.log2(r.freq/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
-    if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);setTimeout(advance,650);okT=-99;}}
-    else{okT=Math.max(0,okT);ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
+    if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);said=0;hint('tune_ok');setTimeout(advance,650);okT=-99;}}
+    else{okT=Math.max(0,okT);offT=Math.abs(c)>12?offT+dt:0;if(offT>1.6){offT=0;hint(c<0?'tune_low':'tune_high');}ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
+  if(!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=el.querySelector('.tn-msg');if(m)m.textContent=micWhy()+' You can tune with any tuner, then skip.';return;}ours=true;}raf=requestAnimationFrame(loop);})();}
 /* ================= What chord is this? =================
    A plain test bench for the chord listener: strum once, see what Fretopia heard. It uses the same reading
