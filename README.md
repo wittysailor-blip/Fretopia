@@ -102,6 +102,9 @@ These shortcuts are available while the player is open and are useful for quick 
 **Listening tests** (run after any change to `listen.js` or mic scoring in `min.js`):
 
 ```
+node tests/engine_test.js         # core audio engine
+node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
+node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
 pip install playwright numpy scipy && python -m playwright install chromium   # once; ffmpeg needed too
 python3 tests/mic_test.py quick   # 4 cases, about 2 minutes
 python3 tests/mic_test.py         # all 10 cases
@@ -109,7 +112,7 @@ python3 tests/mic_test.py         # all 10 cases
 
 Each case renders the song from the guitar samples, with room echo, hiss, the count-in clicks, a distant guitar, strumming during the count-in, wrong notes or wrong chords, and checks the accuracy lands in the expected range.
 
-**Releasing a change.** Bump the version in three places so phones pick it up: `APP_V` in `src/min.js`, `version.json`, and `CACHE` in `sw.js`. Then rebuild.
+**Releasing a change.** Bump `version.json` and `CACHE` in `sw.js` so phones pick it up; `build.py` embeds that version as `APP_V` in `index.html`. Then rebuild.
 
 ## Contributing
 
