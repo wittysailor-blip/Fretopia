@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.playchord.audioinput.AudioInputEngineTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-04T23:04:58.939Z" hostname="runnervm5g69j" time="0.246">
+  <properties/>
+  <testcase name="aStartMadeTheMomentStoppedIsAnnouncedIsAccepted" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.055"/>
+  <testcase name="stopUnblocksAWaitingReadAndReleasesAfterTheWorkerEnds" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.008"/>
+  <testcase name="convertsExactlyAndInOrder" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.008"/>
+  <testcase name="consumerFailureDuringInitAbortsTheStart" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.008"/>
+  <testcase name="unsupportedFormatIsReportedWithTheObservedFormat" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.024"/>
+  <testcase name="restartStartsANewGenerationAtFrameZeroAndIgnoresLateEvents" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.047"/>
+  <testcase name="shortReadDeliversOnlyNewSamples" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.002"/>
+  <testcase name="framesAreContiguousAcrossBlockSizes" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.003"/>
+  <testcase name="firstBlockArrivesWhileStartingThenRunning" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.001"/>
+  <testcase name="rapidStartsCreateOnlyOneSession" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.044"/>
+  <testcase name="zeroReadDeliversNothingAndErrorStopsWithoutStaleAudio" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
