@@ -1,0 +1,2 @@
+12-04 23:09:35.566  6362  6383 I TestRunner: started: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
+12-04 23:09:36.299  6362  6383 I TestRunner: finished: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)

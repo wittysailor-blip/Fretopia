@@ -1,0 +1,172 @@
+# 2026-12-04T23:09:38.470912792Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 3
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "FretopiaAppTest"
+    test_package: "com.fretopia.app"
+    test_method: "theWholeAppWorksOnTheNativeMicrophone"
+    start_time {
+      seconds: 1796425747
+      nanos: 292000000
+    }
+    end_time {
+      seconds: 1796425774
+      nanos: 843000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-com.fretopia.app.FretopiaAppTest-theWholeAppWorksOnTheNativeMicrophone.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WebUpdaterTest"
+    test_package: "com.fretopia.app"
+    test_method: "downloadsChangedFilesVerifiesThemAndServesThem"
+    start_time {
+      seconds: 1796425774
+      nanos: 861000000
+    }
+    end_time {
+      seconds: 1796425776
+      nanos: 69000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-com.fretopia.app.WebUpdaterTest-downloadsChangedFilesVerifiesThemAndServesThem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WebUpdaterTest"
+    test_package: "com.fretopia.app"
+    test_method: "theLatestGithubReleaseCanBeRead"
+    start_time {
+      seconds: 1796425776
+      nanos: 72000000
+    }
+    end_time {
+      seconds: 1796425776
+      nanos: 825000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-com.fretopia.app.WebUpdaterTest-theLatestGithubReleaseCanBeRead.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/Fretopia/Fretopia/playchord-input-check/fretopia/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

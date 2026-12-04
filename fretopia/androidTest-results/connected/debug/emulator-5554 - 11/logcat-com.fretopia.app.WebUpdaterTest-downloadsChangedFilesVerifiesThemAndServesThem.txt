@@ -1,0 +1,92 @@
+12-04 23:09:34.337  6362  6383 I TestRunner: started: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-04 23:09:34.353  6561  6581 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d3390, tid 6581
+12-04 23:09:34.357  6561  6581 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:34.361   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-04 23:09:34.366  6561  6581 D EGL_emulation: eglCreateContext: 0x7bc90e2f2bd0: maj 3 min 0 rcv 3
+12-04 23:09:34.367  6561  6581 D EGL_emulation: eglMakeCurrent: 0x7bc90e2f2bd0: ver 3 0 (tinfo 0x7bc8ae31fa00) (first time)
+12-04 23:09:34.383   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-04 23:09:34.383  6561  6581 I Gralloc4: mapper 4.x is not supported
+12-04 23:09:34.384  6561  6581 D HostConnection: createUnique: call
+12-04 23:09:34.384  6561  6581 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d62d0, tid 6581
+12-04 23:09:34.400   377   447 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-04 23:09:34.400   377   447 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-04 23:09:34.401   498  2087 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:34.413   924   924 I Zygote  : Process 6423 exited due to signal 9 (Killed)
+12-04 23:09:34.416  6561  6581 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:34.572   356   374 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10172 pid=6561
+12-04 23:09:34.572   356   374 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10172 => denied (121 us)
+12-04 23:09:34.625   498  6004 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2de550, tid 6004
+12-04 23:09:34.629   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.629   356   356 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-04 23:09:34.629   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.629   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.629   356   356 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-04 23:09:34.629   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.638   498  6004 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:34.640   498  6004 D EGL_emulation: eglCreateContext: 0x7bc90e387cc0: maj 3 min 0 rcv 3
+12-04 23:09:34.641   498  6004 D EGL_emulation: eglMakeCurrent: 0x7bc90e387cc0: ver 3 0 (tinfo 0x7bc8ae3c9200) (first time)
+12-04 23:09:34.645   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.645   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.662   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.662   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.665  1934  2272 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-04 23:09:34.675   498  6025 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d23d0, tid 6025
+12-04 23:09:34.679   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.679   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.737   498  6025 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:34.739   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.739   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.755   498  6025 D EGL_emulation: eglCreateContext: 0x7bc90e3a0600: maj 3 min 0 rcv 3
+12-04 23:09:34.756   498  6025 D EGL_emulation: eglMakeCurrent: 0x7bc90e3a0600: ver 3 0 (tinfo 0x7bc8ae3a5530) (first time)
+12-04 23:09:34.760   498   824 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2daad0, tid 824
+12-04 23:09:34.762   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.762   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.775  1934  1934 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-04 23:09:34.779   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.779   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.784   498   824 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:34.793  1934  2272 I TngMinusOneSync: Syncing TNG:-1
+12-04 23:09:34.795   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.795   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.807  1934  2305 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-04 23:09:34.812   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.812   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.830   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.830   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.845   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.845   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.862   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.862   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:34.878   356   356 E Layer   : [Surface(name=Task=12)/@0xfbaeca1 - animation-leash#0] No local sync point found
+12-04 23:09:34.879   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:35.152  6362  6376 W System  : A resource failed to call release.
+12-04 23:09:35.153  6362  6376 W System  : A resource failed to call release.
+12-04 23:09:35.214  1399  6537 I Vision  : Requesting optional module download of ocr.
+12-04 23:09:35.214  1399  6537 I Vision  : Checking for download completion for 189712 -- ocr
+12-04 23:09:35.278  1476  3053 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@bdabe29
+12-04 23:09:35.278  1476  3053 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-04 23:09:35.291   285   285 D Zygote  : Forked child process 6588
+12-04 23:09:35.296  6588  6588 W d.process.acor: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 23:09:35.300   398   411 I adbd    : jdwp connection from 6588
+12-04 23:09:35.313  6588  6588 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-04 23:09:35.320  6588  6588 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:35.320  6588  6588 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:35.323  6588  6588 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-04 23:09:35.327  6588  6588 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-04 23:09:35.334  6588  6588 I ContactsPerf: VoicemailContentProvider.onCreate start
+12-04 23:09:35.338  6588  6588 I ContactsPerf: VoicemailContentProvider.onCreate finish
+12-04 23:09:35.349  6588  6588 I ContactsDatabaseHelper: updateUseStrictPhoneNumberComparison: US
+12-04 23:09:35.378  6588  6605 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-04 23:09:35.379  1476  3053 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-04 23:09:35.379  1476  3053 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-04 23:09:35.382  6588  6605 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-04 23:09:35.388  1058  1101 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-04 23:09:35.389  1058  1101 D SmsNumberUtils: destAddr is not formatted.
+12-04 23:09:35.389  1058  1101 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-04 23:09:35.412  6588  6611 D ContactsDatabaseHelper: WAL enabled for contacts2.db: true
+12-04 23:09:35.440  6588  6612 I ContactLocale: AddressBook Labels [[en_US]]: […, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, Α, Β, Γ, Δ, Ε, Ζ, Η, Θ, Ι, Κ, Λ, Μ, Ν, Ξ, Ο, Π, Ρ, Σ, Τ, Υ, Φ, Χ, Ψ, Ω, …, А, Б, В, Г, Д, Ђ, Е, Є, Ж, З, И, І, Й, Ј, К, Л, Љ, М, Н, Њ, О, П, Р, С, Т, Ћ, У, Ф, Х, Ц, Ч, Џ, Ш, Щ, Ю, Я, …, א, ב, ג, ד, ה, ו, ז, ח, ט, י, כ, ל, מ, נ, ס, ע, פ, צ, ק, ר, ש, ת, …, ا, ب, ت, ث, ج, ح, خ, د, ذ, ر, ز, س, ش, ص, ض, ط, ظ, ع, غ, ف, ق, ك, ل, م, ن, ه, و, ي, …, ก, ข, ฃ, ค, ฅ, ฆ, ง, จ, ฉ, ช, ซ, ฌ, ญ, ฎ, ฏ, ฐ, ฑ, ฒ, ณ, ด, ต, ถ, ท, ธ, น, บ, ป, ผ, ฝ, พ, ฟ, ภ, ม, ย, ร, ฤ, ล, ฦ, ว, ศ, ษ, ส, ห, ฬ, อ, ฮ, …, ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㅇ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ, …, あ, か, さ, た, な, は, ま, や, ら, わ, #, …]
+12-04 23:09:35.446  6588  6611 D ContactsDatabaseHelper: WAL enabled for profile.db: false
+12-04 23:09:35.502   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:35.503   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:35.527  1399  6545 I TelephonySpam: TelephonySpamChimeraService - Running Telephony Spam Chimera Service
+12-04 23:09:35.565  6362  6383 I TestRunner: finished: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)

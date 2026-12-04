@@ -1,0 +1,524 @@
+12-04 23:09:06.779  6362  6383 I TestRunner: started: theWholeAppWorksOnTheNativeMicrophone(com.fretopia.app.FretopiaAppTest)
+12-04 23:09:06.784  6362  6383 I UiDevice: Creating a new instance, old instance exists: false
+12-04 23:09:06.792  6362  6385 V UiAutomation: Init UiAutomation@a4cb326[id=2, flags=0]
+12-04 23:09:06.792  6362  6383 D UiDevice: Setting accessibility service flags: 65618
+12-04 23:09:06.797  6362  6383 I UiAutomationPermGranter: Attempting to grant android.permission.RECORD_AUDIO to com.fretopia.xt
+12-04 23:09:06.817   917  1991 E FrameEvents: updateAcquireFence: Did not find frame.
+12-04 23:09:06.833  6362  6383 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-04 23:09:06.839   498   533 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-04 23:09:06.841   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 7, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-04 23:09:06.841   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=7)
+12-04 23:09:06.850   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-04 23:09:06.859   419   419 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-04 23:09:06.884  6362  6397 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-04 23:09:06.886  6362  6397 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-04 23:09:06.888  6362  6397 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-04 23:09:06.906  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: PRE_ON_CREATE
+12-04 23:09:06.906  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-04 23:09:07.010  6362  6362 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-04 23:09:07.015  6362  6362 I com.fretopia.x: The ClassLoaderContext is a special shared library.
+12-04 23:09:07.016  6362  6362 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-04 23:09:07.027  6362  6362 I com.fretopia.x: The ClassLoaderContext is a special shared library.
+12-04 23:09:07.028  6362  6362 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-04 23:09:07.063  6362  6402 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-04 23:09:07.066  6362  6362 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-04 23:09:07.068  6362  6362 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-04 23:09:07.069   289   289 D Zygote  : Forked child process 6403
+12-04 23:09:07.077  6403  6403 W webview_servic: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 23:09:07.082   398   411 I adbd    : jdwp connection from 6403
+12-04 23:09:07.089  6362  6362 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.fretopia.xt/cache/WebView/Crashpad: No such file or directory (2)
+12-04 23:09:07.091   924   924 D Zygote  : Forked child process 6423
+12-04 23:09:07.098  6403  6403 I webview_servic: The ClassLoaderContext is a special shared library.
+12-04 23:09:07.099  6403  6403 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-04 23:09:07.103  6423  6423 W ocessService0:: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 23:09:07.107  6403  6403 I webview_servic: The ClassLoaderContext is a special shared library.
+12-04 23:09:07.110  6362  6362 I TetheringManager: registerTetheringEventCallback:com.fretopia.xt
+12-04 23:09:07.110   398   411 I adbd    : jdwp connection from 6423
+12-04 23:09:07.112  6403  6403 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-04 23:09:07.124  6403  6403 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:07.124  6403  6403 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:07.129  6362  6449 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-04 23:09:07.144  6423  6423 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:07.144  6423  6423 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:07.151  6423  6423 I cr_ChildProcessService: Creating new ChildProcessService pid=6423
+12-04 23:09:07.191  6362  6447 W com.fretopia.x: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (greylist, reflection, allowed)
+12-04 23:09:07.198  6362  6447 W cr_media: Requires BLUETOOTH permission
+12-04 23:09:07.216  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: CREATED
+12-04 23:09:07.217  6362  6362 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:07.219  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: STARTED
+12-04 23:09:07.219  6362  6362 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:07.224  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: RESUMED
+12-04 23:09:07.224  6362  6362 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:07.227  6362  6462 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d6450, tid 6462
+12-04 23:09:07.257  6362  6462 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:07.266   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-04 23:09:07.266  6423  6460 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-04 23:09:07.270  6362  6462 D EGL_emulation: eglCreateContext: 0x7bc90e33a740: maj 3 min 0 rcv 3
+12-04 23:09:07.270  6362  6462 D EGL_emulation: eglMakeCurrent: 0x7bc90e33a740: ver 3 0 (tinfo 0x7bc8ae338420) (first time)
+12-04 23:09:07.273  6423  6460 I cr_CachingUmaRecorder: Flushed 1 samples from 1 histograms.
+12-04 23:09:07.278  6362  6394 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d7590, tid 6394
+12-04 23:09:07.285  6362  6394 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:07.286  6362  6394 D EGL_emulation: eglCreateContext: 0x7bc90e33a8a0: maj 3 min 0 rcv 3
+12-04 23:09:07.287  6362  6394 D EGL_emulation: eglMakeCurrent: 0x7bc90e33a8a0: ver 3 0 (tinfo 0x7bc8ae39cfb0) (first time)
+12-04 23:09:07.319   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-04 23:09:07.319  6362  6394 I Gralloc4: mapper 4.x is not supported
+12-04 23:09:07.319  6362  6394 D HostConnection: createUnique: call
+12-04 23:09:07.320  6362  6394 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2d8310, tid 6394
+12-04 23:09:07.332  6362  6394 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:07.349  6403  6468 I cr_VariationsUtils: Throttling seed download job
+12-04 23:09:07.355  6403  6468 I cr_VariationsUtils: Writing new seed to app's data directory
+12-04 23:09:07.387  6362  6462 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-04 23:09:07.388  6362  6462 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-04 23:09:07.390  6362  6462 D EGL_emulation: eglCreateContext: 0x7bc90e332290: maj 3 min 0 rcv 3
+12-04 23:09:07.559   498   538 D ArtManagerInternalImpl: /data/misc/iorapd/com.fretopia.xt/37/com.fretopia.app.FretopiaActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-04 23:09:07.559   498   538 I ActivityTaskManager: Displayed com.fretopia.xt/com.fretopia.app.FretopiaActivity: +719ms
+12-04 23:09:07.561   498   533 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-04 23:09:07.571   356  1252 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10170 pid=6362
+12-04 23:09:07.571   356  1252 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10170 => denied (1246 us)
+12-04 23:09:07.607  1934  3039 I PBSessionCacheImpl: Deleted sessionId[8507618378105439] from persistence.
+12-04 23:09:07.628   285   285 I Zygote  : Process 4290 exited due to signal 9 (Killed)
+12-04 23:09:07.629  1934  2272 W SearchServiceCore: Abort, client detached.
+12-04 23:09:07.680   285   285 I Zygote  : Process 4789 exited due to signal 9 (Killed)
+12-04 23:09:07.687   715   715 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-04 23:09:07.688   715   715 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@dcc0ce8 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-04 23:09:07.690   498   541 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 4789 in 452ms
+12-04 23:09:07.691   498   541 I libprocessgroup: Successfully killed process cgroup uid 10134 pid 4290 in 0ms
+12-04 23:09:07.692  1058  1058 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-04 23:09:07.692  1058  1058 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-04 23:09:07.896   498  1721 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:07.896   498  1721 I chatty  : uid=1000(system) Binder:498_10 identical 2 lines
+12-04 23:09:07.896   498  1721 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:07.898  6423  6460 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-04 23:09:07.903  6362  6447 D com.fretopia.x: PlayerBase::PlayerBase()
+12-04 23:09:07.903  6362  6447 D com.fretopia.x: TrackPlayerBase::TrackPlayerBase()
+12-04 23:09:07.903  6362  6447 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-04 23:09:07.906   377  5956 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000104) and output flags (00000002)
+12-04 23:09:07.906   377  5956 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-04 23:09:07.906   377  5956 D AF::TrackHandle: OpPlayAudio: track:59 usage:1 not muted
+12-04 23:09:07.908  6362  6447 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 1956
+12-04 23:09:07.914   377  5956 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-04 23:09:07.914   377  5956 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-04 23:09:07.920   498  2208 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:07.938   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(38)
+12-04 23:09:08.005   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(34)
+12-04 23:09:08.739   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-04 23:09:08.739  6350  6361 I Gralloc4: mapper 4.x is not supported
+12-04 23:09:08.759  6350  6361 D HostConnection: createUnique: call
+12-04 23:09:08.760  6350  6361 D HostConnection: HostConnection::get() New Host Connection established 0x7aee41e0eb10, tid 6361
+12-04 23:09:08.769  6350  6361 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:08.773  6350  6487 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-04 23:09:08.774  6350  6487 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-04 23:09:08.775  6350  6487 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-04 23:09:08.788  6350  6487 D HostConnection: HostConnection::get() New Host Connection established 0x7aee41e0d250, tid 6487
+12-04 23:09:08.792  6350  6487 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:08.794   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-04 23:09:08.795  6350  6487 D EGL_emulation: eglCreateContext: 0x7aee31e1d420: maj 3 min 0 rcv 3
+12-04 23:09:08.796  6350  6487 D EGL_emulation: eglMakeCurrent: 0x7aee31e1d420: ver 3 0 (tinfo 0x7aedd1e3c370) (first time)
+12-04 23:09:08.885   285   285 D Zygote  : Forked child process 6488
+12-04 23:09:08.893  6488  6488 I x.test.service: Late-enabling -Xcheck:jni
+12-04 23:09:08.908  6488  6488 I x.test.service: Unquickening 12 vdex files!
+12-04 23:09:08.909  6488  6488 W x.test.service: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 23:09:08.918   398   411 I adbd    : jdwp connection from 6488
+12-04 23:09:09.005  6488  6488 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:09.006  6488  6488 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:09.007  6488  6488 I MultiDex: VM with version 2.1.0 has multidex support
+12-04 23:09:09.007  6488  6488 I MultiDex: Installing application
+12-04 23:09:09.007  6488  6488 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+12-04 23:09:09.025  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/01-landing.png': found
+12-04 23:09:09.293   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(57)
+12-04 23:09:09.465  6362  6362 D Fretopia: web: An <img> element was lazyloaded with loading=lazy, but had no dimensions specified. Specifying dimensions improves performance. See https://crbug.com/954323 (https://appassets.androidplatform.net/assets/web/index.html:0)
+12-04 23:09:09.891   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(33)
+12-04 23:09:09.977  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/02-instruments.png': found
+12-04 23:09:10.048  6362  6362 D Fretopia: web: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. (https://appassets.androidplatform.net/assets/web/index.html:733)
+12-04 23:09:10.112   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(35)
+12-04 23:09:10.555   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(45)
+12-04 23:09:10.890  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/03-home.png': found
+12-04 23:09:10.904   498   528 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:10.972   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(41)
+12-04 23:09:10.972  6362  6447 D com.fretopia.x: PlayerBase::stop() from IPlayer
+12-04 23:09:10.972  6362  6447 D AudioTrack: stop(25): called with 134946 frames delivered
+12-04 23:09:10.974   377  5889 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_OUTPUT from uid=10170 pid=6362
+12-04 23:09:10.974   377  5889 D PermissionCache: checking android.permission.CAPTURE_AUDIO_OUTPUT for uid=10170 => denied (57 us)
+12-04 23:09:10.976   377  5889 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_HOTWORD from uid=10170 pid=6362
+12-04 23:09:10.976   377  5889 D PermissionCache: checking android.permission.CAPTURE_AUDIO_HOTWORD for uid=10170 => denied (623 us)
+12-04 23:09:10.985   377  6514 I AudioFlinger: AudioFlinger's thread 0x70ff23951040 tid=6514 ready to run
+12-04 23:09:10.985   498   528 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:10.986   498   528 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:10.988   498  2208 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@a09afae, caller=1041/377](true)
+12-04 23:09:10.988   291   461 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-04 23:09:10.988   291   461 E FMQ     : grantorIdx must be less than 3
+12-04 23:09:10.988   291   461 E FMQ     : grantorIdx must be less than 3
+12-04 23:09:10.989   291   336 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-04 23:09:10.989   377  6514 E FMQ     : grantorIdx must be less than 3
+12-04 23:09:10.989   377  6514 E FMQ     : grantorIdx must be less than 3
+12-04 23:09:11.008   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.023   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 1 line
+12-04 23:09:11.038   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.038   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(35)
+12-04 23:09:11.054   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.815   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 43 lines
+12-04 23:09:11.831   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.843   419   419 I perfetto: probes_producer.cc:329  Producer stop (id=7)
+12-04 23:09:11.844   419   419 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-04 23:09:11.845   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:11.847   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 7 ended, total sessions:0
+12-04 23:09:11.861   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.892   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 2 lines
+12-04 23:09:11.907   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.916   285   285 I Zygote  : Process 5324 exited due to signal 9 (Killed)
+12-04 23:09:11.922   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.937   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:11.938   498   541 I libprocessgroup: Successfully killed process cgroup uid 10118 pid 5324 in 43ms
+12-04 23:09:11.968   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:12.242   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 16 lines
+12-04 23:09:12.257   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:12.275  6362  6518 D ProfileInstaller: Installing profile for com.fretopia.xt
+12-04 23:09:12.288   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:12.577   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 17 lines
+12-04 23:09:12.608   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:12.621  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-04 23:09:12.621  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-04 23:09:12.623   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.147   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 86 lines
+12-04 23:09:14.162   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.188   498  1904 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-04 23:09:14.193   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.223   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 2 lines
+12-04 23:09:14.238   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.244   498   533 I InputManager-JNI: Viewport [0] to add: local:8141241408256768, isActive: true
+12-04 23:09:14.250   498   596 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO |
+12-04 23:09:14.254   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.254   498   596 I InputReader: Device reconfigured: id=4, name='virtio_input_multi_touch_1', size 320x640, orientation 1, mode 1, display id 0
+12-04 23:09:14.255   498   596 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.255   498   596 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.255   498   596 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:14.268  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:14.269   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.277  1426  1426 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1401 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.47}
+12-04 23:09:14.291  1426  1426 W KeyboardModeManager: KeyboardModeManager.reloadOrientationAwareData():457 reloadOrientationAwareData() : orientation = 2
+12-04 23:09:14.299   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.314  1426  1426 W AndroidIME: KeyboardViewManager.initializeViews():300 initializeViews() : keyboard full width = -1; root view width = 320; measured keyboard height = 0
+12-04 23:09:14.324   715   715 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+12-04 23:09:14.343  1426  1426 W KeyboardModeManager: KeyboardModeManager.setInputView():302 setInputView() : inputView = null
+12-04 23:09:14.349   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.361   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 2 lines
+12-04 23:09:14.364   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.366  1426  1426 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1171 Apply keyboard theme: theme_border_stylesheet_googleblue_materiallight_assets:theme_package_metadata_google_blue_light.binarypb_land
+12-04 23:09:14.373  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:14.374  1426  1426 I chatty  : uid=10132(com.google.android.inputmethod.latin) identical 4 lines
+12-04 23:09:14.374  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:14.375   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.385  1426  6519 W JobInfoUtil: JobInfoUtil.setJobInfo():55 The max execution delay will be ignored for periodic task: daily_ping_task
+12-04 23:09:14.391  1426  6520 W JobInfoUtil: JobInfoUtil.setJobInfo():55 The max execution delay will be ignored for periodic task: PeriodicTasks
+12-04 23:09:14.391  1426  6519 I JobSchedulerImpl: JobSchedulerImpl.schedule():86 Schedule task: daily_ping_task. Success.
+12-04 23:09:14.398  1426  1426 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():128 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-04 23:09:14.404  1426  1470 I putmethod.lati: Waiting for a blocking GC ProfileSaver
+12-04 23:09:14.405  1426  6520 I JobSchedulerImpl: JobSchedulerImpl.schedule():86 Schedule task: PeriodicTasks. Success.
+12-04 23:09:14.406   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.421   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 1 line
+12-04 23:09:14.441   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.444  1426  1426 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-04 23:09:14.452   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.467   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 1 line
+12-04 23:09:14.482   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.499  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:14.499  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:14.545   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.553   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 1 line
+12-04 23:09:14.556   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.557   498   534 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-04 23:09:14.559   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.573  1426  2056 I LstmExtension: LstmExtension.onCreate():132 onCreate(): Finished in 51 ms
+12-04 23:09:14.574   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.574  1426  2056 I ConversationToQueryExtension: ConversationToQueryExtension.onCreate():89 onCreate()
+12-04 23:09:14.577  1426  2056 I ConversationToQueryClientSingleton: ConversationToQueryClientSingleton.register():101 registering client 'Conv2QueryExtension'
+12-04 23:09:14.577  1426  2056 I ConversationToQueryExtension: ConversationToQueryExtension.isEnabled():134 isEnabled() : true
+12-04 23:09:14.577  1426  2056 I ConversationToQueryExtension: ConversationToQueryExtension.isEnabled():141 isConv2QueryDisabledByChevronUi() : false
+12-04 23:09:14.578  1426  2056 I ConversationToQueryExtension: ConversationToQueryExtension.updateCandidateProvider():270 Create MagicGCandidateProvider
+12-04 23:09:14.583  1426  1426 I LstmExtension: LstmExtension.onCreateServiceInternal():143 onCreateServiceInternal()
+12-04 23:09:14.584  1426  1426 I LstmTrainingCache: TrainingCache.getCacheConfig():182 getCacheConfig()
+12-04 23:09:14.588  1426  1426 I LstmExtension: LstmExtension.onCreateServiceInternal():150 onCreateServiceInternal(): Finished in 5 ms
+12-04 23:09:14.589   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.589  1426  2056 I ConversationToQueryExtension: ConversationToQueryExtension.onCreate():128 onCreate() : Finished in 15 ms
+12-04 23:09:14.597   715   715 D InterruptionStateProvider: No bubble up: not allowed to bubble: -1|android|19|null|1000
+12-04 23:09:14.600   715   715 D InterruptionStateProvider: No heads up: unimportant notification: -1|android|19|null|1000
+12-04 23:09:14.619   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.623   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(34)
+12-04 23:09:14.624  1399  2901 I FontsContentProvider: Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts
+12-04 23:09:14.624  1399  2901 I FontsContentProvider: Query [Noto Color Emoji Compat] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}
+12-04 23:09:14.634   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.641  1399  2901 I FontsContentProvider: Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null}
+12-04 23:09:14.650   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.665   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 1 line
+12-04 23:09:14.680   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.694  1399  2901 I FontsContentProvider: Pulling font file for id = 4, cache size = 3
+12-04 23:09:14.696   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.710  1426  1470 I putmethod.lati: WaitForGcToComplete blocked ProfileSaver on HeapTrim for 305.825ms
+12-04 23:09:14.726   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.787   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 4 lines
+12-04 23:09:14.802   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.807  1399  2901 I FontsContentProvider: Pulling font file for id = 4, cache size = 3
+12-04 23:09:14.833   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.955   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 7 lines
+12-04 23:09:14.970   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:14.977   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(39)
+12-04 23:09:14.985   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:15.153   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 9 lines
+12-04 23:09:15.168   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:15.176  1399  6524 I Vision  : Requesting optional module download of ocr.
+12-04 23:09:15.183   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:15.198   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:15.203  1399  6524 I Vision  : Checking for download completion for 169700 -- ocr
+12-04 23:09:15.214   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:16.600   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 78 lines
+12-04 23:09:16.631   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:16.635   498   533 I system_server: Explicit concurrent copying GC freed 158562(7851KB) AllocSpace objects, 28(1752KB) LOS objects, 49% free, 14MB/29MB, paused 28us total 53.983ms
+12-04 23:09:16.646   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:18.444   291  6515 I chatty  : uid=1041(audioserver) HwBinder:291_3 identical 101 lines
+12-04 23:09:18.460   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:18.464  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/06-player-listening.png': found
+12-04 23:09:18.474   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:18.490   291  6515 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-04 23:09:18.490   498   528 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:18.492   498  1054 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@a09afae, caller=1041/377](false)
+12-04 23:09:18.493   498   528 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:18.495   498  1054 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:18.495   498  1721 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@a09afae, caller=1041/377](false)
+12-04 23:09:18.495   498  1054 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:18.497   498  1721 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-04 23:09:18.786   498  1721 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-04 23:09:18.823  1426  1426 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1401 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.88}
+12-04 23:09:18.833   498   533 I InputManager-JNI: Viewport [0] to add: local:8141241408256768, isActive: true
+12-04 23:09:18.836   498   596 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO |
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Device reconfigured: id=4, name='virtio_input_multi_touch_1', size 320x640, orientation 0, mode 1, display id 0
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.836   498   596 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-04 23:09:18.843  1426  1426 W KeyboardModeManager: KeyboardModeManager.reloadOrientationAwareData():457 reloadOrientationAwareData() : orientation = 1
+12-04 23:09:18.844  1426  1426 W KeyboardModeManager: KeyboardModeManager.setInputView():302 setInputView() : inputView = null
+12-04 23:09:18.845  1426  1426 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1171 Apply keyboard theme: theme_border_stylesheet_googleblue_materiallight_assets:theme_package_metadata_google_blue_light.binarypb_port
+12-04 23:09:18.848   715   715 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+12-04 23:09:18.875  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:18.876  1426  1426 I chatty  : uid=10132(com.google.android.inputmethod.latin) identical 4 lines
+12-04 23:09:18.876  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:18.897  1426  1426 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():128 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-04 23:09:18.963   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(11)
+12-04 23:09:19.007   498   534 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-04 23:09:19.016  1426  1426 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-04 23:09:19.018  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:19.018  1426  1426 I Environment: Environment.getDeviceMode():694 Get device mode by ui mode:1 and smallestScreenWidthDp:320
+12-04 23:09:20.482  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/06b-software-before.png': found
+12-04 23:09:20.503   498   533 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-04 23:09:20.504   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 8, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-04 23:09:20.504   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=8)
+12-04 23:09:20.508   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to INTENT_FAILED
+12-04 23:09:20.508  6362  6383 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QMicrophone check\E']].
+12-04 23:09:20.508  6362  6383 D UiDevice: Searching for node with selector: BySelector [TEXT='\QMicrophone check\E'].
+12-04 23:09:20.509  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: PAUSED
+12-04 23:09:20.509  6362  6362 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:20.527  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: PRE_ON_CREATE
+12-04 23:09:20.527  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:20.532   419   419 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-04 23:09:20.546  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: CREATED
+12-04 23:09:20.547  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:20.548  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: STARTED
+12-04 23:09:20.548  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:20.573  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: RESUMED
+12-04 23:09:20.573  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:20.757  6362  6362 W com.fretopia.x: Class androidx.compose.runtime.snapshots.SnapshotStateList failed lock verification and will run slower.
+12-04 23:09:20.757  6362  6362 W com.fretopia.x: Common causes for lock verification issues are non-optimized dex code
+12-04 23:09:20.757  6362  6362 W com.fretopia.x: and incorrect proguard optimizations.
+12-04 23:09:20.982   285   285 I Zygote  : Process 5490 exited due to signal 9 (Killed)
+12-04 23:09:20.986   498   541 I libprocessgroup: Successfully killed process cgroup uid 10079 pid 5490 in 41ms
+12-04 23:09:21.079   498   533 I system_server: Explicit concurrent copying GC freed 21028(1062KB) AllocSpace objects, 2(40KB) LOS objects, 49% free, 14MB/28MB, paused 44us total 58.372ms
+12-04 23:09:21.283  6362  6394 I OpenGLRenderer: Davey! duration=754ms; Flags=1, IntendedVsync=165026437687, Vsync=165076437685, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=165092161161, AnimationStart=165092162845, PerformTraversalsStart=165096242883, DrawStart=165423121403, SyncQueued=165437653851, SyncStart=165438482177, IssueDrawCommandsStart=165438548405, SwapBuffers=165779322447, FrameCompleted=165781538431, DequeueBufferDuration=86090, QueueBufferDuration=989519, GpuCompleted=0,
+12-04 23:09:21.288  6362  6362 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-04 23:09:21.289  6362  6383 W com.fretopia.x: Long monitor contention with owner UiAutomation (6385) at void android.view.accessibility.AccessibilityCache.onAccessibilityEvent(android.view.accessibility.AccessibilityEvent)(AccessibilityCache.java:210) waiters=0 in android.view.accessibility.AccessibilityNodeInfo android.view.accessibility.AccessibilityCache.getNode(int, long) for 692ms
+12-04 23:09:21.295   498   538 I ActivityTaskManager: Displayed com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity: +791ms
+12-04 23:09:21.306  6362  6383 W ByMatcher: Node returned null child: android.view.accessibility.AccessibilityNodeInfo@80006ccf; boundsInParent: Rect(0, 0 - 320, 640); boundsInScreen: Rect(0, 0 - 320, 640); packageName: com.fretopia.xt; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-04 23:09:21.306  6362  6383 W ByMatcher: Skipping null child (0 of 2)
+12-04 23:09:21.306  6362  6383 W ByMatcher: Skipping null child (1 of 2)
+12-04 23:09:21.307  6362  6383 W ByMatcher: Node returned null child: android.view.accessibility.AccessibilityNodeInfo@80006ccf; boundsInParent: Rect(0, 0 - 320, 640); boundsInScreen: Rect(0, 0 - 320, 640); packageName: com.fretopia.xt; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-04 23:09:21.307  6362  6383 W ByMatcher: Skipping null child (0 of 2)
+12-04 23:09:21.307  6362  6383 W ByMatcher: Skipping null child (1 of 2)
+12-04 23:09:21.407  6362  6383 D UiDevice: Searching for node with selector: BySelector [TEXT='\QMicrophone check\E'].
+12-04 23:09:22.458  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/07-mic-check.png': found
+12-04 23:09:22.474  6362  6383 D UiDevice: Pressing back button.
+12-04 23:09:22.498  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: PAUSED
+12-04 23:09:22.498  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:22.500   498  6004 D HostConnection: HostConnection::get() New Host Connection established 0x7bc91e2de550, tid 6004
+12-04 23:09:22.506   498  6004 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-04 23:09:22.508   498  6004 D EGL_emulation: eglCreateContext: 0x7bc90e387cc0: maj 3 min 0 rcv 3
+12-04 23:09:22.509   498  6004 D EGL_emulation: eglMakeCurrent: 0x7bc90e387cc0: ver 3 0 (tinfo 0x7bc8ae3c9200) (first time)
+12-04 23:09:22.515  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: RESUMED
+12-04 23:09:22.515  6362  6362 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:22.520  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: STOPPED
+12-04 23:09:22.520  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:22.534  6362  6362 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@b398e4f in: DESTROYED
+12-04 23:09:22.534  6362  6362 V ActivityScenario: Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.fretopia.xt/com.fretopia.app.FretopiaActivity }, activity.getIntent()=Intent { cmp=com.fretopia.xt/com.playchord.inputcheck.InputCheckActivity (has extras) }, activity=com.playchord.inputcheck.InputCheckActivity@b398e4f
+12-04 23:09:22.701   377   454 D AudioFlinger: mixer(0x70ff24a1f040) throttle end: throttle time(40)
+12-04 23:09:23.642  6362  6383 W InteractionController: Timed out waiting 1000ms for command and events.
+12-04 23:09:24.131  1934  2297 W OpaSSRequestSender: Failed to get ZeroStateResponse from AssistantClientSyncWorker with error java.util.concurrent.TimeoutException
+12-04 23:09:24.699  1399  6279 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
+12-04 23:09:24.702  1399  6279 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
+12-04 23:09:24.702  1399  6279 I RealtimeCacheCleanup: Finished Realtime garbage collection.
+12-04 23:09:24.857  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/07b-returned-home.png': found
+12-04 23:09:24.880  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/07c-software-after-check.png': found
+12-04 23:09:25.210  1399  6537 I Vision  : Requesting optional module download of ocr.
+12-04 23:09:25.210  1399  6537 I Vision  : Checking for download completion for 179708 -- ocr
+12-04 23:09:25.312  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/08-home-after-check.png': found
+12-04 23:09:25.396  1934  2291 W OpaSSRequestSender: Failed to get ZeroStateResponse from AssistantClientSyncWorker with error java.util.concurrent.TimeoutException
+12-04 23:09:25.509   419   419 I perfetto: probes_producer.cc:329  Producer stop (id=8)
+12-04 23:09:25.512   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:25.515   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 8 ended, total sessions:0
+12-04 23:09:25.515   419   419 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-04 23:09:25.988  6362  6383 D UiDevice: Pressing back button.
+12-04 23:09:26.360  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-04 23:09:26.360  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-04 23:09:27.060  6362  6383 D UiDevice: Pressing home button.
+12-04 23:09:27.069   715   715 V ShadeControllerImpl: NotificationShadeWindow: com.android.systemui.statusbar.phone.NotificationShadeWindowView{6488b98 I.E...... ......ID 0,0-320,640} canPanelBeCollapsed(): false
+12-04 23:09:27.069   498   533 D EventSequenceValidator: Transition from INTENT_FAILED to INTENT_STARTED
+12-04 23:09:27.073   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 9, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-04 23:09:27.073   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=9)
+12-04 23:09:27.076  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: PAUSED
+12-04 23:09:27.076  6362  6362 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:27.085   917   917 D TaplTarget: Launcher.onNewIntent: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10400100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras) }
+12-04 23:09:27.086   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-04 23:09:27.102   419   419 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-04 23:09:27.109   285   285 I Zygote  : Process 5851 exited due to signal 9 (Killed)
+12-04 23:09:27.110   715   715 V ShadeControllerImpl: NotificationShadeWindow: com.android.systemui.statusbar.phone.NotificationShadeWindowView{6488b98 I.E...... ......ID 0,0-320,640} canPanelBeCollapsed(): false
+12-04 23:09:27.132   498   541 I libprocessgroup: Successfully killed process cgroup uid 10150 pid 5851 in 48ms
+12-04 23:09:27.156   498   533 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-04 23:09:27.166   498   538 D ArtManagerInternalImpl: /data/misc/iorapd/com.google.android.apps.nexuslauncher/821/com.google.android.apps.nexuslauncher.NexusLauncherActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-04 23:09:27.184  1934  2272 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-04 23:09:27.196   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.196   356   356 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-04 23:09:27.196   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.196   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.196   356   356 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-04 23:09:27.196   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.212  1934  2306 W LocationOracle: No location history returned by ContextManager
+12-04 23:09:27.212   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.212   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.238  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: STOPPED
+12-04 23:09:27.238  6362  6362 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:27.245   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.245   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.262   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.262   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.278   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.278   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.295   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.295   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.296  1934  1934 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-04 23:09:27.298  1934  2305 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-04 23:09:27.308  1934  2272 I TngMinusOneSync: Syncing TNG:-1
+12-04 23:09:27.309  1199  2775 W GCoreFlp: No location to return for getLastLocation()
+12-04 23:09:27.312   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.312   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.328   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.328   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.345   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.345   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.362   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.362   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.378   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.378   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.395   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.395   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.412   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.412   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.429   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.429   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.445   356   356 E Layer   : [Surface(name=Task=1)/@0xe83a564 - animation-leash#0] No local sync point found
+12-04 23:09:27.445   356   356 E Layer   : [Surface(name=Task=11)/@0x266b5a2 - animation-leash#0] No local sync point found
+12-04 23:09:27.584  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-04 23:09:27.584  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-04 23:09:28.505  1399  6537 I GmscoreIpa: Starting mediastore instant index
+12-04 23:09:28.693   498   533 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-04 23:09:28.694   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 10, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:2, uid:1071 session name: ""
+12-04 23:09:28.694   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=10)
+12-04 23:09:28.694   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to INTENT_FAILED
+12-04 23:09:30.099   498  2086 D WifiNl80211Manager: Scan result ready event
+12-04 23:09:30.099   498  2086 D WifiNative: Scan result ready event
+12-04 23:09:30.235  1476  3053 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-04 23:09:30.236  1476  1476 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-04 23:09:30.237  1476  1476 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-04 23:09:30.238  1476  1476 I Dialer  : VvmTaskReceiver - task received
+12-04 23:09:30.238  1476  1476 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-04 23:09:30.238  1476  1476 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-04 23:09:30.238  1476  1476 I Dialer  : RetryPolicy - retry #2 for com.android.voicemail.impl.ActivationTask@bdabe29 queued, executing in 5000
+12-04 23:09:30.238  1476  1476 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@bdabe29 added
+12-04 23:09:30.238  1476  1476 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-04 23:09:30.239  1476  1476 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-04 23:09:32.074   498   533 D EventSequenceValidator: Transition from INTENT_FAILED to INTENT_STARTED
+12-04 23:09:32.075   419   419 I perfetto: probes_producer.cc:329  Producer stop (id=9)
+12-04 23:09:32.075   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:32.077   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 9 ended, total sessions:1
+12-04 23:09:32.077   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-04 23:09:32.078  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: RESTARTED
+12-04 23:09:32.078  6362  6362 V ActivityScenario: Update currentActivityStage to RESTARTED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:32.078   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 11, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:2, uid:1071 session name: ""
+12-04 23:09:32.079   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=11)
+12-04 23:09:32.083  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: STARTED
+12-04 23:09:32.083  6362  6362 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:32.085  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: RESUMED
+12-04 23:09:32.085  6362  6362 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:32.125   498   538 D ArtManagerInternalImpl: /data/misc/iorapd/com.fretopia.xt/37/com.fretopia.app.FretopiaActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-04 23:09:32.128   498   533 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-04 23:09:32.152  1934  3039 I PBSessionCacheImpl: Deleted sessionId[8507618378105442] from persistence.
+12-04 23:09:32.201  1934  2272 W SearchServiceCore: Abort, client detached.
+12-04 23:09:32.214  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-04 23:09:32.214  1426  1543 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-04 23:09:33.699   419   419 I perfetto: probes_producer.cc:329  Producer stop (id=10)
+12-04 23:09:33.699   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-04 23:09:33.700   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 10 ended, total sessions:1
+12-04 23:09:34.072  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/09-after-home.png': found
+12-04 23:09:34.091  6488  6507 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/paint-report.txt': found
+12-04 23:09:34.095   498   533 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-04 23:09:34.096   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 12, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:2, uid:1071 session name: ""
+12-04 23:09:34.096   419   419 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=12)
+12-04 23:09:34.102  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: PAUSED
+12-04 23:09:34.102  6362  6362 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:34.105   498   533 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-04 23:09:34.110   285   285 D Zygote  : Forked child process 6561
+12-04 23:09:34.118  6561  6561 I retopia.xt.tes: Late-enabling -Xcheck:jni
+12-04 23:09:34.135  6561  6561 I retopia.xt.tes: Unquickening 12 vdex files!
+12-04 23:09:34.135  6561  6561 W retopia.xt.tes: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 23:09:34.138   398   411 I adbd    : jdwp connection from 6561
+12-04 23:09:34.169  6561  6561 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-04 23:09:34.169  6561  6561 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-04 23:09:34.169  6561  6561 I retopia.xt.tes: The ClassLoaderContext is a special shared library.
+12-04 23:09:34.170  6561  6561 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-04 23:09:34.170  6561  6561 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-04 23:09:34.171  6561  6561 I retopia.xt.tes: The ClassLoaderContext is a special shared library.
+12-04 23:09:34.193  6561  6561 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:34.193  6561  6561 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 23:09:34.276  6561  6583 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-04 23:09:34.278  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: STOPPED
+12-04 23:09:34.278  6561  6583 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-04 23:09:34.278  6362  6362 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.fretopia.app.FretopiaActivity@d454344
+12-04 23:09:34.279  6561  6583 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-04 23:09:34.282  6362  6362 W cr_AwContents: WebView.destroy() called while WebView is still attached to window.
+12-04 23:09:34.290  6362  6362 D LifecycleMonitor: Lifecycle status change: com.fretopia.app.FretopiaActivity@d454344 in: DESTROYED
+12-04 23:09:34.290  6362  6362 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-04 23:09:34.302  6362  6447 D com.fretopia.x: PlayerBase::stop() from IPlayer
+12-04 23:09:34.302  6362  6447 D AudioTrack: stop(25): called with 1030176 frames delivered
+12-04 23:09:34.323   498   533 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_CANCELLED
+12-04 23:09:34.330   498   541 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 6423 in 0ms
+12-04 23:09:34.330  6362  6362 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (6423) crash detected (code -1).
+12-04 23:09:34.335  6362  6383 I TestRunner: finished: theWholeAppWorksOnTheNativeMicrophone(com.fretopia.app.FretopiaAppTest)
