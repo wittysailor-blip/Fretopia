@@ -232,6 +232,7 @@ function openHoldGuide(){openCards(HOLD_STEPS,{eyebrow:'How to hold your guitar'
    The open string's pitch from the mic (YIN), folded to the nearest octave so a ringing harmonic doesn't mislead.
    In tune = within ±7 cents for 0.8 s of sounding. Tighten the peg to raise the note, loosen to lower it. */
 const TUNE_MIDI=[40,45,50,55,59,64];
+let TUNER_HOLD=8;
 function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false,offT=0,said=0;const tuned=new Set();
   const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]);
   const hz=m=>440*Math.pow(2,(m-69)/12),cur=()=>strings[k],name=s=>GP_STR[s],num=s=>6-s;
@@ -261,8 +262,10 @@ function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,f
     if(m&&msg)m.textContent=msg;}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const r=Mic.read(),dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(Voice.loud()){if(Voice.last===sayIn&&Voice.busy())ui('Listen first, then pluck.',null);return;}
-    if(!r||!r.freq){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
-    let cents=1200*Math.log2(r.freq/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
+    /* only a pitch that has held steady for ~170 ms counts: a ringing string does, talking and room noise don't */
+    const f=r&&r.held>=TUNER_HOLD?r.heldF:null;
+    if(!f){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
+    let cents=1200*Math.log2(f/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
     if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);said=0;hint('tune_ok');setTimeout(advance,650);okT=-99;}}
     else{okT=Math.max(0,okT);offT=Math.abs(c)>12?offT+dt:0;if(offT>1.6){offT=0;hint(c<0?'tune_low':'tune_high');}ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
   if(!Voice.off()){said=performance.now();Voice.play(sayIn);}

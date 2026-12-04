@@ -23,6 +23,9 @@ function goalTab(){const g=goalOf();return g?g.tab:'learn';}
 const FIC={back:PIC.back,
   chev:PIC.chev};
 
+/* line art rendered from the Blender models (Blender Freestyle, ~/Documents/Fretopia3D/carousel); sitar has no model yet */
+const ART={guitar:'guitar',harmonium:'harmonium',tabla:'tabla',bansuri:'bansuri',vocals:'voice'};
+const SOON=[['keyboard','Keyboard'],['violin','Violin'],['ukulele','Ukulele'],['drums','Drums'],['mridangam','Mridangam']];
 const Flow={
   go(to){const from=['landing','goal','picker','home'].find(id=>!$('#'+id).hidden);if(from)$('#'+from).classList.add('leave');
     setTimeout(()=>{if(to==='goal')this.renderGoal();if(to==='picker')this.renderPicker();showScene(to);if(to==='home'){renderHome();$('#hscroll').scrollTop=0;}
@@ -49,11 +52,13 @@ const Flow={
   fillPicker(){const F=this.F,q=F.q.trim().toLowerCase(),keys=ORDER.filter(k=>{const m=IMETA[k],inst=I[k];
       return(F.cat==='All'||m.cat===F.cat)&&(!q||(inst.name+' '+inst.hi+' '+m.cat+' '+m.line+' '+m.alias).toLowerCase().includes(q));});
     $('#ilist').innerHTML=keys.map(k=>{const inst=I[k],m=IMETA[k];return `<button class="irow" data-inst="${k}" aria-label="${inst.name}, ${m.line}">
-        <span class="ith${inst.rot?' rot':''}"><canvas data-k="${k}" aria-hidden="true"></canvas></span>
+        <span class="ith${inst.rot&&!ART[k]?' rot':''}">${ART[k]?`<img src="img/art/${ART[k]}.svg" alt="" loading="lazy" decoding="async">`:`<canvas data-k="${k}" aria-hidden="true"></canvas>`}</span>
         <span class="it"><span class="nm"><b>${inst.name}</b><span class="hi">${inst.hi}</span></span><small class="cat">${m.cat}</small>
           <span class="line">${m.line}</span><span class="meta">${this.counts(k)}</span>
           ${this.tags(k).map(([t,c])=>`<span class="tag ${c}">${t}</span>`).join('')}</span><span class="r">${FIC.chev}</span></button>`;}).join('')||
-      `<p class="empty">No instrument matches “${esc(F.q)}”.<br>Fretopia teaches guitar, sitar, harmonium, tabla, bansuri and singing for now.</p>`;},
+      `<p class="empty">No instrument matches “${esc(F.q)}”.<br>Fretopia teaches guitar, sitar, harmonium, tabla, bansuri and singing for now.</p>`;
+    /* the rest of the instrument set, drawn from the same 3D models: shown, not yet taught */
+    if(!q&&F.cat==='All')$('#ilist').insertAdjacentHTML('beforeend',`<h3 class="sh">Coming later</h3><div class="isoon">${SOON.map(([f,n])=>`<span class="isoon-i"><img src="img/art/${f}.svg" alt="" loading="lazy" decoding="async"><small>${n}</small></span>`).join('')}</div>`);},
   /* the same line drawings as before, drawn once as pictures */
   drawThumbs(){$$('#ilist canvas').forEach(cv=>{const inst=I[cv.dataset.k],f=fitCanvas(cv);if(!f)return;const c={inst,canvas:cv,W:f.W,H:f.H};initInst(c);f.g.clearRect(0,0,f.W,f.H);
       try{if(inst.rot){f.g.save();f.g.translate(0,f.H);f.g.rotate(-Math.PI/2);inst.draw(f.g,now(),1);f.g.restore();}else inst.draw(f.g,now(),1);}catch(e){}});},
