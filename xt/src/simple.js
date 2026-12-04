@@ -74,6 +74,7 @@ function fillHome(){const fam=HOME.fam,cat=HOME.cat,box=$('#oRes');if(!box)retur
   if(guitar)h+=`<div class="list qrows"><button class="row" data-cc><span class="t"><b>What chord is this?</b><small>Strum and see what Fretopia hears</small></span><span class="r">${SIC.chev}</span></button></div>`;
   h+=`<div class="list qrows"><button class="row" data-chal><span class="t"><b>Challenge a friend</b><small>Timed runs and duels on this phone</small></span><span class="r">${SIC.trophy}</span></button></div>`;
   if(NATIVE)h+=micCheckRow();
+  h+=`<div class="list qrows"><button class="row" data-labopen><span class="t"><b>Lab</b><small>Try each flow, and test each part of the listener on its own</small></span><span class="r">${SIC.chev}</span></button></div>`;
   box.innerHTML=h;HOME.list=[...lessons,...tunes,...mine];}
 
 $('#hscroll').addEventListener('click',e=>{const t=e.target;
@@ -88,6 +89,7 @@ $('#hscroll').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-go="practice"]'))return openPractice();
   if(t.closest('[data-chal]'))return openChallenges();
   if(t.closest('[data-cc]'))return openChordCheck();
+  if(t.closest('[data-labopen]'))return openLab();
   if(t.closest('[data-miccheck]'))return openMicCheck();});
 function openChallenges(){const fam=HOME.fam;pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Challenges</h1><p>Score as many points as you can. Pass the phone for a duel.</p></header><div id="chbox"></div></div>`;wireBack(el);renderChallenges($('#chbox',el),fam);});}
 

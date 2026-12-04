@@ -60,7 +60,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -73,6 +73,8 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
+    /* the room's noise floor, followed all the time: falls at once to a quieter hop, creeps up 0.4 dB a second */
+    this.nfloor=this.nfloor?Math.max(1e-4,Math.min(rms,this.nfloor*1.0005)):Math.max(1e-4,rms);
     /* spectral flux on a 2048 Hann frame */
     const re=this.re2,im=this.im2;for(let k=0;k<2048;k++){re[k]=b[k]*this.h2[k];im[k]=0;}this.f2(re,im,false);
     const L=this.L,P=this.prevL,kmax=Math.min(1024,Math.round(8000/sr*2048)),f0=Math.round(100/sr*2048),f1=Math.round(5000/sr*2048);let fl=0,lo=0,hi=0,gl=0,ga=0;
@@ -81,7 +83,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.voiceHop(rms);this.pick();
     /* pitch every other hop: for single notes and the tuner, and on guitar for the voice check (talking vs playing).
        Only tabla play-along, which needs neither, skips it */
-    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
+    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.holdPitch();this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
     if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
@@ -108,6 +110,14 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
        A fretted melody jumps in one step and holds, so it doesn't count (21% of speech frames, 0.1% of strum frames,
        0.5% of a fast melody). A glide marks the next 0.6 s as voice.
      Guitar only: sitar meend, singing and flute are meant to glide. */
+  /* a plucked string holds its pitch; speech wanders. A run of clear reads (clarity ≥ 0.85) within ±20 cents of its first
+     read: 8 reads (~170 ms) never happened in 28 s of speech, while every guitar note made one, soft ones (-40 dBFS)
+     included. held.n is the run's length in reads, held.f its median pitch */
+  holdPitch(){const p=this.pitch,H=this.held,ok=!!(p&&p.f&&p.clar>=.85);
+    if(ok&&H&&Math.abs(1200*Math.log2(p.f/H.f0))<=20){H.n++;H.miss=0;H.fs.push(p.f);if(H.fs.length>9)H.fs.shift();H.f=H.fs.slice().sort((a,b)=>a-b)[H.fs.length>>1];}
+    /* a quiet note in a noisy room drops a read now and then: up to two unclear reads in a row don't end its run */
+    else if(!ok&&H&&H.miss<2)H.miss++;
+    else this.held=ok?{f0:p.f,f:p.f,n:1,miss:0,fs:[p.f],t0:p.t}:null;},
   voiceOn(){return typeof Hear==='undefined'||!Hear.profile||Hear.profile==='guitar';},
   voiceHop(rms){if(!this.vons.length)return;const need=Math.floor(.45*this.sr/this.hop),early=Math.floor(.13*this.sr/this.hop),
       riseOf=r=>{let pk=0;for(let k=1;k<Math.min(8,r.length);k++)if(r[k]>r[pk])pk=k;let mn=r[pk],x=0;for(let k=pk+1;k<r.length;k++){mn=Math.min(mn,r[k]);x=Math.max(x,r[k]/(mn+1e-9));}return x;},
@@ -135,7 +145,10 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
   pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
-    const normalMin=((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6;
+    /* the pitch gate: never stricter than before, but in a quiet room it opens to 8 dB over the noise floor so soft
+       playing is heard (a -44 dBFS pluck was lost entirely under the old 0.012 gate). Loudness can't tell speech from
+       guitar, so what passes is judged by how steady its pitch holds (see holdPitch) */
+    const normalMin=Math.min(((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6,Math.max(.0012,(this.nfloor||1)*2.5));
     const quietTab=this.want.voice==='notes'&&this.tabPitchMinRms!=null&&this.rms<normalMin;
     if(this.rms<(quietTab?this.tabPitchMinRms:normalMin)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
     // Smooth only the quiet YIN frame so broadband hiss contributes less to the period estimate.
