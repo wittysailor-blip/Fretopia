@@ -35,8 +35,8 @@
   "img/lesson1/lesson1_06_picking_hand.mp4": "04848a6257968a6a76d713e2172b10ddf09d10a7d4e7b419d92c6fb14b567d2a",
   "img/lesson1/lesson1_07_six_strings.jpg": "c760b3a3332439740b5055df59181322f1c12dd7cf8c8cf54c233054e7ef8827",
   "img/lesson1/lesson1_07_six_strings.mp4": "774a36c232b4f24af278d92710fba14152a0372c1da7306b9e228e4c87016fbc",
-  "img/lesson1/lesson1_08_tune_6th_string.jpg": "a29c73d8a7a1ce9ca5b1afddcbb7411265a6c593448d978e5bfa1b98962e436a",
-  "img/lesson1/lesson1_08_tune_6th_string.mp4": "45623e77a9e9785289e5cc00df23198fd0e73a9fef01ad202158403171184fc6",
+  "img/lesson1/lesson1_08_tune_6th_string.jpg": "bb27bb0f8e7f86b186d91a04ad136d54bbd7d53c68172d47131a74e058953432",
+  "img/lesson1/lesson1_08_tune_6th_string.mp4": "7863251cc03fcf15427d5b4e27a595b0696c116df76f5cd34596e6ee47769167",
   "img/lesson1/lesson1_09_play_open_6th_string.jpg": "87d1cc968e076d1c88387417c62b8ff503545d53a85d5bf5ddef25f8eb4a7575",
   "img/lesson1/lesson1_09_play_open_6th_string.mp4": "f783eed59770c4ad806fa8a4762f778e9806246b51261b4d1e927b1182ab19fb",
   "img/lesson1/lesson1_10_how_tab_writes_it.jpg": "f2612d2b5c33c8686c47749060bb9103729cf89c1d7dfa7683fcd232b98e91f2",
@@ -44,7 +44,7 @@
   "img/sitar.jpg": "c6744cad0ae306599d64da43fe686bab97e8c8d4fee4be1c66c738dd3d50a70b",
   "img/tabla.jpg": "c5fc031bc65b17b3440c0648ce04122dd1b72815e99b5483784ca32a15af6558",
   "img/tanpura.jpg": "35185347dc04e1760f7db55dc705228f94add80dcbacebf18f493a142edd3aef",
-  "index.html": "4c2de6f427ee8dbb7833052266d20d0cce96d1f7af8af9c489a386f70c77bc5b",
+  "index.html": "841d77348a2607954d1dfb8a4a8ac71756a1ef299e72bbcb68a6c4d59afbeb72",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -87,7 +87,7 @@
   "sounds/voice/tune_s2.mp3": "745bb61a5aafbdcd14657ae2ba300cdd73561d8c6c3ddcc3f27137624ac341ff",
   "sounds/voice/tune_s3.mp3": "7350e996c038a9d3e9a08d9f34411e9bcfaf4951d748572b0b54e2f60db4262d",
   "sounds/voice/tune_s6.mp3": "2bc00a5542047dc265a094797eea78549ae298caf4ebfcf8a554702305956dc9",
-  "version.json": "c77159fb415f64d463343af9a30a0ca17405a95d6a9f70ccc2e6433fff062e49"
+  "version.json": "0b897380536150026d7d8ccfe77995608f4981b6cf044137a8774c64f3d3dc8d"
  },
- "v": "36"
+ "v": "37"
 }
