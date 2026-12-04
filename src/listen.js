@@ -54,7 +54,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
-  detach(){Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+  detach(){this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
   push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
@@ -122,7 +122,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
   pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
-    if(this.rms<((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
+    const normalMin=((typeof Mic!=='undefined'&&Mic.gate)||.008)*.6;
+    const quietTab=this.want.voice==='notes'&&this.tabPitchMinRms!=null&&this.rms<normalMin;
+    if(this.rms<(quietTab?this.tabPitchMinRms:normalMin)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}
+    // Smooth only the quiet YIN frame so broadband hiss contributes less to the period estimate.
+    if(quietTab){
+      let left=x[0];
+      for(let i=0;i<2047;i++){
+        const current=x[i];
+        x[i]=(left+2*current+x[i+1])*.25;
+        left=current;
+      }
+      x[2047]=(left+3*x[2047])*.25;
+    }
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
     let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];const d=new Float32Array(maxT+2);let et=e0;d[0]=0;
@@ -130,7 +142,8 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let run=0,tau=-1;const c=new Float32Array(maxT+2);c[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];c[t]=run?d[t]*t/run:1;}
     for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;tau=t;break;}}
     if(tau<2){let bm=.3,bt=-1;for(let t=minT;t<=maxT;t++)if(c[t]<bm){bm=c[t];bt=t;}if(bt>0){tau=bt;while(tau+1<=maxT&&c[tau+1]<c[tau])tau++;}}
-    if(tau<2){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
+    // Below the normal gate require at least 0.90 YIN clarity.
+    if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
     this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
   /* note activations and chroma from an 8192 frame */
   chromaAt(end){const sr=this.sr,x=this.copy(end,8192,this.buf),re=this.re8,im=this.im8;for(let k=0;k<8192;k++){re[k]=x[k]*this.h8[k];im[k]=0;}this.f8(re,im,false);
