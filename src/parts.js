@@ -313,7 +313,11 @@ Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||
   const ev=[...a.ev].sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
   if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,start:e.b,beats:Math.max(.25,e.d||1)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
-    out.push({chord:e.c,snd:transposeChord(e.c,capo),capo,shape:sh,midis:sh.map((f,k)=>f<0?null:tun[k]+capo+f).filter(x=>x!=null),start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
+    const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
+    const uniform=offsets.every(x=>x===offsets[0]);
+    const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
+    out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
+      capo,shape:sh,stringMidis:ms,midis,start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
   /* a guitarist plays chords and notes in order: if two notes share a start (a dyad), keep them both */
   return{notes:out,total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
 /* set up the player for a part: video, loop, seek bar, time */
