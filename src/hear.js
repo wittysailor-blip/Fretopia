@@ -64,7 +64,9 @@ const Hear={xnRes:[],worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr
   pushPlayback(l,r,t0,sr){if(this.worker&&this.ok)this.worker.postMessage({t:'pb',gen:this.gen,l,r,t0,sr},[l.buffer,r.buffer]);},
   post(m){if(this.worker&&this.ok)this.worker.postMessage(m);},
   onView(v){if(v.t==='xterr'){this.xtErr=v.msg;return;}if(v.gen!==this.gen)return;if(v.xt){this.xtLast=v.xt;if(v.xt.xn)for(const r of v.xt.xn)this.xnRes.push(r);}const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
-    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:v.tC-Ear.lat,tE:v.tE,max:mx,xg:v.xg?{ns:v.n0,f3:v.xg.f3,ml:v.xg.ml,m0:v.xg.m0}:null};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+    const at=v.tC-Ear.lat,history=Ear.pitchHistory||[];let p=null;
+    for(let i=history.length-1;i>=0;i--)if(Math.abs(history[i].t-at)<.035){p=history[i];break;}
+    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,m0:v.m0,t:at,tE:v.tE,max:mx,mono:!!(p&&p.f&&p.clar>.98),xg:v.xg?{ns:v.n0,f3:v.xg.f3,ml:v.xg.ml,m0:v.xg.m0}:null};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */
   take(){const f=this.frames;this.frames=[];return f;},
