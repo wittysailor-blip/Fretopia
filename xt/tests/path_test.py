@@ -16,7 +16,8 @@ def low_e_wav(path):
     def tone(f, d):
         t = np.arange(int(sr * d)) / sr
         return sum((0.6 / k) * np.sin(2 * np.pi * f * k * t) for k in range(1, 6)) * np.exp(-t * 0.25) * 0.3
-    y = np.concatenate([tone(80.0, 2.5), tone(82.41, 5), tone(82.41, 5)])
+    # the tuner talks first (about 6 s) and doesn't listen while it does, so the flat pluck lasts past that
+    y = np.concatenate([tone(80.0, 4.5), tone(80.0, 4.5), tone(82.41, 5), tone(82.41, 5)])
     y = (y / np.max(np.abs(y)) * 0.5 * 32767).astype(np.int16)
     with wave.open(path, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes())
@@ -60,23 +61,32 @@ async def main():
         src = await pg.evaluate("Player.drawTab.toString()")
         check('ly=s=>top+(5-s)*gap' in src and 'lowTop' not in src, 'tab rows: string 1 on top, string 6 at the bottom, always')
 
-        # lesson 1 cards, then the tuner hears a flat low E, then an in-tune one, and hands on to the open 6th string
-        await pg.evaluate("GPath.tap('gp-hold')"); await pg.wait_for_timeout(500)
-        n = 0
-        while await pg.evaluate("document.querySelector('.ps:last-of-type [data-nx]').textContent") == 'Next' and n < 12:
-            await pg.click('.ps:last-of-type [data-nx]'); await pg.wait_for_timeout(250); n += 1
-        check(n == 6, f'lesson 1 has 7 cards ({n + 1})')
-        check(await pg.evaluate("document.querySelector('.ps:last-of-type [data-nx]').textContent") == 'Next: Tune your 6th string', 'the last card leads to tuning')
+        # lesson 1: one step per screen, each with its clip and its spoken line; then the tuner, then the open 6th string
+        await pg.evaluate("GPath.tap('gp-hold')"); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("document.querySelector('.ps:last-of-type .lp-prog').getAttribute('aria-valuemax')") == '7', 'lesson 1 has 7 steps')
+        check(await pg.evaluate("Voice.last") == 'hold1', 'the first step speaks its line')
+        check(await pg.evaluate("document.querySelector('.ps:last-of-type .lp-cap').textContent") == '', 'no paragraph on screen unless captions are on')
+        seen = []
+        for _ in range(7):
+            seen.append(await pg.evaluate("[document.querySelector('.ps:last-of-type .lp-prog').getAttribute('aria-valuenow'),!!document.querySelector('.ps:last-of-type .lp-stage video'),document.querySelector('.ps:last-of-type .lp-go').textContent]"))
+            if seen[-1][2].startswith('Next:'): break
+            await pg.click('.ps:last-of-type [data-nx]'); await pg.wait_for_timeout(500)
+        check([x[0] for x in seen] == [str(k) for k in range(1, 8)] and all(x[1] for x in seen), f'every step has its clip, in order {[x[0] for x in seen]}')
+        check(await pg.evaluate("Voice.last") == 'hold7', 'the last step speaks too')
+        check(seen[-1][2] == 'Next: Tune your 6th string', 'the last step leads to tuning')
         await pg.click('.ps:last-of-type [data-nx]'); await pg.wait_for_timeout(900)
-        check(await pg.evaluate("!!(S.gpDone&&S.gpDone['gp-hold'])"), 'finishing the cards completes the step')
+        check(await pg.evaluate("!!(S.gpDone&&S.gpDone['gp-hold'])"), 'finishing the steps completes them')
+        check(await pg.evaluate("Voice.last") == 'tune_s6', 'the tuner says what to do')
         msgs = []
-        for _ in range(40):
+        for _ in range(100):
             await pg.wait_for_timeout(300)
             m = await pg.evaluate("(document.querySelector('.ps:last-of-type .tn-msg')||{}).textContent")
             if not msgs or msgs[-1] != m: msgs.append(m)
             if m == 'Lovely.': break
         check(any(m and m.startswith('Too low by 5') for m in msgs), f'tuner: a low E at 80 Hz reads about 51 cents low {msgs[:2]}')
         check(msgs[-1] == 'Lovely.', 'tuner: 82.41 Hz reads in tune')
+        vlog = await pg.evaluate('Voice.log')
+        check('tune_low' in vlog and vlog[-1] == 'tune_ok', f'the tuner says tighten when flat and praises in tune {vlog[-4:]}')
         await pg.click('.ps:last-of-type [data-nx]'); await pg.wait_for_timeout(900)
         check(await pg.evaluate("document.querySelector('.ps:last-of-type h1').textContent") == 'Play the open 6th string', 'tuning leads to playing the open 6th string')
         check(not errs, f'no page errors {errs[:2]}')
