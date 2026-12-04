@@ -304,7 +304,7 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     {const n=this.windowNote(it.b,bps);if(!n)return;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)return;n.frames+=it.dt;let good,loud;
-      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null))return;
+      if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!this.bleed))return;
         /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
            right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
         if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
@@ -326,7 +326,10 @@ const Player={open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const c
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
   missMic(n){if(n.judged)return;
-    if(this.kind!=='chords'&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
+    /* a repeated chord needs a fresh strum attack, so a chord left ringing can't score twice. With the song on the
+       speaker the attack gate rises with it and misses most repeat strums (sync test: 100% → 45%), so there the
+       chord's own readings decide, as before v31 */
+    if((this.kind!=='chords'||this.bleed)&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
     if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
     n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
