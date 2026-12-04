@@ -16,25 +16,29 @@ const GPATH=[
       gpMel('gp-sa1',null,'Sa Re Ga Ma Pa','Sargam on the e string · frets 0 to 7',64,[5],{notes:'S R G m P:2 _ P m G R S:2',bpm:72}),
       gpMel('gp-hotcross','hotcross','Hot Cross Buns','Your first song · frets 0, 2 and 4',64,[5]),
       gpMel('gp-mary','mary','Mary Had a Little Lamb','Frets 0, 2, 4 and 7',64,[5]),
-      gpMel('gp-ode1','ode','Ode to Joy','Beethoven, on one string',64,[5])]},
+      gpMel('gp-ode1','ode','Ode to Joy','Beethoven, on one string',64,[5]),
+      {part:'tumi-whole-1',title:'Tumi Suwa Jetiya',by:'Zubeen Garg · your first real recording, one note a bar'}]},
   {id:'two',n:3,title:'Two strings',sub:'Add the B string and more songs open up',strings:[4,5],
     lessons:[{id:'gp-tune2',tune:[4],title:'Tune the B string',by:'String 2'},
       gpMel('gp-b','','Meet the B string','C and D on the B string, then on to e',60,[4,5],{notes:'S R G m P:2 _ P m G R S:2',bpm:72}),
       gpMel('gp-twinkle','twinkle','Twinkle Twinkle Little Star','On the B and e strings',60,[4,5]),
       gpMel('gp-jingle','jingle','Jingle Bells','On the B and e strings',60,[4,5]),
-      gpMel('gp-saints','saints','When the Saints Go Marching In','On the B and e strings',60,[4,5])]},
+      gpMel('gp-saints','saints','When the Saints Go Marching In','On the B and e strings',60,[4,5]),
+      {part:'clb-chorus-2',title:'Choo Lo · chorus',by:'The Local Train · B and e together with the band'}]},
   {id:'three',n:4,title:'Three strings',sub:'Add the G string for lower notes',strings:[3,4,5],
     lessons:[{id:'gp-tune3',tune:[3],title:'Tune the G string',by:'String 3'},
       gpMel('gp-g','','Meet the G string','G and A on the G string, B and C above',60,[3,4,5],{notes:'.P .D .N S:2 _ S .N .D .P:2',bpm:72}),
       gpMel('gp-bday','bday','Happy Birthday','On the G, B and e strings',60,[3,4,5]),
       gpMel('gp-frere','frere','Frère Jacques','On the G, B and e strings',60,[3,4,5]),
-      gpMel('gp-grace','grace','Amazing Grace','On the G, B and e strings',60,[3,4,5])]},
+      gpMel('gp-grace','grace','Amazing Grace','On the G, B and e strings',60,[3,4,5]),
+      {part:'trip-whole-3',title:'The Trip',by:'Still Corners · three-string shapes, a faster song'}]},
   {id:'six',n:5,title:'All six strings',sub:'Tune the whole guitar, then scales across the neck',strings:[0,1,2,3,4,5],
     lessons:[{id:'gp-tuneall',tune:[0,1,2,3,4,5],title:'Tune all six strings',by:'Low E to high e'},
       {ref:'g-open',title:'Open strings',by:'All six, low to high and back'},
       ...['g-chromatic','g-cmaj','g-gmaj','g-empenta','g-ampenta','g-spider'].map(ref=>({ref}))]},
   {id:'chords',n:6,title:'First chords',sub:'Strum full chords',strings:[0,1,2,3,4,5],chords:true,
-    lessons:['c-emg','c-strum','c-gcd','c-ade','c-amcg','c-blues'].map(ref=>({ref}))}];
+    lessons:[...['c-emg','c-strum','c-gcd','c-ade','c-amcg','c-blues'].map(ref=>({ref})),
+      {part:'something-whole-c',title:'Something',by:'The Beatles · full chords under the lead guitar'}]}];
 
 const GPath={
   _nodes:null,
@@ -42,6 +46,7 @@ const GPath={
   nodes(){if(this._nodes)return this._nodes;if(!LIBRARY)buildLibrary();const cat=catalog('guitar'),out=[];
     for(const u of GPATH)for(const L of u.lessons){
       if(L.guide||L.tune){out.push({id:L.id,kind:L.guide?'guide':'tune',unit:u.id,title:L.title,sub:L.by,L});continue;}
+      if(L.part){if(arrOf(L.part))out.push({id:'gpp-'+L.part,kind:'part',unit:u.id,title:L.title,sub:L.by,arr:L.part,L});continue;}
       let s;
       if(L.ref){const c=cat.find(x=>x.id===L.ref);if(!c)continue;s={...c,title:L.title||c.title,sub:L.by||c.sub,by:L.by||c.by};if(L.strings)s.strings=L.strings;}
       else if(L.midi)s={id:L.id,title:L.title,by:L.by,sub:L.by,coll:'path',lvl:1,bpm:L.bpm||76,kind:'tab',notes:L.midi,strings:L.strings};
@@ -52,7 +57,9 @@ const GPath={
   songs(){return this.nodes().filter(n=>n.song).map(n=>n.song);},
   ids(){return new Set(this.songs().map(s=>s.id));},
   unitOf(id){return GPATH.find(u=>u.id===id);},
-  stars(n){return n.song?starsOf(n.song):(S.gpDone&&S.gpDone[n.id])?3:0;},
+  stars(n){if(n.kind==='part'){const L=PS.attempts[n.arr]||[],best=Math.max(-1,...L.map(t=>t.pct==null?-1:t.pct));
+      return best>=90?3:best>=70?2:best>=45?1:L.some(t=>t.done)?1:0;}
+    return n.song?starsOf(n.song):(S.gpDone&&S.gpDone[n.id])?3:0;},
   complete(id){S.gpDone=S.gpDone||{};if(S.gpDone[id])return;S.gpDone[id]=Date.now();saveS();},
   /* step i opens once step i-1 is done (a star, or finished cards/tuning) */
   open(i){const N=this.nodes();return i<=0||this.stars(N[i-1])>0;},
@@ -63,13 +70,13 @@ const GPath={
   icon(n){return n.kind==='guide'?GP_IC.hand:n.kind==='tune'?GP_IC.tune:IC.play;},
   html(){const N=this.nodes();let i=0,h='',cur=this.next();
     for(const u of GPATH){const items=N.filter(n=>n.unit===u.id);if(!items.length)continue;
-      const plays=items.filter(n=>n.song),got=plays.reduce((a,n)=>a+this.stars(n),0),done=items.every(n=>this.stars(n)>0),started=this.open(i);
+      const plays=items.filter(n=>n.song||n.kind==='part'),got=plays.reduce((a,n)=>a+this.stars(n),0),done=items.every(n=>this.stars(n)>0),started=this.open(i);
       const label=u.chords?'Chords':u.open?'Start here':u.strings.length===6?'All strings':u.strings.length===1?'1 string':u.strings.length+' strings';
       h+=`<section class="gp-unit${done?' done':''}${started?'':' later'}"><header class="gp-uh"><div><p class="eyebrow">Unit ${u.n} · ${label}</p><h3>${u.title}</h3><p class="gp-sub">${u.sub}</p></div>
         <div class="gp-ur">${this.meter(u.strings,done)}<small>${done?'Done':plays.length?got+' of '+plays.length*3+' ★':''}</small></div></header><ol class="gp-nodes">`;
       items.forEach((n,k)=>{const st=this.stars(n),op=this.open(i),isCur=n===cur,state=st?'done':isCur?'cur':op?'open':'lock',x=[0,1,2,1][k%4];
-        h+=`<li class="gp-node ${state}${n.song?'':' gp-step'}" style="--x:${x}"><button data-gp="${esc(n.id)}" aria-label="${esc(n.title)}${state==='lock'?' (locked)':''}"><span class="gp-dot">${
-          state==='done'?(n.song?`<span class="gp-st">${'★'.repeat(st)}${'<i>★</i>'.repeat(3-st)}</span>`:GP_IC.check):state==='lock'?GP_IC.lock:this.icon(n)}</span>
+        h+=`<li class="gp-node ${state}${n.song||n.kind==='part'?'':' gp-step'}" style="--x:${x}"><button data-gp="${esc(n.id)}" aria-label="${esc(n.title)}${state==='lock'?' (locked)':''}"><span class="gp-dot">${
+          state==='done'?(n.song||n.kind==='part'?`<span class="gp-st">${'★'.repeat(st)}${'<i>★</i>'.repeat(3-st)}</span>`:GP_IC.check):state==='lock'?GP_IC.lock:this.icon(n)}</span>
           <span class="gp-t"><b>${esc(n.title)}</b><small>${esc(n.sub)}</small>${isCur?`<em>${st?'Go for 3 stars':i===0?'Start here':'Up next'}</em>`:''}</span></button></li>`;i++;});
       h+=`</ol></section>`;}
     return `<div class="gp">${h}</div>`;},
@@ -77,13 +84,14 @@ const GPath={
   run(n,flow){const N=this.nodes(),nx=N[N.indexOf(n)+1];
     const nxLabel=nx?nx.title:null;
     if(n.kind==='guide')return openCards(HOLD_STEPS,{eyebrow:'Lesson 1',final:nxLabel?'Next: '+nxLabel:'Done',onDone:()=>{this.complete(n.id);refreshHome();if(nx)this.run(nx,true);}});
+    if(n.kind==='part'){const a=arrOf(n.arr);if(a)playArr(a);return;}
     if(n.kind==='tune')return openTuner(n.L.tune,{title:n.title,next:nx&&nx.title,onDone:()=>{this.complete(n.id);refreshHome();if(nx)this.run(nx,true);}});
     const s=n.song;if(s.gp.intro&&INTRO[s.gp.intro]&&!(S.gpDone&&S.gpDone['intro:'+s.id]))return openCards(INTRO[s.gp.intro],{eyebrow:n.title,final:'Play it',onDone:()=>{this.complete('intro:'+s.id);Player.open(s,this.songs());}});
     Player.open(s,this.songs());},
   tap(id){const N=this.nodes(),i=N.findIndex(n=>n.id===id);if(i<0)return;const n=N[i];
     if(this.open(i))return this.run(n,true);
     sheet(`<span class="grab"></span><div class="gp-jump"><p class="eyebrow">Jump ahead?</p><h2>${esc(n.title)}</h2><p>The steps before it build up to this one. You can do it now and come back any time.</p></div>
-      <div class="btns"><button class="btn" id="gpNo">Not now</button><button class="btn pri" id="gpGo">${n.song?'Play it':'Open it'}</button></div>`);
+      <div class="btns"><button class="btn" id="gpNo">Not now</button><button class="btn pri" id="gpGo">${n.song||n.kind==='part'?'Play it':'Open it'}</button></div>`);
     $('#gpNo').onclick=closeSheet;$('#gpGo').onclick=()=>{closeSheet();this.run(n,true);};},
   /* after a run on the path: celebrate a finished unit, and point Next at the next step even when it isn't a song */
   results(song,prev,stars){if(!song||!song.gp)return;const N=this.nodes(),k=N.findIndex(n=>n.song&&n.song.id===song.id),nx=N[k+1],sh=$('#sheet .sheet');if(!sh)return;

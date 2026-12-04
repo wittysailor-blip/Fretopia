@@ -45,10 +45,16 @@ const SEED_RECS=[
   {id:'yt:PJWemSzExXs',song:'Baarishein',artist:'Anuv Jain',kind:'Studio',src:'yt',vid:'PJWemSzExXs',dur:208},
   {id:'yt:NLKwRW2y-sg',song:'Baarishein',artist:'Anuv Jain',kind:'Acoustic',src:'yt',vid:'NLKwRW2y-sg',dur:215},
   {id:'yt:sFMRqxCexDk',song:'Choo Lo',artist:'The Local Train',kind:'Official audio',src:'yt',vid:'sFMRqxCexDk',dur:234},
-  {id:'yt:uB5bf7LQPVU',song:'Choo Lo',artist:'The Local Train',kind:'Home demo',src:'yt',vid:'uB5bf7LQPVU',dur:253}];
-Object.assign(CHORD_SHAPES,{Bm:[-1,2,4,4,3,2],Bm7:[-1,2,0,2,0,2],'F#m':[2,4,4,2,2,2],Cadd9:[-1,3,2,0,3,0],Gsus4:[3,3,0,0,1,3]});
+  {id:'yt:uB5bf7LQPVU',song:'Choo Lo',artist:'The Local Train',kind:'Home demo',src:'yt',vid:'uB5bf7LQPVU',dur:253},
+  /* recordings that ship with the app: the team's own home recordings, and a backing track Fretopia made */
+  {id:'file:tumi',song:'Tumi Suwa Jetiya',artist:'Zubeen Garg',kind:'Home recording · vocals',src:'file',url:'sounds/songs/tumi-suwa-jetiya.mp3',dur:50},
+  {id:'file:something',song:'Something',artist:'The Beatles',kind:'Home recording · lead guitar',src:'file',url:'sounds/songs/something.mp3',dur:50},
+  {id:'file:trip',song:'The Trip',artist:'Still Corners',kind:'Home recording',src:'file',url:'sounds/songs/the-trip.mp3',dur:85},
+  {id:'file:choolo',song:'Choo Lo',artist:'The Local Train',kind:'Fretopia backing track · chords only',src:'file',url:'sounds/songs/choolo-backing.mp3',dur:197}];
+Object.assign(CHORD_SHAPES,{Bm:[-1,2,4,4,3,2],Bm7:[-1,2,0,2,0,2],'F#m':[2,4,4,2,2,2],Cadd9:[-1,3,2,0,3,0],Gsus4:[3,3,0,0,1,3],
+  Cmaj7:[-1,3,2,0,0,0],Eb:[-1,-1,1,3,4,3],Bb:[-1,1,3,3,3,1],'C#m':[-1,4,6,6,5,4],B:[-1,2,4,4,4,2]});
 const TUNINGS={std:{name:'Standard',m:[40,45,50,55,59,64]},dropd:{name:'Drop D',m:[38,45,50,55,59,64]},half:{name:'Half step down',m:[39,44,49,54,58,63]}};
-const PATTERNS={one:null,beat:{4:[[0,'D'],[1,'D'],[2,'D'],[3,'D']],3:[[0,'D'],[1,'D'],[2,'D']]},
+const PATTERNS={one:null,bar:{4:[[0,'D']],3:[[0,'D']]},beat:{4:[[0,'D'],[1,'D'],[2,'D'],[3,'D']],3:[[0,'D'],[1,'D'],[2,'D']]},
   ddu:{4:[[0,'D'],[1,'D'],[1.5,'U'],[2.5,'U'],[3,'D'],[3.5,'U']],3:[[0,'D'],[1,'D'],[1.5,'U'],[2,'D'],[2.5,'U']]}};
 /* chart = [[chord,beats],...] -> strum events */
 function strums(chart,meter,pat){const ev=[];let b=0;const segs=chart.map(([c,d])=>{const s={c,b,d};b+=d;return s;}),tot=b;
@@ -59,6 +65,44 @@ function melEvents(bars,meter,from,n,sub){const ev=[];for(let i=0;i<n;i++){let b
 function fingerEvents(chart,meter){const ev=[];let b=0;for(const[c,d]of chart){const sh=CHORD_SHAPES[c];if(!sh){b+=d;continue;}const root=sh.findIndex(f=>f>=0);
   for(let k=0;k<d;k++){const at=b+k,s=k%meter===0?root:k%meter===1?3:4;const f=sh[s];if(f>=0)ev.push({b:at,d:1,s,f});}b+=d;}return ev;}
 function demoChart(D,from,n,easy){return D.bars.slice(from,from+n).map(c=>[easy&&c==='F'?'Fmaj7':c,D.meter]);}
+/* the team's own recordings, beat-tracked (librosa) with chords read from the audio; Choo Lo is Fretopia's own chords-only backing in E (capo 2 shapes) */
+const OWN_SONGS={
+  tumi:{rec:'file:tumi',beats:[2.856,3.483,4.04,4.621,5.178,5.712,6.246,6.827,7.384,7.941,8.499,9.056,9.636,10.333,10.983,11.587,12.237,12.841,13.514,14.141,14.768,15.372,15.999,16.602,17.206,17.833,18.483,19.133,19.76,20.387,21.014,21.641,22.291,22.918,23.545,24.172,24.822,25.472,26.122,26.749,27.353,27.98,28.584,29.187,29.791,30.441,31.068,31.695,32.322,32.903,33.506,34.087,34.691,35.294,35.898,36.502,37.129,37.756,38.359,38.963,39.567,40.171,40.797,41.401,42.005,42.585,43.189,43.816,44.42,45.023,45.65,46.254,46.881,47.462],chart:[['D',32],['G',4],['F#m',4],['A',6],['D',17],['G',5],['D',6]]},
+  something:{rec:'file:something',beats:[3.437,4.389,5.364,6.385,7.314,8.266,9.218,10.17,11.122,12.121,13.073,14.048,15,15.975,16.951,17.926,18.947,19.9,20.852,21.827,22.779,23.777,24.706,25.728,26.68,27.609,28.561,29.536,30.511,31.509,32.485,33.437,34.412,35.387,36.339,37.314,38.29,39.265,40.217,41.169,42.121,43.119,44.095],chart:[['C',4],['Cmaj7',4],['C7',4],['F',4],['D7',4],['G',4],['Am',4],['Am7',2],['D7',2],['F',2],['Eb',1],['G',1],['A',4],['F',2],['C',4]]},
+  trip:{rec:'file:trip',beats:[4.203,4.714,5.201,5.712,6.2,6.711,7.198,7.709,8.197,8.731,9.242,9.729,10.24,10.728,11.238,11.726,12.237,12.725,13.235,13.723,14.234,14.721,15.232,15.72,16.208,16.695,17.206,17.717,18.204,18.715,19.226,19.714,20.225,20.735,21.223,21.734,22.221,22.732,23.22,23.708,24.218,24.729,25.217,25.728,26.239,26.726,27.237,27.725,28.259,28.746,29.257,29.745,30.232,30.72,31.208,31.718,32.206,32.717,33.205,33.715,34.203,34.714,35.225,35.736,36.246,36.757,37.268,37.756,38.243,38.731,39.219,39.729,40.217,40.728,41.239,41.726,42.237,42.725,43.236,43.723,44.234,44.745,45.232,45.72,46.208,46.719,47.206,47.717,48.205,48.715,49.203,49.714,50.202,50.712,51.223,51.734,52.222,52.709,53.22,53.708,54.219,54.706,55.217,55.705,56.192,56.703,57.214,57.725,58.212,58.723,59.211,59.745,60.233,60.743,61.254,61.742,62.229,62.717,63.228,63.716,64.203,64.714,65.202,65.712,66.223,66.734,67.245,67.733,68.243,68.731,69.219,69.73,70.217,70.728,71.239,71.726,72.214,72.725,73.213,73.7,74.188,74.699,75.209],chart:[['Em',7],['Bm',8],['D',9],['A',16],['Bm',8],['E7',8],['A',7],['G',4],['A',5],['Bm',4],['D',12],['A',3],['E7',12],['Bm',6],['E7',6],['A',13],['Em',7],['Bm',3],['D',5]]},
+  cl:{rec:'file:choolo',bpm:72,start:3.3333,capo:2,chart:[['D',4],['A',4],['Bm',4],['G',4],['Bm',4],['A',4],['Bm',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['Bm',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['G',4],['A',4],['Bm',4],['Bm',4],['G',4],['A',4],['D',4],['D',4],['Bm',4],['A',4],['G',4],['A',4],['Bm',4],['A',4],['G',4],['A',4],['D',4],['A',4],['G',4],['D',4]],sections:[["Intro", 0, 4], ["Verse 1", 4, 8], ["Chorus 1", 12, 8], ["Verse 2", 20, 8], ["Chorus 2", 28, 8], ["Bridge", 36, 8], ["Chorus 3", 44, 8], ["Outro", 52, 4]]}};
+/* the notes of a chord, as pitch classes */
+const CQ={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],sus2:[0,2,7],add9:[0,2,4,7]};
+function chordPcs(n){const m=/^([A-G])(#|b)?(.*)$/.exec(n||'');if(!m)return[];const B={C:0,D:2,E:4,F:5,G:7,A:9,B:11},r=(B[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12;return(CQ[m[3]]||CQ['']).map(i=>(r+i)%12);}
+/* a chart cut at the bar lines: one slot per chord per bar */
+function chartSlots(chart,meter){const out=[];let b=0;for(const[c,d]of chart){let x=b;const e=b+d;while(x<e-1e-6){const nb=Math.min(e,(Math.floor(x/meter+1e-6)+1)*meter);out.push({b:x,d:nb-x,c});x=nb;}b=e;}return out;}
+/* one string: a chord note on that string every bar, moving as little as possible (and stepping to another chord note while a chord holds) */
+function oneStringEv(chart,meter,s=5,maxF=7){const ev=[];let pf=2,pc=null;
+  for(const sl of chartSlots(chart,meter)){const pcs=chordPcs(sl.c);let C=[];for(let f=0;f<=maxF;f++)if(pcs.includes((OPEN[s]+f)%12))C.push(f);if(!C.length){pc=sl.c;continue;}
+    if(sl.c===pc&&C.length>1)C=C.filter(f=>f!==pf);const f=C.reduce((a,x)=>Math.abs(x-pf)<Math.abs(a-pf)?x:a);ev.push({b:sl.b,d:sl.d,s,f});pf=f;pc=sl.c;}return ev;}
+/* two strings (B and e): two chord notes together every bar, frets 0 to 5 */
+function twoStringEv(chart,meter){const ev=[];let pb=1,pe=0;
+  for(const sl of chartSlots(chart,meter)){const pcs=chordPcs(sl.c);let best=null;
+    for(let fb=0;fb<=5;fb++)for(let fe=0;fe<=5;fe++){const a=(OPEN[4]+fb)%12,e=(OPEN[5]+fe)%12;if(!pcs.includes(a)||!pcs.includes(e))continue;
+      const cost=Math.abs(fb-pb)+Math.abs(fe-pe)+(Math.abs(fb-fe)>3?3:0)+(a===e?2:0);if(!best||cost<best.cost)best={fb,fe,cost};}
+    if(!best)continue;ev.push({b:sl.b,d:sl.d,s:4,f:best.fb},{b:sl.b,d:sl.d,s:5,f:best.fe});pb=best.fb;pe=best.fe;}return ev;}
+/* three strings (G, B and e): a small chord shape on the top strings every bar, frets 0 to 5 */
+function threeStringEv(chart,meter){const ev=[];let pv=[0,0,0];
+  for(const sl of chartSlots(chart,meter)){const pcs=chordPcs(sl.c),sh=CHORD_SHAPES[sl.c];let best=null;
+    if(sh&&sh.slice(3).every(f=>f>=0&&f<=5))best=sh.slice(3);
+    else for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)for(let c=0;c<=5;c++){const F=[a,b,c],P=F.map((f,k)=>(OPEN[3+k]+f)%12);if(!P.every(x=>pcs.includes(x)))continue;
+      const cost=F.reduce((x,f,k)=>x+Math.abs(f-pv[k]),0)+(Math.max(...F)-Math.min(...F)>3?4:0)+(new Set(P).size<2?3:0);if(!best||cost<best.cost)best=Object.assign(F,{cost});}
+    if(!best)continue;best.forEach((f,k)=>ev.push({b:sl.b,d:sl.d,s:3+k,f}));pv=[...best];}return ev;}
+/* beginner shapes: no barre chords, nothing shorter than two beats */
+const EASY_SUB={F:'Fmaj7',Bm:'Bm7','F#m':'D',Eb:'G',Bb:'G'};
+function easyChart(chart){const out=[];for(const[c0,d]of chart){const c=EASY_SUB[c0]||c0;if(out.length&&(d<2||out[out.length-1][0]===c))out[out.length-1][1]+=d;else out.push([c,d]);}return out;}
+/* each shipped song is one step of the journey, at the difficulty of that step */
+const OWN_KIND={
+  one:{part:'One string',level:'Beginner',mode:'tab',goal:'Just the thin e string: one note each bar, frets 0 to 7',ev:(c,m)=>oneStringEv(c,m)},
+  two:{part:'Two strings',level:'Beginner',mode:'tab',goal:'The B and e strings together, one pair of notes each bar',ev:(c,m)=>twoStringEv(c,m)},
+  three:{part:'Three strings',level:'Beginner',mode:'tab',goal:'G, B and e together: a small chord shape each bar',ev:(c,m)=>threeStringEv(c,m)},
+  chords:{part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Full chords, a strum on every beat (easier shapes for F and Eb)',ev:(c,m)=>strums(easyChart(c),m,'beat')}};
+function ownPart(mk,base,id,kind,chart,meter){const K=OWN_KIND[kind];mk({...base,id,part:K.part,level:K.level,mode:K.mode,goal:K.goal,ev:K.ev(chart,meter)});}
 function seedArrs(){const out=[];
   const mk=(o)=>out.push(Object.assign({author:'Fretopia',tuning:'std',capo:0,rev:1,seed:true,checked:true},o));
   for(const[key,rid]of[['saints','demo:saints'],['grace','demo:grace']]){const D=DEMO_SONGS[key],spb=60/D.bpm;
@@ -78,6 +122,13 @@ function seedArrs(){const out=[];
     const easy=chart.map(([c,d])=>[c==='F'?'Fmaj7':c==='Bm'?'Bm7':c,d]);
     mk({...base,id:k+'-b',part:'Rhythm',level:'Beginner',mode:'chords',goal:'One strum on each chord change'+(easy.some(([c],i)=>c!==chart[i][0])?', with easier shapes':''),next:k+'-i',ev:strums(easy,4,null)});
     mk({...base,id:k+'-i',part:'Rhythm',level:'Intermediate',mode:'chords',goal:'Strum pattern: down, down-up, up-down-up',ev:strums(chart,4,'ddu')});}
+  /* shipped recordings: timing anchored to every tracked beat; one part each, at its step of the path */
+  for(const[k,id,kind]of[['tumi','tumi-whole-1','one'],['trip','trip-whole-3','three'],['something','something-whole-c','chords']]){const O=OWN_SONGS[k],n=O.chart.reduce((a,c)=>a+c[1],0),B=O.beats,spb=(B[B.length-1]-B[0])/(B.length-1);
+    const anchors=B.map((t,b)=>({b,t})),end=B[n]!=null?B[n]:B[B.length-1]+(n-B.length+1)*spb;
+    ownPart(mk,{rec:O.rec,section:'Whole song',bpm:Math.round(60/spb),meter:4,bars:Math.ceil(n/4),start:B[0],end,anchors},id,kind,O.chart,4);}
+  /* Choo Lo backing: made by the app's own arranger, so its timing is exact */
+  {const O=OWN_SONGS.cl,spb=60/O.bpm,ch=O.sections.find(x=>x[0]==='Chorus 1'),t0=O.start+ch[1]*4*spb;
+    ownPart(mk,{rec:O.rec,bpm:O.bpm,meter:4,capo:O.capo,section:'Chorus',bars:ch[2],start:t0,end:t0+ch[2]*4*spb,anchors:[{b:0,t:t0}]},'clb-chorus-2','two',O.chart.slice(ch[1],ch[1]+ch[2]),4);}
   return out;}
 const SEED_ARRS=seedArrs();
 
@@ -161,7 +212,23 @@ function demoMedia(key){const D=DEMO_SONGS[key],spb=60/D.bpm,ev=demoEvents(key);
   now(){if(m.run){const n=ctx.currentTime,dt=Math.min(.25,n-m.last);m.last=n;const p=m.t;m.t+=dt*m.rate;if(m.on)for(const e of ev){const tt=e.b*spb;if(tt>=p&&tt<m.t)playDemoEv(e,spb);}if(m.t>=m.dur())m.run=false;}return m.t;},
   play(){ac();m.run=true;m.last=ctx.currentTime;},pause(){m.run=false;},seek(t){m.t=clamp(t,0,m.dur());},rateTo(r){m.rate=r;},vol(on){m.on=on;},
   dur(){return D.bars.length*D.meter*spb;},title(){return{title:'',author:''};},destroy(){m.run=false;}};return m;}
-function mediaFor(r,host,on){if(r.src==='yt')return ytMedia(host,r.vid,on);return demoMedia(r.demo);}
+/* an audio file that ships with the app (sounds/songs): same controls as the video, the element's own clock */
+function fileMedia(url,on={}){const a=new Audio();a.preload='auto';a.src=url;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
+  const m={kind:'file',ready:false,err:null,base:0,wall:0,raw:-1,
+    load(){if(m._p)return m._p;return m._p=new Promise(res=>{const ok=()=>{if(m.ready)return;m.ready=true;on.ready&&on.ready(m);res(m);};
+      if(a.readyState>=1)return ok();a.addEventListener('loadedmetadata',ok,{once:true});
+      a.addEventListener('error',()=>{if(m.ready)return;m.err='This recording couldn’t be loaded.';on.error&&on.error(m.err,m);res(m);},{once:true});a.load();});},
+    playing(){return!a.paused&&!a.ended;},
+    /* currentTime moves in coarse steps on some phones: predict between steps, as for the video */
+    now(){const r=a.currentTime,w=performance.now()/1000;if(!m.playing()){m.base=r;m.wall=w;m.raw=r;return r;}const pred=m.base+(w-m.wall)*a.playbackRate;
+      if(r!==m.raw){m.raw=r;const e=r-pred;if(Math.abs(e)>.25){m.base=r;m.wall=w;return r;}m.base=pred+e*.3;m.wall=w;return m.base;}return pred;},
+    play(){const p=a.play();if(p&&p.catch)p.catch(()=>{on.error&&on.error('Tap play again to start the recording.',m);});},pause(){a.pause();},
+    seek(t){try{a.currentTime=Math.max(0,t);}catch(e){}m.base=Math.max(0,t);m.wall=performance.now()/1000;m.raw=-1;},
+    rateTo(r){a.playbackRate=r;},vol(on){a.muted=!on;},dur(){return isFinite(a.duration)?a.duration:0;},title(){return{title:'',author:''};},
+    destroy(){a.pause();a.removeAttribute('src');try{a.load();}catch(e){}}};return m;}
+function mediaFor(r,host,on){if(r.src==='yt')return ytMedia(host,r.vid,on);if(r.src==='file')return fileMedia(r.url,on);return demoMedia(r.demo);}
+/* a recording with its own clock (a video, or an audio file), as opposed to a tune the app plays */
+const extRec=r=>!!r&&(r.src==='yt'||r.src==='file');
 
 /* ---------- screens above the instrument home ---------- */
 const PUI={stack:[]};
@@ -198,11 +265,11 @@ Parts.renderCreate=function(box){const drafts=Object.values(PS.drafts).filter(d=
   box.onclick=e=>{if(e.target.closest('[data-go="create"]'))return openCreate();const d=e.target.closest('[data-draft]');if(d)return openEditor(d.dataset.draft);const m=e.target.closest('[data-mine]');if(m){const a=arrOf(m.dataset.mine);return openRecording(a.rec,a.id);}};};
 
 /* ================= recording: choose an arrangement ================= */
-const LEVELS=['Beginner','Intermediate','Advanced'],PARTS=['Rhythm','Lead','Fingerstyle'];
+const LEVELS=['Beginner','Intermediate','Advanced'],PARTS=['One string','Two strings','Three strings','Rhythm','Lead','Fingerstyle'];
 function openRecording(rid,selId){const r=recOf(rid);if(!r)return;const F={level:'',section:'',part:''};let media=null,previewing=false,sel=selId||PS.sel[rid]||null;
   return pushScreen(el=>{
     if(!el.built){el.built=true;el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>${esc(r.song)}</h1><p>${esc(r.artist)} · ${esc(r.kind)}${recDur(r)?' · '+fmtT(recDur(r)):''}</p></header>
-        ${noVideo(r)?`<div class="demobar"><span class="th demo">${PIC.note}</span><span>This video wouldn’t play inside the app last time, so these parts follow the tempo. <a class="lnk" href="${ytLink(r)}" target="_blank" rel="noopener">Listen on YouTube</a> · <button class="lnk" data-unblock>Try the video again</button></span></div>`:r.src==='yt'?`<div class="vbox" id="rv"><img alt="" src="https://i.ytimg.com/vi/${r.vid}/hqdefault.jpg"><span class="vplay">${IC.play}</span></div>`:`<div class="demobar"><span class="th demo">${PIC.note}</span><span>Played by Fretopia on guitar and flute. Timing is exact.</span></div>`}
+        ${noVideo(r)?`<div class="demobar"><span class="th demo">${PIC.note}</span><span>This video wouldn’t play inside the app last time, so these parts follow the tempo. <a class="lnk" href="${ytLink(r)}" target="_blank" rel="noopener">Listen on YouTube</a> · <button class="lnk" data-unblock>Try the video again</button></span></div>`:r.src==='yt'?`<div class="vbox" id="rv"><img alt="" src="https://i.ytimg.com/vi/${r.vid}/hqdefault.jpg"><span class="vplay">${IC.play}</span></div>`:r.src==='file'?`<div class="demobar"><span class="th demo">${PIC.note}</span><span>${/backing/i.test(r.kind)?'Made by Fretopia: chords only, no melody. Timing is exact.':'A home recording that comes with the app. The chords follow its beat.'}</span></div>`:`<div class="demobar"><span class="th demo">${PIC.note}</span><span>Played by Fretopia on guitar and flute. Timing is exact.</span></div>`}
         <div id="rdyn"></div></div><div class="dock" id="rdock"></div>`;
       wireBack(el);el.cleanup=()=>{media&&media.destroy();media=null;};
       el.tick=()=>{if(media&&previewing){const t=media.now();if(t>=previewing.end-.02){media.pause();previewing=false;}}};
@@ -213,13 +280,14 @@ function openRecording(rid,selId){const r=recOf(rid);if(!r)return;const F={level
       <div id="arrs">${!all.length?`<div class="emptybox"><b>No arrangements yet</b><p>Be the first to chart a part of this recording. Eight bars, a few notes or the whole song all count.</p></div>`:
         !list.length?`<p class="empty">No arrangements match these filters.</p>`:list.map(a=>`<div class="arow${a.id===sel?' on':''}" data-arr="${a.id}" role="radio" aria-checked="${a.id===sel}" tabindex="0">
           <span class="t"><b>${esc(a.section)} · ${esc(a.part)} · ${esc(a.level)}</b><small>by ${esc(a.author)} · ${TUNINGS[a.tuning||'std'].name}${a.capo?' · capo '+a.capo:''} · ${Math.round(arrLen(a))} s</small><span class="goal">${esc(a.goal||'')}</span>
-          ${r.src==='yt'&&!noVideo(r)&&!isChecked(a)?'<span class="tag">Timing not checked</span>':''}${PS.saved[a.id]?'<span class="tag mute">Saved</span>':''}</span>
+          ${extRec(r)&&!noVideo(r)&&!isChecked(a)?'<span class="tag">Timing not checked</span>':''}${PS.saved[a.id]?'<span class="tag mute">Saved</span>':''}</span>
           ${noVideo(r)?'':`<button class="ib pv" data-prev="${a.id}" aria-label="Hear this passage">${IC.ear}</button>`}</div>`).join('')}</div>
       ${cur&&cur.mode!=='tab'?chordStrip((cur.ev||[]).filter(e=>e.c).map(e=>e.c),'Chords in this part'):''}
-      <div class="links">${cur&&r.src==='yt'&&!noVideo(r)?`<button class="lnk" data-sync>${isChecked(cur)?'Adjust timing':'Check timing'}</button>`:''}${cur&&PS.arrs[cur.id]?'<button class="lnk" data-editarr>Edit this arrangement</button>':''}${sameSong(r).length?`<button class="lnk" data-other>Other recordings</button>`:''}</div>`;
+      <div class="links">${cur&&extRec(r)&&!noVideo(r)?`<button class="lnk" data-sync>${isChecked(cur)?'Adjust timing':'Check timing'}</button>`:''}${cur&&PS.arrs[cur.id]?'<button class="lnk" data-editarr>Edit this arrangement</button>':''}${sameSong(r).length?`<button class="lnk" data-other>Other recordings</button>`:''}</div>`;
     $('#rdock',el).innerHTML=all.length?`<button class="cta" data-play ${cur?'':'disabled'}><span class="lbl">Play arrangement</span></button><button class="import" data-new>Create another arrangement</button>`:`<button class="cta" data-new><span class="lbl">Create the first arrangement</span></button>`;
     function startPreview(a){if(r.src==='yt'){const go=()=>{media.seek(tmap(a).t(0));media.play();previewing={a,end:a.end};};
         if(!media){media=ytMedia($('#rv',el),r.vid,{});media.load().then(()=>{if(!media.err)go();});}else if(media.ready&&!media.err)go();}
+      else if(r.src==='file'){media=media||fileMedia(r.url);media.load().then(()=>{if(media.err)return toast(media.err);media.seek(tmap(a).t(0));media.play();previewing={a,end:a.end};});}
       else{media=media||demoMedia(r.demo);media.seek(a.start);media.play();previewing={a,end:a.end};}}
     function onClick(e){const pv=e.target.closest('[data-prev]');if(pv){e.stopPropagation();sel=pv.dataset.prev;PS.sel[rid]=sel;startPreview(arrOf(sel));el.render();return;}
       const row=e.target.closest('[data-arr]');if(row){sel=row.dataset.arr;PS.sel[rid]=sel;savePS();el.render();return;}
@@ -239,14 +307,18 @@ function openSongRecs(r){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscr
   wireBack(el);el.onclick=e=>{const b=e.target.closest('[data-rec]');if(b){popScreen();openRecording(b.dataset.rec);}};});}
 
 /* ================= practice one part ================= */
-function partSong(a,o={}){const r=recOf(a.rec);return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',
-  part:Object.assign({a,r,map:tmap(a),yt:r.src==='yt',loop:false,song:true,passes:0,seeked:false},o)};}
+function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:a.part==='Three strings'?[3,4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
+  part:Object.assign({a,r,map:tmap(a),yt:extRec(r),file:r.src==='file',loop:false,song:true,passes:0,seeked:false},o)};}
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
 Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||0,out=[];let prev=null;
   const ev=[...a.ev].sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
   if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,start:e.b,beats:Math.max(.25,e.d||1)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
-    out.push({chord:e.c,snd:transposeChord(e.c,capo),capo,shape:sh,midis:sh.map((f,k)=>f<0?null:tun[k]+capo+f).filter(x=>x!=null),start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
+    const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
+    const uniform=offsets.every(x=>x===offsets[0]);
+    const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
+    out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
+      capo,shape:sh,stringMidis:ms,midis,start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
   /* a guitarist plays chords and notes in order: if two notes share a start (a dyad), keep them both */
   return{notes:out,total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
 /* set up the player for a part: video, loop, seek bar, time */
@@ -255,7 +327,8 @@ Parts.decorate=function(P,el){const p=P.part,a=p.a,r=p.r;if(p.yt&&noVideo(r)){p.
   el.querySelector('.pl-meta').innerHTML=`<span>Time <b id="plTime">0:00 / ${fmtT(arrLen(a)/P.speed)}</b></span><span>Accuracy <b id="plAcc">–</b></span>`;
   const prog=el.querySelector('.pl-prog');prog.classList.add('seek');prog.insertAdjacentHTML('beforeend','<span class="knob"></span>');
   if(p.novideo){const n=document.createElement('div');n.className='pl-note';n.innerHTML=`This video wouldn’t play inside the app, so the chords follow the tempo. <a href="${ytLink(r)}" target="_blank" rel="noopener">Listen on YouTube</a>`;prog.after(n);}
-  if(p.yt){el.classList.add('has-vid');const v=document.createElement('div');v.className='pl-vid';v.id='plVid';prog.after(v);
+  if(p.file){p.media=fileMedia(r.url,{error:er=>{p.err=er;P.msg(er);}});p.media.load().then(m=>{if(!m.err){m.seek(p.map.t(-4));m.pause();}});}
+  else if(p.yt){el.classList.add('has-vid');const v=document.createElement('div');v.className='pl-vid';v.id='plVid';prog.after(v);
     p.media=ytMedia(v,r.vid,{state:(s)=>Parts.ytState(P,s),error:er=>Parts.videoFail(P,er)});
     p.media.load().then(m=>{if(!m.err){m.seek(p.map.t(-4));m.pause();}});}
   /* drag to seek inside the passage; the attempt is then marked unscored */
@@ -294,7 +367,7 @@ Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.opts
   return false;};
 Parts.timeLabel=function(P){const el=$('#plTime');if(!el)return;const a=P.part.a,len=arrLen(a),f=clamp(P.t/P.total,0,1);el.textContent=`${fmtT(f*len)} / ${fmtT(len)}`;};
 Parts.onStart=function(P){const p=P.part;if(!p)return;p.own=performance.now();
-  if(p.yt){const m=p.media;if(!m||!m.ready||m.err){P.running=false;P.btn();P.msg(p.err||'The video is still loading');return;}m.rateTo(P.speed);m.vol(p.song);if(P.t<=-3.99)m.seek(p.map.t(-4));m.play();}};
+  if(p.yt){const m=p.media;if(!m||!m.ready||m.err){P.running=false;P.btn();P.msg(p.err||(p.file?'The recording is still loading':'The video is still loading'));return;}m.rateTo(P.speed);m.vol(p.song);if(P.t<=-3.99)m.seek(p.map.t(-4));m.play();}};
 Parts.onPause=function(P){const p=P.part;if(p&&p.yt&&p.media){p.own=performance.now();p.media.pause();}};
 Parts.onReset=function(P){const p=P.part;if(!p)return;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media&&p.media.ready&&!p.media.err){p.own=performance.now();p.media.pause();p.media.seek(p.map.t(-4));}Parts.timeLabel(P);};
 Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destroy();setTimeout(()=>{const top=PUI.stack[PUI.stack.length-1];if(top&&top.render&&!$('#player'))top.render();},30);};
@@ -308,7 +381,7 @@ Parts.seekTo=function(P,t){const p=P.part;if(typeof XT!=='undefined')XT.playback
 /* each frame: the demo's own backing, the time label, how much the mic heard */
 Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   /* pressed play but the video hasn't started (phones often want a tap on the video itself) */
-  if(p.yt&&P.running&&p.media&&p.media.ready&&!p.media.err){if(p.media.playing()){p.stallAt=0;if(p.stalled){p.stalled=false;$('#plVid .vhint')?.remove();}}
+  if(p.yt&&!p.file&&P.running&&p.media&&p.media.ready&&!p.media.err){if(p.media.playing()){p.stallAt=0;if(p.stalled){p.stalled=false;$('#plVid .vhint')?.remove();}}
     else{const n=performance.now();if(!p.stallAt)p.stallAt=n;const w=n-p.stallAt;
       if(w>1800&&!p.stalled){p.stalled=true;const v=$('#plVid');if(v&&!v.querySelector('.vhint'))v.insertAdjacentHTML('beforeend','<div class="vhint">Tap the video to start it</div>');}
       if(w>7000&&!p.stallOffer){p.stallOffer=true;Parts.videoFail(P,'The video hasn’t started. Tap Try again, or play the chords on the tempo instead.');}}}
@@ -397,7 +470,7 @@ function openMark({rec,from}){const d={id:uid('d'),rec:rec.id,section:from?from.
         <div class="transport"><button class="round big" data-pp aria-label="Play or pause">${IC.play}</button><div class="scrub" id="ms"><i id="msf"></i><span id="msa"></span><span id="msb"></span></div><span class="tnum" id="mnow">0:00.00</span></div>
         <div id="mdyn"></div></div><div class="dock" id="mdock"></div>`;
       wireBack(el);el.cleanup=()=>{media&&media.destroy();};
-      media=rec.src==='yt'?ytMedia($('#mv',el),rec.vid,{}):demoMedia(rec.demo);media.load().then(()=>{if(!media.err)media.seek(d.start);});
+      media=mediaFor(rec,$('#mv',el),{});media.load().then(()=>{if(!media.err)media.seek(d.start);});
       const dur=()=>media.dur()||recDur(rec)||1;scrubSeek($('#ms',el),()=>media,dur);
       el.tick=()=>{const t=media.now(),D=dur();$('#msf',el).style.width=clamp(t/D*100,0,100)+'%';$('#msa',el).style.left=clamp(d.start/D*100,0,100)+'%';$('#msb',el).style.left=clamp(d.end/D*100,0,100)+'%';$('#mnow',el).textContent=fmtT2(t);
         ppIcon(el,media);};
@@ -454,8 +527,8 @@ function openEditor(id){const d=draftOf(id);if(!d)return;const rec=recOf(d.rec);
       <div class="frow"><span>Time signature</span><span class="step">${[4,3,2].map(m=>`<button class="opt" data-meter="${m}" aria-pressed="${d.meter===m}">${m}/4</button>`).join('')}</span></div>
       <div class="frow"><span>Click in preview</span><button class="opt" data-click aria-pressed="${!!d.click}">${d.click?'On':'Off'}</button></div>
       <div class="frow"><span>Tuning and capo</span><button class="lnk" data-more>${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</button></div>
-      ${d.anchors.length>1||(rec.src==='yt'&&d.anchors.length)?`<p class="fine" style="text-align:left">Changing the tempo moves notes between your timing anchors. Check them in Sync.</p>`:''}</div>
-      <div class="dock two">${rec.src==='yt'?'<button class="btn" data-sync>Sync</button>':'<button class="btn" data-preview>Preview</button>'}<button class="btn pri" data-review>Review</button></div>`;
+      ${d.anchors.length>1||(extRec(rec)&&d.anchors.length)?`<p class="fine" style="text-align:left">Changing the tempo moves notes between your timing anchors. Check them in Sync.</p>`:''}</div>
+      <div class="dock two">${extRec(rec)?'<button class="btn" data-sync>Sync</button>':'<button class="btn" data-preview>Preview</button>'}<button class="btn pri" data-review>Review</button></div>`;
     wireBack(el,()=>{saveDraft(d);popScreen();});
     const g=$('#grid',el),cur=g.querySelector('.sel');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
     const change=fn=>{snap();fn();saveDraft(d);el.render();};
@@ -536,14 +609,14 @@ function openSync(draftId,pub){const d=draftId?draftOf(draftId):null,a=d||pub,re
 
 /* ================= creator: check and publish ================= */
 function missingStep(d){const rec=recOf(d.rec);if(!rec)return'Choose a recording';if(!(d.end>d.start))return'Mark where the passage starts and ends';if(!d.section||!d.part||!d.level)return'Name the section, part and difficulty';
-  if(!d.ev.length)return'Add at least one chord or note';if(rec.src==='yt'&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
+  if(!d.ev.length)return'Add at least one chord or note';if(extRec(rec)&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
 function openReview(id){pushScreen(el=>{el.isRev=true;const d=draftOf(id);if(!d){popScreen();return;}const rec=recOf(d.rec),miss=missingStep(d),pubA=d.pubId&&arrOf(d.pubId);
   el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Review this passage</h1><p>${esc(d.section)} · ${esc(d.part)} · ${esc(d.level)}</p></header>
     <div class="list"><div class="row"><span class="t"><b>${esc(rec.song)}</b><small>${esc(rec.kind)} · ${fmtT2(d.start)}–${fmtT2(d.end)}</small></span></div>
       <div class="row"><span class="t"><b>${d.ev.length} ${d.mode==='tab'?'notes':'chords'} in ${d.bars} bar${d.bars>1?'s':''}</b><small>${d.bpm} BPM · ${d.meter}/4 · ${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</small></span></div>
-      <div class="row"><span class="t"><b>${d.anchors.length} timing anchor${d.anchors.length===1?'':'s'}</b><small>${rec.src==='yt'?'Lined up with the video':'Exact: the app plays this recording'}</small></span></div></div>
+      <div class="row"><span class="t"><b>${d.anchors.length} timing anchor${d.anchors.length===1?'':'s'}</b><small>${rec.src==='yt'?'Lined up with the video':rec.src==='file'?'Lined up with the recording':'Exact: the app plays this recording'}</small></span></div></div>
     <label class="field"><span>Musical goal (shown to players)</span><input class="inp" id="rgoal" value="${esc(d.goal||'')}" placeholder="e.g. Steady downstrokes"></label>
-    <div class="links"><button class="lnk" data-pv>Play preview</button><button class="lnk" data-ed>Edit notes</button>${rec.src==='yt'?'<button class="lnk" data-tm>Adjust timing</button>':''}</div>
+    <div class="links"><button class="lnk" data-pv>Play preview</button><button class="lnk" data-ed>Edit notes</button>${extRec(rec)?'<button class="lnk" data-tm>Adjust timing</button>':''}</div>
     ${miss?`<p class="err">Before publishing: ${esc(miss)}</p>`:`<p class="fine" style="text-align:left">Published arrangements are kept on this phone and show up under the recording. ${pubA?`This will be version ${(pubA.rev||1)+1}.`:''}</p>`}</div>
     <div class="dock"><button class="cta" data-pub ${miss?'disabled':''}><span class="lbl">${pubA?'Publish update':'Publish arrangement'}</span></button><button class="import" data-leave>Save draft &amp; leave</button></div>`;
   wireBack(el);$('#rgoal',el).addEventListener('input',e=>{d.goal=e.target.value;saveDraft(d);});

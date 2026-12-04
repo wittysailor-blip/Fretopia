@@ -3,7 +3,7 @@
    (engine → noteView chroma) and the same rule play-along uses (two agreeing readings, the third decides major
    or minor), without a song around it. Pick a chord to see whether play-along would count your strum as it. */
 const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const CC_TARGETS=['G','C','D','Em','Am','E','A','Dm','F','Bm'];
+const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
 function ccAscii(v){return CC_ASCII[v.root]+v.type;}
 /* every vocabulary chord against one chroma reading, best first (4-note chords pay the same small toll as in chordFit) */
@@ -22,7 +22,7 @@ function ccJudge(rd,target){const avg=new Float32Array(12),pe=new Float32Array(1
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
-  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){const t3=thirdAcc(acc,v.pe,target,1);if(chordFit(v.c,target).ok&&t3&&thirdOK(v.pe,target)&&outsiderRatio(v.c,target)<=OUTSIDER_MAX){if(++run>=2){counts=true;break;}}else run=Math.max(0,run-1);}}
+  let counts=null;if(target){let run=0;const acc={};counts=false;for(const v of rd){if(chordFrameOK(v,target,acc,1)){if(++run>=2){counts=true;break;}}else run=0;}}
   /* XT §11 conventional chord gate over the strum's frames, floor from the last one */
   let gate=null;if(target&&typeof XG!=='undefined'&&XG.on()&&rd.length&&rd[rd.length-1].xg){const P=chordParse(target),sh=P&&(CHORD_SHAPES[CC_ASCII[P.root]+P.type]||CHORD_SHAPES[target]),last=rd[rd.length-1].xg,fr=rd.filter(v=>v.xg&&v.xg.m0===last.m0);
     if(sh){gate=XG.chordGate(sh.map((f,i)=>{if(f<0)return{active:false,ns:[]};const j=OPEN[i]+f-last.m0;return{active:true,ns:fr.map(v=>v.xg.ns[j]),ml:fr.map(v=>v.xg.ml),F:last.f3[j]};}));if(counts&&!gate.ok)counts=false;}}
