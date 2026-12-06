@@ -50,7 +50,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
     <p class="fine lab-fine">Changes you make here (gate, how long a note must hold) last until you close the app.</p></div>`;
   wireBack(el);
   el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
-    if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
+    if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{});
     if(k==='cc')return openChordCheck();if(k==='chal')return openChallenges();
     ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
 
@@ -117,25 +117,25 @@ function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let
       labStats(el,'ke',[['Level',labDbS(e.r)],['Above floor',(labDb(e.r)-labDb(e.nf)).toFixed(0)+' dB'],['Steady-pitch run',`${e.run} / ${TUNER_HOLD}`,e.run>=TUNER_HOLD?LAB_C.note:''],['Clear reads, last 12',e.clear],['Glide',e.glide?'Yes':'No',e.glide?LAB_C.voice:''],['Last attack',e.on?`${(Ear.endT-e.on.raw).toFixed(1)} s ago · ${st}`:'–'],['Spectral flatness',e.flat.toFixed(2)]]);
       const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;labStats(el,'kt',Object.keys(LAB_N).map(k=>[LAB_N[k],Math.round(tot[k]/sum*100)+'%',LAB_C[k]]));};});}
 
-/* ---------- tuner sensitivity ---------- */
+/* ---------- tuner sensitivity (the tuner's own tracker: Ear.tunerAt / tunerRun) ---------- */
 function labTuner(){const S=[];let built=false,lastP=null;
   pushScreen(el=>{if(built)return;built=true;
-    labShell(el,'Tuner sensitivity','Grey dots are every pitch read; faint ones are unclear. Green is what the tuner accepts: a pitch that held steady. Talk and you should see grey, never green.',
+    labShell(el,'Tuner sensitivity','Grey dots are every pitch the tuner reads; faint ones are unclear. Green is what it accepts: a pitch that held steady. Talk and you should see grey, never green.',
       `<div class="lab-card lab-big"><b id="tn">–</b><small id="tc"></small></div>
        <div class="lab-card"><canvas class="lab-cv" id="tv"></canvas><div class="lab-key"><span style="--c:#A1A1A6">Raw read</span><span style="--c:#1F9D55">Accepted</span></div></div>
        <div class="lab-stats" id="ts"></div>
-       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[1,3,5,8,12],TUNER_HOLD)}
-       <p class="fine lab-fine">1 is the old behaviour: every read counts, speech included. 8 is the default. This also changes the real tuner until the app closes.</p>
+       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[4,6,8,10,12],Ear.tuneHold)}
+       <p class="fine lab-fine">8 is the default: speech gave no readings in testing. Lower reads sooner and lets more speech through. This also changes the real tuner until the app closes.</p>
        <button class="btn" id="topen">Open the tuner</button>`);
-    labWireChips(el,'th',v=>{TUNER_HOLD=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
-    labMic(el);
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.pitch,H=Ear.held;
-      if(p&&p!==lastP){lastP=p;const n=labNote(p.f),acc=H&&H.n>=TUNER_HOLD?labNote(H.f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
+    labWireChips(el,'th',v=>{Ear.tuneHold=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
+    labMic(el,{tuner:true});
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
+      if(p&&p!==lastP){lastP=p;const n=p.f?labNote(p.f):null,acc=f?labNote(f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
       while(S.length&&S[0].t<t-8)S.shift();
-      labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.85?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
-      const ok=H&&H.n>=TUNER_HOLD,n=ok?labNote(H.f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
-      el.querySelector('#tc').textContent=n?(n.cents>0?'+':'')+n.cents+' cents · '+H.f.toFixed(1)+' Hz':H?`Holding ${H.n} of ${TUNER_HOLD}…`:'Pluck a string';
-      const l3=S.filter(q=>q.t>t-3);labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.85).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Pitch gate',labDbS(labPitchGate())],['Level',labDbS(Ear.rms)]]);};});}
+      labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
+      const n=f?labNote(f):null,N=f?tnNearest(f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
+      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · nearest string ${GP_STR[N.s]} (${N.cents>0?'+':''}${Math.round(N.cents)}¢)`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
+      const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
 
 /* ---------- note detector ---------- */
 function labNotes(){const log=[];let built=false,lastH=null,rej=0,lastP=null;

@@ -615,6 +615,68 @@ svg{display:block}
   .tn>.tn-fig .hg-vid{max-height:calc(100vh - 190px);width:100%}}
 @media (min-width:700px) and (min-height:700px){.lp-body,.lp-btns,.lp-top{width:100%;max-width:560px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.lp-body,.lp-go.ready{animation:none}.lp-eq i{animation:none;height:60%}.lp-prog i b{transition:none}}
+
+/* ---- tuner (tuner.js): laid out like Yousician's tuner ---- */
+.tn2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#2c2d32 0%,#1e1f22 58%,#18191b 100%);padding-top:env(safe-area-inset-top);-webkit-user-select:none;user-select:none}
+.tn2-top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.tn2-back{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111113;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tn2-back svg{width:22px;height:22px}
+.tn2-title{flex:1;margin:0 0 0 14px;font-size:13px;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(50% - 90px)}
+.tn2-tr{display:flex;align-items:center;gap:6px}.tn2 .ib{color:#fff}
+.tn2-auto{display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 6px;font:600 17px/1 inherit;color:rgba(255,255,255,.5)}
+.tn2-auto i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s}
+.tn2-auto.on{color:#5CD69C}.tn2-auto.on i{background:#5CD69C}
+.tn2-skip{border:0;border-radius:99px;padding:9px 14px;background:rgba(255,255,255,.1);color:#fff;font:600 14px/1 inherit}
+.tn2-read{display:flex;flex-direction:column;align-items:center;margin-top:calc(58px + env(safe-area-inset-top));text-align:center}
+.tn2-note{height:60px;font-size:56px;line-height:60px;font-weight:700;letter-spacing:-.02em;color:#fff;transition:color .2s}
+.tn2-note.in{color:#5CD69C}.tn2-note.wrong{color:#F0B45A}
+.tn2-meter{position:relative;width:min(540px,84vw);height:62px;margin:4px 0 6px}
+.tn2-meter em{position:absolute;top:50%;width:2px;height:32px;margin:-16px 0 0 -1px;border-radius:1px;background:rgba(255,255,255,.85)}
+.tn2-meter em.end{height:54px;margin-top:-27px}
+.tn2-meter em.mid{height:62px;margin-top:-31px;z-index:2;background:#fff}
+.tn2-blk{position:absolute;top:50%;left:50%;z-index:1;width:36px;height:54px;margin:-27px 0 0 -18px;border-radius:8px;border:2px solid transparent;background:rgba(150,150,156,.9);opacity:0;overflow:hidden;transition:left .07s linear,opacity .25s,background-color .2s,border-color .2s}
+.tn2-blk.on{opacity:1}
+.tn2-blk.in{opacity:1;background:rgba(92,214,156,.16);border-color:#5CD69C}
+.tn2-blk i{position:absolute;left:0;right:0;bottom:0;height:0;background:#5CD69C}
+.tn2-blk.pop{animation:tnBlk .7s ease-out}
+@keyframes tnBlk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(92,214,156,.65)}35%{transform:scale(1.14)}100%{transform:scale(1);box-shadow:0 0 0 30px rgba(92,214,156,0)}}
+.tn2-note.pop{animation:tnPop .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tnPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;color:#fff}
+.tn2-sub{min-height:18px;margin-top:2px;font-size:13.5px;color:rgba(255,255,255,.6)}
+.tn2-head{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:50px 20px 64px}
+.tn2-hs{position:relative;width:min(620px,90vw,calc((100dvh - 262px) * 1.704));aspect-ratio:1000/587}
+.tn2-hs img{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 99%);mask-image:linear-gradient(to right,#000 80%,transparent 99%);pointer-events:none}
+.tn2-peg{position:absolute;width:48px;height:38px;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:13px;background:rgba(24,25,27,.6);color:#fff;font:700 17px/1 inherit;transform:translate(-50%,calc(-100% - 14px));transition:background .18s,color .18s,border-color .18s,opacity .2s}
+.tn2-peg.lo{transform:translate(-50%,14px)}
+.tn2-peg::after{content:'';position:absolute;left:50%;width:2px;height:13px;margin-left:-1px;background:rgba(255,255,255,.9);top:100%}
+.tn2-peg.lo::after{top:auto;bottom:100%}
+.tn2-peg.cur{background:#fff;color:#111113}
+.tn2-peg.heard{border-color:#F0B45A;color:#F0B45A}.tn2-peg.heard::after{background:#F0B45A}
+.tn2-peg.dim{opacity:.3}.tn2-peg.heard{opacity:1}
+.tn2-peg b{position:absolute;right:-11px;top:-11px;display:none;place-items:center;width:23px;height:23px;border-radius:50%;background:#5CD69C}
+.tn2-peg.lo b{top:auto;bottom:-11px}
+.tn2-peg b svg{width:15px;height:15px}
+.tn2-peg.ok b{display:grid}
+.tn2-peg.ok.pop b{animation:tnTick .55s cubic-bezier(.3,1.8,.5,1)}
+.tn2-peg.pop{animation:tnRing .7s ease-out}
+@keyframes tnTick{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes tnRing{0%{box-shadow:0 0 0 0 rgba(92,214,156,.7)}100%{box-shadow:0 0 0 22px rgba(92,214,156,0)}}
+.tn2-bot{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
+.tn2-pill{pointer-events:auto;border:0;border-radius:99px;padding:12px 20px;background:rgba(255,255,255,.1);color:#fff;font:600 15px/1 inherit}
+.tn2-pill.pri{background:#5CD69C;color:#0B2A1B}
+.tn2-how{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(0,0,0,.62)}
+.tn2-how[hidden]{display:none}
+.tn2-how-card{width:min(520px,90vw);padding:12px 12px 14px;border-radius:20px;background:#fff;color:#111113;text-align:center}
+.tn2-how-card .hg-vid{display:block;width:100%;max-height:52dvh;border-radius:12px;object-fit:contain;background:#fff}
+.tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:#5F5F64}
+.tn2-how-card .tn2-pill{background:#111113;color:#fff}
+@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:24px;margin-top:-12px}.tn2-meter em.end{height:40px;margin-top:-20px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-blk{width:30px;height:40px;margin:-20px 0 0 -15px}
+  .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
+  .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60vw,calc((100dvh - 222px) * 1.704))}
+  .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 10px))}.tn2-peg.lo{transform:translate(-50%,10px)}.tn2-peg::after{height:9px}
+  .tn2-peg b{width:19px;height:19px;right:-9px;top:-9px}.tn2-peg.lo b{bottom:-9px}.tn2-peg b svg{width:12px;height:12px}}
+@media (prefers-reduced-motion:reduce){.tn2-blk.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b{animation:none}}
 </style>
 </head>
 <body>
@@ -1343,7 +1405,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tAtkLo=null;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -1366,7 +1428,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.voiceHop(rms);this.pick();
     /* pitch every other hop: for single notes and the tuner, and on guitar for the voice check (talking vs playing).
        Only tabla play-along, which needs neither, skips it */
-    this.hopN++;if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.holdPitch();this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
+    this.hopN++;if(this.hopN%2===0&&this.want.tuner)this.tunerAt(end);if(this.hopN%2===0&&(this.want.pitch||this.voiceOn())){this.pitchAt(end);this.holdPitch();this.pitchHistory.push(this.pitch);if(this.pitchHistory.length>48)this.pitchHistory.shift();this.voicePitch(end);}
     if(this.want.chroma&&this.hopN%4===0&&!Hear.ok)this.chromaAt(end);},
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
@@ -1454,6 +1516,57 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     // Below the normal gate require at least 0.90 YIN clarity.
     if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
     this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
+  /* ---------- the tuner's own pitch tracker ----------
+     Lessons read pitch from a 2,048 frame tuned for speed. The tuner can afford more and needs more: an open string can
+     be very slack, quiet, and played through a phone mic that drops most of a low string's fundamental. So it reads a
+     4,096 frame (85 ms at 48 kHz), down to 45 Hz (an E string 9 semitones flat still reads), with a gate tied to the
+     room's noise floor rather than the lesson gate, and an octave check. A read only counts once the pitch holds
+     steady (tunerRun); the window follows the pitch, so a string being tuned keeps reading while the peg turns. */
+  tunerAt(end){const sr=this.sr,N=4096,W=2048,maxT=Math.min(W-2,Math.floor(sr/45)),minT=Math.floor(sr/1400),t=this.timeOf(end-N/2);
+    if(!this.tx){this.tx=new Float32Array(N);this.tre=new Float32Array(8192);this.tim=new Float32Array(8192);this.tbr=new Float32Array(8192);this.tbi=new Float32Array(8192);}
+    const x=this.copy(end,N,this.tx);let e=0;for(let k=0;k<N;k++)e+=x[k]*x[k];const rms=Math.sqrt(e/N);
+    /* about 3.5 dB over the room's floor, never below -64 dBFS and never above -42 dBFS: the floor creeps up while
+       something keeps sounding (a string re-plucked while it's tuned), and a plucked string must always get through.
+       Noise that passes is still rejected by the clarity and steady-pitch tests */
+    if(rms<Math.max(.0006,Math.min(.008,(this.nfloor||0)*1.5))){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}
+    const A=this.tre,Ai=this.tim,B=this.tbr,Bi=this.tbi;for(let k=0;k<8192;k++){A[k]=k<N?x[k]:0;Ai[k]=0;B[k]=k<W?x[k]:0;Bi[k]=0;}
+    this.f8(A,Ai,false);this.f8(B,Bi,false);for(let k=0;k<8192;k++){const r=A[k]*B[k]+Ai[k]*Bi[k],i=Ai[k]*B[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f8(A,Ai,true);
+    let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];let et=e0;const c=new Float32Array(maxT+2);c[0]=1;let run=0;
+    for(let k=1;k<=maxT+1;k++){et+=x[k+W-1]*x[k+W-1]-x[k-1]*x[k-1];const d=Math.max(0,e0+et-2*A[k]);run+=d;c[k]=run?d*k/run:1;}
+    const bottom=k=>{while(k+1<=maxT&&c[k+1]<c[k])k++;return k;};
+    let tau=-1;for(let k=minT;k<=maxT;k++)if(c[k]<.2){tau=bottom(k);break;}
+    if(tau<0){let bm=.35;for(let k=minT;k<=maxT;k++)if(c[k]<bm){bm=c[k];tau=k;}if(tau>0)tau=bottom(tau);}
+    if(tau<2){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}
+    /* octave check: a string read an octave (or a twelfth) too high has a much deeper dip at twice (three times) the
+       lag, because its true period is there. At the true period the next multiple is only about as deep, so a correct
+       read never moves */
+    for(const m of [2,3]){const k0=tau*m;if(k0+2>maxT)continue;let kb=k0;for(let k=Math.max(minT,k0-3);k<=Math.min(maxT,k0+3);k++)if(c[k]<c[kb])kb=k;
+      if(c[tau]>.05&&c[kb]<c[tau]*.5&&c[kb]<.1){tau=kb;break;}}
+    const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;let f=sr/(tau+off);
+    /* one pluck keeps its octave. As a string dies away its fundamental fades before its harmonics, and a read can flip
+       an octave or a twelfth (a ringing low E read as E3, which is nearest the D string), and near the noise floor YIN
+       can land on a quarter or a fifth of it. Until the next attack, a read at 2 to 5 times or a half to a fifth of the
+       pitch this pluck settled on is put back on it. An attack is the level
+       jumping 1.8x over its lowest since the last one; it clears the memory, so a new string reads fresh */
+    if(this.tAtkLo==null||rms>this.tAtkLo*1.8){this.tAtkLo=rms;this.tuneRef=null;this.tuneAtkN=(this.tuneAtkN||0)+1;}else this.tAtkLo=Math.min(this.tAtkLo,rms);
+    let clar=1-m;const ref=this.tuneRef;if(ref&&t-ref.t<3){
+      for(const r of [2,3,4,5,.5,1/3,.25,.2])if(Math.abs(1200*Math.log2(f/(ref.f*r)))<60){f/=r;break;}
+      /* anything else far from it is a stray read in the decay (a peg turned that far needs a fresh pluck) */
+      if(Math.abs(1200*Math.log2(f/ref.f))>250)clar=0;}
+    this.tunerPitch={f,clar,rms,t};this.tunerRun(this.tunerPitch);},
+  /* the steady test for the tuner: a run of clear reads, each within 25 cents of the median of the last five. It counts
+     (tune.ok) once it is at least tuneHold reads long and its last tuneHold reads span no more than 30 cents. Speech
+     moves more than that in 130 ms; a string being turned by hand doesn't. */
+  tuneHold:8,
+  tunerRun(p){const R=this.tune;const ok=!!(p&&p.f&&p.clar>=.8),med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
+    if(ok&&R){const ref=med(R.fs.slice(-5));if(Math.abs(1200*Math.log2(p.f/ref))<=25){R.fs.push(p.f);if(R.fs.length>24)R.fs.shift();R.n++;R.miss=0;}else this.tune={fs:[p.f],n:1,miss:0,t0:p.t};}
+    else if(ok)this.tune={fs:[p.f],n:1,miss:0,t0:p.t};
+    else if(R&&R.miss<3)R.miss++;
+    else this.tune=null;
+    const T=this.tune;if(!T){this.tuneF=null;return;}
+    const h=Math.max(1,this.tuneHold),w=T.fs.slice(-h),lo=Math.min(...w),hi=Math.max(...w);
+    T.ok=T.n>=h&&1200*Math.log2(hi/lo)<=30;this.tuneF=T.ok?med(T.fs.slice(-7)):null;
+    if(this.tuneF&&p)this.tuneRef={f:this.tuneF,t:p.t};},
   /* note activations and chroma from an 8192 frame */
   chromaAt(end){const sr=this.sr,x=this.copy(end,8192,this.buf),re=this.re8,im=this.im8;for(let k=0;k<8192;k++){re[k]=x[k]*this.h8[k];im[k]=0;}this.f8(re,im,false);
     const M0=36,M1=96,S=new Float32Array(M1-M0+1);for(let k=2;k<4096;k++){const f=k*sr/8192;if(f<60||f>2100)continue;const m=69+12*Math.log2(f/440),j=Math.round(m),w=1-Math.abs(m-j)*1.4;if(j<M0||j>M1||w<=0)continue;S[j-M0]+=w*Math.hypot(re[k],im[k]);}
@@ -2252,7 +2365,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='37';let lastCheck=0;
+const APP_V='38';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -3487,48 +3600,112 @@ function openCards(steps,o={}){let i=0,dir=1,raf=0,tx=null;
   return el;}
 function openHoldGuide(){openCards(HOLD_STEPS,{eyebrow:'How to hold your guitar',final:'Done',onDone:()=>{GPath.complete('gp-hold');refreshHome();}});}
 
-/* ================= tuner: one string at a time =================
-   The open string's pitch from the mic (YIN), folded to the nearest octave so a ringing harmonic doesn't mislead.
-   In tune = within ±7 cents for 0.8 s of sounding. Tighten the peg to raise the note, loosen to lower it. */
+/* open-string pitches, app string index 0 (low E) .. 5 (high e); the tuner itself is in tuner.js */
 const TUNE_MIDI=[40,45,50,55,59,64];
-let TUNER_HOLD=8;
-function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false,offT=0,said=0;const tuned=new Set();
-  const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]);
-  const hz=m=>440*Math.pow(2,(m-69)/12),cur=()=>strings[k],name=s=>GP_STR[s],num=s=>6-s;
-  const el=pushScreen(el=>{const s=cur();
-    el.innerHTML=topBar(`<span class="tn-tr">${fin?'':'<button class="tbtn" data-skip>Skip</button>'}${sndBtn()}</span>`)+`<div class="hscroll hg tn">
-      <p class="eyebrow">Tuning${strings.length>1?` · ${tuned.size} of ${strings.length} done`:''}</p><h1>${esc(o.title||'Tune your guitar')}</h1>
-      ${!fin&&strings.length===1&&strings[0]===0?`<div class="lp-stage tn-fig">${figHTML({vid:L1V('08_tune_6th_string')})}</div>`:''}
-      ${strings.length>1?`<div class="tn-chips">${strings.map(x=>`<span class="${tuned.has(x)?'ok':x===s&&!fin?'on':''}">${num(x)} · ${name(x)}</span>`).join('')}</div>`:''}
-      <div class="tn-box"><div class="tn-note"><b>${fin?'✓':name(s)}</b><small>${fin?'In tune':`string ${num(s)} · play it open`}</small></div>
-        <div class="tn-meter" aria-hidden="true"><i class="tn-zone"></i>${[-50,-25,0,25,50].map(v=>`<em style="left:${50+v}%"></em>`).join('')}<span class="tn-needle"></span></div>
-        <div class="tn-scale"><span>low</span><span>in tune</span><span>high</span></div>
-        <p class="tn-msg" aria-live="polite">${fin?'Lovely.':'Pluck the open string and let it ring.'}</p></div>
-      </div>
-      <div class="hg-btns">${fin?'':'<button class="btn" data-hear>Hear it</button>'}<button class="btn pri" data-nx>${fin?esc(o.next?'Next: '+o.next:'Done'):'Skip this string'}</button></div>`;
+/* ================= Tuner =================
+   Laid out like Yousician's tuner: the note above a tick meter with a narrow block, the headstock with a label on each
+   peg, Auto at the top right. Auto works out which string is ringing; tapping a peg tunes that string only (and plays
+   it). Either way a string that isn't the one being tuned is named, never "corrected" (playing B while tuning G says
+   "That's the B string", not "Tune G up").
+   Pitch comes from Ear's tuner tracker (listen.js tunerAt / tunerRun): an 85 ms frame down to 45 Hz, a steady-pitch
+   test that follows a peg being turned, zero reads from speech in testing.
+   In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
+   edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
+   buzz, the letter pops, a ring pulses and the peg gets its tick. */
+let TUNER_HOLD=8;   // the lesson pitch path's steady run that the Lab's sound-type screen calls a guitar note
+const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
+/* knob centres on img/tuner/headstock.webp (rendered from fretopia_guitar_acoustic.blend, nut on the right):
+   treble side on top (G B e, e nearest the nut), bass below (D A E, low E nearest the nut) */
+const TN_PEG={3:[19.22,6.33],4:[36.05,6.33],5:[52.81,6.33],2:[19.22,93.67],1:[36.05,93.67],0:[52.81,93.67]};
+const tnHz=m=>440*Math.pow(2,(m-69)/12);
+/* the open string nearest a frequency, and how far off it is (cents) */
+function tnNearest(f){const m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<6;i++)if(Math.abs(m-TUNE_MIDI[i])<Math.abs(m-TUNE_MIDI[s]))s=i;return{s,cents:(m-TUNE_MIDI[s])*100};}
+/* a bright two-step chime, tuned to the string just finished */
+function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MIDI[s]+24);
+  [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(ctx.__out||ctx.destination);o.start(t+d);o.stop(t+d+1);});}catch(e){}}
+
+function openTuner(strings,o={}){
+  const lesson=!!o.onDone,only=strings.length===1?strings[0]:null,tuned=new Set();
+  let auto=only==null,pick=only,det=null,cand=null,candN=0,atkN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
+  const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]),clip=only===0;
+  const name=s=>GP_STR[s],num=s=>6-s,target=()=>auto?det:pick;
+  let root=null;const q=k=>root&&root.querySelector(k);
+  const el=pushScreen(el=>{root=el;
+    el.innerHTML=`<div class="tn2${lesson?' lesson':''}">
+      <div class="tn2-top"><button class="tn2-back" data-back aria-label="Back">${PIC.back}</button>
+        ${o.title?`<p class="tn2-title">${esc(o.title)}</p>`:'<span style="flex:1"></span>'}
+        <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
+      <div class="tn2-read" aria-live="polite">
+        <b class="tn2-note"></b>
+        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-blk"><i></i></span></div>
+        <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
+      <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
+        ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
+      </div></div>
+      <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':'<span></span>'}
+        ${fin?`<button class="tn2-pill pri" data-nx>${esc(o.next?'Next: '+o.next:'Done')}</button>`:`<button class="tn2-pill" data-hear>Hear ${only!=null?name(only):'it'}</button>`}</div>
+      ${clip?`<div class="tn2-how" hidden><div class="tn2-how-card">${figHTML({vid:L1V('08_tune_6th_string')})}<p>Turn the button, not the post. Tighten to raise the note, loosen to lower it.</p><button class="tn2-pill" data-howx>Got it</button></div></div>`:''}
+    </div>`;
     wireBack(el,()=>{stop();popScreen();});
-    const sk=el.querySelector('[data-skip]');if(sk)sk.onclick=()=>{fin=true;stop();el.render();};
-    const hr=el.querySelector('[data-hear]');if(hr)hr.onclick=()=>{ac();guitarNote(TUNE_MIDI[cur()],.42,0,2.2);};
-    el.querySelector('[data-nx]').onclick=()=>{if(fin){popScreen();if(o.onDone)setTimeout(o.onDone,250);return;}advance();};
-    el.querySelector('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
-    wireFig(el,{});el.cleanup=stop;});
-  function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(ours){Mic.stop();ours=false;}}
-  /* spoken hints: one at a time, only after the reading has stayed off for a while, never more than every 7 s */
+    if(q('[data-skip]'))q('[data-skip]').onclick=()=>{fin=true;stop();el.render();};
+    if(q('[data-auto]'))q('[data-auto]').onclick=()=>{auto=!auto;if(auto)pick=null;else pick=det!=null?det:pick;reset();el.render();};
+    if(q('[data-hear]'))q('[data-hear]').onclick=()=>{const s=target();if(s==null){toast('Tap a peg to hear that string');return;}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
+    if(q('[data-nx]'))q('[data-nx]').onclick=()=>{popScreen();if(o.onDone)setTimeout(o.onDone,250);};
+    if(q('[data-snd]'))q('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
+    q('.tn2-head').onclick=e=>{const b=e.target.closest('[data-peg]');if(!b||fin)return;const s=+b.dataset.peg;if(lesson&&!strings.includes(s))return;
+      if(only==null){auto=false;pick=s;reset();el.render();}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
+    const how=q('.tn2-how'),showHow=v=>{if(!how)return;how.hidden=!v;const vd=how.querySelector('video');if(v)wireFig(how,{});else if(vd)vd.pause();};
+    if(q('[data-how]'))q('[data-how]').onclick=()=>showHow(true);
+    if(q('[data-howx]'))q('[data-howx]').onclick=()=>showHow(false);
+    if(how&&!hadRead&&!fin&&!el.howShown){el.howShown=1;showHow(true);}
+    el.hideHow=()=>showHow(false);
+    el.cleanup=stop;paint(null);});
+  function reset(){det=auto?null:pick;cand=null;candN=0;c=null;prog=0;offT=0;}
+  function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(want0)Object.assign(Ear.want,want0);if(ours){Mic.stop();ours=false;}}
   function hint(id){const now=performance.now();if(Voice.off()||Voice.busy()||now-said<7000)return;said=now;Voice.play(id);}
-  function advance(){k++;okT=0;offT=0;c=null;if(k>=strings.length){fin=true;cancelAnimationFrame(raf);raf=0;if(ours){Mic.stop();ours=false;}chime();try{buzz([8,30,8]);}catch(e){}}el.render();}
-  function ui(msg,cents){const n=el.querySelector('.tn-needle'),m=el.querySelector('.tn-msg');if(!n)return;
-    if(cents==null){n.style.opacity=.25;}else{n.style.opacity=1;n.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';n.classList.toggle('ok',Math.abs(cents)<=7);}
-    if(m&&msg)m.textContent=msg;}
-  function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const r=Mic.read(),dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
-    if(Voice.loud()){if(Voice.last===sayIn&&Voice.busy())ui('Listen first, then pluck.',null);return;}
-    /* only a pitch that has held steady for ~170 ms counts: a ringing string does, talking and room noise don't */
-    const f=r&&r.held>=TUNER_HOLD?r.heldF:null;
-    if(!f){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
-    let cents=1200*Math.log2(f/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
-    if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);said=0;hint('tune_ok');setTimeout(advance,650);okT=-99;}}
-    else{okT=Math.max(0,okT);offT=Math.abs(c)>12?offT+dt:0;if(offT>1.6){offT=0;hint(c<0?'tune_low':'tune_high');}ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
-  if(!Voice.off()){said=performance.now();Voice.play(sayIn);}
-  (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=el.querySelector('.tn-msg');if(m)m.textContent=micWhy()+' You can tune with any tuner, then skip.';return;}ours=true;}raf=requestAnimationFrame(loop);})();}
+  /* draw one frame: cents (or null = nothing to show), the string shown, a message and its sub-line */
+  function paint(cents,s,msg,sub,state){const blk=q('.tn2-blk'),nt=q('.tn2-note');if(!blk)return;
+    const on=cents!=null,ok=on&&state==='in';
+    blk.classList.toggle('on',on);blk.classList.toggle('in',ok||state==='done');blk.style.left=(50+Math.max(-50,Math.min(50,on?cents:0)))+'%';
+    blk.firstChild.style.height=(state==='done'?100:prog*100)+'%';
+    nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
+    if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
+    const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
+    root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
+  function celebrate(s){tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
+    const nt=q('.tn2-note'),blk=q('.tn2-blk'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
+    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=atkN;
+    if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
+  function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+    if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
+    if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');return;}
+    const f=Ear.tuneF,R=Ear.tune;
+    if(!f){quietT+=dt;if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
+      const hold=quietT<.6&&c!=null;paint(hold?c:null,hold?s:(auto?null:s),hold?null:(s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string'),hold?null:'',hold?(prog>0?'in':'off'):'idle');return;}
+    quietT=0;hadRead=true;if(el.hideHow)el.hideHow();
+    const N=tnNearest(f);
+    /* which string is ringing: at once on a new pluck; otherwise only after 8 reads (~170 ms) agree, so a read that
+       wanders while a string dies away never relabels it */
+    const fresh=Ear.tuneAtkN!==atkN;if(fresh)atkN=Ear.tuneAtkN;
+    if(det==null||fresh&&N.s!==det){det=N.s;cand=null;candN=0;c=null;prog=0;}
+    else if(N.s!==det){if(cand===N.s)candN++;else{cand=N.s;candN=1;}if(candN>=8){det=N.s;cand=null;candN=0;c=null;prog=0;}}
+    else{cand=null;candN=0;}
+    const tgt=target();
+    if(tgt!=null&&det!==tgt){prog=Math.max(0,prog-dt);c=null;paint(null,det,`That's the ${name(det)} string`,`Pluck the ${name(tgt)} string (${['6th','5th','4th','3rd','2nd','1st'][tgt]})`,'wrong');return;}
+    const cents=(69+12*Math.log2(f/440)-TUNE_MIDI[det])*100;
+    c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
+    const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
+    /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
+    if(det===doneS&&atkN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
+    if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
+    prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
+    paint(c,det,c<0?'Tune up':'Tune down',`${Math.round(a)} cents ${c<0?'low':'high'} · ${c<0?'tighten':'loosen'} the peg a little`,'off');}
+  if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
+  (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
+    want0={...Ear.want};Ear.want.tuner=true;Ear.want.pitch=false;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
+  return el;}
+const TN_TICK='<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ================= What chord is this? =================
    A plain test bench for the chord listener: strum once, see what Fretopia heard. It uses the same reading
    (engine → noteView chroma) and the same rule play-along uses (two agreeing readings, the third decides major
@@ -3664,7 +3841,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
     <p class="fine lab-fine">Changes you make here (gate, how long a note must hold) last until you close the app.</p></div>`;
   wireBack(el);
   el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
-    if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
+    if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{});
     if(k==='cc')return openChordCheck();if(k==='chal')return openChallenges();
     ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
 
@@ -3731,25 +3908,25 @@ function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let
       labStats(el,'ke',[['Level',labDbS(e.r)],['Above floor',(labDb(e.r)-labDb(e.nf)).toFixed(0)+' dB'],['Steady-pitch run',`${e.run} / ${TUNER_HOLD}`,e.run>=TUNER_HOLD?LAB_C.note:''],['Clear reads, last 12',e.clear],['Glide',e.glide?'Yes':'No',e.glide?LAB_C.voice:''],['Last attack',e.on?`${(Ear.endT-e.on.raw).toFixed(1)} s ago · ${st}`:'–'],['Spectral flatness',e.flat.toFixed(2)]]);
       const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;labStats(el,'kt',Object.keys(LAB_N).map(k=>[LAB_N[k],Math.round(tot[k]/sum*100)+'%',LAB_C[k]]));};});}
 
-/* ---------- tuner sensitivity ---------- */
+/* ---------- tuner sensitivity (the tuner's own tracker: Ear.tunerAt / tunerRun) ---------- */
 function labTuner(){const S=[];let built=false,lastP=null;
   pushScreen(el=>{if(built)return;built=true;
-    labShell(el,'Tuner sensitivity','Grey dots are every pitch read; faint ones are unclear. Green is what the tuner accepts: a pitch that held steady. Talk and you should see grey, never green.',
+    labShell(el,'Tuner sensitivity','Grey dots are every pitch the tuner reads; faint ones are unclear. Green is what it accepts: a pitch that held steady. Talk and you should see grey, never green.',
       `<div class="lab-card lab-big"><b id="tn">–</b><small id="tc"></small></div>
        <div class="lab-card"><canvas class="lab-cv" id="tv"></canvas><div class="lab-key"><span style="--c:#A1A1A6">Raw read</span><span style="--c:#1F9D55">Accepted</span></div></div>
        <div class="lab-stats" id="ts"></div>
-       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[1,3,5,8,12],TUNER_HOLD)}
-       <p class="fine lab-fine">1 is the old behaviour: every read counts, speech included. 8 is the default. This also changes the real tuner until the app closes.</p>
+       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[4,6,8,10,12],Ear.tuneHold)}
+       <p class="fine lab-fine">8 is the default: speech gave no readings in testing. Lower reads sooner and lets more speech through. This also changes the real tuner until the app closes.</p>
        <button class="btn" id="topen">Open the tuner</button>`);
-    labWireChips(el,'th',v=>{TUNER_HOLD=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{title:'Tune your guitar'});
-    labMic(el);
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.pitch,H=Ear.held;
-      if(p&&p!==lastP){lastP=p;const n=labNote(p.f),acc=H&&H.n>=TUNER_HOLD?labNote(H.f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
+    labWireChips(el,'th',v=>{Ear.tuneHold=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
+    labMic(el,{tuner:true});
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
+      if(p&&p!==lastP){lastP=p;const n=p.f?labNote(p.f):null,acc=f?labNote(f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
       while(S.length&&S[0].t<t-8)S.shift();
-      labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.85?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
-      const ok=H&&H.n>=TUNER_HOLD,n=ok?labNote(H.f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
-      el.querySelector('#tc').textContent=n?(n.cents>0?'+':'')+n.cents+' cents · '+H.f.toFixed(1)+' Hz':H?`Holding ${H.n} of ${TUNER_HOLD}…`:'Pluck a string';
-      const l3=S.filter(q=>q.t>t-3);labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.85).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Pitch gate',labDbS(labPitchGate())],['Level',labDbS(Ear.rms)]]);};});}
+      labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
+      const n=f?labNote(f):null,N=f?tnNearest(f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
+      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · nearest string ${GP_STR[N.s]} (${N.cents>0?'+':''}${Math.round(N.cents)}¢)`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
+      const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
 
 /* ---------- note detector ---------- */
 function labNotes(){const log=[];let built=false,lastH=null,rej=0,lastP=null;
@@ -3882,7 +4059,7 @@ const NATIVE = (() => {
 if (NATIVE) {
   Ear.attachNative = function (rate) {
     this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
-    this.held = null; this.nfloor = 0; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
+    this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tAtkLo = null; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
   };
   Mic.start = async function () {

@@ -1,0 +1,99 @@
+"""The tuner (src/tuner.js on Ear's tuner tracker), through Chrome's fake microphone with the app's own recorded guitar
+notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a little room noise:
+  - each open string 30 cents flat is named as that string and says "Tune up"
+  - a low E 5 semitones flat (a very slack string) is still the E string
+  - in a lesson tuning G, plucking B says "That's the B string" and never "Tune ..."
+  - talking near the phone gives no reading at all
+  - a string in tune fills the block and finishes (the peg gets its tick)
+Run: python3 tests/tuner_test.py"""
+import asyncio, os, sys, numpy as np, scipy.io.wavfile as W
+from scipy.signal import butter, lfilter, resample_poly
+from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mic_test as M
+
+SR = 48000; P = F = 0
+NAMES = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']; LETTER = ['E', 'A', 'D', 'G', 'B', 'E']
+
+
+def check(ok, label):
+    global P, F
+    P += bool(ok); F += not ok; print(('PASS ' if ok else 'FAIL ') + label)
+
+
+def note(n, cents, dur, peak=.3):
+    x = W.read(os.path.join(M.CACHE, n + '.wav'))[1].astype(np.float32) / 32768
+    idx = np.arange(0, len(x) - 1, 2 ** (cents / 1200)); y = np.interp(idx, np.arange(len(x)), x)[:int(dur * SR)]
+    b, a = butter(2, 120 / (SR / 2), 'high'); y = lfilter(b, a, y)
+    out = np.zeros(int(dur * SR)); out[:len(y)] = y
+    return out / (np.abs(out).max() + 1e-9) * peak
+
+
+def gap(d=.5): return np.zeros(int(d * SR))
+
+
+def write(parts, path):
+    y = np.concatenate(parts); y += np.random.default_rng(3).standard_normal(len(y)) * .0012
+    W.write(path, SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+
+
+STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;return {m:r.querySelector('.tn2-msg').textContent,
+  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
+
+
+async def watch(p, url, wav, js, secs):
+    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={wav}%noloop', '--autoplay-policy=no-user-gesture-required']
+    b = await p.chromium.launch(args=args); c = await b.new_context(permissions=['microphone'], viewport={'width': 844, 'height': 390}); pg = await c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.goto(url); await pg.wait_for_timeout(800); await pg.evaluate("S.voiceOff=true;" + js)
+    log = []
+    for i in range(int(secs / .1)):
+        await pg.wait_for_timeout(100); log.append((i * .1, await pg.evaluate(STATE)))
+    await b.close(); return log, errs
+
+
+async def main():
+    M.SMP = M.wav_samples(); httpd, url = M.serve(); d = os.path.join(M.CACHE, 'tuner'); os.makedirs(d, exist_ok=True)
+    async with async_playwright() as p:
+        # 1) each string 30 cents flat, one after another (2.4 s each, gaps between), in Auto
+        parts = [gap(.6)]
+        for n in NAMES: parts += [note(n, -30, 2.4), gap(.5)]
+        write(parts, os.path.join(d, 'flat.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'flat.wav'), "openTuner([0,1,2,3,4,5],{})", .6 + 6 * 2.9 + .5)
+        for i, n in enumerate(NAMES):
+            # inside each note only (the fake mic's start can shift by a couple of tenths)
+            t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'].startswith('Tune')]
+            right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tune up']
+            check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tune up" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
+        check(not errs, f'no page errors {errs[:1]}')
+        # 2) a very slack low E: 5 semitones flat
+        write([gap(.6), note('E2', -500, 3)], os.path.join(d, 'slack.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'slack.wav'), "openTuner([0,1,2,3,4,5],{})", 3.4)
+        seen = [s for t, s in log if s and s['m'].startswith('Tune')]
+        check(seen and all(s['n'] == 'E' and s['m'] == 'Tune up' for s in seen), f'a low E 500 cents flat still reads as E, "Tune up" ({seen[0]["s"] if seen else "no reading"})')
+        # 3) a lesson tuning G: B is named, not corrected; then G in tune fills and finishes
+        write([gap(.6), note('B3', 0, 2.6), gap(.6), note('G3', 2, 4.2), gap(1.5)], os.path.join(d, 'lesson.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'lesson.wav'), "openTuner([3],{title:'Tune the G string',onDone(){}})", 9.2)
+        during_b = [s for t, s in log if 1.2 <= t <= 3.0 and s]
+        check(during_b and all(not s['m'].startswith('Tune') for s in during_b) and any(s['m'] == "That's the B string" for s in during_b),
+              f'tuning G, a plucked B says "That\'s the B string" and never Tune up/down {sorted(set(s["m"] for s in during_b))}')
+        check(log[-1][1] and log[-1][1]['m'] == 'G string in tune' and 3 in log[-1][1]['ok'], f'G in tune fills the block and finishes {log[-1][1]}')
+        check(not errs, f'no page errors {errs[:1]}')
+        # 4) talking near the phone
+        sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
+        sp = [f for f in sp if f.endswith('.wav')][:2]
+        if sp:
+            parts = [gap(.5)]
+            for f in sp:
+                sr, x = W.read(f); x = x.astype(np.float32) / 32768; x = x.mean(1) if x.ndim > 1 else x
+                x = resample_poly(x, SR, sr); parts += [x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .05]
+            write(parts, os.path.join(d, 'speech.wav')); dur = sum(len(x) for x in parts) / SR
+            log, errs = await watch(p, url, os.path.join(d, 'speech.wav'), "openTuner([0,1,2,3,4,5],{})", min(dur, 24))
+            read = [s for t, s in log if s and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+            check(not read, f'talking for {min(dur, 24):.0f} s gives no reading ({len(read)} frames with one)')
+        else:
+            print('SKIP talking: no speech recordings in /tmp/speech')
+    httpd.shutdown()
+    print(f'{P} passed, {F} failed'); sys.exit(1 if F else 0)
+
+asyncio.run(main())
