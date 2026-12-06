@@ -221,7 +221,10 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
        string keeps being re-plucked; a plucked string must always get through) */
     if(rms<Math.max(.0003,Math.min(.006,this.tFloor*1.6))){this.tunerPitch={f:null,rms,t};this.tunerRun(null);this.tunerSilence(t);return;}
     const A=this.tre,Ai=this.tim,B=this.tbr,Bi=this.tbi;for(let k=0;k<8192;k++){A[k]=k<N?y[k]:0;Ai[k]=0;B[k]=k<W?y[k]:0;Bi[k]=0;}
-    this.f8(A,Ai,false);this.f8(B,Bi,false);for(let k=0;k<8192;k++){const r=A[k]*B[k]+Ai[k]*Bi[k],i=Ai[k]*B[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f8(A,Ai,true);
+    this.f8(A,Ai,false);this.f8(B,Bi,false);
+    /* keep the magnitude spectrum (to 3.5 kHz) for the harmonic checks below */
+    const KM=Math.min(4095,Math.ceil(3500*8192/sr));if(!this.tM||this.tM.length<KM+1)this.tM=new Float32Array(KM+1);const M=this.tM;for(let k=0;k<=KM;k++)M[k]=Math.hypot(A[k],Ai[k]);
+    for(let k=0;k<8192;k++){const r=A[k]*B[k]+Ai[k]*Bi[k],i=Ai[k]*B[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f8(A,Ai,true);
     let e0=0;for(let k=0;k<W;k++)e0+=y[k]*y[k];let et=e0;const c=new Float32Array(maxT+2);c[0]=1;let run=0;
     for(let k=1;k<=maxT+1;k++){et+=y[k+W-1]*y[k+W-1]-y[k-1]*y[k-1];const d=Math.max(0,e0+et-2*A[k]);run+=d;c[k]=run?d*k/run:1;}
     const bottom=k=>{while(k+1<=maxT&&c[k+1]<c[k])k++;return k;};
@@ -230,9 +233,17 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(tau<2){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}
     /* octave check: a string read an octave (or a twelfth) too high has a much deeper dip at twice (three times) the
        lag, where its true period is. At the true period the next multiple is only about as deep, so a right read stays */
+    /* ...but a reading that sits on a string only moves down if the spectrum shows the lower note's own harmonics
+       (the ones between the higher note's). At low volume a high e can read an octave down (E3, nearest D) or a
+       twelfth down (A2); its spectrum has 330, 660, 990 Hz but nothing at 495 or 825, so it stays e. A low E read
+       an octave up does have 247 Hz (its 3rd harmonic) between E3's, so it still moves down */
     for(const m of [2,3]){const k0=tau*m;if(k0+2>maxT)continue;let kb=k0;for(let k=Math.max(minT,k0-3);k<=Math.min(maxT,k0+3);k++)if(c[k]<c[kb])kb=k;
-      if(c[tau]>.05&&c[kb]<c[tau]*.5&&c[kb]<.1){tau=kb;break;}}
+      if(c[tau]>.05&&c[kb]<c[tau]*.5&&c[kb]<.1&&(!this.tunerOn(sr/tau)||this.tunerLowOK(sr/kb,m,sr))){tau=kb;break;}}
     const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;let f=sr/(tau+off),clar=1-m;
+    /* the same test the other way: a reading off every string that is half of one (YIN's first dip landed on twice
+       the period) goes back up unless its own harmonics are there */
+    if(!this.tunerOn(f)&&this.tunerOn(2*f)&&!this.tunerLowOK(f,2,sr))f*=2;
+    const own=this.tunerLowOK(f,2,sr);   // does the spectrum back f itself (its 3rd and 5th harmonics)?
     /* within a pluck, a read an octave, twelfth, two octaves (or a fraction) from the settled pitch is folded back:
        as a string dies away its fundamental fades first, and a ringing low E reads as E3, which is nearest D. Any
        other read far from it is a stray read, unless it holds steady by itself (a second string, see tunerFar) */
@@ -240,7 +251,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(ref){let k=null;for(const r of [2,3,4,5,.5,1/3,.25,.2])if(Math.abs(1200*Math.log2(f/(ref.f*r)))<60){k=r;break;}
       if(k)f/=k;
       if(Math.abs(1200*Math.log2(f/ref.f))>250){this.tunerFar(f,clar,t);clar=0;}}
-    this.tunerPitch={f,clar,rms,t};this.tunerRun(this.tunerPitch);this.tunerId(t);},
+    this.tunerPitch={f,clar,rms,t,own};this.tunerRun(this.tunerPitch);this.tunerId(t);},
   /* a new pluck: forget the pitch and the string */
   tunerPluck(t,why){if(this.tuneStr!=null&&this.tuneRef)this.tPrev={s:this.tuneStr,f:this.tuneRef.f,t};this.tPluckT=t;this.tuneRef=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tune=null;this.tuneF=null;
     this.tunePluckN=(this.tunePluckN||0)+1;this.tPluckWhy=why;},
@@ -260,7 +271,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
        down to it. So the jump doesn't restart the run, which a quiet, quickly fading note can't afford */
     if(ok&&R){let ref=med(R.fs.slice(-5));const oc=1200*Math.log2(p.f/ref);
       if(Math.abs(oc-1200)<60)p.f/=2;
-      else if(Math.abs(oc+1200)<60&&p.clar>=.85&&p.f>=60){R.fs=R.fs.map(v=>v/2);ref/=2;}
+      else if(Math.abs(oc+1200)<60&&p.clar>=.85&&p.f>=60){if(p.own===false)p.f*=2;else{R.fs=R.fs.map(v=>v/2);ref/=2;}}
       if(Math.abs(1200*Math.log2(p.f/ref))<=25){R.fs.push(p.f);if(R.fs.length>24)R.fs.shift();R.n++;R.miss=0;}else this.tune={fs:[p.f],n:1,miss:0,t0:p.t};}
     else if(ok)this.tune={fs:[p.f],n:1,miss:0,t0:p.t};
     else if(R&&R.miss<3)R.miss++;
@@ -269,17 +280,28 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const h=Math.max(1,this.tuneHold),w=T.fs.slice(-h),lo=Math.min(...w),hi=Math.max(...w);
     T.ok=T.n>=h&&1200*Math.log2(hi/lo)<=30;this.tuneF=T.ok?med(T.fs.slice(-7)):null;
     if(this.tuneF&&p)this.tuneRef={f:this.tuneF,t:p.t};},
-  /* which string: the open string nearest the reading. The first four readings of a pluck vote; the winner is kept
-     for the whole pluck */
+  /* which string: the open string nearest the reading. The first four readings of a pluck vote (readings 1.5
+     semitones or more from every string only count if nothing nearer came); the winner is kept for the whole pluck */
   tunerNearest(f){const S=this.tuneStrings,m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<S.length;i++)if(Math.abs(m-S[i])<Math.abs(m-S[s]))s=i;return s;},
+  tunerDist(f){const S=this.tuneStrings,m=69+12*Math.log2(f/440);let d=99;for(const x of S)d=Math.min(d,Math.abs(m-x));return d*100;},
+  tunerOn(f){return this.tunerDist(f)<=60;},
+  /* do the spectrum's peaks support the lower note f (YIN's period m times f's)? Its harmonics that the higher note
+     (m x f) doesn't share: 3f and 5f for an octave, 2f, 4f and 5f for a twelfth, against the higher note's first two */
+  tunerLowOK(f,m,sr){const M=this.tM;if(!M)return true;const df=sr/8192,top=M.length-1,
+      pk=g=>{const k=Math.round(g/df);let v=0;for(let j=Math.max(1,k-2);j<=Math.min(top,k+2);j++)v=Math.max(v,M[j]);return v;},
+      mn=g=>{const k=Math.round(g/df);let v=0,n=0;for(let j=Math.max(1,k-3);j<=Math.min(top,k+3);j++){v+=M[j];n++;}return n?v/n:0;},
+      ex=g=>Math.max(0,pk(g)-1.5*(mn(g-f/2)+mn(g+f/2))/2);   // how far a partial stands above the noise beside it
+    const ks=m===2?[3,5]:[2,4,5],own=ks.reduce((a,k)=>a+ex(k*f),0)/ks.length,high=(ex(m*f)+ex(2*m*f))/2;
+    return high<=0||own>=.08*high;},
   tunerId(t){const f=this.tuneF;if(!f){if(this.tuneStr!=null)this.tuneCents=null;return;}
     if(this.tuneStr==null){
       /* exactly an octave from the string that was just ringing: that string again (no two open strings in standard
          tuning are an octave apart), so a pluck that starts on an octave-high read can't turn a low E into a D */
       const P=this.tPrev;if(P&&t-P.t<1.5){const oc=1200*Math.log2(f/P.f);if(Math.abs(oc-1200)<60||Math.abs(oc+1200)<60){
         const g=Math.abs(oc-1200)<60?f/2:f*2;this.tuneStr=P.s;this.tuneRef={f:g,t};if(this.tune)this.tune.fs=this.tune.fs.map(v=>v*g/f);this.tuneF=g;}}
-      if(this.tuneStr==null){(this.tVotes=this.tVotes||[]).push(this.tunerNearest(f));if(this.tVotes.length<4)return;
-        const n={};for(const v of this.tVotes)n[v]=(n[v]||0)+1;this.tuneStr=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0];}}
+      if(this.tuneStr==null){(this.tVotes=this.tVotes||[]).push({s:this.tunerNearest(f),d:this.tunerDist(f)});if(this.tVotes.length<4)return;
+        const near=this.tVotes.filter(v=>v.d<150),use=near.length?near:this.tVotes,n={};for(const v of use)n[v.s]=(n[v.s]||0)+1;
+        this.tuneStr=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0];}}
     const target=440*Math.pow(2,(this.tuneStrings[this.tuneStr]-69)/12);this.tuneCents=1200*Math.log2(this.tuneF/target);},
   /* note activations and chroma from an 8192 frame */
   chromaAt(end){const sr=this.sr,x=this.copy(end,8192,this.buf),re=this.re8,im=this.im8;for(let k=0;k<8192;k++){re[k]=x[k]*this.h8[k];im[k]=0;}this.f8(re,im,false);
