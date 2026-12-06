@@ -228,45 +228,5 @@ function openCards(steps,o={}){let i=0,dir=1,raf=0,tx=null;
   return el;}
 function openHoldGuide(){openCards(HOLD_STEPS,{eyebrow:'How to hold your guitar',final:'Done',onDone:()=>{GPath.complete('gp-hold');refreshHome();}});}
 
-/* ================= tuner: one string at a time =================
-   The open string's pitch from the mic (YIN), folded to the nearest octave so a ringing harmonic doesn't mislead.
-   In tune = within ±7 cents for 0.8 s of sounding. Tighten the peg to raise the note, loosen to lower it. */
+/* open-string pitches, app string index 0 (low E) .. 5 (high e); the tuner itself is in tuner.js */
 const TUNE_MIDI=[40,45,50,55,59,64];
-let TUNER_HOLD=8;
-function openTuner(strings,o={}){let k=0,okT=0,lastT=0,c=null,raf=0,ours=false,fin=false,offT=0,said=0;const tuned=new Set();
-  const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]);
-  const hz=m=>440*Math.pow(2,(m-69)/12),cur=()=>strings[k],name=s=>GP_STR[s],num=s=>6-s;
-  const el=pushScreen(el=>{const s=cur();
-    el.innerHTML=topBar(`<span class="tn-tr">${fin?'':'<button class="tbtn" data-skip>Skip</button>'}${sndBtn()}</span>`)+`<div class="hscroll hg tn">
-      <p class="eyebrow">Tuning${strings.length>1?` · ${tuned.size} of ${strings.length} done`:''}</p><h1>${esc(o.title||'Tune your guitar')}</h1>
-      ${!fin&&strings.length===1&&strings[0]===0?`<div class="lp-stage tn-fig">${figHTML({vid:L1V('08_tune_6th_string')})}</div>`:''}
-      ${strings.length>1?`<div class="tn-chips">${strings.map(x=>`<span class="${tuned.has(x)?'ok':x===s&&!fin?'on':''}">${num(x)} · ${name(x)}</span>`).join('')}</div>`:''}
-      <div class="tn-box"><div class="tn-note"><b>${fin?'✓':name(s)}</b><small>${fin?'In tune':`string ${num(s)} · play it open`}</small></div>
-        <div class="tn-meter" aria-hidden="true"><i class="tn-zone"></i>${[-50,-25,0,25,50].map(v=>`<em style="left:${50+v}%"></em>`).join('')}<span class="tn-needle"></span></div>
-        <div class="tn-scale"><span>low</span><span>in tune</span><span>high</span></div>
-        <p class="tn-msg" aria-live="polite">${fin?'Lovely.':'Pluck the open string and let it ring.'}</p></div>
-      </div>
-      <div class="hg-btns">${fin?'':'<button class="btn" data-hear>Hear it</button>'}<button class="btn pri" data-nx>${fin?esc(o.next?'Next: '+o.next:'Done'):'Skip this string'}</button></div>`;
-    wireBack(el,()=>{stop();popScreen();});
-    const sk=el.querySelector('[data-skip]');if(sk)sk.onclick=()=>{fin=true;stop();el.render();};
-    const hr=el.querySelector('[data-hear]');if(hr)hr.onclick=()=>{ac();guitarNote(TUNE_MIDI[cur()],.42,0,2.2);};
-    el.querySelector('[data-nx]').onclick=()=>{if(fin){popScreen();if(o.onDone)setTimeout(o.onDone,250);return;}advance();};
-    el.querySelector('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
-    wireFig(el,{});el.cleanup=stop;});
-  function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(ours){Mic.stop();ours=false;}}
-  /* spoken hints: one at a time, only after the reading has stayed off for a while, never more than every 7 s */
-  function hint(id){const now=performance.now();if(Voice.off()||Voice.busy()||now-said<7000)return;said=now;Voice.play(id);}
-  function advance(){k++;okT=0;offT=0;c=null;if(k>=strings.length){fin=true;cancelAnimationFrame(raf);raf=0;if(ours){Mic.stop();ours=false;}chime();try{buzz([8,30,8]);}catch(e){}}el.render();}
-  function ui(msg,cents){const n=el.querySelector('.tn-needle'),m=el.querySelector('.tn-msg');if(!n)return;
-    if(cents==null){n.style.opacity=.25;}else{n.style.opacity=1;n.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';n.classList.toggle('ok',Math.abs(cents)<=7);}
-    if(m&&msg)m.textContent=msg;}
-  function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const r=Mic.read(),dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
-    if(Voice.loud()){if(Voice.last===sayIn&&Voice.busy())ui('Listen first, then pluck.',null);return;}
-    /* only a pitch that has held steady for ~170 ms counts: a ringing string does, talking and room noise don't */
-    const f=r&&r.held>=TUNER_HOLD?r.heldF:null;
-    if(!f){ui(okT>0?'Keep it ringing…':'Pluck the open '+name(cur())+' string and let it ring.',c);return;}
-    let cents=1200*Math.log2(f/hz(TUNE_MIDI[cur()]));cents=((cents+600)%1200+1200)%1200-600;c=c==null?cents:c*.6+cents*.4;
-    if(Math.abs(c)<=7){okT+=dt;ui(okT>.5?'Hold it…':'Nearly there',c);if(okT>=.8){tuned.add(cur());chime();try{buzz(8);}catch(e){}ui('In tune!',c);said=0;hint('tune_ok');setTimeout(advance,650);okT=-99;}}
-    else{okT=Math.max(0,okT);offT=Math.abs(c)>12?offT+dt:0;if(offT>1.6){offT=0;hint(c<0?'tune_low':'tune_high');}ui(c<0?`Too low by ${Math.round(-c)} cents. Tighten the peg a little.`:`Too high by ${Math.round(c)} cents. Loosen the peg a little.`,c);}}
-  if(!Voice.off()){said=performance.now();Voice.play(sayIn);}
-  (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=el.querySelector('.tn-msg');if(m)m.textContent=micWhy()+' You can tune with any tuner, then skip.';return;}ours=true;}raf=requestAnimationFrame(loop);})();}
