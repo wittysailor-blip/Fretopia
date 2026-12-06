@@ -83,7 +83,7 @@ async def main():
             m = await pg.evaluate("(()=>{const r=document.querySelector('.ps:last-of-type .tn2');if(!r)return null;return r.querySelector('.tn2-msg').textContent+' | '+r.querySelector('.tn2-sub').textContent+' | '+r.querySelector('.tn2-note').textContent})()")
             if not msgs or msgs[-1] != m: msgs.append(m)
             if m and m.startswith('E string in tune'): break
-        check(any(m and m.startswith('Tune up | 5') and m.endswith('| E') for m in msgs), f'tuner: a low E at 80 Hz reads as the E string, about 51 cents low {[m for m in msgs if m and "Tune" in m][:2]}')
+        check(any(m and m.startswith('Tighten | 5') and m.endswith('| E') for m in msgs), f'tuner: a low E at 80 Hz reads as the E string, about 51 cents low {[m for m in msgs if m and "Tighten" in m][:2]}')
         check(msgs[-1] and msgs[-1].startswith('E string in tune'), f'tuner: 82.41 Hz fills and finishes the E string {msgs[-2:]}')
         check(await pg.evaluate("!!document.querySelector('.ps:last-of-type .tn2-peg.ok[data-peg=\"0\"]')"), 'tuner: the low E peg gets its tick')
         vlog = await pg.evaluate('Voice.log')

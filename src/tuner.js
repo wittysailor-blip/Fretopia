@@ -13,9 +13,14 @@
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
 let TUNER_HOLD=8;   // the lesson pitch path's steady run that the Lab's sound-type screen calls a guitar note
 const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
-/* knob centres on img/tuner/headstock.webp (rendered from fretopia_guitar_acoustic.blend, nut on the right):
-   treble side on top (G B e, e nearest the nut), bass below (D A E, low E nearest the nut) */
-const TN_PEG={3:[19.22,6.33],4:[36.05,6.33],5:[52.81,6.33],2:[19.22,93.67],1:[36.05,93.67],0:[52.81,93.67]};
+/* button centres on img/tuner/headstock.webp, projected from the scene. Rendered from fretopia_lesson1_cards.blend
+   (the Lesson 1 cards' guitar, materials and lights) at the "How to turn the peg" card's camera angle, turned so the
+   nut is on the right: treble side on top (G B e, e nearest the nut), bass below (D A E, low E nearest the nut) */
+const TN_PEG={3:[22.7,14.12],4:[36.85,12.62],5:[51.35,11.08],2:[20.29,88.27],1:[35.82,87.63],0:[51.79,87.11]};
+/* which way the button's face turns. Three-a-side headstock (Gibson's guide): bass side tightens turning away from
+   the nut, treble side towards it; loosening is the reverse. Nut is on the right of the picture */
+const tnTurnRight=(s,tighten)=>s>=3?tighten:!tighten;
+const TN_TURN='<svg viewBox="-30 -16 60 32"><g><path class="o" d="M-22,-4 Q0,14 20,-4"/><path d="M-22,-4 Q0,14 20,-4"/><polygon class="o" points="21.5,-5.3 19.3,2.7 13.3,-4"/><polygon points="21.5,-5.3 19.3,2.7 13.3,-4"/></g></svg>';
 const tnHz=m=>440*Math.pow(2,(m-69)/12);
 /* the open string nearest a frequency, and how far off it is (cents) */
 function tnNearest(f){const s=Ear.tunerNearest(f);return{s,cents:(69+12*Math.log2(f/440)-TUNE_MIDI[s])*100};}
@@ -41,6 +46,7 @@ function openTuner(strings,o={}){
         <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
+        <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
       </div></div>
       <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':'<span></span>'}
         ${fin?`<button class="tn2-pill pri" data-nx>${esc(o.next?'Next: '+o.next:'Done')}</button>`:`<button class="tn2-pill" data-hear>Hear ${only!=null?name(only):'it'}</button>`}</div>
@@ -71,6 +77,9 @@ function openTuner(strings,o={}){
     const cap=on&&!ok&&!done&&Math.abs(cents)>50;
     nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);nd.classList.toggle('cap',cap);nd.classList.toggle('lo',cap&&cents<0);
     if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+    /* the turn arrow on the peg to turn, pointing the way its button turns */
+    const tn=q('.tn2-turn'),turn=on&&state==='off'&&s!=null;tn.classList.toggle('on',turn);
+    if(turn){tn.style.left=TN_PEG[s][0]+'%';tn.style.top=TN_PEG[s][1]+'%';tn.classList.toggle('l',!tnTurnRight(s,cents<0));}
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
     if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
@@ -97,7 +106,7 @@ function openTuner(strings,o={}){
     if(det===doneS&&pluckN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
     if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
     prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
-    paint(c,det,c<0?'Tune up':'Tune down',`${Math.round(a)} cents ${c<0?'low':'high'} · ${c<0?'tighten':'loosen'} the peg a little`,'off');}
+    paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');}
   if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
     want0={...Ear.want};Ear.want.tuner=true;Ear.want.pitch=false;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
