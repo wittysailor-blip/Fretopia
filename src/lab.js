@@ -126,16 +126,28 @@ function labTuner(){const S=[];let built=false,lastP=null;
        <div class="lab-stats" id="ts"></div>
        <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[4,6,8,10,12],Ear.tuneHold)}
        <p class="fine lab-fine">8 is the default: speech gave no readings in testing. Lower reads sooner and lets more speech through. This also changes the real tuner until the app closes.</p>
-       <button class="btn" id="topen">Open the tuner</button>`);
-    labWireChips(el,'th',v=>{Ear.tuneHold=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
+       <button class="btn" id="topen">Open the tuner</button>
+       <h3 class="sh">Record for diagnosis</h3><div class="lab-card"><p class="fine">Records 8 seconds of exactly what the mic hears and saves it as a WAV file. Pluck the string that misbehaves, let it ring, then send the file.</p><button class="btn" id="trec">Record 8 seconds</button></div>`);
+    labWireChips(el,'th',v=>{Ear.tuneHold=v;});
+    el.querySelector('#trec').onclick=()=>{const b=el.querySelector('#trec');if(!Mic.active||b.disabled)return;const ch=[],sr=Ear.sr,prev=Ear.tap;let n=0;b.disabled=true;
+      Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};
+      const tick=setInterval(()=>{b.textContent=`Recording… ${Math.max(0,8-Math.floor(n/sr))} s`;if(n>=8*sr){clearInterval(tick);Ear.tap=prev;labSaveWav(ch,sr);b.disabled=false;b.textContent='Record 8 seconds';}},200);};el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
     labMic(el,{tuner:true});
     el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
       if(p&&p!==lastP){lastP=p;const n=p.f?labNote(p.f):null,acc=f?labNote(f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
       while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
       const n=f?labNote(f):null,N=f?tnNearest(f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
-      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · nearest string ${GP_STR[N.s]} (${N.cents>0?'+':''}${Math.round(N.cents)}¢)`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
+      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · ${Ear.tuneStr!=null?`string ${GP_STR[Ear.tuneStr]} (${Ear.tuneCents>0?'+':''}${Math.round(Ear.tuneCents)}¢, pluck ${Ear.tunePluckN})`:'deciding the string…'}`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
       const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
+
+/* 16-bit mono WAV of the recorded blocks, downloaded (shared on phones) */
+function labSaveWav(ch,sr){let n=0;for(const c of ch)n+=c.length;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let o=44;for(const c of ch)for(let i=0;i<c.length;i++){v.setInt16(o,Math.max(-1,Math.min(1,c[i]))*32767,true);o+=2;}
+  const f=new File([b],`fretopia-mic-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.wav`,{type:'audio/wav'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Fretopia mic recording'}).catch(()=>{});return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast('Saved '+f.name);}
 
 /* ---------- note detector ---------- */
 function labNotes(){const log=[];let built=false,lastH=null,rej=0,lastP=null;
