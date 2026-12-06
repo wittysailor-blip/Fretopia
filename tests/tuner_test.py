@@ -61,7 +61,8 @@ async def main():
         write(parts, os.path.join(d, 'flat.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'flat.wav'), "openTuner([0,1,2,3,4,5],{})", .6 + 6 * 2.9 + .5)
         for i, n in enumerate(NAMES):
-            t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.6 and s and s['m'].startswith('Tune')]
+            # inside each note only (the fake mic's start can shift by a couple of tenths)
+            t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'].startswith('Tune')]
             right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tune up']
             check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tune up" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
         check(not errs, f'no page errors {errs[:1]}')
