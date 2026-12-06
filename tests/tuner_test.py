@@ -1,6 +1,6 @@
 """The tuner (src/tuner.js on Ear's tuner tracker), through Chrome's fake microphone with the app's own recorded guitar
 notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a little room noise:
-  - each open string 30 cents flat is named as that string and says "Tune up"
+  - each open string 30 cents flat is named as that string and says "Tighten"
   - a low E 5 semitones flat (a very slack string) is still the E string
   - in a lesson tuning G, plucking B says "That's the B string" and never "Tune ..."
   - talking near the phone gives no reading at all
@@ -78,44 +78,44 @@ async def main():
         log, errs = await watch(p, url, os.path.join(d, 'flat.wav'), "openTuner([0,1,2,3,4,5],{})", .6 + 6 * 2.9 + .5)
         for i, n in enumerate(NAMES):
             # inside each note only (the fake mic's start can shift by a couple of tenths)
-            t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'].startswith('Tune')]
-            right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tune up']
-            check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tune up" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
+            t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'] in ('Tighten', 'Loosen')]
+            right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tighten']
+            check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tighten" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
         check(not errs, f'no page errors {errs[:1]}')
         # 2) a very slack low E: 5 semitones flat
         write([gap(.6), note('E2', -500, 3)], os.path.join(d, 'slack.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'slack.wav'), "openTuner([0,1,2,3,4,5],{})", 3.4)
-        seen = [s for t, s in log if s and s['m'].startswith('Tune')]
-        check(seen and all(s['n'] == 'E' and s['m'] == 'Tune up' for s in seen), f'a low E 500 cents flat still reads as E, "Tune up" ({seen[0]["s"] if seen else "no reading"})')
+        seen = [s for t, s in log if s and s['m'] in ('Tighten', 'Loosen')]
+        check(seen and all(s['n'] == 'E' and s['m'] == 'Tighten' for s in seen), f'a low E 500 cents flat still reads as E, "Tighten" ({seen[0]["s"] if seen else "no reading"})')
         # 3) a lesson tuning G: B is named, not corrected; then G in tune fills and finishes
         write([gap(.6), note('B3', 0, 2.6), gap(.6), note('G3', 2, 4.2), gap(1.5)], os.path.join(d, 'lesson.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'lesson.wav'), "openTuner([3],{title:'Tune the G string',onDone(){}})", 9.2)
         during_b = [s for t, s in log if 1.2 <= t <= 3.0 and s]
-        check(during_b and all(not s['m'].startswith('Tune') for s in during_b) and any(s['m'] == "That's the B string" for s in during_b),
-              f'tuning G, a plucked B says "That\'s the B string" and never Tune up/down {sorted(set(s["m"] for s in during_b))}')
+        check(during_b and all(not s['m'] in ('Tighten', 'Loosen') for s in during_b) and any(s['m'] == "That's the B string" for s in during_b),
+              f'tuning G, a plucked B says "That\'s the B string" and never Tighten/Loosen {sorted(set(s["m"] for s in during_b))}')
         check(log[-1][1] and log[-1][1]['m'] == 'G string in tune' and 3 in log[-1][1]['ok'], f'G in tune fills the block and finishes {log[-1][1]}')
         check(not errs, f'no page errors {errs[:1]}')
         # 4) a low E left to ring, then plucked again: never another letter
         write([gap(.5), ringing('E2', 4.2), ringing('E2', 4.2)], os.path.join(d, 'ring.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'ring.wav'), "openTuner([0,1,2,3,4,5],{})", 8.6)
-        shown = [s['n'] for t, s in log if s and s['n'] and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+        shown = [s['n'] for t, s in log if s and s['n'] and (s['m'] in ('Tighten', 'Loosen') or s['m'] in ('Let it ring', 'In tune'))]
         check(len(shown) > 40 and set(shown) == {'E'}, f'a low E ringing out (and re-plucked) stays E in every frame ({len(shown)} frames: {sorted(set(shown))})')
         # 5) a soft pluck on each of three strings
         for n, letter in (('E2', 'E'), ('D3', 'D'), ('B3', 'B')):
             write([gap(.6), ringing(n, 2.5, rms=10 ** (-48 / 20), beat=0, cut=150)], os.path.join(d, 'soft.wav'))
             log, errs = await watch(p, url, os.path.join(d, 'soft.wav'), "openTuner([0,1,2,3,4,5],{})", 3.0)
-            shown = [s['n'] for t, s in log if s and s['n'] and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+            shown = [s['n'] for t, s in log if s and s['n'] and (s['m'] in ('Tighten', 'Loosen') or s['m'] in ('Let it ring', 'In tune'))]
             check(shown and set(shown) == {letter}, f'a soft {n} pluck (-48 dBFS) is recognised as {letter} ({len(shown)} frames: {sorted(set(shown))})')
         # 5b) a soft high e, the string that read as D at low volume before v40
         for cents in (0, -30):
             write([gap(.6), ringing('E4', 2.5, rms=10 ** (-50 / 20), beat=0, cut=150)] if cents == 0 else [gap(.6), note('E4', cents, 2.5, peak=.012)], os.path.join(d, 'softe.wav'))
             log, errs = await watch(p, url, os.path.join(d, 'softe.wav'), "openTuner([0,1,2,3,4,5],{})", 3.0)
-            shown = [s['n'] for t, s in log if s and s['n'] and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+            shown = [s['n'] for t, s in log if s and s['n'] and (s['m'] in ('Tighten', 'Loosen') or s['m'] in ('Let it ring', 'In tune'))]
             check(shown and set(shown) == {'E'}, f'a soft high e ({cents} cents, about -50 dBFS) is the e string, never D ({len(shown)} frames: {sorted(set(shown))})')
         # 5c) far out of tune: the line stays inside the meter, pinned at the low end as an arrow
         write([gap(.6), note('E2', -160, 3)], os.path.join(d, 'far.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'far.wav'), "openTuner([0,1,2,3,4,5],{})", 3.2)
-        far = [s for t, s in log if s and s['m'] == 'Tune up']
+        far = [s for t, s in log if s and s['m'] == 'Tighten']
         check(far and all(s['cap'] and s['lo'] and s['inMeter'] for s in far), f'a low E 160 cents flat pins the line at the meter\'s low end, on screen ({sum(s["cap"] and s["inMeter"] for s in far)}/{len(far)} frames)')
         # 6) talking near the phone
         sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
@@ -127,7 +127,7 @@ async def main():
                 x = resample_poly(x, SR, sr); parts += [x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .05]
             write(parts, os.path.join(d, 'speech.wav')); dur = sum(len(x) for x in parts) / SR
             log, errs = await watch(p, url, os.path.join(d, 'speech.wav'), "openTuner([0,1,2,3,4,5],{})", min(dur, 24))
-            read = [s for t, s in log if s and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+            read = [s for t, s in log if s and (s['m'] in ('Tighten', 'Loosen') or s['m'] in ('Let it ring', 'In tune'))]
             check(not read, f'talking for {min(dur, 24):.0f} s gives no reading ({len(read)} frames with one)')
         else:
             print('SKIP talking: no speech recordings in /tmp/speech')
