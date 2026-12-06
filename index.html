@@ -633,13 +633,15 @@ svg{display:block}
 .tn2-meter{position:relative;width:min(540px,84vw);height:62px;margin:4px 0 6px}
 .tn2-meter em{position:absolute;top:50%;width:2px;height:32px;margin:-16px 0 0 -1px;border-radius:1px;background:rgba(255,255,255,.85)}
 .tn2-meter em.end{height:54px;margin-top:-27px}
-.tn2-meter em.mid{height:62px;margin-top:-31px;z-index:2;background:#fff}
-.tn2-blk{position:absolute;top:50%;left:50%;z-index:1;width:36px;height:54px;margin:-27px 0 0 -18px;border-radius:8px;border:2px solid transparent;background:rgba(150,150,156,.9);opacity:0;overflow:hidden;transition:left .07s linear,opacity .25s,background-color .2s,border-color .2s}
-.tn2-blk.on{opacity:1}
-.tn2-blk.in{opacity:1;background:rgba(92,214,156,.16);border-color:#5CD69C}
-.tn2-blk i{position:absolute;left:0;right:0;bottom:0;height:0;background:#5CD69C}
-.tn2-blk.pop{animation:tnBlk .7s ease-out}
-@keyframes tnBlk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(92,214,156,.65)}35%{transform:scale(1.14)}100%{transform:scale(1);box-shadow:0 0 0 30px rgba(92,214,156,0)}}
+.tn2-meter em.mid{height:62px;margin-top:-31px;z-index:2;background:rgba(255,255,255,.5)}
+.tn2-zone{position:absolute;top:50%;left:50%;z-index:1;width:10%;min-width:34px;height:54px;transform:translate(-50%,-50%);border-radius:8px;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.04);overflow:hidden;transition:border-color .2s,background-color .2s}
+.tn2-zone.on{border-color:rgba(255,255,255,.7)}
+.tn2-zone.in{border-color:#5CD69C;background:rgba(92,214,156,.14)}
+.tn2-zone i{position:absolute;left:0;right:0;bottom:0;height:0;background:#5CD69C;transition:height .06s linear}
+.tn2-zone.pop{animation:tnBlk .7s ease-out}
+@keyframes tnBlk{0%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(92,214,156,.65)}35%{transform:translate(-50%,-50%) scale(1.14)}100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 30px rgba(92,214,156,0)}}
+.tn2-needle{position:absolute;top:50%;left:50%;z-index:3;width:4px;height:70px;margin:-35px 0 0 -2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(24,25,27,.55);opacity:0;transition:left .07s linear,opacity .2s,background-color .2s}
+.tn2-needle.on{opacity:1}.tn2-needle.in{background:#5CD69C}
 .tn2-note.pop{animation:tnPop .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tnPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;color:#fff}
@@ -671,12 +673,12 @@ svg{display:block}
 .tn2-how-card .hg-vid{display:block;width:100%;max-height:52dvh;border-radius:12px;object-fit:contain;background:#fff}
 .tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:#5F5F64}
 .tn2-how-card .tn2-pill{background:#111113;color:#fff}
-@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:24px;margin-top:-12px}.tn2-meter em.end{height:40px;margin-top:-20px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-blk{width:30px;height:40px;margin:-20px 0 0 -15px}
+@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:24px;margin-top:-12px}.tn2-meter em.end{height:40px;margin-top:-20px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
   .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
   .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60vw,calc((100dvh - 222px) * 1.704))}
   .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 10px))}.tn2-peg.lo{transform:translate(-50%,10px)}.tn2-peg::after{height:9px}
   .tn2-peg b{width:19px;height:19px;right:-9px;top:-9px}.tn2-peg.lo b{bottom:-9px}.tn2-peg b svg{width:12px;height:12px}}
-@media (prefers-reduced-motion:reduce){.tn2-blk.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b{animation:none}}
+@media (prefers-reduced-motion:reduce){.tn2-zone.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b{animation:none}}
 </style>
 </head>
 <body>
@@ -1405,7 +1407,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tAtkLo=null;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -1517,49 +1519,78 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
     this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
   /* ---------- the tuner's own pitch tracker ----------
-     Lessons read pitch from a 2,048 frame tuned for speed. The tuner can afford more and needs more: an open string can
-     be very slack, quiet, and played through a phone mic that drops most of a low string's fundamental. So it reads a
-     4,096 frame (85 ms at 48 kHz), down to 45 Hz (an E string 9 semitones flat still reads), with a gate tied to the
-     room's noise floor rather than the lesson gate, and an octave check. A read only counts once the pitch holds
-     steady (tunerRun); the window follows the pitch, so a string being tuned keeps reading while the peg turns. */
+     Lessons read pitch from a 2,048 frame tuned for speed. The tuner needs more: an open string can be slack, quiet,
+     and heard through a phone mic that drops most of a low string's fundamental. So:
+       - a 4,096 frame (85 ms at 48 kHz), band-passed to 50-1,500 Hz first, so room hiss above the strings' range
+         doesn't muddy a quiet note; its own gate on that band, tied to the band's noise floor
+       - YIN down to 45 Hz (an E string 9 semitones flat still reads), an octave check
+       - a steady-pitch test (tunerRun) whose window follows the pitch, so a string being tuned keeps reading
+       - one string per pluck (tunerPluck): the string is decided from the first readings of a pluck and kept until a
+         real new pluck, however the reading wobbles as the string dies away
+     Outputs: tuneF (Hz), tuneStr (string index into tuneStrings), tuneCents (from that string), tunePluckN. */
+  tuneStrings:[40,45,50,55,59,64],
   tunerAt(end){const sr=this.sr,N=4096,W=2048,maxT=Math.min(W-2,Math.floor(sr/45)),minT=Math.floor(sr/1400),t=this.timeOf(end-N/2);
-    if(!this.tx){this.tx=new Float32Array(N);this.tre=new Float32Array(8192);this.tim=new Float32Array(8192);this.tbr=new Float32Array(8192);this.tbi=new Float32Array(8192);}
-    const x=this.copy(end,N,this.tx);let e=0;for(let k=0;k<N;k++)e+=x[k]*x[k];const rms=Math.sqrt(e/N);
-    /* about 3.5 dB over the room's floor, never below -64 dBFS and never above -42 dBFS: the floor creeps up while
-       something keeps sounding (a string re-plucked while it's tuned), and a plucked string must always get through.
-       Noise that passes is still rejected by the clarity and steady-pitch tests */
-    if(rms<Math.max(.0006,Math.min(.008,(this.nfloor||0)*1.5))){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}
-    const A=this.tre,Ai=this.tim,B=this.tbr,Bi=this.tbi;for(let k=0;k<8192;k++){A[k]=k<N?x[k]:0;Ai[k]=0;B[k]=k<W?x[k]:0;Bi[k]=0;}
+    if(!this.tx){this.tx=new Float32Array(N);this.ty=new Float32Array(N);this.tre=new Float32Array(8192);this.tim=new Float32Array(8192);this.tbr=new Float32Array(8192);this.tbi=new Float32Array(8192);}
+    if(this.tbpSr!==sr){this.tbpSr=sr;const bq=(type,fc)=>{const w=2*Math.PI*fc/sr,cs=Math.cos(w),al=Math.sin(w)/Math.SQRT2,a0=1+al,hp=type==='hp';
+        return [(hp?(1+cs)/2:(1-cs)/2)/a0,(hp?-(1+cs):1-cs)/a0,(hp?(1+cs)/2:(1-cs)/2)/a0,-2*cs/a0,(1-al)/a0];};this.tbp=[bq('hp',50),bq('lp',1500)];}
+    const x=this.copy(end,N,this.tx),y=this.ty;y.set(x);
+    for(const[b0,b1,b2,a1,a2]of this.tbp){let x1=0,x2=0,y1=0,y2=0;for(let k=0;k<N;k++){const v=b0*y[k]+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=y[k];y2=y1;y1=v;y[k]=v;}}
+    let e=0;for(let k=N/2;k<N;k++)e+=y[k]*y[k];const rms=Math.sqrt(e/(N/2));   // the newer half: what is sounding now
+    /* the band's noise floor: drops at once, rises about 0.2 dB a second */
+    this.tFloor=this.tFloor?Math.max(1e-5,Math.min(rms,this.tFloor*1.0005)):Math.max(1e-5,rms);
+    this.tLv=this.tLv||[];this.tLv.push(rms);if(this.tLv.length>8)this.tLv.shift();
+    /* a real pluck: the level rises 2.5x within ~150 ms, well over the floor. A ringing string never rises that fast
+       (beats and a hand near the strings move it far more slowly), so the string a pluck settled on stays put */
+    const lo=Math.min(...this.tLv.slice(0,-1)),gapT=t-(this.tPluckT||-9);
+    if(this.tLv.length>=3&&rms>lo*2.5&&rms>this.tFloor*4&&gapT>.15)this.tunerPluck(t,'attack');
+    /* or the lesson attack detector (new frequencies arriving) with at least a 1.3x rise: a second string plucked
+       under one that still rings */
+    else{const o=this.onsets[this.onsets.length-1];if(o&&o.raw>(this.tPluckRaw||-9)&&this.endT-o.raw<.12&&gapT>.15&&this.tLv.length>=3&&rms>lo*1.3&&rms>this.tFloor*4){this.tPluckRaw=o.raw;this.tunerPluck(t,'onset');}}
+    /* gate: 4 dB over the band's floor, never below -70 dBFS, never above -44 dBFS (the floor creeps up while a
+       string keeps being re-plucked; a plucked string must always get through) */
+    if(rms<Math.max(.0003,Math.min(.006,this.tFloor*1.6))){this.tunerPitch={f:null,rms,t};this.tunerRun(null);this.tunerSilence(t);return;}
+    const A=this.tre,Ai=this.tim,B=this.tbr,Bi=this.tbi;for(let k=0;k<8192;k++){A[k]=k<N?y[k]:0;Ai[k]=0;B[k]=k<W?y[k]:0;Bi[k]=0;}
     this.f8(A,Ai,false);this.f8(B,Bi,false);for(let k=0;k<8192;k++){const r=A[k]*B[k]+Ai[k]*Bi[k],i=Ai[k]*B[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f8(A,Ai,true);
-    let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];let et=e0;const c=new Float32Array(maxT+2);c[0]=1;let run=0;
-    for(let k=1;k<=maxT+1;k++){et+=x[k+W-1]*x[k+W-1]-x[k-1]*x[k-1];const d=Math.max(0,e0+et-2*A[k]);run+=d;c[k]=run?d*k/run:1;}
+    let e0=0;for(let k=0;k<W;k++)e0+=y[k]*y[k];let et=e0;const c=new Float32Array(maxT+2);c[0]=1;let run=0;
+    for(let k=1;k<=maxT+1;k++){et+=y[k+W-1]*y[k+W-1]-y[k-1]*y[k-1];const d=Math.max(0,e0+et-2*A[k]);run+=d;c[k]=run?d*k/run:1;}
     const bottom=k=>{while(k+1<=maxT&&c[k+1]<c[k])k++;return k;};
-    let tau=-1;for(let k=minT;k<=maxT;k++)if(c[k]<.2){tau=bottom(k);break;}
-    if(tau<0){let bm=.35;for(let k=minT;k<=maxT;k++)if(c[k]<bm){bm=c[k];tau=k;}if(tau>0)tau=bottom(tau);}
+    let tau=-1;for(let k=minT;k<=maxT;k++)if(c[k]<.25){tau=bottom(k);break;}
+    if(tau<0){let bm=.4;for(let k=minT;k<=maxT;k++)if(c[k]<bm){bm=c[k];tau=k;}if(tau>0)tau=bottom(tau);}
     if(tau<2){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}
     /* octave check: a string read an octave (or a twelfth) too high has a much deeper dip at twice (three times) the
-       lag, because its true period is there. At the true period the next multiple is only about as deep, so a correct
-       read never moves */
+       lag, where its true period is. At the true period the next multiple is only about as deep, so a right read stays */
     for(const m of [2,3]){const k0=tau*m;if(k0+2>maxT)continue;let kb=k0;for(let k=Math.max(minT,k0-3);k<=Math.min(maxT,k0+3);k++)if(c[k]<c[kb])kb=k;
       if(c[tau]>.05&&c[kb]<c[tau]*.5&&c[kb]<.1){tau=kb;break;}}
-    const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;let f=sr/(tau+off);
-    /* one pluck keeps its octave. As a string dies away its fundamental fades before its harmonics, and a read can flip
-       an octave or a twelfth (a ringing low E read as E3, which is nearest the D string), and near the noise floor YIN
-       can land on a quarter or a fifth of it. Until the next attack, a read at 2 to 5 times or a half to a fifth of the
-       pitch this pluck settled on is put back on it. An attack is the level
-       jumping 1.8x over its lowest since the last one; it clears the memory, so a new string reads fresh */
-    if(this.tAtkLo==null||rms>this.tAtkLo*1.8){this.tAtkLo=rms;this.tuneRef=null;this.tuneAtkN=(this.tuneAtkN||0)+1;}else this.tAtkLo=Math.min(this.tAtkLo,rms);
-    let clar=1-m;const ref=this.tuneRef;if(ref&&t-ref.t<3){
-      for(const r of [2,3,4,5,.5,1/3,.25,.2])if(Math.abs(1200*Math.log2(f/(ref.f*r)))<60){f/=r;break;}
-      /* anything else far from it is a stray read in the decay (a peg turned that far needs a fresh pluck) */
-      if(Math.abs(1200*Math.log2(f/ref.f))>250)clar=0;}
-    this.tunerPitch={f,clar,rms,t};this.tunerRun(this.tunerPitch);},
-  /* the steady test for the tuner: a run of clear reads, each within 25 cents of the median of the last five. It counts
-     (tune.ok) once it is at least tuneHold reads long and its last tuneHold reads span no more than 30 cents. Speech
-     moves more than that in 130 ms; a string being turned by hand doesn't. */
+    const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;let f=sr/(tau+off),clar=1-m;
+    /* within a pluck, a read an octave, twelfth, two octaves (or a fraction) from the settled pitch is folded back:
+       as a string dies away its fundamental fades first, and a ringing low E reads as E3, which is nearest D. Any
+       other read far from it is a stray read, unless it holds steady by itself (a second string, see tunerFar) */
+    const ref=this.tuneRef;
+    if(ref){let k=null;for(const r of [2,3,4,5,.5,1/3,.25,.2])if(Math.abs(1200*Math.log2(f/(ref.f*r)))<60){k=r;break;}
+      if(k)f/=k;
+      if(Math.abs(1200*Math.log2(f/ref.f))>250){this.tunerFar(f,clar,t);clar=0;}}
+    this.tunerPitch={f,clar,rms,t};this.tunerRun(this.tunerPitch);this.tunerId(t);},
+  /* a new pluck: forget the pitch and the string */
+  tunerPluck(t,why){if(this.tuneStr!=null&&this.tuneRef)this.tPrev={s:this.tuneStr,f:this.tuneRef.f,t};this.tPluckT=t;this.tuneRef=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tune=null;this.tuneF=null;
+    this.tunePluckN=(this.tunePluckN||0)+1;this.tPluckWhy=why;},
+  /* the string fell silent for half a second: whatever sounds next is a new pluck (a soft one may rise too gently to
+     count as an attack) */
+  tunerSilence(t){if(this.tQuietT==null)this.tQuietT=t;else if(t-this.tQuietT>.5&&this.tuneStr!=null)this.tunerPluck(t,'silence');},
+  /* far reads that agree with each other for ~200 ms: a second string was plucked while the first still rings */
+  tunerFar(f,clar,t){if(clar<.88)return;const F=this.tFar;
+    if(F&&t-F.t0<.6&&Math.abs(1200*Math.log2(f/F.f))<=30){F.n++;if(F.n>=10)this.tunerPluck(t,"second string");}else this.tFar={f,n:1,t0:t};},
+  /* the steady test: a run of clear reads, each within 25 cents of the median of the last five. It counts (tuneF)
+     once it is at least tuneHold reads long and its last tuneHold reads span no more than 30 cents. Speech moves
+     more than that in 170 ms; a string being turned by hand doesn't */
   tuneHold:8,
-  tunerRun(p){const R=this.tune;const ok=!!(p&&p.f&&p.clar>=.8),med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
-    if(ok&&R){const ref=med(R.fs.slice(-5));if(Math.abs(1200*Math.log2(p.f/ref))<=25){R.fs.push(p.f);if(R.fs.length>24)R.fs.shift();R.n++;R.miss=0;}else this.tune={fs:[p.f],n:1,miss:0,t0:p.t};}
+  tunerRun(p){if(p&&p.f)this.tQuietT=null;const R=this.tune;const ok=!!(p&&p.f&&p.clar>=.75),med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
+    /* octave jumps inside a run: at the attack a string often reads an octave up, then its true fundamental appears.
+       A read an octave above the run is folded down; a clear read an octave below it (60 Hz or more) moves the run
+       down to it. So the jump doesn't restart the run, which a quiet, quickly fading note can't afford */
+    if(ok&&R){let ref=med(R.fs.slice(-5));const oc=1200*Math.log2(p.f/ref);
+      if(Math.abs(oc-1200)<60)p.f/=2;
+      else if(Math.abs(oc+1200)<60&&p.clar>=.85&&p.f>=60){R.fs=R.fs.map(v=>v/2);ref/=2;}
+      if(Math.abs(1200*Math.log2(p.f/ref))<=25){R.fs.push(p.f);if(R.fs.length>24)R.fs.shift();R.n++;R.miss=0;}else this.tune={fs:[p.f],n:1,miss:0,t0:p.t};}
     else if(ok)this.tune={fs:[p.f],n:1,miss:0,t0:p.t};
     else if(R&&R.miss<3)R.miss++;
     else this.tune=null;
@@ -1567,6 +1598,18 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const h=Math.max(1,this.tuneHold),w=T.fs.slice(-h),lo=Math.min(...w),hi=Math.max(...w);
     T.ok=T.n>=h&&1200*Math.log2(hi/lo)<=30;this.tuneF=T.ok?med(T.fs.slice(-7)):null;
     if(this.tuneF&&p)this.tuneRef={f:this.tuneF,t:p.t};},
+  /* which string: the open string nearest the reading. The first four readings of a pluck vote; the winner is kept
+     for the whole pluck */
+  tunerNearest(f){const S=this.tuneStrings,m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<S.length;i++)if(Math.abs(m-S[i])<Math.abs(m-S[s]))s=i;return s;},
+  tunerId(t){const f=this.tuneF;if(!f){if(this.tuneStr!=null)this.tuneCents=null;return;}
+    if(this.tuneStr==null){
+      /* exactly an octave from the string that was just ringing: that string again (no two open strings in standard
+         tuning are an octave apart), so a pluck that starts on an octave-high read can't turn a low E into a D */
+      const P=this.tPrev;if(P&&t-P.t<1.5){const oc=1200*Math.log2(f/P.f);if(Math.abs(oc-1200)<60||Math.abs(oc+1200)<60){
+        const g=Math.abs(oc-1200)<60?f/2:f*2;this.tuneStr=P.s;this.tuneRef={f:g,t};if(this.tune)this.tune.fs=this.tune.fs.map(v=>v*g/f);this.tuneF=g;}}
+      if(this.tuneStr==null){(this.tVotes=this.tVotes||[]).push(this.tunerNearest(f));if(this.tVotes.length<4)return;
+        const n={};for(const v of this.tVotes)n[v]=(n[v]||0)+1;this.tuneStr=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0];}}
+    const target=440*Math.pow(2,(this.tuneStrings[this.tuneStr]-69)/12);this.tuneCents=1200*Math.log2(this.tuneF/target);},
   /* note activations and chroma from an 8192 frame */
   chromaAt(end){const sr=this.sr,x=this.copy(end,8192,this.buf),re=this.re8,im=this.im8;for(let k=0;k<8192;k++){re[k]=x[k]*this.h8[k];im[k]=0;}this.f8(re,im,false);
     const M0=36,M1=96,S=new Float32Array(M1-M0+1);for(let k=2;k<4096;k++){const f=k*sr/8192;if(f<60||f>2100)continue;const m=69+12*Math.log2(f/440),j=Math.round(m),w=1-Math.abs(m-j)*1.4;if(j<M0||j>M1||w<=0)continue;S[j-M0]+=w*Math.hypot(re[k],im[k]);}
@@ -2365,7 +2408,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='38';let lastCheck=0;
+const APP_V='39';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -3607,8 +3650,10 @@ const TUNE_MIDI=[40,45,50,55,59,64];
    peg, Auto at the top right. Auto works out which string is ringing; tapping a peg tunes that string only (and plays
    it). Either way a string that isn't the one being tuned is named, never "corrected" (playing B while tuning G says
    "That's the B string", not "Tune G up").
-   Pitch comes from Ear's tuner tracker (listen.js tunerAt / tunerRun): an 85 ms frame down to 45 Hz, a steady-pitch
-   test that follows a peg being turned, zero reads from speech in testing.
+   Pitch and string come from Ear's tuner tracker (listen.js tunerAt): a band-passed 85 ms frame down to 45 Hz, a
+   steady-pitch test that follows a peg being turned, and one string per pluck (decided from the first readings,
+   kept until a real new pluck), so a ringing string never jumps to another letter. Zero reads from speech in testing.
+   The meter: a fixed zone in the centre, as wide as in tune (±5 cents), fills green; a thin line moves for the pitch.
    In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
    edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
@@ -3619,7 +3664,7 @@ const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
 const TN_PEG={3:[19.22,6.33],4:[36.05,6.33],5:[52.81,6.33],2:[19.22,93.67],1:[36.05,93.67],0:[52.81,93.67]};
 const tnHz=m=>440*Math.pow(2,(m-69)/12);
 /* the open string nearest a frequency, and how far off it is (cents) */
-function tnNearest(f){const m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<6;i++)if(Math.abs(m-TUNE_MIDI[i])<Math.abs(m-TUNE_MIDI[s]))s=i;return{s,cents:(m-TUNE_MIDI[s])*100};}
+function tnNearest(f){const s=Ear.tunerNearest(f);return{s,cents:(69+12*Math.log2(f/440)-TUNE_MIDI[s])*100};}
 /* a bright two-step chime, tuned to the string just finished */
 function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MIDI[s]+24);
   [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
@@ -3627,7 +3672,7 @@ function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MID
 
 function openTuner(strings,o={}){
   const lesson=!!o.onDone,only=strings.length===1?strings[0]:null,tuned=new Set();
-  let auto=only==null,pick=only,det=null,cand=null,candN=0,atkN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
+  let auto=only==null,pick=only,det=null,pluckN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
   const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]),clip=only===0;
   const name=s=>GP_STR[s],num=s=>6-s,target=()=>auto?det:pick;
   let root=null;const q=k=>root&&root.querySelector(k);
@@ -3638,7 +3683,7 @@ function openTuner(strings,o={}){
         <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
-        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-blk"><i></i></span></div>
+        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
         <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
@@ -3661,43 +3706,38 @@ function openTuner(strings,o={}){
     if(how&&!hadRead&&!fin&&!el.howShown){el.howShown=1;showHow(true);}
     el.hideHow=()=>showHow(false);
     el.cleanup=stop;paint(null);});
-  function reset(){det=auto?null:pick;cand=null;candN=0;c=null;prog=0;offT=0;}
+  function reset(){det=auto?null:pick;c=null;prog=0;offT=0;}
   function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(want0)Object.assign(Ear.want,want0);if(ours){Mic.stop();ours=false;}}
   function hint(id){const now=performance.now();if(Voice.off()||Voice.busy()||now-said<7000)return;said=now;Voice.play(id);}
   /* draw one frame: cents (or null = nothing to show), the string shown, a message and its sub-line */
-  function paint(cents,s,msg,sub,state){const blk=q('.tn2-blk'),nt=q('.tn2-note');if(!blk)return;
-    const on=cents!=null,ok=on&&state==='in';
-    blk.classList.toggle('on',on);blk.classList.toggle('in',ok||state==='done');blk.style.left=(50+Math.max(-50,Math.min(50,on?cents:0)))+'%';
-    blk.firstChild.style.height=(state==='done'?100:prog*100)+'%';
+  function paint(cents,s,msg,sub,state){const zn=q('.tn2-zone'),nd=q('.tn2-needle'),nt=q('.tn2-note');if(!zn)return;
+    const on=cents!=null,ok=on&&state==='in',done=state==='done';
+    zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
+    nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
     if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
   function celebrate(s){tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
-    const nt=q('.tn2-note'),blk=q('.tn2-blk'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
-    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=atkN;
+    const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
+    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
     if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
     if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');return;}
-    const f=Ear.tuneF,R=Ear.tune;
+    const f=Ear.tuneStr!=null?Ear.tuneF:null;
     if(!f){quietT+=dt;if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
       const hold=quietT<.6&&c!=null;paint(hold?c:null,hold?s:(auto?null:s),hold?null:(s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string'),hold?null:'',hold?(prog>0?'in':'off'):'idle');return;}
     quietT=0;hadRead=true;if(el.hideHow)el.hideHow();
-    const N=tnNearest(f);
-    /* which string is ringing: at once on a new pluck; otherwise only after 8 reads (~170 ms) agree, so a read that
-       wanders while a string dies away never relabels it */
-    const fresh=Ear.tuneAtkN!==atkN;if(fresh)atkN=Ear.tuneAtkN;
-    if(det==null||fresh&&N.s!==det){det=N.s;cand=null;candN=0;c=null;prog=0;}
-    else if(N.s!==det){if(cand===N.s)candN++;else{cand=N.s;candN=1;}if(candN>=8){det=N.s;cand=null;candN=0;c=null;prog=0;}}
-    else{cand=null;candN=0;}
+    /* the string: Ear decides it from the first readings of a pluck and keeps it for the whole ring */
+    if(Ear.tunePluckN!==pluckN||Ear.tuneStr!==det){pluckN=Ear.tunePluckN;if(Ear.tuneStr!==det){c=null;prog=0;}det=Ear.tuneStr;}
     const tgt=target();
     if(tgt!=null&&det!==tgt){prog=Math.max(0,prog-dt);c=null;paint(null,det,`That's the ${name(det)} string`,`Pluck the ${name(tgt)} string (${['6th','5th','4th','3rd','2nd','1st'][tgt]})`,'wrong');return;}
-    const cents=(69+12*Math.log2(f/440)-TUNE_MIDI[det])*100;
+    const cents=Ear.tuneCents;
     c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
     const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
     /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
-    if(det===doneS&&atkN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
+    if(det===doneS&&pluckN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
     if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
     prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
     paint(c,det,c<0?'Tune up':'Tune down',`${Math.round(a)} cents ${c<0?'low':'high'} · ${c<0?'tighten':'loosen'} the peg a little`,'off');}
@@ -3917,16 +3957,28 @@ function labTuner(){const S=[];let built=false,lastP=null;
        <div class="lab-stats" id="ts"></div>
        <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[4,6,8,10,12],Ear.tuneHold)}
        <p class="fine lab-fine">8 is the default: speech gave no readings in testing. Lower reads sooner and lets more speech through. This also changes the real tuner until the app closes.</p>
-       <button class="btn" id="topen">Open the tuner</button>`);
-    labWireChips(el,'th',v=>{Ear.tuneHold=v;});el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
+       <button class="btn" id="topen">Open the tuner</button>
+       <h3 class="sh">Record for diagnosis</h3><div class="lab-card"><p class="fine">Records 8 seconds of exactly what the mic hears and saves it as a WAV file. Pluck the string that misbehaves, let it ring, then send the file.</p><button class="btn" id="trec">Record 8 seconds</button></div>`);
+    labWireChips(el,'th',v=>{Ear.tuneHold=v;});
+    el.querySelector('#trec').onclick=()=>{const b=el.querySelector('#trec');if(!Mic.active||b.disabled)return;const ch=[],sr=Ear.sr,prev=Ear.tap;let n=0;b.disabled=true;
+      Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};
+      const tick=setInterval(()=>{b.textContent=`Recording… ${Math.max(0,8-Math.floor(n/sr))} s`;if(n>=8*sr){clearInterval(tick);Ear.tap=prev;labSaveWav(ch,sr);b.disabled=false;b.textContent='Record 8 seconds';}},200);};el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
     labMic(el,{tuner:true});
     el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
       if(p&&p!==lastP){lastP=p;const n=p.f?labNote(p.f):null,acc=f?labNote(f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
       while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
       const n=f?labNote(f):null,N=f?tnNearest(f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
-      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · nearest string ${GP_STR[N.s]} (${N.cents>0?'+':''}${Math.round(N.cents)}¢)`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
+      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · ${Ear.tuneStr!=null?`string ${GP_STR[Ear.tuneStr]} (${Ear.tuneCents>0?'+':''}${Math.round(Ear.tuneCents)}¢, pluck ${Ear.tunePluckN})`:'deciding the string…'}`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
       const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
+
+/* 16-bit mono WAV of the recorded blocks, downloaded (shared on phones) */
+function labSaveWav(ch,sr){let n=0;for(const c of ch)n+=c.length;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let o=44;for(const c of ch)for(let i=0;i<c.length;i++){v.setInt16(o,Math.max(-1,Math.min(1,c[i]))*32767,true);o+=2;}
+  const f=new File([b],`fretopia-mic-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.wav`,{type:'audio/wav'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Fretopia mic recording'}).catch(()=>{});return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast('Saved '+f.name);}
 
 /* ---------- note detector ---------- */
 function labNotes(){const log=[];let built=false,lastH=null,rej=0,lastP=null;
@@ -4059,7 +4111,7 @@ const NATIVE = (() => {
 if (NATIVE) {
   Ear.attachNative = function (rate) {
     this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
-    this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tAtkLo = null; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
+    this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tFloor = 0; this.tLv = null; this.tuneStr = null; this.tuneCents = null; this.tVotes = []; this.tFar = null; this.tQuietT = null; this.tPrev = null; this.tPluckRaw = null; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
   };
   Mic.start = async function () {
