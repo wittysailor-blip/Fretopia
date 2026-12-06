@@ -7,6 +7,7 @@
    steady-pitch test that follows a peg being turned, and one string per pluck (decided from the first readings,
    kept until a real new pluck), so a ringing string never jumps to another letter. Zero reads from speech in testing.
    The meter: a fixed zone in the centre, as wide as in tune (±5 cents), fills green; a thin line moves for the pitch.
+   The line never leaves the meter: past ±50 cents it stays at the end, orange, with an arrow the way the pitch went.
    In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
    edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
@@ -66,7 +67,10 @@ function openTuner(strings,o={}){
   function paint(cents,s,msg,sub,state){const zn=q('.tn2-zone'),nd=q('.tn2-needle'),nt=q('.tn2-note');if(!zn)return;
     const on=cents!=null,ok=on&&state==='in',done=state==='done';
     zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
-    nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+    /* the line is pinned inside the meter: ±50 cents is its end. Further off, it stays at that end and turns into an arrow */
+    const cap=on&&!ok&&!done&&Math.abs(cents)>50;
+    nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);nd.classList.toggle('cap',cap);nd.classList.toggle('lo',cap&&cents<0);
+    if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
     if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
