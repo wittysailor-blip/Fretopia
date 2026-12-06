@@ -80,11 +80,12 @@ async def main():
         msgs = []
         for _ in range(100):
             await pg.wait_for_timeout(300)
-            m = await pg.evaluate("(document.querySelector('.ps:last-of-type .tn-msg')||{}).textContent")
+            m = await pg.evaluate("(()=>{const r=document.querySelector('.ps:last-of-type .tn2');if(!r)return null;return r.querySelector('.tn2-msg').textContent+' | '+r.querySelector('.tn2-sub').textContent+' | '+r.querySelector('.tn2-note').textContent})()")
             if not msgs or msgs[-1] != m: msgs.append(m)
-            if m == 'Lovely.': break
-        check(any(m and m.startswith('Too low by 5') for m in msgs), f'tuner: a low E at 80 Hz reads about 51 cents low {msgs[:2]}')
-        check(msgs[-1] == 'Lovely.', 'tuner: 82.41 Hz reads in tune')
+            if m and m.startswith('E string in tune'): break
+        check(any(m and m.startswith('Tune up | 5') and m.endswith('| E') for m in msgs), f'tuner: a low E at 80 Hz reads as the E string, about 51 cents low {[m for m in msgs if m and "Tune" in m][:2]}')
+        check(msgs[-1] and msgs[-1].startswith('E string in tune'), f'tuner: 82.41 Hz fills and finishes the E string {msgs[-2:]}')
+        check(await pg.evaluate("!!document.querySelector('.ps:last-of-type .tn2-peg.ok[data-peg=\"0\"]')"), 'tuner: the low E peg gets its tick')
         vlog = await pg.evaluate('Voice.log')
         check('tune_low' in vlog and vlog[-1] == 'tune_ok', f'the tuner says tighten when flat and praises in tune {vlog[-4:]}')
         await pg.click('.ps:last-of-type [data-nx]'); await pg.wait_for_timeout(900)
