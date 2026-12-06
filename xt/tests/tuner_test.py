@@ -5,6 +5,8 @@ notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a 
   - in a lesson tuning G, plucking B says "That's the B string" and never "Tune ..."
   - talking near the phone gives no reading at all
   - a string in tune fills the block and finishes (the peg gets its tick)
+  - a low E left to ring for 6 s (beating, through a steep phone low cut) stays the E string in every frame, re-plucked too
+  - a soft pluck (-48 dBFS) is still recognised
 Run: python3 tests/tuner_test.py"""
 import asyncio, os, sys, numpy as np, scipy.io.wavfile as W
 from scipy.signal import butter, lfilter, resample_poly
@@ -30,6 +32,18 @@ def note(n, cents, dur, peak=.3):
 
 
 def gap(d=.5): return np.zeros(int(d * SR))
+
+
+def ringing(n, dur, rms=None, beat=.35, cut=200):
+    """a long ring: the note's own decay, slow beating, then a 4th-order phone low cut; scaled to an RMS if given"""
+    x = W.read(os.path.join(M.CACHE, n + '.wav'))[1].astype(np.float32) / 32768
+    x = np.interp(np.arange(0, len(x) - 1, 1.0), np.arange(len(x)), x)[:int(dur * SR)]
+    t = np.arange(len(x)) / SR; x = x * (1 + beat * np.sin(2 * np.pi * 1.3 * t + 1) * np.minimum(1, t / .4))
+    b, a = butter(4, cut / (SR / 2), 'high'); x = lfilter(b, a, x)
+    out = np.zeros(int(dur * SR)); out[:len(x)] = x
+    if rms: out *= rms / (np.sqrt(np.mean(out[:9600] ** 2)) + 1e-12)
+    else: out = out / (np.abs(out).max() + 1e-9) * .35
+    return out
 
 
 def write(parts, path):
@@ -79,7 +93,18 @@ async def main():
               f'tuning G, a plucked B says "That\'s the B string" and never Tune up/down {sorted(set(s["m"] for s in during_b))}')
         check(log[-1][1] and log[-1][1]['m'] == 'G string in tune' and 3 in log[-1][1]['ok'], f'G in tune fills the block and finishes {log[-1][1]}')
         check(not errs, f'no page errors {errs[:1]}')
-        # 4) talking near the phone
+        # 4) a low E left to ring, then plucked again: never another letter
+        write([gap(.5), ringing('E2', 4.2), ringing('E2', 4.2)], os.path.join(d, 'ring.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'ring.wav'), "openTuner([0,1,2,3,4,5],{})", 8.6)
+        shown = [s['n'] for t, s in log if s and s['n'] and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+        check(len(shown) > 40 and set(shown) == {'E'}, f'a low E ringing out (and re-plucked) stays E in every frame ({len(shown)} frames: {sorted(set(shown))})')
+        # 5) a soft pluck on each of three strings
+        for n, letter in (('E2', 'E'), ('D3', 'D'), ('B3', 'B')):
+            write([gap(.6), ringing(n, 2.5, rms=10 ** (-48 / 20), beat=0, cut=150)], os.path.join(d, 'soft.wav'))
+            log, errs = await watch(p, url, os.path.join(d, 'soft.wav'), "openTuner([0,1,2,3,4,5],{})", 3.0)
+            shown = [s['n'] for t, s in log if s and s['n'] and (s['m'].startswith('Tune') or s['m'] in ('Let it ring', 'In tune'))]
+            check(shown and set(shown) == {letter}, f'a soft {n} pluck (-48 dBFS) is recognised as {letter} ({len(shown)} frames: {sorted(set(shown))})')
+        # 6) talking near the phone
         sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
         sp = [f for f in sp if f.endswith('.wav')][:2]
         if sp:

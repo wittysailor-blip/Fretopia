@@ -3,8 +3,10 @@
    peg, Auto at the top right. Auto works out which string is ringing; tapping a peg tunes that string only (and plays
    it). Either way a string that isn't the one being tuned is named, never "corrected" (playing B while tuning G says
    "That's the B string", not "Tune G up").
-   Pitch comes from Ear's tuner tracker (listen.js tunerAt / tunerRun): an 85 ms frame down to 45 Hz, a steady-pitch
-   test that follows a peg being turned, zero reads from speech in testing.
+   Pitch and string come from Ear's tuner tracker (listen.js tunerAt): a band-passed 85 ms frame down to 45 Hz, a
+   steady-pitch test that follows a peg being turned, and one string per pluck (decided from the first readings,
+   kept until a real new pluck), so a ringing string never jumps to another letter. Zero reads from speech in testing.
+   The meter: a fixed zone in the centre, as wide as in tune (±5 cents), fills green; a thin line moves for the pitch.
    In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
    edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
@@ -15,7 +17,7 @@ const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
 const TN_PEG={3:[19.22,6.33],4:[36.05,6.33],5:[52.81,6.33],2:[19.22,93.67],1:[36.05,93.67],0:[52.81,93.67]};
 const tnHz=m=>440*Math.pow(2,(m-69)/12);
 /* the open string nearest a frequency, and how far off it is (cents) */
-function tnNearest(f){const m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<6;i++)if(Math.abs(m-TUNE_MIDI[i])<Math.abs(m-TUNE_MIDI[s]))s=i;return{s,cents:(m-TUNE_MIDI[s])*100};}
+function tnNearest(f){const s=Ear.tunerNearest(f);return{s,cents:(69+12*Math.log2(f/440)-TUNE_MIDI[s])*100};}
 /* a bright two-step chime, tuned to the string just finished */
 function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MIDI[s]+24);
   [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
@@ -23,7 +25,7 @@ function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MID
 
 function openTuner(strings,o={}){
   const lesson=!!o.onDone,only=strings.length===1?strings[0]:null,tuned=new Set();
-  let auto=only==null,pick=only,det=null,cand=null,candN=0,atkN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
+  let auto=only==null,pick=only,det=null,pluckN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
   const sayIn=strings.length>1?'tune_all':'tune_s'+(6-strings[0]),clip=only===0;
   const name=s=>GP_STR[s],num=s=>6-s,target=()=>auto?det:pick;
   let root=null;const q=k=>root&&root.querySelector(k);
@@ -34,7 +36,7 @@ function openTuner(strings,o={}){
         <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
-        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-blk"><i></i></span></div>
+        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
         <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
@@ -57,43 +59,38 @@ function openTuner(strings,o={}){
     if(how&&!hadRead&&!fin&&!el.howShown){el.howShown=1;showHow(true);}
     el.hideHow=()=>showHow(false);
     el.cleanup=stop;paint(null);});
-  function reset(){det=auto?null:pick;cand=null;candN=0;c=null;prog=0;offT=0;}
+  function reset(){det=auto?null:pick;c=null;prog=0;offT=0;}
   function stop(){cancelAnimationFrame(raf);raf=0;Voice.stop();if(want0)Object.assign(Ear.want,want0);if(ours){Mic.stop();ours=false;}}
   function hint(id){const now=performance.now();if(Voice.off()||Voice.busy()||now-said<7000)return;said=now;Voice.play(id);}
   /* draw one frame: cents (or null = nothing to show), the string shown, a message and its sub-line */
-  function paint(cents,s,msg,sub,state){const blk=q('.tn2-blk'),nt=q('.tn2-note');if(!blk)return;
-    const on=cents!=null,ok=on&&state==='in';
-    blk.classList.toggle('on',on);blk.classList.toggle('in',ok||state==='done');blk.style.left=(50+Math.max(-50,Math.min(50,on?cents:0)))+'%';
-    blk.firstChild.style.height=(state==='done'?100:prog*100)+'%';
+  function paint(cents,s,msg,sub,state){const zn=q('.tn2-zone'),nd=q('.tn2-needle'),nt=q('.tn2-note');if(!zn)return;
+    const on=cents!=null,ok=on&&state==='in',done=state==='done';
+    zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
+    nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
     if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
   function celebrate(s){tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
-    const nt=q('.tn2-note'),blk=q('.tn2-blk'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
-    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=atkN;
+    const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
+    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
     if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
     if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');return;}
-    const f=Ear.tuneF,R=Ear.tune;
+    const f=Ear.tuneStr!=null?Ear.tuneF:null;
     if(!f){quietT+=dt;if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
       const hold=quietT<.6&&c!=null;paint(hold?c:null,hold?s:(auto?null:s),hold?null:(s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string'),hold?null:'',hold?(prog>0?'in':'off'):'idle');return;}
     quietT=0;hadRead=true;if(el.hideHow)el.hideHow();
-    const N=tnNearest(f);
-    /* which string is ringing: at once on a new pluck; otherwise only after 8 reads (~170 ms) agree, so a read that
-       wanders while a string dies away never relabels it */
-    const fresh=Ear.tuneAtkN!==atkN;if(fresh)atkN=Ear.tuneAtkN;
-    if(det==null||fresh&&N.s!==det){det=N.s;cand=null;candN=0;c=null;prog=0;}
-    else if(N.s!==det){if(cand===N.s)candN++;else{cand=N.s;candN=1;}if(candN>=8){det=N.s;cand=null;candN=0;c=null;prog=0;}}
-    else{cand=null;candN=0;}
+    /* the string: Ear decides it from the first readings of a pluck and keeps it for the whole ring */
+    if(Ear.tunePluckN!==pluckN||Ear.tuneStr!==det){pluckN=Ear.tunePluckN;if(Ear.tuneStr!==det){c=null;prog=0;}det=Ear.tuneStr;}
     const tgt=target();
     if(tgt!=null&&det!==tgt){prog=Math.max(0,prog-dt);c=null;paint(null,det,`That's the ${name(det)} string`,`Pluck the ${name(tgt)} string (${['6th','5th','4th','3rd','2nd','1st'][tgt]})`,'wrong');return;}
-    const cents=(69+12*Math.log2(f/440)-TUNE_MIDI[det])*100;
+    const cents=Ear.tuneCents;
     c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
     const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
     /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
-    if(det===doneS&&atkN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
+    if(det===doneS&&pluckN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
     if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
     prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
     paint(c,det,c<0?'Tune up':'Tune down',`${Math.round(a)} cents ${c<0?'low':'high'} · ${c<0?'tighten':'loosen'} the peg a little`,'off');}

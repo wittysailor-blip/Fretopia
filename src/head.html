@@ -633,13 +633,15 @@ svg{display:block}
 .tn2-meter{position:relative;width:min(540px,84vw);height:62px;margin:4px 0 6px}
 .tn2-meter em{position:absolute;top:50%;width:2px;height:32px;margin:-16px 0 0 -1px;border-radius:1px;background:rgba(255,255,255,.85)}
 .tn2-meter em.end{height:54px;margin-top:-27px}
-.tn2-meter em.mid{height:62px;margin-top:-31px;z-index:2;background:#fff}
-.tn2-blk{position:absolute;top:50%;left:50%;z-index:1;width:36px;height:54px;margin:-27px 0 0 -18px;border-radius:8px;border:2px solid transparent;background:rgba(150,150,156,.9);opacity:0;overflow:hidden;transition:left .07s linear,opacity .25s,background-color .2s,border-color .2s}
-.tn2-blk.on{opacity:1}
-.tn2-blk.in{opacity:1;background:rgba(92,214,156,.16);border-color:#5CD69C}
-.tn2-blk i{position:absolute;left:0;right:0;bottom:0;height:0;background:#5CD69C}
-.tn2-blk.pop{animation:tnBlk .7s ease-out}
-@keyframes tnBlk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(92,214,156,.65)}35%{transform:scale(1.14)}100%{transform:scale(1);box-shadow:0 0 0 30px rgba(92,214,156,0)}}
+.tn2-meter em.mid{height:62px;margin-top:-31px;z-index:2;background:rgba(255,255,255,.5)}
+.tn2-zone{position:absolute;top:50%;left:50%;z-index:1;width:10%;min-width:34px;height:54px;transform:translate(-50%,-50%);border-radius:8px;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.04);overflow:hidden;transition:border-color .2s,background-color .2s}
+.tn2-zone.on{border-color:rgba(255,255,255,.7)}
+.tn2-zone.in{border-color:#5CD69C;background:rgba(92,214,156,.14)}
+.tn2-zone i{position:absolute;left:0;right:0;bottom:0;height:0;background:#5CD69C;transition:height .06s linear}
+.tn2-zone.pop{animation:tnBlk .7s ease-out}
+@keyframes tnBlk{0%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(92,214,156,.65)}35%{transform:translate(-50%,-50%) scale(1.14)}100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 30px rgba(92,214,156,0)}}
+.tn2-needle{position:absolute;top:50%;left:50%;z-index:3;width:4px;height:70px;margin:-35px 0 0 -2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(24,25,27,.55);opacity:0;transition:left .07s linear,opacity .2s,background-color .2s}
+.tn2-needle.on{opacity:1}.tn2-needle.in{background:#5CD69C}
 .tn2-note.pop{animation:tnPop .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tnPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;color:#fff}
@@ -671,12 +673,12 @@ svg{display:block}
 .tn2-how-card .hg-vid{display:block;width:100%;max-height:52dvh;border-radius:12px;object-fit:contain;background:#fff}
 .tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:#5F5F64}
 .tn2-how-card .tn2-pill{background:#111113;color:#fff}
-@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:24px;margin-top:-12px}.tn2-meter em.end{height:40px;margin-top:-20px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-blk{width:30px;height:40px;margin:-20px 0 0 -15px}
+@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:24px;margin-top:-12px}.tn2-meter em.end{height:40px;margin-top:-20px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
   .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
   .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60vw,calc((100dvh - 222px) * 1.704))}
   .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 10px))}.tn2-peg.lo{transform:translate(-50%,10px)}.tn2-peg::after{height:9px}
   .tn2-peg b{width:19px;height:19px;right:-9px;top:-9px}.tn2-peg.lo b{bottom:-9px}.tn2-peg b svg{width:12px;height:12px}}
-@media (prefers-reduced-motion:reduce){.tn2-blk.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b{animation:none}}
+@media (prefers-reduced-motion:reduce){.tn2-zone.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b{animation:none}}
 </style>
 </head>
 <body>

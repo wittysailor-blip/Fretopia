@@ -95,7 +95,7 @@ const NATIVE = (() => {
 if (NATIVE) {
   Ear.attachNative = function (rate) {
     this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
-    this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tAtkLo = null; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
+    this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tFloor = 0; this.tLv = null; this.tuneStr = null; this.tuneCents = null; this.tVotes = []; this.tFar = null; this.tQuietT = null; this.tPrev = null; this.tPluckRaw = null; this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
   };
   Mic.start = async function () {
