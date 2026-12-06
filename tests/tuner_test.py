@@ -8,6 +8,8 @@ notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a 
   - a low E left to ring for 6 s (beating, through a steep phone low cut) stays the E string in every frame, re-plucked too
   - a soft pluck (-48 dBFS) is still recognised; a soft high e (-50 dBFS) is e, never D (v40)
   - a string far off (160 cents) keeps the pitch line inside the meter, pinned at its end as an arrow (v40)
+  - a soft, tuned low E (-50 dBFS) reaches In tune, never Tighten (v42)
+  - a soft A plucked while the low E still rings is the A; a soft e under a ringing B is the e (v42)
 Run: python3 tests/tuner_test.py"""
 import asyncio, os, sys, numpy as np, scipy.io.wavfile as W
 from scipy.signal import butter, lfilter, resample_poly
@@ -117,6 +119,21 @@ async def main():
         log, errs = await watch(p, url, os.path.join(d, 'far.wav'), "openTuner([0,1,2,3,4,5],{})", 3.2)
         far = [s for t, s in log if s and s['m'] == 'Tighten']
         check(far and all(s['cap'] and s['lo'] and s['inMeter'] for s in far), f'a low E 160 cents flat pins the line at the meter\'s low end, on screen ({sum(s["cap"] and s["inMeter"] for s in far)}/{len(far)} frames)')
+        # 5d) a soft low E that is in tune: In tune, not Tighten (the reading no longer leans on the upper partials)
+        write([gap(.6), ringing('E2', 4.0, rms=10 ** (-50 / 20), beat=.2, cut=150)], os.path.join(d, 'softE.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'softE.wav'), "openTuner([0,1,2,3,4,5],{})", 4.4)
+        msgs = [s['m'] for t, s in log if s and s['n'] == 'E']
+        check('In tune' in msgs and 'Tighten' not in msgs and 'Loosen' not in msgs, f'a soft low E in tune (-50 dBFS) reaches In tune, never Tighten ({sorted(set(msgs))})')
+        # 5e) a second string under one that still rings, both soft
+        for first, second, want in (('E2', 'A2', 'A'), ('B3', 'E4', 'E')):
+            a1 = ringing(first, 4.0, rms=10 ** (-42 / 20), beat=0, cut=150); a2 = ringing(second, 3.0, rms=10 ** (-46 / 20), beat=0, cut=150)
+            mix = np.zeros(int(4.6 * SR)); o1 = int(.6 * SR); o2 = int(1.6 * SR)
+            mix[o1:o1 + len(a1)] += a1[:len(mix) - o1]; mix[o2:o2 + len(a2)] += a2[:len(mix) - o2]
+            write([mix], os.path.join(d, 'two.wav'))
+            log, errs = await watch(p, url, os.path.join(d, 'two.wav'), "openTuner([0,1,2,3,4,5],{})", 4.6)
+            after = [s['n'] for t, s in log if s and t > 2.6 and s['n']]
+            name = {'A2': 'A', 'E4': 'high e'}[second]
+            check(after and after.count(want) >= .8 * len(after) and (second != 'E4' or after[-1] == 'E'), f'a soft {name} plucked while {first[0]} still rings shows {want} ({len(after)} frames: {sorted(set(after))})')
         # 6) talking near the phone
         sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
         sp = [f for f in sp if f.endswith('.wav')][:2]

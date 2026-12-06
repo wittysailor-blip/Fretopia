@@ -60,7 +60,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.tLock=null;this.tHist=[];this.tPend=null;this.tCandT=null;this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
@@ -183,7 +183,8 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
      Outputs: tuneF (Hz), tuneStr (string index into tuneStrings), tuneCents (from that string), tunePluckN. */
   tuneStrings:[40,45,50,55,59,64],
   tunerAt(end){const sr=this.sr,N=4096,W=2048,maxT=Math.min(W-2,Math.floor(sr/45)),minT=Math.floor(sr/1400),t=this.timeOf(end-N/2);
-    if(!this.tx){this.tx=new Float32Array(N);this.ty=new Float32Array(N);this.tre=new Float32Array(8192);this.tim=new Float32Array(8192);this.tbr=new Float32Array(8192);this.tbi=new Float32Array(8192);}
+    if(!this.tx){this.tx=new Float32Array(N);this.ty=new Float32Array(N);this.tre=new Float32Array(8192);this.tim=new Float32Array(8192);this.tbr=new Float32Array(8192);this.tbi=new Float32Array(8192);
+      this.thr=new Float32Array(8192);this.thi=new Float32Array(8192);this.thw=new Float32Array(N);for(let k=0;k<N;k++)this.thw[k]=.5-.5*Math.cos(2*Math.PI*k/(N-1));}
     if(this.tbpSr!==sr){this.tbpSr=sr;const bq=(type,fc)=>{const w=2*Math.PI*fc/sr,cs=Math.cos(w),al=Math.sin(w)/Math.SQRT2,a0=1+al,hp=type==='hp';
         return [(hp?(1+cs)/2:(1-cs)/2)/a0,(hp?-(1+cs):1-cs)/a0,(hp?(1+cs)/2:(1-cs)/2)/a0,-2*cs/a0,(1-al)/a0];};this.tbp=[bq('hp',50),bq('lp',1500)];}
     const x=this.copy(end,N,this.tx),y=this.ty;y.set(x);
@@ -195,7 +196,15 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     /* a real pluck: the level rises 2.5x within ~150 ms, well over the floor. A ringing string never rises that fast
        (beats and a hand near the strings move it far more slowly), so the string a pluck settled on stays put */
     const lo=Math.min(...this.tLv.slice(0,-1)),gapT=t-(this.tPluckT||-9);
-    if(this.tLv.length>=3&&rms>lo*2.5&&rms>this.tFloor*4&&gapT>.15)this.tunerPluck(t,'attack');
+    this.tunerSpec(y,rms);
+    /* a quieter rise (1.4x) is a pluck only if the energy that just arrived belongs to another string: a soft A under
+       a low E that still rings louder (the pitch read stays on the louder E, so the tuner kept showing E) */
+    /* which note arrived is judged ~40 ms after the rise, once its partials fill the frame, against the spectrum
+       from just before it */
+    if(this.tLv.length>=3&&rms>lo*2.5&&rms>this.tFloor*4&&gapT>.15){this.tunerPluck(t,'attack');this.tPend={n:0,pv:this.tunerPre(),atk:1,ring:lo>this.tFloor*3};}
+    else if(!this.tPend&&this.tLv.length>=3&&rms>lo*1.25&&rms>this.tFloor*4&&gapT>.15&&t-(this.tCandT||-9)>.15){this.tCandT=t;this.tPend={n:0,pv:this.tunerPre(),atk:0,rise:rms/lo};}
+    if(this.tPend&&++this.tPend.n>=4){const Q=this.tPend;this.tPend=null;const nw=this.tunerNew(Q.pv);
+      if(nw){if(Q.atk){const pv=this.tPrev;this.tLock={f:nw.f,ns:Q.ring&&pv&&t-pv.t<3&&this.tunerNearest(nw.f)!==pv.s?1:0};}else if(nw.frac>=.35&&this.tunerNotHarm(nw,Q)&&(this.tuneStr==null?!this.tLock||this.tunerNearest(nw.f)!==this.tunerNearest(this.tLock.f):this.tunerNearest(nw.f)!==this.tuneStr)){this.tunerPluck(t,'new string');this.tLock={f:nw.f,ns:1};}}}
     /* or the lesson attack detector (new frequencies arriving) with at least a 1.3x rise: a second string plucked
        under one that still rings */
     else{const o=this.onsets[this.onsets.length-1];if(o&&o.raw>(this.tPluckRaw||-9)&&this.endT-o.raw<.12&&gapT>.15&&this.tLv.length>=3&&rms>lo*1.3&&rms>this.tFloor*4){this.tPluckRaw=o.raw;this.tunerPluck(t,'onset');}}
@@ -226,6 +235,22 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
        the period) goes back up unless its own harmonics are there */
     if(!this.tunerOn(f)&&this.tunerOn(2*f)&&!this.tunerLowOK(f,2,sr))f*=2;
     const own=this.tunerLowOK(f,2,sr);   // does the spectrum back f itself (its 3rd and 5th harmonics)?
+    /* the fundamental, measured from the string's own lowest partials (below) instead of YIN's period, which leans
+       on whichever upper partials stand above the noise. Those sit sharp of k x f (string stiffness) and drop out as
+       the pluck gets quieter, so YIN read a tuned low E several cents apart loud and soft. A read whose own 1st and
+       2nd partials are missing is the shared period of two ringing strings (B and e repeat together at 82 Hz, a
+       third of B and a quarter of e), not a note: it is dropped */
+    /* a pluck's own string (found from the energy that arrived with it) still rings under a louder one: when YIN
+       reads the other string, measure the plucked one from its own partials instead */
+    const L=this.tLock&&this.tLock.ns?this.tLock:null;let fr;
+    const av=L&&this.tPrev&&t-this.tPrev.t<6?this.tPrev.f:0;   // the string that still rings under it
+    if(L&&!this.tunerNear(f,L.f)){fr=this.tunerFine(y,L.f,sr,av);if(fr){f=fr;clar=Math.max(clar,.9);L.miss=0;}
+      /* the plucked note can't be found while a clear, steady other pitch is: the lock was wrong, let it go */
+      else if(clar>=.85&&!(av&&this.tunerNear(f,av))&&(L.miss=(L.miss||0)+1)>=12){this.tLock=null;}
+      else{this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}}
+    else{if(L){const r=this.tunerNearR(f,L.f);if(r!==1)f/=r;}   // an octave (or twelfth...) of the plucked string: back to it
+      fr=this.tunerFine(y,f,sr,av);if(fr===0){this.tunerPitch={f:null,rms,t};this.tunerRun(null);return;}if(fr)f=fr;}
+    if(L&&Math.abs(1200*Math.log2(f/L.f))<120)L.f=f;else if(this.tLock&&!L&&Math.abs(1200*Math.log2(f/this.tLock.f))<120)this.tLock.f=f;
     /* within a pluck, a read an octave, twelfth, two octaves (or a fraction) from the settled pitch is folded back:
        as a string dies away its fundamental fades first, and a ringing low E reads as E3, which is nearest D. Any
        other read far from it is a stray read, unless it holds steady by itself (a second string, see tunerFar) */
@@ -235,14 +260,14 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(Math.abs(1200*Math.log2(f/ref.f))>250){this.tunerFar(f,clar,t);clar=0;}}
     this.tunerPitch={f,clar,rms,t,own};this.tunerRun(this.tunerPitch);this.tunerId(t);},
   /* a new pluck: forget the pitch and the string */
-  tunerPluck(t,why){if(this.tuneStr!=null&&this.tuneRef)this.tPrev={s:this.tuneStr,f:this.tuneRef.f,t};this.tPluckT=t;this.tuneRef=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tune=null;this.tuneF=null;
+  tunerPluck(t,why){if(this.tuneStr!=null&&this.tuneRef)this.tPrev={s:this.tuneStr,f:this.tuneRef.f,t};this.tPluckT=t;this.tLock=null;this.tuneRef=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tune=null;this.tuneF=null;
     this.tunePluckN=(this.tunePluckN||0)+1;this.tPluckWhy=why;},
   /* the string fell silent for half a second: whatever sounds next is a new pluck (a soft one may rise too gently to
      count as an attack) */
   tunerSilence(t){if(this.tQuietT==null)this.tQuietT=t;else if(t-this.tQuietT>.5&&this.tuneStr!=null)this.tunerPluck(t,'silence');},
   /* far reads that agree with each other for ~200 ms: a second string was plucked while the first still rings */
-  tunerFar(f,clar,t){if(clar<.88)return;const F=this.tFar;
-    if(F&&t-F.t0<.6&&Math.abs(1200*Math.log2(f/F.f))<=30){F.n++;if(F.n>=10)this.tunerPluck(t,"second string");}else this.tFar={f,n:1,t0:t};},
+  tunerFar(f,clar,t){if(clar<.8)return;const F=this.tFar;
+    if(F&&t-F.t0<.6&&Math.abs(1200*Math.log2(f/F.f))<=30){F.n++;if(F.n>=9)this.tunerPluck(t,"second string");}else this.tFar={f,n:1,t0:t};},
   /* the steady test: a run of clear reads, each within 25 cents of the median of the last five. It counts (tuneF)
      once it is at least tuneHold reads long and its last tuneHold reads span no more than 30 cents. Speech moves
      more than that in 170 ms; a string being turned by hand doesn't */
@@ -275,6 +300,57 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       ex=g=>Math.max(0,pk(g)-1.5*(mn(g-f/2)+mn(g+f/2))/2);   // how far a partial stands above the noise beside it
     const ks=m===2?[3,5]:[2,4,5],own=ks.reduce((a,k)=>a+ex(k*f),0)/ks.length,high=(ex(m*f)+ex(2*m*f))/2;
     return high<=0||own>=.08*high;},
+  /* f from the partials k = 1..3 of a Hann-windowed spectrum (frame zero-padded to 8192): each peak's frequency by
+     a parabola through the log magnitudes of its three top bins, divided by k, weighted by k^2 x SNR^2 (how precisely
+     it pins f). Up to the 3rd partial a stiff low E sits under 1 cent sharp; YIN's period also follows partials 8 to
+     18, which sit 10 to 30 cents sharp. Returns the refined f, null when no partial is clear enough (keep YIN's), or
+     0 when the 1st and 2nd partials are both missing while the 3rd or 4th is strong (two strings' shared period) */
+  tunerSpec(y,rms){const N=y.length,L=8192,re=this.thr,im=this.thi,w=this.thw;for(let k=0;k<L;k++){re[k]=k<N?y[k]*w[k]:0;im[k]=0;}this.f8(re,im,false);
+    const K=Math.min(L/2-2,Math.ceil(1500*L/this.sr)),M=new Float32Array(K);for(let k=0;k<K;k++)M[k]=Math.hypot(re[k],im[k]);
+    (this.tHist=this.tHist||[]).push({M,rms});if(this.tHist.length>7)this.tHist.shift();},
+  /* the note that just arrived: subtract the spectrum from before the rise (the quietest of the last few) and find
+     the pitch (65 to 420 Hz, eighth-semitone grid) whose partials hold most of the new energy (harmonic sum, partial k
+     weighted 1/sqrt k so an octave below can't win on every other partial). frac: the share of that note's partial
+     energy that is new */
+  /* a "new" note at the 2nd, 3rd or 4th partial of the string still ringing is more often that partial swelling as
+     the string rings (beats) than a second string: it must be mostly new energy and come with a clear rise */
+  tunerNotHarm(nw,Q){const g=(this.tuneRef&&this.tuneRef.f)||(this.tLock&&this.tLock.f);if(!g)return true;
+    for(const k of [2,3,4])if(Math.abs(1200*Math.log2(nw.f/(k*g)))<40)return nw.frac>=.75&&Q.rise>=1.6;return true;},
+  tunerPre(){const H=this.tHist;if(!H||H.length<3)return null;let pv=null;for(let i=0;i<H.length-1;i++)if(!pv||H[i].rms<pv.rms)pv=H[i];return pv.M;},
+  tunerNew(pre){const H=this.tHist;if(!H||!pre)return null;const now=H[H.length-1].M;
+    const df=this.sr/8192,K=now.length,D=new Float32Array(K);for(let k=0;k<K;k++)D[k]=Math.max(0,now[k]-1.2*pre[k]);
+    const at=(A,g)=>{const k=Math.round(g/df);let v=0;for(let j=Math.max(1,k-1);j<=Math.min(K-1,k+1);j++)v=Math.max(v,A[j]);return v;};
+    let best=null;for(let m=0;m<=Math.round(96*Math.log2(420/65));m++){const f=65*Math.pow(2,m/96);let sc=0,hit=0;
+      for(let k=1;k<=8&&k*f<1400;k++){const d=at(D,k*f);sc+=d/Math.sqrt(k);if(d>0)hit++;}if(hit>=2&&(!best||sc>best.sc))best={f,sc};}
+    if(!best)return null;
+    /* half of it, if its odd partials also brought new energy (a weak fundamental through the phone's low cut makes
+       A2's new partials look like A3's) */
+    /* ...or when half of it sits on an open string and it doesn't (A3 at 220 Hz is two semitones from every string) */
+    /* a third or a half of it, if the partials only the lower note has (k not a multiple of 3, or odd k) also brought
+       new energy: a low E through a 200 Hz phone cut looks like B (its 3rd partial and up) */
+    for(const m of [3,2]){const h=best.f/m;if(h<65)continue;let own=0,sh=0;for(let k=1;k<=8&&k*h<1400;k++)(k%m?(own+=at(D,k*h)):(sh+=at(D,k*h)));
+      if(own>=(m===3?.5:.2)*sh||(m===2&&this.tunerDist(best.f)>100&&this.tunerDist(h)<this.tunerDist(best.f)-100)){best={f:h,sc:best.sc};break;}}
+    let nwE=0,all=0;for(let k=1;k<=8&&k*best.f<1400;k++){nwE+=at(D,k*best.f);all+=at(now,k*best.f);}
+    return all>0?{f:best.f,frac:nwE/all}:null;},
+  /* f near g, or an octave, twelfth or two octaves (or a fraction) from it */
+  tunerNearR(f,g){for(const r of [1,2,3,4,.5,1/3,.25])if(Math.abs(1200*Math.log2(f/(g*r)))<(r===1?250:60))return r;return 0;},
+  tunerNear(f,g){return this.tunerNearR(f,g)!==0;},
+  tunerFine(y,f,sr,av=0){const L=8192,re=this.thr,im=this.thi;
+    const df=sr/L,mg=k=>Math.hypot(re[k],im[k]),top=Math.min(L/2-2,Math.floor(1400/df));
+    const part=k=>{const c=k*f/df;if(c+3>top)return null;const r=Math.max(2,Math.round(c*.03));let b=-1,bv=0;
+        for(let j=Math.max(2,Math.round(c)-r);j<=Math.min(top,Math.round(c)+r);j++){const v=mg(j);if(v>bv){bv=v;b=j;}}
+        if(b<0||mg(b-1)>bv||mg(b+1)>bv)return null;
+        /* the noise beside it: the quieter of the two sides (the other side may hold another ringing string's partial) */
+        let nz=1e9;for(const g of [c-f/df/2,c+f/df/2]){let v=0,n=0;for(let j=Math.round(g)-2;j<=Math.round(g)+2;j++)if(j>1&&j<top){v+=mg(j);n++;}if(n)nz=Math.min(nz,v/n);}if(nz===1e9)nz=0;
+        const a=Math.log(mg(b-1)+1e-12),m=Math.log(bv+1e-12),z=Math.log(mg(b+1)+1e-12),den=a+z-2*m,off=den?(a-z)/(2*den):0;
+        return {f:(b+off)*df,snr:nz>0?bv/nz:99};};
+    /* with another string still ringing (av): its partials are skipped (A's 3rd is low E's 4th), and a partial of
+       the plucked string's own counts from a slightly lower SNR, since the pluck already says which note it is */
+    const shared=k=>av>0&&Math.abs(k*f/av-Math.round(k*f/av))*av<2*df,thr=av>0?3:4;
+    const P=[null,part(1),part(2),part(3),part(4)].map((p,k)=>p&&k&&shared(k)?null:p),clear=p=>p&&p.snr>=thr;
+    if(!clear(P[1])&&!(P[2]&&P[2].snr>=2.5)&&(clear(P[3])||clear(P[4])))return av>0?null:0;
+    let sw=0,sf=0;for(let k=1;k<=3;k++){const p=P[k];if(!clear(p))continue;const e=p.f/k;if(Math.abs(1200*Math.log2(e/f))>25)continue;const wt=k*k*Math.min(p.snr,60)**2;sw+=wt;sf+=wt*e;}
+    return sw?sf/sw:null;},
   tunerId(t){const f=this.tuneF;if(!f){if(this.tuneStr!=null)this.tuneCents=null;return;}
     if(this.tuneStr==null){
       /* exactly an octave from the string that was just ringing: that string again (no two open strings in standard
