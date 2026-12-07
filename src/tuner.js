@@ -86,13 +86,14 @@ function openTuner(strings,o={}){
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
   function celebrate(s){tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
     const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
-    said=0;hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
+    /* the praise interrupts a tighten/loosen hint still speaking */
+    said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
     if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
     if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');return;}
     const f=Ear.tuneStr!=null?Ear.tuneF:null;
-    if(!f){quietT+=dt;if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
+    if(!f){quietT+=dt;if(Ear.tunerEngine==='spec')prog=Ear.tuneProg||0;else if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
       const hold=quietT<.6&&c!=null;paint(hold?c:null,hold?s:(auto?null:s),hold?null:(s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string'),hold?null:'',hold?(prog>0?'in':'off'):'idle');return;}
     quietT=0;hadRead=true;if(el.hideHow)el.hideHow();
     /* the string: Ear decides it from the first readings of a pluck and keeps it for the whole ring */
@@ -100,6 +101,16 @@ function openTuner(strings,o={}){
     const tgt=target();
     if(tgt!=null&&det!==tgt){prog=Math.max(0,prog-dt);c=null;paint(null,det,`That's the ${name(det)} string`,`Pluck the ${name(tgt)} string (${['6th','5th','4th','3rd','2nd','1st'][tgt]})`,'wrong');return;}
     const cents=Ear.tuneCents;
+    /* v43: the tracker (TunerSpec) owns the in-tune decision: its counter advances once per measurement (46 ms) while
+       the smoothed cents sit inside the string's tolerance (12 low E, 10 D, 7 the rest) and success is 16 in a row
+       (0.74 s). The screen only shows it. The green zone is drawn as wide as the tolerance. */
+    if(Ear.tunerEngine==='spec'&&Ear.tuneTol!=null){const tol=Ear.tuneTol,a=Math.abs(cents);c=cents;prog=Ear.tuneProg||0;
+      const zn=q('.tn2-zone');if(zn&&zn.dataset.tol!==String(tol)){zn.dataset.tol=tol;zn.style.width=(2*tol)+'%';}
+      if(det===doneS&&pluckN===doneAtk&&a<tol+3){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
+      if(Ear.tuneOk){celebrate(det);return;}
+      if(a<tol){offT=0;paint(c,det,'Let it ring','','in');return;}
+      offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
+      paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');return;}
     c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
     const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
     /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
