@@ -25,6 +25,7 @@ jobs:
       - name: Unit tests and debug APK
         run: |
           node ../tests/engine_test.js
+          node ../tests/tunerspec_test.js
           python3 ../tools/app_files.py
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :audio-input:testDebugUnitTest :input-check:testDebugUnitTest :fretopia:testDebugUnitTest :app:assembleDebug :fretopia:assembleDebug

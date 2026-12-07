@@ -59,7 +59,7 @@ for a,c in [(".06+.4*Math.pow(vel,1.4)",".12+.7*Math.pow(vel,1.3)"),("lp.frequen
     assert SHARED.count(a)==1,a; SHARED=SHARED.replace(a,c)
 head=S('head.html')
 mn=S('min.js').replace("__APP_V__",json.load(open(os.path.join(ROOT,'version.json')))['v'])
-lib=S('lib.js')+S('engine.js')+S('xt_wasm.js')+S('xtwork.js')+S('listen.js')+S('hear.js')+S('game.js')
+lib=S('lib.js')+S('engine.js')+S('xt_wasm.js')+S('xtwork.js')+S('tunerspec.js')+S('listen.js')+S('hear.js')+S('game.js')
 out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('tuner.js')+S('chordcheck.js')+S('lab.js')+S('xtgate.js')+S('xtapp.js')+S('xtnotes.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(out)
 print('built index.html',len(out),'bytes')
