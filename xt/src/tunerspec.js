@@ -55,13 +55,13 @@ const TunerSpec=(()=>{
     const S={a4:o.a4||440,midi:o.midi||[40,45,50,55,59,64],rate:o.rate||48000};
     let G=grid(Math.min(...S.midi),Math.max(...S.midi));
     const re=new Float64Array(L),im=new Float64Array(L),M=new Float64Array(K),W=new Float64Array(K),P_=new Float64Array(NB),gb=new Float64Array(NB);
-    let sal,hist,flo,pref,rs,buf,fill,alpha,peak,valley,prevPitch,stable,below,locked,noteOn,lvRing,tIn,spH,beH,beFloor,forced,avoid,offT,offF,lastOnF;
-    const D_=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
+    let sal,hist,flo,pref,rs,buf,fill,alpha,peak,valley,prevPitch,stable,below,locked,noteOn,lvRing,tIn,spH,beH,beFloor,forced,avoid,offT,offF,lastOnF,noteF,ringF;
+    const D_=new Float64Array(K),bgM=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
     let tr;   // string tracker state
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
-      spH=[];beH=[];beFloor=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;
-      tr={rec:[],sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
+      spH=[];beH=[];beFloor=0;bgM.fill(0);forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
+      tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
       api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
     function tolFor(i){const m=S.midi[i];return m<=42?12:i===2?10:7;}
@@ -76,6 +76,13 @@ const TunerSpec=(()=>{
       for(let k=0;k<K;k++){const b=gIdx[k],fr=gFr[k];W[k]=M[k]*(gb[b]*(1-fr)+gb[Math.min(NB-1,b+1)]*fr);}
       /* salience */
       let g=0;for(let i=0;i<G.cnt;i++){const T=G.tab[i];let s=0;for(let h=0;h<T.w.length;h++){let mx=0;for(let k=T.lo[h];k<=T.hi[h];k++)if(W[k]>mx)mx=W[k];s+=T.w[h]*mx;}sal[i]=T.boost*s;if(sal[i]>sal[g])g=i;}
+      /* Fretopia (v45): which relative of the winner is the note. Through a phone's low cut a low E keeps only its 3rd
+         partial and up, and the salience can top out on a pitch whose partials overlap its own: E3 (shown as D, the
+         nearest string), A, B or high e. The winner and its relatives (x1/4 .. x4, on or near a string) are scored by
+         the share of the spectrum's clear peaks each one places on its partials (in the spirit of the two-way mismatch
+         of Maher & Beauchamp, 1994, which counts unexplained peaks against a candidate): a low E's 247, 412 and 577 Hz
+         rule out B; a real B explains everything a low E would, so it stays B. See arbitrate() */
+      const REL=[1/4,1/3,1/2,2/3,3/4,4/3,3/2,2,3,4];g=arbitrate(g,REL,locked?prevPitch:0);   // never back onto the note still ringing (a B plucked over a low E)
       /* recent peak; masked background (open: alpha is moved toward its target after the history update) */
       peak=Math.max(sal[g],peak*Math.pow(2,-DT/10));
       const prot=new Uint8Array(G.cnt);for(const off of [-36,-24,-19,-12,-7,0,7,12,19,24,36]){const c=g+off*15;for(let i=Math.max(0,c-15);i<=Math.min(G.cnt-1,c+15);i++)prot[i]=1;}
@@ -89,6 +96,7 @@ const TunerSpec=(()=>{
          least 35% of its own partial energy new, the tracker locks to it ("forced") until it ends */
       let be=0;for(let k=k60;k<=k1500;k++)be+=M[k]*M[k];be=Math.sqrt(be);beFloor=beFloor?Math.max(1e-12,Math.min(be,beFloor*1.01)):be;
       const f=G.f,Tg=targets(),near=hz=>{let p=0;for(let s=1;s<Tg.length;s++)if(Math.abs(hz-Tg[s])<Math.abs(hz-Tg[p]))p=s;return p;};
+      const offStr=hz=>{let d=1e9;for(const t of Tg)d=Math.min(d,Math.abs(1200*Math.log2(hz/t)));return d;};   // cents to the nearest string
       let nw=null,riseNow=1;
       if(beH.length>=3){let mi=0;for(let j=1;j<beH.length;j++)if(beH[j]<beH[mi])mi=j;const rise=be/Math.max(beH[mi],1e-12);riseNow=rise;
         if(rise>=1.25&&be>4*beFloor){const pre=spH[mi];for(let k=0;k<K;k++)D_[k]=Math.max(0,M[k]-1.2*pre[k]);
@@ -106,14 +114,20 @@ const TunerSpec=(()=>{
             let nE=0,aE=0;for(let k=1;k<=8&&k*fn<1400;k++){nE+=at(D_,k*fn);aE+=at(M,k*fn);}
             /* a pluck brings in several of its partials at once; one partial swelling (a beat) is not a new note */
             let parts=0,top=0;for(let k=1;k<=4&&k*fn<1400;k++)top=Math.max(top,at(M,k*fn));
-            for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a)parts++;}
+            const rr=locked&&prevPitch>0?fn/prevPitch:0,intRel=rr>0&&Math.abs(rr-Math.round(rr))<.03&&Math.round(rr)>=1;
+            const shared=hz=>locked&&prevPitch>0&&!intRel&&Math.abs(1200*Math.log2(hz/(Math.max(1,Math.round(hz/prevPitch))*prevPitch)))<40;   // v45: a partial of the ringing string swelling is not this note's
+            const isPk=hz=>at(M,hz)>=3*at(bgM,hz);   // v45: and well over that bin's slow background: a steady hum (100, 150 Hz) the noise suppression lets through on and off is no partial
+            for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
+      for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   // per-bin background: the level over about the last second
       spH.push(Float64Array.from(M));beH.push(be);if(spH.length>3){spH.shift();beH.shift();}
       const q=i=>sal[i]/Math.max(flo[i],EPS),r=i=>sal[i]/Math.max(peak,EPS),jump=i=>Math.abs(f[i]-prevPitch)/Math.max(f[i],EPS)>.04;
       const binOf=hz=>Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(hz/f[0]))));
       let i=g,onset=false,newStr=null;
-      if(nw&&nw.frac>=.35&&locked){const ps=near(prevPitch),ns=near(nw.f);let harm=false;for(const k of [2,3,4])if(Math.abs(1200*Math.log2(nw.f/(k*prevPitch)))<40)harm=true;
-        if(ns!==ps&&(!harm||(nw.frac>=.75&&nw.rise>=1.6))){avoid=prevPitch;forced={f:nw.f};const c=binOf(nw.f);let l=c;for(let j=Math.max(0,c-8);j<=Math.min(G.cnt-1,c+8);j++)if(sal[j]>sal[l])l=j;
+      if(nw&&nw.frac>=.35&&locked){const ps=near(prevPitch),ns=near(nw.f);let harm=false;for(const k of [2,3,4])if(Math.abs(1200*Math.log2(nw.f/(k*prevPitch)))<(offStr(nw.f)>100?80:40))harm=true;   // off-string and near a partial: wider (the grid pitch of new energy is coarse)
+        const swell=offStr(nw.f)>60&&(()=>{const n=peaks();let mx=0;for(let j=0;j<n;j++){const c=Math.round(pkF[j]/df);let v=0;for(let k=Math.max(1,c-2);k<=Math.min(K-1,c+2);k++)v=Math.max(v,D_[k]);pkA[j]=v;mx=Math.max(mx,v);}   // the new energy at the spectrum's peaks
+          return n>=2&&mx>0&&explained(prevPitch,n)>=.7;})();   // v45: the new energy is the ringing string's own partials swelling (a low E read as 158-166 Hz, shown as D)
+        if(ns!==ps&&!swell&&(!harm||(nw.frac>=.75&&nw.rise>=1.6&&offStr(nw.f)<=100))){avoid=prevPitch;forced={f:nw.f};const c=binOf(nw.f);let l=c;for(let j=Math.max(0,c-8);j<=Math.min(G.cnt-1,c+8);j++)if(sal[j]>sal[l])l=j;
           i=l;stable=1;below=0;valley=sal[i];onset=true;newStr=ns;}}
       /* Fretopia: an attack must also raise the level (1.15x while a note is held). Otherwise, as a note fades, the
          onset valley follows it down and a string ringing along in sympathy (the A under a high e) passes as an attack */
@@ -121,39 +135,97 @@ const TunerSpec=(()=>{
          (beating) with a weak fundamental (a low E through a phone's low cut is mostly its 3rd harmonic, B's pitch):
          it counts only if the energy that arrived is mostly new and at that pitch, as for a second string */
       const harmOf=(hz,base)=>{for(const k of [2,3,4])if(Math.abs(1200*Math.log2(hz/(k*base)))<40)return true;return false;};
-      const harmAtk=locked&&prevPitch>0&&harmOf(f[g],prevPitch)&&!(nw&&nw.frac>=.75&&nw.rise>=1.6&&Math.abs(1200*Math.log2(nw.f/f[g]))<60);
+      const tailOf=hz=>!locked&&offF>0&&tEnd-offT<2&&(harmOf(hz,offF)||harmOf(offF,hz))&&!(nw&&Math.abs(1200*Math.log2(nw.f/hz))<80);   // v45: a faded note's own partial coming back on a beat, unless several of its partials arrived at once (a pluck)
+      const harmAtk=locked&&prevPitch>0&&harmOf(f[g],prevPitch)&&!(nw&&nw.frac>=.75&&nw.rise>=1.6&&Math.abs(1200*Math.log2(nw.f/f[g]))<60&&offStr(f[g])<=100);
       if(newStr!=null){/* taken above */}
-      else if(q(g)>2&&r(g)>.4&&sal[g]>2*valley&&(!locked||riseNow>=1.15)&&!harmAtk&&!(forced&&near(f[g])===near(avoid))){i=g;stable=jump(i)?1:(stable!=null?stable+1:2);below=0;valley=sal[i];onset=true;if(forced&&near(f[g])!==near(forced.f)){forced=null;avoid=0;}}
+      else if(q(g)>2&&r(g)>.4&&sal[g]>2*valley&&(!locked||riseNow>=1.15)&&!harmAtk&&!tailOf(f[g])&&!(forced&&near(f[g])===near(avoid))){i=g;stable=jump(i)&&!(stable!=null&&prevPitch>0&&harmOf(f[i],prevPitch))?1:(stable!=null?stable+1:2);   /* v45: a partial of the note being confirmed taking the lead isn't a new note */below=0;valley=sal[i];onset=true;if(forced&&near(f[g])!==near(forced.f)){forced=null;avoid=0;}}
       else{if(locked||forced){const span=forced?1.03:1.33;let l=-1;for(let j=0;j<G.cnt;j++)if(f[j]>=prevPitch/span&&f[j]<=prevPitch*span&&(l<0||sal[j]>sal[l]))l=j;
           if(l>=0){const different=l!==g,octave=Math.round(Math.abs(1200*Math.log2(f[g]/f[l]))/100)===12||harmOf(f[g],f[l]),weakLocal=sal[l]/Math.max(sal[g],EPS)<.8;   // Fretopia: the 3rd and 4th harmonic too
             if(!jump(l)&&(forced||!(different&&q(g)>2&&!octave&&weakLocal)))i=l;}}
         if(q(i)>=2&&r(i)>=.4)below=0;else below++;
-        if(!jump(i)&&q(i)>=1.3&&below<=86&&stable!=null)stable++;
-        else if(q(i)>2&&r(i)>.4&&(tEnd-offT>1||riseNow>=1.25||Math.abs(1200*Math.log2(f[i]/Math.max(offF,1)))<60))stable=jump(i)?1:2;   // Fretopia: no new note out of a fading one without a rise
+        if((!jump(i)||!locked&&stable!=null&&prevPitch>0&&harmOf(f[i],prevPitch))&&q(i)>=1.3&&below<=86&&stable!=null)stable++;   // v45: same while confirming
+        else if(q(i)>2&&r(i)>.4&&(tEnd-offT>1||riseNow>=1.25||Math.abs(1200*Math.log2(f[i]/Math.max(offF,1)))<60)&&!tailOf(f[i]))stable=jump(i)?1:2;   // v45: nor out of its own last partial (a low E's 3rd, B's pitch, after it fades)   // Fretopia: no new note out of a fading one without a rise
         else stable=null;
         valley=Math.min(valley,sal[i]);}
+      /* Fretopia (v45): the note the state machine kept can still be a partial of the real note (a low E read as E3,
+         shown as D, or as B): if a lower relative explains clearly more of the peaks, that is the note */
+      /* Within a note that is already on, the pitch can't jump by an octave or a twelfth: a partial taking over (a low
+         E's 2nd late in its ring, a G's sub-octave) goes back to the note's own pitch. A new note, before it is on, is
+         arbitrated freely, except back onto the note that was ringing when it began */
+      if(onset&&stable===1)ringF=locked?prevPitch:0;
+      if(!forced&&stable!=null){
+        if(noteOn&&noteF>0&&stable>5){const r=f[i]/noteF;for(const m of [2,3,4,1/2,1/3,1/4])if(Math.abs(1200*Math.log2(r/m))<40){const c=binOf(noteF);let l=c;for(let j=Math.max(0,c-7);j<=Math.min(G.cnt-1,c+7);j++)if(sal[j]>sal[l])l=j;i=l;break;}}
+        else if(!noteOn||stable<=5){const j=arbitrate(i,[1/2,1/3,1/4,2,3,4],ringF);if(j!==i)i=j;}}
       prevPitch=f[i];const wasOn=noteOn;noteOn=locked=stable!=null&&stable>=5;if(stable==null){forced=null;avoid=0;}
+      if(noteOn&&(!wasOn||stable===5))noteF=f[i];else if(!noteOn)noteF=0;
       if(wasOn&&!noteOn){offT=tEnd;offF=lastOnF;}if(noteOn)lastOnF=f[i];
       /* sub-bin pitch from the bin the state machine chose */
       let hz=f[i];if(i>0&&i<G.cnt-1&&sal[i]>sal[i-1]&&sal[i]>sal[i+1]){const a=sal[i-1],c=sal[i],b=sal[i+1],den=a-2*c+b,off=den?.5*(a-b)/den:0;
         if(Math.abs(off)<=.5)hz=f[i]+off*(f[i+1]-f[i-1])/2;}
       const fine=refine(hz);
       return {hz:fine||hz,grid:hz,fine:!!fine,forcedStr:forced?near(forced.f):null,newStr,oldStr:newStr!=null?near(avoid):null,rise:riseNow,noteOn,stable,onset:onset&&!wasOn||onset&&stable===1,rel:sal[i]/Math.max(flo[i],EPS),mic:micLevel,sal:sal[i],q:q(i),r:r(i),t:tEnd};}
+    /* two-way mismatch arbiter (see analyse) */
+    const pkF=new Float64Array(32),pkA=new Float64Array(32);
+    function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
+      const cand=[];for(let k=lo;k<=hi;k++){if(!(A[k]>A[k-1]&&A[k]>=A[k+1]))continue;if(A[k]<amax*.01)continue;   // within 40 dB of the strongest
+        let loc=0,c=0;for(let j=Math.max(1,k-24);j<=Math.min(K-1,k+24);j++){if(Math.abs(j-k)>3){loc+=A[j];c++;}}if(A[k]<3*loc/c)continue;   // 3x over its surroundings
+        const a=Math.log(A[k-1]+1e-30),m=Math.log(A[k]+1e-30),z=Math.log(A[k+1]+1e-30),den=a+z-2*m,off=den?(a-z)/(2*den):0;cand.push([(k+off)*df,A[k]]);}
+      cand.sort((x,y)=>y[1]-x[1]);for(const [f_,a_] of cand.slice(0,24)){pkF[n]=f_;pkA[n]=a_/amax;n++;}return n;}
+    /* explained amplitude: the share of the measured peaks (up to 1 kHz) lying within 30 cents of a partial of f0 */
+    function explained(f0,n){let b=0;for(const c of [-20,-10,0,10,20])b=Math.max(b,explained1(f0*Math.pow(2,c/1200),n));return b;}   // the grid pitch can sit 20 cents off
+    function explained1(f0,n){let ex=0,tot=0;for(let j=0;j<n;j++){if(pkF[j]>1000)continue;tot+=pkA[j];const h=Math.round(pkF[j]/f0);
+        if(h>=1&&Math.abs(1200*Math.log2(pkF[j]/(h*f0*Math.sqrt(1+3e-5*h*h))))<30)ex+=pkA[j];}return tot>0?ex/tot:0;}
+    /* up-check: is fL really m*fL? Its own partials (not multiples of m) inside the measured band are all but absent
+       (at most one at 10% of the strongest, at least three under 3%): a G at its 1/2 pluck point has only odd partials,
+       3, 5, 7 x 196 Hz, which are also 6, 10, 14 x 98 Hz; 98 Hz's own 294, 490, 686 Hz aren't there */
+    function upCheck(fL,m,n){let lo=1e9,amax=0;for(let j=0;j<n;j++)lo=Math.min(lo,pkF[j]);for(let k=Math.ceil(60/df);k<=Math.min(K-2,Math.floor(2500/df));k++)amax=Math.max(amax,M[k]);
+      let abs=0,pres=0;for(let h=1;h*fL<=1000;h++){if(h%m===0||h*fL<.95*lo)continue;const c=h*fL/df,r=Math.max(1,Math.round(c*.015));let v=0;
+        for(let k=Math.max(1,Math.round(c)-r);k<=Math.min(K-1,Math.round(c)+r);k++)v=Math.max(v,M[k]);v/=amax;if(v<.015)abs++;else if(v>=.1)pres++;}
+      let up=0;for(let j=0;j<n;j++){const h=Math.round(pkF[j]/(m*fL));if(h>=1&&Math.abs(1200*Math.log2(pkF[j]/(h*m*fL)))<40&&pkA[j]>=.05)up++;}   // and the higher pitch's own partials are clearly there
+      return abs>=3&&pres<=1&&up>=3;}
+    /* ...or, up to 1.6 kHz, at least two clear peaks (5% of the strongest or more, 20% together) that the higher pitch
+       can't place (60 cents from its partials) and the lower one places within 25 cents: a G at its 1/3 pluck point
+       read as G4 leaves 980 and 1372 Hz (5 and 7 x 196) */
+    function odd(fU,fL,n,weak){let c=0,a=0;const hz=(f,h)=>h*f*Math.sqrt(1+3e-5*h*h),top=weak?2000:1600,min=weak?.03:.05;
+      for(let j=0;j<n;j++){if(pkF[j]>top||pkA[j]<min)continue;const hu=Math.max(1,Math.round(pkF[j]/fU)),hl=Math.max(1,Math.round(pkF[j]/fL));
+        if(Math.abs(1200*Math.log2(pkF[j]/hz(fU,hu)))>=60&&Math.abs(1200*Math.log2(pkF[j]/hz(fL,hl)))<25){c++;a+=pkA[j];}}
+      return c>=2&&a>=(weak?.08:.2);}   // weak: any measurable trace, enough to bring a far-off winner back onto a string
+    function arbitrate(g,cands,excl=0){const f0=G.f[g],n=peaks();if(n<3)return g;const ex=hz=>excl>0&&Math.abs(1200*Math.log2(hz/excl))<60;
+      for(const m of [2,3,4]){if(!cands.includes(m))continue;const f1=f0*m;if(f1>420)break;const T=targets();let d=1e9;for(const t of T)d=Math.min(d,Math.abs(1200*Math.log2(f1/t)));
+        let d0=1e9;for(const t of T)d0=Math.min(d0,Math.abs(1200*Math.log2(f0/t)));
+        if(d<=250&&d<=d0+50&&!ex(f1)&&upCheck(f0,m,n)){   /* never up off a string (A2 to A3) */const c=Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(f1/G.f[0]))));let l=c;for(let j=Math.max(0,c-7);j<=Math.min(G.cnt-1,c+7);j++)if(sal[j]>sal[l])l=j;arbLast={from:f0,to:G.f[l],up:m};return l;}}
+      const T=targets(),dist=hz=>{let d=1e9;for(const t of T)d=Math.min(d,Math.abs(1200*Math.log2(hz/t)));return d;};
+      const e0=explained(f0,n);let best=f0,be=e0;
+      for(const r of cands){const f1=f0*r;if(f1<60||f1>420||dist(f1)>250||ex(f1))continue;const e=explained(f1,n);
+        /* a lower pitch always explains at least as much, so it must explain clearly more (15% of the peak energy); a
+           higher one must explain more too (5%), since a lower pitch whose odd partials are weak explains just as much */
+        /* an open string is plucked near its pitch: a winner far from every string (over 150 cents: E3, A3, D4, G4) with
+           an on-string relative (within 50 cents) is that string through a phone's low cut, if the relative explains as
+           much (going up) or a little more (going down: a lower pitch places everything a higher one does) */
+        const onStr=dist(best)>150&&dist(f1)<=50&&(f1>best?e>=be-.02:e>=be+.05||odd(best,f1,n,true));   // going down still needs a peak only the lower one places (a G tuned 300 cents flat is E3, not the low E)
+        if(onStr||(f1<best?e>=be+.15||odd(best,f1,n):e>=be+.05)){be=e;best=f1;}}   // a tie stays with the salience (going up on missing partials is upCheck's job)
+      if(best===f0)return g;
+      const c=Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(best/G.f[0]))));let l=c;for(let j=Math.max(0,c-7);j<=Math.min(G.cnt-1,c+7);j++)if(sal[j]>sal[l])l=j;
+      arbLast={from:f0,to:G.f[l],e0,be};return l;}
+    let arbLast=null;
     /* Fretopia addition: the salience peak is flat-topped (neighbouring candidates pick the same FFT peaks), so on a low E
        it can sit anywhere within about ±20 cents. The cents come from the note's own partials 1..3 instead: each peak's
        frequency by a parabola through the log magnitudes of its three top bins (Hamming, 2x zero-padded), divided by k,
        weighted k^2 x SNR^2 (SNR against the quieter side half a partial away, at least 4). Partials 1..3 keep a stiff
        string's sharp upper partials out (under 1 cent on a low E). Returns null when no partial is clear. */
-    function refine(f0,noAvoid){let sw=0,sf=0;
-      for(let k=1;k<=3;k++){const c=k*f0/df;if(c+3>=K)break;const r=Math.max(2,Math.round(c*.03));let b=-1,bv=0;
+    function refine(f0,noAvoid,kMax=3){let sw=0,sf=0,best=0;
+      for(let k=1;k<=kMax;k++){const c=k*f0/df;if(c+3>=K)break;const r=Math.max(2,Math.round(c*.03));let b=-1,bv=0;
         for(let j=Math.max(2,Math.round(c)-r);j<=Math.min(K-2,Math.round(c)+r);j++)if(M[j]>bv){bv=M[j];b=j;}
         if(b<0||M[b-1]>bv||M[b+1]>bv)continue;
         if(!noAvoid&&avoid>0&&Math.abs(k*f0/avoid-Math.round(k*f0/avoid))*avoid<2*df)continue;   // shared with the string still ringing
         let nz=1e9;for(const g of [c-f0/df/2,c+f0/df/2]){let v=0,n=0;for(let j=Math.round(g)-2;j<=Math.round(g)+2;j++)if(j>1&&j<K){v+=M[j];n++;}if(n)nz=Math.min(nz,v/n);}
         const snr=nz>0&&nz<1e9?bv/nz:99;if(snr<4)continue;
-        const a=Math.log(M[b-1]+1e-30),m=Math.log(bv+1e-30),z=Math.log(M[b+1]+1e-30),den=a+z-2*m,off=den?(a-z)/(2*den):0,e=(b+off)*df/k;
-        if(Math.abs(1200*Math.log2(e/f0))>30)continue;const w=k*k*Math.min(snr,60)**2;sw+=w;sf+=w*e;}
-      return sw?sf/sw:avoid>0&&!noAvoid?refine(f0,true):null;}   // every partial shared (e over A, B over low E): use them
+        const a=Math.log(M[b-1]+1e-30),m=Math.log(bv+1e-30),z=Math.log(M[b+1]+1e-30),den=a+z-2*m,off=den?(a-z)/(2*den):0,e=(b+off)*df/k/(k>3?Math.sqrt(1+1e-4*k*k):1);
+        if(Math.abs(1200*Math.log2(e/f0))>30)continue;if(k<=3)best=Math.max(best,snr);const w=k*k*Math.min(snr,60)**2;sw+=w;sf+=w*e;}
+      /* v45: a soft low E through a phone (its 1st and 2nd partials cut, the 3rd lost at a 1/3 pluck point) can leave
+         nothing clear in 1..3: then partials 4..6 too, corrected for a typical wound string's stiffness (B = 1e-4) */
+      if(kMax===3&&best<6&&4*f0/df+3<K){const r=refine(f0,noAvoid,6);if(r)return r;}
+      return sw?sf/sw:avoid>0&&!noAvoid?refine(f0,true,kMax):null;}   // every partial shared (e over A, B over low E): use them
     /* ---------- string tracker: the last measurement of each input span ---------- */
     function track(m){const T=targets(),hz=Math.max(10,Math.min(1e4,m.hz)),cmax=Math.round(.74*FS/H);
       let p=0;for(let s=1;s<T.length;s++)if(Math.abs(hz-T[s])<Math.abs(hz-T[p]))p=s;     // nearest target in Hz; a tie keeps the first
@@ -177,9 +249,11 @@ const TunerSpec=(()=>{
       /* Fretopia: only a precisely measured, steady reading moves the cents: the last 4 measurements (~0.19 s) within
          30 cents. A plucked string, or one being turned at a normal pace, holds that; a speaking voice glides far more
          (the reference has no gate against voices, which read about 1.7 times a second) */
-      if(m.noteOn&&m.fine){tr.rec.push(m.hz);if(tr.rec.length>4)tr.rec.shift();}else tr.rec=[];
+      /* v45: a quiet pluck through a phone gives a precise reading only every other window or so; a window without one
+         skips (two in a row are allowed) instead of restarting the count, or a soft string never shows at all */
+      if(m.noteOn&&m.fine){tr.rec.push(m.hz);if(tr.rec.length>4)tr.rec.shift();tr.miss=0;}else if(m.noteOn&&++tr.miss<=2){}else{tr.rec=[];tr.miss=0;}
       const steady=tr.rec.length>=4&&1200*Math.log2(Math.max(...tr.rec)/Math.min(...tr.rec))<=30;
-      const elig=m.noteOn&&m.fine&&steady&&tr.det!=null&&p===tr.det;
+      const elig=m.noteOn&&m.fine&&steady&&tr.det!=null&&p===tr.det,skip=!elig&&tr.wasElig&&m.noteOn&&!m.fine&&tr.miss>0&&p===tr.det;   // skip: hold the live reading through a gap
       if(elig){const R4=tr.rec,dd=[];for(let j=1;j<R4.length;j++)dd.push(R4[j]-R4[j-1]);
         const turning=dd.length>=3&&(dd.every(v=>v>0)||dd.every(v=>v<0))&&Math.abs(1200*Math.log2(R4[R4.length-1]/R4[0]))>6;   // a peg being turned
         const r3=R4.slice(-3).sort((a,b)=>a-b),hm=turning?R4[R4.length-1]:r3[1];   // Fretopia: median of the last 3 steady readings, or the newest while turning
@@ -188,9 +262,10 @@ const TunerSpec=(()=>{
         tr.held=null;const nc=1200*Math.log2(Math.max(tr.smoothHz,1)/Math.max(T[tr.det],1));
         tr.smoothCents=reset||tr.smoothCents==null||turning?nc:.5*tr.smoothCents+.5*nc;tr.cents=nc;
         tr.count=Math.max(0,Math.min(cmax,tr.count+(Math.abs(tr.smoothCents)<tolFor(tr.det)?1:-1)));}}
+      else if(skip){}
       else if(tr.wasElig&&tr.det!=null&&tr.med.length){const s=[...tr.med].sort((a,b)=>a-b);tr.held=s[s.length>>1];tr.smoothCents=1200*Math.log2(tr.held/T[tr.det]);}
-      tr.wasElig=elig;tr.lastOn=m.noteOn;tr.id++;
-      api.str={id:tr.id,det:tr.det,hz:elig?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig,tol:tr.det!=null?tolFor(tr.det):null,
+      tr.wasElig=elig||skip;tr.lastOn=m.noteOn;tr.id++;
+      api.str={id:tr.id,det:tr.det,hz:elig||skip?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig||skip,tol:tr.det!=null?tolFor(tr.det):null,
         prog:tr.count/cmax,ok:tr.count/cmax>=.95,pluck:tr.pluck,noteOn:m.noteOn,cand:tr.cand,score:tr.score,raw:m};}
     /* feed samples at the capture rate; returns the span's last measurement (or null) */
     function push(x,tEnd){const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
