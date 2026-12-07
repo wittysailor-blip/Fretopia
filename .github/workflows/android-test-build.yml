@@ -1,0 +1,50 @@
+name: android-test-build
+
+# A test APK to hand to a friend: push a tag named test-<anything> (or run it by hand) and the Fretopia
+# app is built from that commit, checked, and attached to a pre-release. Installed copies never offer it
+# as an update (the app skips pre-releases and tags without the android-v prefix), and test builds are
+# signed with a throwaway key, so they don't update themselves either.
+on:
+  push:
+    tags: ["test-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tuner checks, then the APK
+        working-directory: playchord-input-check
+        run: |
+          node ../tests/tunerspec_test.js
+          node ../tests/tuner_phone_test.js
+          python3 ../tools/app_files.py
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :fretopia:testDebugUnitTest :fretopia:assembleDebug
+          WEB=$(python3 -c "import json;print(json.load(open('../version.json'))['v'])")
+          echo "WEB=$WEB" >> "$GITHUB_ENV"
+          cp fretopia/build/outputs/apk/debug/fretopia-debug.apk "$RUNNER_TEMP/Fretopia-test-web$WEB.apk"
+          sha256sum "$RUNNER_TEMP/Fretopia-test-web$WEB.apk" | tee "$RUNNER_TEMP/sha256.txt"
+      - name: Pre-release with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="test-web${WEB}-run${GITHUB_RUN_NUMBER}"; fi
+          SUM=$(cut -d' ' -f1 "$RUNNER_TEMP/sha256.txt")
+          NOTES="Test build of Fretopia for Android (web app v${WEB}, commit ${GITHUB_SHA::7}). It hears the guitar through the phone's own audio input (AudioRecord), like the real app.
+
+          Install: open this page on the Android phone, tap the .apk below, allow installs from the browser if asked, then Install. If an older Fretopia test build is on the phone, uninstall it first.
+
+          SHA-256: ${SUM}"
+          gh release create "$TAG" "$RUNNER_TEMP/Fretopia-test-web${WEB}.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Fretopia test build (web ${WEB})" --notes "$NOTES"
