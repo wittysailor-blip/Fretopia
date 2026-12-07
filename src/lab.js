@@ -117,18 +117,23 @@ function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let
       labStats(el,'ke',[['Level',labDbS(e.r)],['Above floor',(labDb(e.r)-labDb(e.nf)).toFixed(0)+' dB'],['Steady-pitch run',`${e.run} / ${TUNER_HOLD}`,e.run>=TUNER_HOLD?LAB_C.note:''],['Clear reads, last 12',e.clear],['Glide',e.glide?'Yes':'No',e.glide?LAB_C.voice:''],['Last attack',e.on?`${(Ear.endT-e.on.raw).toFixed(1)} s ago · ${st}`:'–'],['Spectral flatness',e.flat.toFixed(2)]]);
       const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;labStats(el,'kt',Object.keys(LAB_N).map(k=>[LAB_N[k],Math.round(tot[k]/sum*100)+'%',LAB_C[k]]));};});}
 
-/* ---------- tuner sensitivity (the tuner's own tracker: Ear.tunerAt / tunerRun) ---------- */
+const labSetting=(k,v)=>{S[k]=v;saveS();};
+/* ---------- tuner sensitivity (the tuner's tracker: TunerSpec by default, v42's Ear.tunerAt to compare) ---------- */
 function labTuner(){const S=[];let built=false,lastP=null;
   pushScreen(el=>{if(built)return;built=true;
-    labShell(el,'Tuner sensitivity','Grey dots are every pitch the tuner reads; faint ones are unclear. Green is what it accepts: a pitch that held steady. Talk and you should see grey, never green.',
+    labShell(el,'Tuner sensitivity','Grey dots are every pitch the tuner reads; faint ones are unclear. Green is what it accepts: a steady, precisely measured pitch on a string it is confident about. Talk and you should see grey, never green.',
       `<div class="lab-card lab-big"><b id="tn">–</b><small id="tc"></small></div>
        <div class="lab-card"><canvas class="lab-cv" id="tv"></canvas><div class="lab-key"><span style="--c:#A1A1A6">Raw read</span><span style="--c:#1F9D55">Accepted</span></div></div>
        <div class="lab-stats" id="ts"></div>
-       <h3 class="sh">Hold before accepting<span class="shn">reads in a row, ~21 ms each</span></h3>${labChips('th',[4,6,8,10,12],Ear.tuneHold)}
-       <p class="fine lab-fine">8 is the default: speech gave no readings in testing. Lower reads sooner and lets more speech through. This also changes the real tuner until the app closes.</p>
+       <h3 class="sh">Engine</h3>${labChips('te',['spec','yin'],Ear.tunerEngine,v=>v==='spec'?'Spectral (v43)':'YIN (v42)')}
+       <p class="fine lab-fine">Spectral is the default: harmonic salience over 675 pitches, with the cents measured from each string's own partials. YIN is the v42 tracker, kept to compare. This also changes the real tuner until the app closes.</p>
+       <h3 class="sh">Reference pitch<span class="shn">A4 in Hz</span></h3>${labChips('ta',[432,438,440,442,444],Ear.a4||440)}
+       <p class="fine lab-fine">440 is standard. Change it to tune to an instrument (a harmonium, say) that sits a little off. Saved on this phone.</p>
        <button class="btn" id="topen">Open the tuner</button>
        <h3 class="sh">Record for diagnosis</h3><div class="lab-card"><p class="fine">Records 8 seconds of exactly what the mic hears and saves it as a WAV file. Pluck the string that misbehaves, let it ring, then send the file.</p><button class="btn" id="trec">Record 8 seconds</button></div>`);
-    labWireChips(el,'th',v=>{Ear.tuneHold=v;});
+    el.querySelector('#te').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;el.querySelectorAll('#te .cc-chip').forEach(x=>x.classList.toggle('on',x===b));
+      Ear.tunerEngine=b.dataset.v;Ear.ts=null;Ear.tune=null;Ear.tuneF=null;Ear.tuneStr=null;Ear.tuneTol=null;};
+    labWireChips(el,'ta',v=>{Ear.a4=v;labSetting('a4',v);if(Ear.ts)Ear.ts.setA4(v);});
     el.querySelector('#trec').onclick=()=>{const b=el.querySelector('#trec');if(!Mic.active||b.disabled)return;const ch=[],sr=Ear.sr,prev=Ear.tap;let n=0;b.disabled=true;
       Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};
       const tick=setInterval(()=>{b.textContent=`Recording… ${Math.max(0,8-Math.floor(n/sr))} s`;if(n>=8*sr){clearInterval(tick);Ear.tap=prev;labSaveWav(ch,sr);b.disabled=false;b.textContent='Record 8 seconds';}},200);};el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
@@ -138,8 +143,11 @@ function labTuner(){const S=[];let built=false,lastP=null;
       while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
       const n=f?labNote(f):null,N=f?tnNearest(f):null;el.querySelector('#tn').textContent=n?n.name:'–';el.querySelector('#tn').style.color=n?LAB_C.note:'var(--ink-3)';
-      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · ${Ear.tuneStr!=null?`string ${GP_STR[Ear.tuneStr]} (${Ear.tuneCents>0?'+':''}${Math.round(Ear.tuneCents)}¢, pluck ${Ear.tunePluckN})`:'deciding the string…'}`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
-      const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
+      const st=Ear.ts&&Ear.ts.str,spec=Ear.tunerEngine==='spec';
+      el.querySelector('#tc').textContent=n?`${(n.cents>0?'+':'')+n.cents} cents · ${f.toFixed(1)} Hz · ${Ear.tuneStr!=null?`string ${GP_STR[Ear.tuneStr]} (${Ear.tuneCents>0?'+':''}${Math.round(Ear.tuneCents)}¢, pluck ${Ear.tunePluckN}${spec&&st?`, sure ${st.score}/17, in tune ${Math.round(st.prog*16)}/16 within ±${st.tol}¢`:''})`:'deciding the string…'}`:spec&&st&&st.cand!=null?`Hearing ${GP_STR[st.cand]}, sure ${st.score}/17…`:R?`Holding ${R.n} of ${Ear.tuneHold}…`:'Pluck a string';
+      const l3=S.filter(q=>q.t>t-3),gate=Math.max(.0006,Math.min(.008,(Ear.nfloor||0)*1.5));
+      labStats(el,'ts',[['Raw reads / s',(l3.filter(q=>q.raw!=null).length/3).toFixed(0)],['Clear reads / s',(l3.filter(q=>q.raw!=null&&q.clar>=.8).length/3).toFixed(0)],['Accepted / s',(l3.filter(q=>q.acc!=null).length/3).toFixed(0),LAB_C.note],
+        spec?['Over background',p&&p.q?p.q.toFixed(1)+'×':'–']:['Tuner gate',labDbS(gate)],['Level',labDbS(p?p.rms:Ear.rms)]]);};});}
 
 /* 16-bit mono WAV of the recorded blocks, downloaded (shared on phones) */
 function labSaveWav(ch,sr){let n=0;for(const c of ch)n+=c.length;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
