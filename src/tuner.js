@@ -86,7 +86,8 @@ function openTuner(strings,o={}){
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
   function celebrate(s){tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
     const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
-    said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;   // the praise interrupts a tighten/loosen hint still speakinglockT=.9;prog=0;doneS=s;doneAtk=pluckN;
+    /* the praise interrupts a tighten/loosen hint still speaking */
+    said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
     if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
