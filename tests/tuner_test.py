@@ -10,7 +10,10 @@ notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a 
   - a string far off (160 cents) keeps the pitch line inside the meter, pinned at its end as an arrow (v40)
   - a soft, tuned low E (-50 dBFS) reaches In tune, never Tighten (v42)
   - a soft A plucked while the low E still rings is the A; a soft e under a ringing B is the e (v42)
-Run: python3 tests/tuner_test.py"""
+Run: python3 tests/tuner_test.py
+Run with ANDROID=1 to feed every case through a stand-in for the Android app's bridge instead (44,100 Hz PCM16,
+BLK-frame binary blocks, default 1,764): ANDROID=1 python3 tests/tuner_test.py   (BLK=480 or 3528 for other phones)
+"""
 import asyncio, os, sys, numpy as np, scipy.io.wavfile as W
 from scipy.signal import butter, lfilter, resample_poly
 from playwright.async_api import async_playwright
@@ -59,11 +62,51 @@ STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;const 
   s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
 
 
+# ANDROID=1: the audio comes through a stand-in for the Android app's bridge instead of the browser mic, in the app's
+# exact format: AudioRecord PCM16 at 44,100 Hz (sample/32768), blocks of BLK frames (default 1,764 = 40 ms, the usual
+# minimum read), each an ArrayBuffer [float64 generation, firstOutputFrame, count, discontinuity] + float32 samples,
+# delivered in real time. The page then runs NATIVE / Ear.attachNative exactly as inside the app.
+ANDROID = bool(os.environ.get('ANDROID')); BLK = int(os.environ.get('BLK', '1764'))
+FAKE_ANDROID = r"""
+(() => { let listener = null, timer = null, gen = 0;
+  const deliver = d => setTimeout(() => listener && listener({ data: d }), 0);
+  window.FretopiaNative = {
+    postMessage(s) { const m = JSON.parse(s);
+      if (m.t === 'mic-start') { gen++; deliver(JSON.stringify({ t: 'mic-state', state: 'STARTING', gen }));
+        fetch('/__android.pcm').then(r => r.arrayBuffer()).then(ab => { const pcm = new Int16Array(ab), B = __BLK__; let frame = 0, first = true;
+          const t0 = performance.now();
+          const tick = () => { const due = Math.floor((performance.now() - t0) / 1000 * 44100);
+            while (frame + B <= due) { const n = Math.min(B, Math.max(0, pcm.length - frame)); const buf = new ArrayBuffer(32 + B * 4), h = new Float64Array(buf, 0, 4), x = new Float32Array(buf, 32, B);
+              h[0] = gen; h[1] = frame; h[2] = B; h[3] = 0; for (let i = 0; i < n; i++) x[i] = pcm[frame + i] / 32768;
+              frame += B; deliver(buf); if (first) { first = false; deliver(JSON.stringify({ t: 'mic-state', state: 'RUNNING', gen })); } } };
+          timer = setInterval(tick, 5); }); }
+      if (m.t === 'mic-stop') { clearInterval(timer); deliver(JSON.stringify({ t: 'mic-state', state: 'STOPPED', gen })); } },
+    addEventListener(t, f) { if (t === 'message') listener = f; } };
+})();
+"""
+
+
+def android_pcm(wav):
+    import scipy.io.wavfile as W, scipy.signal as SG
+    sr, x = W.read(wav); x = x.astype(np.float64) / 32768 if x.dtype == np.int16 else x.astype(np.float64)
+    if x.ndim > 1: x = x[:, 0]
+    if sr != 44100: g = np.gcd(44100, sr); x = SG.resample_poly(x, 44100 // g, sr // g)
+    return np.clip(np.round(x * 32768), -32768, 32767).astype('<i2').tobytes()
+
+
 async def watch(p, url, wav, js, secs):
-    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={wav}%noloop', '--autoplay-policy=no-user-gesture-required']
-    b = await p.chromium.launch(args=args); c = await b.new_context(permissions=['microphone'], viewport={'width': 844, 'height': 390}); pg = await c.new_page(); errs = []
+    if ANDROID:
+        b = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); c = await b.new_context(viewport={'width': 844, 'height': 390})
+        await c.add_init_script(FAKE_ANDROID.replace('__BLK__', str(BLK))); body = android_pcm(wav)
+        await c.route('**/__android.pcm', lambda r: r.fulfill(status=200, body=body, headers={'content-type': 'application/octet-stream'}))
+        pg = await c.new_page(); errs = []
+    else:
+        args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={wav}%noloop', '--autoplay-policy=no-user-gesture-required']
+        b = await p.chromium.launch(args=args); c = await b.new_context(permissions=['microphone'], viewport={'width': 844, 'height': 390}); pg = await c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.goto(url); await pg.wait_for_timeout(800); await pg.evaluate("S.voiceOff=true;" + js)
+    await pg.goto(url); await pg.wait_for_timeout(800)
+    if ANDROID: assert await pg.evaluate('typeof NATIVE!=="undefined"&&!!NATIVE'), 'the page did not pick up the Android bridge'
+    await pg.evaluate("S.voiceOff=true;" + js)
     log = []
     for i in range(int(secs / .1)):
         await pg.wait_for_timeout(100); log.append((i * .1, await pg.evaluate(STATE)))

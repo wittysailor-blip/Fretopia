@@ -1459,8 +1459,16 @@ const TunerSpec=(()=>{
             const dist=hz=>{let d=1e9;for(const t of Tg)d=Math.min(d,Math.abs(1200*Math.log2(hz/t)));return d;};
             for(const mm of [3,2]){const h2=fn/mm;if(h2<f[0])continue;let own=0,sh=0;for(let k=1;k<=8&&k*h2<1400;k++)(k%mm?(own+=at(D_,k*h2)):(sh+=at(D_,k*h2)));
               if(own>=(mm===3?1:.2)*sh||(mm===2&&dist(fn)>100&&dist(h2)<dist(fn)-100)){fn=h2;break;}}   // A2's weak fundamental makes it look like A3
+            /* ...and the other way: if the new energy sits only on its even partials, the note is an octave up (a swelling
+               partial of the ringing string, such as A's 3rd at 333 Hz, read as 167 Hz with partials 2 and 4) */
+            if(locked&&prevPitch>0){const isH=hz=>[2,3,4].some(k=>Math.abs(1200*Math.log2(hz/(k*prevPitch)))<40);
+              for(let u=0;u<2&&2*fn<=f[G.cnt-1];u++){let od=0,ev=0;for(let k=1;k<=8&&k*fn<1400;k++)(k%2?(od+=at(D_,k*fn)):(ev+=at(D_,k*fn)));
+                if(od<.2*ev&&(isH(2*fn)||isH(4*fn)))fn*=2;else break;}}   // only onto a partial of the string still ringing
             let nE=0,aE=0;for(let k=1;k<=8&&k*fn<1400;k++){nE+=at(D_,k*fn);aE+=at(M,k*fn);}
-            nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
+            /* a pluck brings in several of its partials at once; one partial swelling (a beat) is not a new note */
+            let parts=0,top=0;for(let k=1;k<=4&&k*fn<1400;k++)top=Math.max(top,at(M,k*fn));
+            for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a)parts++;}
+            if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
       spH.push(Float64Array.from(M));beH.push(be);if(spH.length>3){spH.shift();beH.shift();}
       const q=i=>sal[i]/Math.max(flo[i],EPS),r=i=>sal[i]/Math.max(peak,EPS),jump=i=>Math.abs(f[i]-prevPitch)/Math.max(f[i],EPS)>.04;
       const binOf=hz=>Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(hz/f[0]))));
@@ -1468,12 +1476,17 @@ const TunerSpec=(()=>{
       if(nw&&nw.frac>=.35&&locked){const ps=near(prevPitch),ns=near(nw.f);let harm=false;for(const k of [2,3,4])if(Math.abs(1200*Math.log2(nw.f/(k*prevPitch)))<40)harm=true;
         if(ns!==ps&&(!harm||(nw.frac>=.75&&nw.rise>=1.6))){avoid=prevPitch;forced={f:nw.f};const c=binOf(nw.f);let l=c;for(let j=Math.max(0,c-8);j<=Math.min(G.cnt-1,c+8);j++)if(sal[j]>sal[l])l=j;
           i=l;stable=1;below=0;valley=sal[i];onset=true;newStr=ns;}}
-      if(newStr!=null){/* taken above */}
       /* Fretopia: an attack must also raise the level (1.15x while a note is held). Otherwise, as a note fades, the
          onset valley follows it down and a string ringing along in sympathy (the A under a high e) passes as an attack */
-      else if(q(g)>2&&r(g)>.4&&sal[g]>2*valley&&(!locked||riseNow>=1.15)&&!(forced&&near(f[g])===near(avoid))){i=g;stable=jump(i)?1:(stable!=null?stable+1:2);below=0;valley=sal[i];onset=true;if(forced&&near(f[g])!==near(forced.f)){forced=null;avoid=0;}}
+      /* Fretopia: an attack at the 2nd, 3rd or 4th harmonic of the note still ringing is usually that note swelling
+         (beating) with a weak fundamental (a low E through a phone's low cut is mostly its 3rd harmonic, B's pitch):
+         it counts only if the energy that arrived is mostly new and at that pitch, as for a second string */
+      const harmOf=(hz,base)=>{for(const k of [2,3,4])if(Math.abs(1200*Math.log2(hz/(k*base)))<40)return true;return false;};
+      const harmAtk=locked&&prevPitch>0&&harmOf(f[g],prevPitch)&&!(nw&&nw.frac>=.75&&nw.rise>=1.6&&Math.abs(1200*Math.log2(nw.f/f[g]))<60);
+      if(newStr!=null){/* taken above */}
+      else if(q(g)>2&&r(g)>.4&&sal[g]>2*valley&&(!locked||riseNow>=1.15)&&!harmAtk&&!(forced&&near(f[g])===near(avoid))){i=g;stable=jump(i)?1:(stable!=null?stable+1:2);below=0;valley=sal[i];onset=true;if(forced&&near(f[g])!==near(forced.f)){forced=null;avoid=0;}}
       else{if(locked||forced){const span=forced?1.03:1.33;let l=-1;for(let j=0;j<G.cnt;j++)if(f[j]>=prevPitch/span&&f[j]<=prevPitch*span&&(l<0||sal[j]>sal[l]))l=j;
-          if(l>=0){const different=l!==g,octave=Math.round(Math.abs(1200*Math.log2(f[g]/f[l]))/100)===12,weakLocal=sal[l]/Math.max(sal[g],EPS)<.8;
+          if(l>=0){const different=l!==g,octave=Math.round(Math.abs(1200*Math.log2(f[g]/f[l]))/100)===12||harmOf(f[g],f[l]),weakLocal=sal[l]/Math.max(sal[g],EPS)<.8;   // Fretopia: the 3rd and 4th harmonic too
             if(!jump(l)&&(forced||!(different&&q(g)>2&&!octave&&weakLocal)))i=l;}}
         if(q(i)>=2&&r(i)>=.4)below=0;else below++;
         if(!jump(i)&&q(i)>=1.3&&below<=86&&stable!=null)stable++;
@@ -2719,7 +2732,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='43';let lastCheck=0;
+const APP_V='44';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
