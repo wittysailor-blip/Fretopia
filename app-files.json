@@ -45,7 +45,7 @@
   "img/tabla.jpg": "c5fc031bc65b17b3440c0648ce04122dd1b72815e99b5483784ca32a15af6558",
   "img/tanpura.jpg": "35185347dc04e1760f7db55dc705228f94add80dcbacebf18f493a142edd3aef",
   "img/tuner/headstock.webp": "3bfe310192ca3de903c8709df2ad5df146b34dc2253381cf643d429fc12e9117",
-  "index.html": "980cc4a2ae709117cb666c2b11c9439de1296abeffd143d5eb22455d7d30dd92",
+  "index.html": "131b3450019feef630a29b2deb95c34fa9952a65579ddfddcff79bb8970093f1",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -88,7 +88,7 @@
   "sounds/voice/tune_s2.mp3": "745bb61a5aafbdcd14657ae2ba300cdd73561d8c6c3ddcc3f27137624ac341ff",
   "sounds/voice/tune_s3.mp3": "7350e996c038a9d3e9a08d9f34411e9bcfaf4951d748572b0b54e2f60db4262d",
   "sounds/voice/tune_s6.mp3": "2bc00a5542047dc265a094797eea78549ae298caf4ebfcf8a554702305956dc9",
-  "version.json": "e8a5a601a1da3c12fa5ccefeb64d0b39502ec1a7e3690ff85528a80a2f5b7b0d"
+  "version.json": "52f05a06b8c174a05fa382bab4746cbcfed9943f3a55c6f9611a4ea05f7473ee"
  },
- "v": "43"
+ "v": "44"
 }
