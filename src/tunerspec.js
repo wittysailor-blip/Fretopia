@@ -98,6 +98,11 @@ const TunerSpec=(()=>{
             const dist=hz=>{let d=1e9;for(const t of Tg)d=Math.min(d,Math.abs(1200*Math.log2(hz/t)));return d;};
             for(const mm of [3,2]){const h2=fn/mm;if(h2<f[0])continue;let own=0,sh=0;for(let k=1;k<=8&&k*h2<1400;k++)(k%mm?(own+=at(D_,k*h2)):(sh+=at(D_,k*h2)));
               if(own>=(mm===3?1:.2)*sh||(mm===2&&dist(fn)>100&&dist(h2)<dist(fn)-100)){fn=h2;break;}}   // A2's weak fundamental makes it look like A3
+            /* ...and the other way: if the new energy sits only on its even partials, the note is an octave up (a swelling
+               partial of the ringing string, such as A's 3rd at 333 Hz, read as 167 Hz with partials 2 and 4) */
+            if(locked&&prevPitch>0){const isH=hz=>[2,3,4].some(k=>Math.abs(1200*Math.log2(hz/(k*prevPitch)))<40);
+              for(let u=0;u<2&&2*fn<=f[G.cnt-1];u++){let od=0,ev=0;for(let k=1;k<=8&&k*fn<1400;k++)(k%2?(od+=at(D_,k*fn)):(ev+=at(D_,k*fn)));
+                if(od<.2*ev&&(isH(2*fn)||isH(4*fn)))fn*=2;else break;}}   // only onto a partial of the string still ringing
             let nE=0,aE=0;for(let k=1;k<=8&&k*fn<1400;k++){nE+=at(D_,k*fn);aE+=at(M,k*fn);}
             /* a pluck brings in several of its partials at once; one partial swelling (a beat) is not a new note */
             let parts=0,top=0;for(let k=1;k<=4&&k*fn<1400;k++)top=Math.max(top,at(M,k*fn));
