@@ -1368,7 +1368,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports=PCEngineModule;
    in-tune counter per measurement).
    Pure computation: no DOM, no audio graph. Ear (listen.js) feeds it samples and copies its results out.
    Choices the reference leaves open are marked "open:". */
-const TunerSpec=(()=>{
+/* a module function, so a Web Worker can be built from its source (see Ear.tsFeed) */
+function TunerSpecModule(){
   const FS=44100,N=4096,H=2048,L=8192,DT=H/FS,EPS=3.74e-23,B_W=52;
   /* ---------- real FFT (radix-2 complex, size L) ---------- */
   const rev=new Uint16Array(L),cs=new Float64Array(L/2),sn=new Float64Array(L/2);
@@ -1628,15 +1629,47 @@ const TunerSpec=(()=>{
       tr.wasElig=elig||skip;tr.lastOn=m.noteOn;tr.id++;
       api.str={id:tr.id,det:tr.det,hz:elig||skip?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig||skip,tol:tr.det!=null?tolFor(tr.det):null,
         prog:tr.count/cmax,ok:tr.count/cmax>=.95,pluck:tr.pluck,noteOn:m.noteOn,cand:tr.cand,score:tr.score,raw:m};}
-    /* feed samples at the capture rate; returns the span's last measurement (or null) */
-    function push(x,tEnd){const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    /* feed samples at the capture rate; returns the span's last measurement (or null). gap: samples were lost just
+       before x (the Android bridge drops blocks when the page falls behind): the half-filled window and the resampler's
+       history are dropped, so no analysis window splices the audio before the gap onto the audio after it */
+    function push(x,tEnd,gap){if(gap){fill=0;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},
       setTuning(midi){S.midi=midi;G=grid(Math.min(...midi),Math.max(...midi));reset();},get grid(){return G;},get sal(){return sal;},get W(){return W;},last:null,str:null};
     reset();return api;}
   return {create,resampler,FS,N,H};
-})();
+}
+const TunerSpec=TunerSpecModule();
+/* The tuner engine off the page's main thread (v46). Inside the Android app every audio block reaches the page's main
+   thread (the bridge can only deliver there), and that thread also draws the screen: an 8,192-point FFT and the
+   675-candidate salience on it make animation and analysis wait on each other. tsClient runs the same engine in a Web
+   Worker built from TunerSpecModule's source: the main thread copies each block across (transferred, not cloned) and
+   gets the reading back. Where there is no Worker (or it fails to start), the same engine runs inline, as before.
+   apply(m,str) gets each measurement and the tracker's state, in order; a reset drops results still in flight. */
+function tsClient(rate,a4,apply){
+  let ep=0,w=null,T=null;const c={str:null,worker:false};
+  const inline=()=>{if(w){try{w.terminate();}catch(e){}w=null;}c.worker=false;T=TunerSpec.create({rate,a4});};
+  const pick=m=>({noteOn:m.noteOn,hz:m.hz,mic:m.mic,t:m.t,q:m.q,grid:m.grid,onset:m.onset});
+  try{
+    if(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL==='undefined'||!URL.createObjectURL)throw 0;
+    if(!tsClient.url)tsClient.url=URL.createObjectURL(new Blob([`const TunerSpec=(${TunerSpecModule.toString()})();let T=null,ep=0;
+      const pick=${pick.toString()};
+      onmessage=e=>{const m=e.data;if(m.t==='init'){T=TunerSpec.create({rate:m.rate,a4:m.a4});ep=m.ep;return;}if(!T)return;
+        if(m.t==='a4'){T.setA4(m.a4);return;}if(m.t==='reset'){T.reset();ep=m.ep;return;}
+        if(m.t==='x'){T.setRate(m.rate);const r=T.push(m.x,m.tEnd,m.gap);if(r){const s=Object.assign({},T.str);delete s.raw;postMessage({ep,m:pick(r),s});}}};`],{type:'text/javascript'}));
+    w=new Worker(tsClient.url);c.worker=true;
+    w.onmessage=e=>{const d=e.data;if(d.ep!==ep)return;c.str=d.s;apply(d.m,d.s);};
+    w.onerror=()=>inline();
+    w.postMessage({t:'init',rate,a4,ep});
+  }catch(e){inline();}
+  c.feed=(d,t,gap,r)=>{rate=r||rate;
+    if(w){const x=Float32Array.from(d);w.postMessage({t:'x',x,tEnd:t,gap:!!gap,rate},[x.buffer]);return;}
+    T.setRate(rate);const m=T.push(d,t,gap);if(m){c.str=T.str;apply(pick(m),T.str);}};
+  c.reset=()=>{ep++;c.str=null;if(w)w.postMessage({t:'reset',ep});else T.reset();};
+  c.setA4=a=>{a4=a;if(w)w.postMessage({t:'a4',a4});else T.setA4(a);};
+  c.close=()=>{ep++;if(w){try{w.terminate();}catch(e){}w=null;}};
+  return c;}
 /* ================= listening engine =================
    Written for Fretopia from standard, published methods:
    - continuous capture through an AudioWorklet (ScriptProcessor fallback), so every hop is analysed with sample-accurate times
@@ -1708,7 +1741,11 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
   detach(){this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t,disc){if(!this.active)return;Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  /* want.lean (the tuner screen): the tuner engine alone. The chord engine and the onset/flux analysis stay off, so the
+     page's main thread only stores the samples and hands them to the tuner's worker */
+  push(d,t,disc){if(!this.active)return;const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
+    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+    if(lean){let e=0;for(let k=0;k<d.length;k++)e+=d[k]*d[k];const rms=Math.sqrt(e/Math.max(1,d.length));this.rms=rms;this.level=this.level*.7+rms*.3;this.next=this.w+this.hop;return;}
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
@@ -1825,8 +1862,9 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
      six-string tuner reference, every 2,048 samples at 44.1 kHz. Its results are copied into the fields the tuner
      screen and Lab read. 'yin' keeps the v42 tracker (tunerAt below) for comparison. */
   tunerEngine:'spec',
-  tsFeed(d,t){if(!this.ts){if(!this.a4)this.a4=(typeof S!=='undefined'&&S&&+S.a4)||440;this.ts=TunerSpec.create({rate:this.sr,a4:this.a4});}this.ts.setRate(this.sr);const m=this.ts.push(d,t);if(!m)return;
-    const s=this.ts.str;this.tuneStr=s.det;this.tuneCents=s.det!=null?s.cents:null;this.tuneF=s.det!=null?s.hz:null;this.tunePluckN=s.pluck;
+  tsFeed(d,t,disc){if(!this.ts){if(!this.a4)this.a4=(typeof S!=='undefined'&&S&&+S.a4)||440;this.ts=tsClient(this.sr,this.a4,(m,s)=>this.tsApply(m,s));}this.ts.feed(d,t,disc,this.sr);},
+  tsDrop(){if(this.ts)this.ts.close();this.ts=null;},
+  tsApply(m,s){this.tuneStr=s.det;this.tuneCents=s.det!=null?s.cents:null;this.tuneF=s.det!=null?s.hz:null;this.tunePluckN=s.pluck;
     this.tuneProg=s.prog;this.tuneOk=s.ok;this.tuneTol=s.tol;this.tuneLive=s.live;this.tuneId=s.id;this.tPluckWhy=m.onset?'onset':'';
     this.tunerPitch={f:m.noteOn?m.hz:null,clar:m.noteOn?1:0,rms:m.mic/128,t:m.t,on:m.noteOn,q:m.q,grid:m.grid};},
   tsReset(){if(this.ts)this.ts.reset();this.tuneProg=0;this.tuneOk=false;this.tuneTol=null;this.tuneLive=false;this.tuneId=0;},
@@ -2042,11 +2080,21 @@ function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=
   if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
   return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
-/* linear resampler to the engine's 44.1 kHz, shared by the worker and the inline fallback (a 48 kHz phone used to
-   get no chord frames at all when the worker failed) */
-function Resampler(sr){const ratio=44100/sr,step=sr/44100;let frac=0,prev=0;
-  return(x,t0)=>{if(ratio===1)return[x,t0];const n=x.length,o=[];let p=frac;const t=t0+p/sr;
-    while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];return[Float32Array.from(o),t];};}
+/* resampler to the engine's 44.1 kHz, shared by the worker and the inline fallback: a 33-tap Hamming-windowed sinc,
+   polyphase (the tuner's own design; the cutoff sits at the lower of the two Nyquists), so a 48 kHz input folds no
+   energy above 22 kHz back into the band. v46: it was two-point linear interpolation, which let faint aliases of high
+   partials into the chord analysis. Returns [samples, time of the first one]; disc drops the history (samples lost) */
+function Resampler(sr){sr=Math.round(sr);if(sr===44100)return(x,t0)=>[x,t0];
+  const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(44100,sr),P=44100/g,Q=sr/g,r=Math.min(1,P/Q),T=33,C=new Float32Array(P*T);
+  for(let p=0;p<P;p++){let s=0;for(let j=0;j<T;j++){const u=r*(j+p/P-16),sc=Math.abs(u)<1e-9?1:Math.sin(Math.PI*u)/(Math.PI*u),v=r*sc*(.54-.46*Math.cos(2*Math.PI*j/32));C[p*T+j]=v;s+=v;}
+    for(let j=0;j<T;j++)C[p*T+j]/=s;}
+  const H=new Float32Array(64);let hw=0,n=-1,m=0;   // H: the last 33 inputs (H[(hw-1-j)&63] = input n-j); m: next output
+  return(x,t0,disc)=>{if(disc){H.fill(0);n=-1;m=0;}const out=[],base=n+1;let tFirst=null;
+    for(let i=0;i<x.length;i++){H[hw]=x[i];hw=(hw+1)&63;n++;
+      for(;;){const pos=Math.floor(Q*m/P);if(pos>n)break;
+        if(pos===n){const p=(Q*m)%P;let a=0;for(let j=0;j<T;j++)a+=C[p*T+j]*H[(hw-1-j)&63];if(tFirst==null)tFirst=t0+(Q*m/P-16-base)/sr;out.push(a);}m++;}}
+    if(m>1e9){m-=P*1e6;n-=Q*1e6;}
+    return[Float32Array.from(out),tFirst==null?t0:tFirst];};}
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,gen=0,rs=null;const RS=(${Resampler.toString()});
@@ -2054,7 +2102,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
       const v={seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
         up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};postMessage(v,[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer]);}
     onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;rs=RS(m.sr);return;}
-      if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0);
+      if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0,m.disc);
         if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
   start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
     const msg={t:'start',profile:this.profile,gen:this.gen,sr};
@@ -2066,7 +2114,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
   /* one block: samples x at the capture rate, t0 = AudioContext time of its first sample, disc = a gap before it */
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
-    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
+    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0,disc);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
   /* Part 3, Fretopia's side: chroma and note levels from one view */
   /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
@@ -4166,7 +4214,7 @@ function openTuner(strings,o={}){
     paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');}
   if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
-    want0={...Ear.want};Ear.want.tuner=true;Ear.want.pitch=false;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
+    want0={...Ear.want,lean:!!Ear.want.lean};Ear.want.tuner=true;Ear.want.pitch=false;Ear.want.lean=true;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
   return el;}
 const TN_TICK='<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ================= What chord is this? =================
@@ -4386,7 +4434,7 @@ function labTuner(){const S=[];let built=false,lastP=null;
        <button class="btn" id="topen">Open the tuner</button>
        <h3 class="sh">Record for diagnosis</h3><div class="lab-card"><p class="fine">Records 8 seconds of exactly what the mic hears and saves it as a WAV file. Pluck the string that misbehaves, let it ring, then send the file.</p><button class="btn" id="trec">Record 8 seconds</button></div>`);
     el.querySelector('#te').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;el.querySelectorAll('#te .cc-chip').forEach(x=>x.classList.toggle('on',x===b));
-      Ear.tunerEngine=b.dataset.v;Ear.ts=null;Ear.tune=null;Ear.tuneF=null;Ear.tuneStr=null;Ear.tuneTol=null;};
+      Ear.tunerEngine=b.dataset.v;Ear.tsDrop();Ear.tune=null;Ear.tuneF=null;Ear.tuneStr=null;Ear.tuneTol=null;};
     labWireChips(el,'ta',v=>{Ear.a4=v;labSetting('a4',v);if(Ear.ts)Ear.ts.setA4(v);});
     el.querySelector('#trec').onclick=()=>{const b=el.querySelector('#trec');if(!Mic.active||b.disabled)return;const ch=[],sr=Ear.sr,prev=Ear.tap;let n=0;b.disabled=true;
       Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};
@@ -4448,16 +4496,17 @@ function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
 
 /* ================= inside the Fretopia Android app =================
    The Android app injects `FretopiaNative` (a WebView message listener limited to the app's own origin).
-   When it is there, the microphone comes from the native PlayChord audio-input engine (AudioRecord,
-   44,100 Hz mono, ordered blocks numbered from 0 per session) instead of getUserMedia.
+   When it is there, the microphone comes from the native PlayChord audio-input engine (AudioRecord mono at the
+   phone's own rate, 48,000 Hz where it opens else 44,100, from the rawest source the phone offers; ordered blocks
+   numbered from 0 per session) instead of getUserMedia. The rate comes with the mic state; everything here uses it.
    Blocks arrive as ArrayBuffers: 4 float64 header values [generation, firstOutputFrame, count, discontinuity]
    followed by `count` float32 samples. Older WebViews get the same bytes as base64 text prefixed "A:". */
 const NATIVE = (() => {
   const b = window.FretopiaNative;
   if (!b || typeof b.postMessage !== 'function') return null;
-  const RATE = 44100;
+  const RATE = 44100; // only until a session reports its rate
   const N = {
-    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false,
+    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0,
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
@@ -4470,18 +4519,22 @@ const NATIVE = (() => {
       const gap = this.next >= 0 && first !== this.next;
       if (gap) { this.gaps++; this.anchor = null; } // a gap: re-anchor time
       this.next = first + count; this.blocks++; this.frames += count;
-      const endFrame = first + count, cand = ctx.currentTime - endFrame / RATE;
+      const endFrame = first + count, cand = ctx.currentTime - endFrame / this.rate;
       // lowest-delay arrival anchors the clock; a slow upward creep follows clock drift
       this.anchor = this.anchor == null ? cand : Math.min(this.anchor + 0.00002, cand);
-      Ear.push(x, this.anchor + endFrame / RATE, gap);
+      Ear.push(x, this.anchor + endFrame / this.rate, gap);
       if (this.out) { try { this.out.port.postMessage(x.slice()); } catch (e) {} }
     },
     control(m) {
       if (m.t === 'mic-state') {
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
           if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
-          if (!this.attached) { Ear.attachNative(RATE); this.attached = true; }
+          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
+          // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
+          if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
         } else if (m.state === 'RUNNING') {
+          if (!this.attached) { if (m.rate) this.rate = m.rate; Ear.attachNative(this.rate); this.attached = true; }
+          if (m.dropped != null) this.dropped = m.dropped;
           this.settle({ ok: true });
         } else if (m.state === 'STOPPED' || m.state === 'FAILED') {
           const err = m.error ? m.error : null;
@@ -4501,8 +4554,8 @@ const NATIVE = (() => {
     /* a MediaStream track made from the native samples (for clips), resampled to the context rate */
     track() {
       if (!this.outDest) {
-        const code = `class S extends AudioWorkletProcessor{constructor(){super();this.N=65536;this.r=new Float32Array(this.N);this.w=0;this.p=-1;this.step=${RATE}/sampleRate;
-          this.port.onmessage=e=>{const d=e.data;for(let k=0;k<d.length;k++)this.r[(this.w+k)%this.N]=d[k];this.w+=d.length;if(this.p<0)this.p=Math.max(0,this.w-2205);if(this.w-this.p>${RATE}*0.4)this.p=this.w-${RATE}*0.1;};}
+        const code = `class S extends AudioWorkletProcessor{constructor(){super();this.N=65536;this.r=new Float32Array(this.N);this.w=0;this.p=-1;this.R=${this.rate};this.step=this.R/sampleRate;
+          this.port.onmessage=e=>{const d=e.data;if(d.rate){this.R=d.rate;this.step=d.rate/sampleRate;this.p=-1;return;}for(let k=0;k<d.length;k++)this.r[(this.w+k)%this.N]=d[k];this.w+=d.length;if(this.p<0)this.p=Math.max(0,this.w-Math.round(this.R*.05));if(this.w-this.p>this.R*0.4)this.p=this.w-this.R*0.1;};}
           process(_,o){const out=o[0][0];for(let k=0;k<out.length;k++){if(this.p>=0&&this.p+1<this.w){const i=Math.floor(this.p),f=this.p-i;out[k]=this.r[i%this.N]*(1-f)+this.r[(i+1)%this.N]*f;this.p+=this.step;}else out[k]=0;}return true;}}
           registerProcessor('fretopia-native-src',S);`;
         this.outDest = ctx.createMediaStreamDestination();

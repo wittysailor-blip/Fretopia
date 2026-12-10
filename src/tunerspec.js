@@ -7,7 +7,8 @@
    in-tune counter per measurement).
    Pure computation: no DOM, no audio graph. Ear (listen.js) feeds it samples and copies its results out.
    Choices the reference leaves open are marked "open:". */
-const TunerSpec=(()=>{
+/* a module function, so a Web Worker can be built from its source (see Ear.tsFeed) */
+function TunerSpecModule(){
   const FS=44100,N=4096,H=2048,L=8192,DT=H/FS,EPS=3.74e-23,B_W=52;
   /* ---------- real FFT (radix-2 complex, size L) ---------- */
   const rev=new Uint16Array(L),cs=new Float64Array(L/2),sn=new Float64Array(L/2);
@@ -267,12 +268,44 @@ const TunerSpec=(()=>{
       tr.wasElig=elig||skip;tr.lastOn=m.noteOn;tr.id++;
       api.str={id:tr.id,det:tr.det,hz:elig||skip?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig||skip,tol:tr.det!=null?tolFor(tr.det):null,
         prog:tr.count/cmax,ok:tr.count/cmax>=.95,pluck:tr.pluck,noteOn:m.noteOn,cand:tr.cand,score:tr.score,raw:m};}
-    /* feed samples at the capture rate; returns the span's last measurement (or null) */
-    function push(x,tEnd){const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    /* feed samples at the capture rate; returns the span's last measurement (or null). gap: samples were lost just
+       before x (the Android bridge drops blocks when the page falls behind): the half-filled window and the resampler's
+       history are dropped, so no analysis window splices the audio before the gap onto the audio after it */
+    function push(x,tEnd,gap){if(gap){fill=0;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},
       setTuning(midi){S.midi=midi;G=grid(Math.min(...midi),Math.max(...midi));reset();},get grid(){return G;},get sal(){return sal;},get W(){return W;},last:null,str:null};
     reset();return api;}
   return {create,resampler,FS,N,H};
-})();
+}
+const TunerSpec=TunerSpecModule();
+/* The tuner engine off the page's main thread (v46). Inside the Android app every audio block reaches the page's main
+   thread (the bridge can only deliver there), and that thread also draws the screen: an 8,192-point FFT and the
+   675-candidate salience on it make animation and analysis wait on each other. tsClient runs the same engine in a Web
+   Worker built from TunerSpecModule's source: the main thread copies each block across (transferred, not cloned) and
+   gets the reading back. Where there is no Worker (or it fails to start), the same engine runs inline, as before.
+   apply(m,str) gets each measurement and the tracker's state, in order; a reset drops results still in flight. */
+function tsClient(rate,a4,apply){
+  let ep=0,w=null,T=null;const c={str:null,worker:false};
+  const inline=()=>{if(w){try{w.terminate();}catch(e){}w=null;}c.worker=false;T=TunerSpec.create({rate,a4});};
+  const pick=m=>({noteOn:m.noteOn,hz:m.hz,mic:m.mic,t:m.t,q:m.q,grid:m.grid,onset:m.onset});
+  try{
+    if(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL==='undefined'||!URL.createObjectURL)throw 0;
+    if(!tsClient.url)tsClient.url=URL.createObjectURL(new Blob([`const TunerSpec=(${TunerSpecModule.toString()})();let T=null,ep=0;
+      const pick=${pick.toString()};
+      onmessage=e=>{const m=e.data;if(m.t==='init'){T=TunerSpec.create({rate:m.rate,a4:m.a4});ep=m.ep;return;}if(!T)return;
+        if(m.t==='a4'){T.setA4(m.a4);return;}if(m.t==='reset'){T.reset();ep=m.ep;return;}
+        if(m.t==='x'){T.setRate(m.rate);const r=T.push(m.x,m.tEnd,m.gap);if(r){const s=Object.assign({},T.str);delete s.raw;postMessage({ep,m:pick(r),s});}}};`],{type:'text/javascript'}));
+    w=new Worker(tsClient.url);c.worker=true;
+    w.onmessage=e=>{const d=e.data;if(d.ep!==ep)return;c.str=d.s;apply(d.m,d.s);};
+    w.onerror=()=>inline();
+    w.postMessage({t:'init',rate,a4,ep});
+  }catch(e){inline();}
+  c.feed=(d,t,gap,r)=>{rate=r||rate;
+    if(w){const x=Float32Array.from(d);w.postMessage({t:'x',x,tEnd:t,gap:!!gap,rate},[x.buffer]);return;}
+    T.setRate(rate);const m=T.push(d,t,gap);if(m){c.str=T.str;apply(pick(m),T.str);}};
+  c.reset=()=>{ep++;c.str=null;if(w)w.postMessage({t:'reset',ep});else T.reset();};
+  c.setA4=a=>{a4=a;if(w)w.postMessage({t:'a4',a4});else T.setA4(a);};
+  c.close=()=>{ep++;if(w){try{w.terminate();}catch(e){}w=null;}};
+  return c;}

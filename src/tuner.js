@@ -120,6 +120,6 @@ function openTuner(strings,o={}){
     paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');}
   if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
-    want0={...Ear.want};Ear.want.tuner=true;Ear.want.pitch=false;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
+    want0={...Ear.want,lean:!!Ear.want.lean};Ear.want.tuner=true;Ear.want.pitch=false;Ear.want.lean=true;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
   return el;}
 const TN_TICK='<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';

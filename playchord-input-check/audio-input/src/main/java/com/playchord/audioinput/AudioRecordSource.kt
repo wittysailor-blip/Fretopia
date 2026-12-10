@@ -11,13 +11,19 @@ import android.media.audiofx.NoiseSuppressor
 import android.os.Process
 
 /**
- * Production source: Android AudioRecord, mono PCM16, 44,100 Hz requested (Blueprint 5 §0.1).
+ * Production source: Android AudioRecord, mono PCM16 (Blueprint 5 §0.1), at the first of the request's rates that opens.
  *
- * Sizes: AudioRecord.getMinBufferSize() returns **bytes**. One mono PCM16 frame is 2 bytes, so the
- * read size in frames is `minBytes / 2`. The recorder gets twice the minimum in bytes for headroom.
+ * Sizes: AudioRecord.getMinBufferSize() returns **bytes**. One mono PCM16 frame is 2 bytes, so the read size in frames
+ * is `minBytes / 2`. The recorder gets twice the minimum in bytes for headroom.
+ *
+ * Sources: [audioSource] first, then [fallbackSources], in plain mode; voice communication in echo mode. With
+ * [effectsOff], plain mode also switches off the noise suppressor, gain control and echo canceller wherever the phone
+ * exposes them as effects on the session (a call-style noise suppressor takes a sustained string for background noise).
  */
 class AudioRecordSourceFactory(
     private val audioSource: Int = MediaRecorder.AudioSource.DEFAULT,
+    private val fallbackSources: List<Int> = emptyList(),
+    private val effectsOff: Boolean = false,
 ) : PcmSourceFactory {
 
     /**
@@ -34,23 +40,43 @@ class AudioRecordSourceFactory(
     var lastEchoEnabled: Boolean? = null
         private set
 
-    @SuppressLint("MissingPermission") // the caller requests RECORD_AUDIO; a SecurityException is reported as PermissionDenied
+    /** The MediaRecorder.AudioSource the last opened session used (null before any). */
+    @Volatile
+    var lastSource: Int? = null
+        private set
+
+    /** Effects found on the last plain-mode session and switched off, by name (empty when none were attached). */
+    @Volatile
+    var lastEffectsOff: List<String> = emptyList()
+        private set
+
     override fun open(request: CaptureRequest): OpenResult {
-        val channelMask = if (request.channelCount == 1) AudioFormat.CHANNEL_IN_MONO else AudioFormat.CHANNEL_IN_STEREO
-        val encoding = AudioFormat.ENCODING_PCM_16BIT
-        val minBytes = AudioRecord.getMinBufferSize(request.sampleRateHz, channelMask, encoding)
-        if (minBytes == AudioRecord.ERROR_BAD_VALUE || minBytes == AudioRecord.ERROR || minBytes <= 0) {
-            return OpenResult.Failed(
-                CaptureError.InitFailed("this phone rejected ${request.sampleRateHz} Hz mono PCM16 (getMinBufferSize = $minBytes)"),
-            )
+        val echo = echoCancel
+        val sources = if (echo) listOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION) else (listOf(audioSource) + fallbackSources).distinct()
+        var failed: OpenResult.Failed? = null
+        for (src in sources) for (rate in request.rates) {
+            when (val r = openOne(src, rate, request.channelCount, echo)) {
+                is OpenResult.Opened -> { lastSource = src; return r }
+                is OpenResult.Failed -> { if (r.error is CaptureError.PermissionDenied) return r; failed = r }
+            }
         }
-        val bytesPerFrame = BYTES_PER_PCM16_SAMPLE * request.channelCount
+        return failed ?: OpenResult.Failed(CaptureError.InitFailed("no audio source to try"))
+    }
+
+    @SuppressLint("MissingPermission") // the caller requests RECORD_AUDIO; a SecurityException is reported as PermissionDenied
+    private fun openOne(source: Int, rate: Int, channels: Int, echo: Boolean): OpenResult {
+        val channelMask = if (channels == 1) AudioFormat.CHANNEL_IN_MONO else AudioFormat.CHANNEL_IN_STEREO
+        val encoding = AudioFormat.ENCODING_PCM_16BIT
+        val minBytes = AudioRecord.getMinBufferSize(rate, channelMask, encoding)
+        if (minBytes == AudioRecord.ERROR_BAD_VALUE || minBytes == AudioRecord.ERROR || minBytes <= 0) {
+            return OpenResult.Failed(CaptureError.InitFailed("this phone rejected $rate Hz PCM16 (getMinBufferSize = $minBytes)"))
+        }
+        val bytesPerFrame = BYTES_PER_PCM16_SAMPLE * channels
         val framesPerRead = minBytes / bytesPerFrame
         val recorderBytes = Math.multiplyExact(minBytes, 2)
 
-        val echo = echoCancel
         val record = try {
-            AudioRecord(sourceFor(echo, audioSource), request.sampleRateHz, channelMask, encoding, recorderBytes)
+            AudioRecord(source, rate, channelMask, encoding, recorderBytes)
         } catch (e: SecurityException) {
             return OpenResult.Failed(CaptureError.PermissionDenied)
         } catch (e: IllegalArgumentException) {
@@ -60,9 +86,18 @@ class AudioRecordSourceFactory(
             record.release()
             return OpenResult.Failed(CaptureError.InitFailed("AudioRecord did not initialise (is another app using the microphone?)"))
         }
+        if (record.sampleRate != rate) { // asked for one rate, got another: try the next one
+            record.release()
+            return OpenResult.Failed(CaptureError.InitFailed("asked for $rate Hz, got ${record.sampleRate} Hz"))
+        }
 
-        val effects = if (echo) voiceEffects(record.audioSessionId) else emptyList()
+        val effects = when {
+            echo -> voiceEffects(record.audioSessionId)
+            effectsOff -> plainEffects(record.audioSessionId)
+            else -> emptyList()
+        }
         lastEchoEnabled = echo && effects.any { it is AcousticEchoCanceler && it.enabled }
+        lastEffectsOff = if (echo) emptyList() else effects.filter { !it.enabled }.map { it.javaClass.simpleName }
 
         val observed = StreamFormat(
             sampleRateHz = record.sampleRate,
@@ -75,6 +110,22 @@ class AudioRecordSourceFactory(
             },
         )
         return OpenResult.Opened(AudioRecordSource(record, observed, framesPerRead, minBytes, recorderBytes, effects))
+    }
+
+    /** Plain mode: every call-style effect the phone attaches to the session, off. */
+    private fun plainEffects(session: Int): List<AudioEffect> {
+        val out = ArrayList<AudioEffect>(3)
+        fun off(e: AudioEffect?) {
+            if (e == null) return
+            try { e.enabled = false; out.add(e) } catch (_: Exception) { e.release() }
+        }
+        try {
+            if (NoiseSuppressor.isAvailable()) off(NoiseSuppressor.create(session))
+            if (AutomaticGainControl.isAvailable()) off(AutomaticGainControl.create(session))
+            if (AcousticEchoCanceler.isAvailable()) off(AcousticEchoCanceler.create(session))
+        } catch (_: Exception) {
+        }
+        return out
     }
 
     /** Echo canceller on; noise suppression and gain control off where the phone offers them as effects. */
@@ -103,6 +154,17 @@ class AudioRecordSourceFactory(
 
         /** The capture source for a session: voice communication (the one the platform canceller is tuned for) in echo mode. */
         fun sourceFor(echo: Boolean, plain: Int): Int = if (echo) MediaRecorder.AudioSource.VOICE_COMMUNICATION else plain
+
+        /** A short name for a MediaRecorder.AudioSource, for status messages. */
+        fun sourceName(source: Int?): String = when (source) {
+            null -> "none"
+            MediaRecorder.AudioSource.UNPROCESSED -> "unprocessed"
+            MediaRecorder.AudioSource.VOICE_RECOGNITION -> "voice-recognition"
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION -> "voice-communication"
+            MediaRecorder.AudioSource.MIC -> "mic"
+            MediaRecorder.AudioSource.DEFAULT -> "default"
+            else -> "source-$source"
+        }
     }
 }
 

@@ -1,5 +1,8 @@
 package com.fretopia.app
 
+import android.content.Context
+import android.media.AudioManager
+import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -12,6 +15,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.playchord.audioinput.AudioInputEngine
 import com.playchord.audioinput.AudioRecordSourceFactory
+import com.playchord.audioinput.CaptureRequest
 import com.playchord.audioinput.EngineState
 import com.playchord.audioinput.CaptureError
 import com.playchord.audioinput.InputConsumer
@@ -32,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class NativeBridge(
     private val host: Host,
     private val capture: AudioRecordSourceFactory = AudioRecordSourceFactory(),
-    private val engine: AudioInputEngine = AudioInputEngine(capture),
+    private val engine: AudioInputEngine = AudioInputEngine(capture, REQUEST),
 ) : WebViewCompat.WebMessageListener {
 
     /** A start asked for while the last session is still stopping (an echo-mode switch): run it once that has stopped. */
@@ -183,6 +187,11 @@ class NativeBridge(
     private fun sendState(s: SessionSnapshot) {
         val o = JSONObject().put("t", "mic-state").put("state", s.state.name).put("gen", s.generation)
         s.info?.let { o.put("rate", it.format.sampleRateHz).put("channels", it.format.channelCount) }
+        if (s.info != null) {
+            o.put("src", AudioRecordSourceFactory.sourceName(capture.lastSource))
+            o.put("fxOff", capture.lastEffectsOff.joinToString(","))
+            o.put("dropped", droppedBlocks)
+        }
         capture.lastEchoEnabled?.let { if (s.state == EngineState.RUNNING) o.put("echo", it) }
         errorCode(s.error)?.let { o.put("error", it) }
         send(o)
@@ -214,6 +223,28 @@ class NativeBridge(
     }
 
     companion object {
+        /**
+         * The phone's own capture rate where it has one: 48,000 Hz (most phones run their microphones there), else
+         * 44,100. The web app resamples with its own filters, so the phone doesn't have to.
+         */
+        val REQUEST = CaptureRequest(sampleRateHz = 48_000, channelCount = 1, fallbackRates = listOf(44_100))
+
+        /**
+         * The microphone as raw as the phone allows: UNPROCESSED where the phone says it supports it, else
+         * VOICE_RECOGNITION (Android's compatibility rules require noise reduction and gain control off for it), else
+         * DEFAULT; noise suppressor, gain control and echo canceller switched off wherever they are attached as effects.
+         */
+        fun captureFor(context: Context): AudioRecordSourceFactory {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val raw = am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
+            val chain = listOfNotNull(
+                if (raw) MediaRecorder.AudioSource.UNPROCESSED else null,
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                MediaRecorder.AudioSource.DEFAULT,
+            )
+            return AudioRecordSourceFactory(chain.first(), chain.drop(1), effectsOff = true)
+        }
+
         private const val TAG = "FretopiaBridge"
         private const val HEADER_BYTES = 32
         private const val MAX_IN_FLIGHT = 64

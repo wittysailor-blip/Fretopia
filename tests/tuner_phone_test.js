@@ -28,4 +28,14 @@ for(const [s,beta,bodyDb,fc,pk,ns] of CASES){
   for(let i=0;i+BLK<=x.length;i+=BLK)if(T.push(x.subarray(i,i+BLK),(i+BLK)/SR)){const q=T.str;if(q.det!=null&&q.hz!=null)shown[NM[q.det]]=(shown[NM[q.det]]||0)+1;}
   const ok=Object.keys(shown).length===1&&shown[NM[s]]>0,label=`${NM[s]} pluck ${beta.toFixed(2)} body ${bodyDb} dB, cut ${fc} Hz, ${pk} dBFS`;
   if(ok)pass++;else{fail++;console.log('FAIL',label,JSON.stringify(shown));}}
+// v46: samples lost between blocks (the Android bridge drops blocks when the page falls behind). With the gap flag no
+// analysis window splices the audio before the gap onto the audio after it; spliced, the cents wander (rms over 6).
+{let worst=0,wrong=0;
+  for(let s=0;s<6;s++)for(const seed of [1,2,3]){const x=PM.pcm16(PM.string(440*Math.pow(2,(MIDI[s]-69)/12),{beta:.2,pk:-30,seed,SR}));
+    const T=TunerSpec.create({rate:SR}),cs=[];let blk=0;
+    for(let i=0;i+BLK<=x.length;i+=BLK){blk++;if(blk%9===0)continue;   // every 9th block lost
+      if(T.push(x.subarray(i,i+BLK),(i+BLK)/SR,blk>9&&(blk-1)%9===0)){const q=T.str;if(q.det!=null&&q.hz!=null){if(q.det!==s)wrong++;if(q.live)cs.push(q.cents);}}}
+    worst=Math.max(worst,cs.length?Math.sqrt(cs.reduce((a,c)=>a+c*c,0)/cs.length):99);}
+  const ok=wrong===0&&worst<=6,label=`lost blocks (1 in 9) marked as gaps: right string, rms cents ${worst.toFixed(1)}`;
+  if(ok)pass++;else{fail++;console.log('FAIL',label,'wrong',wrong);}}
 console.log(`${pass} passed, ${fail} failed`);process.exit(fail?1:0);
