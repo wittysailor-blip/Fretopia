@@ -140,7 +140,7 @@ class AudioInputEngine(
         }
 
         val info = SessionInfo(generation, source.format, source.framesPerRead, source.minBufferBytes, source.recorderBufferBytes)
-        if (!source.format.isGateASupported) {
+        if (!request.accepts(source.format)) {
             source.release()
             return failBeforeCapture(generation, CaptureError.UnsupportedFormat(source.format), info)
         }

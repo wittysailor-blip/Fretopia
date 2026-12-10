@@ -92,7 +92,7 @@ class FretopiaActivity : ComponentActivity(), NativeBridge.Host {
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true) // YouTube player
 
-        bridge = NativeBridge(this)
+        bridge = NativeBridge(this, NativeBridge.captureFor(this))
         val nativeMic = bridge.attach(webView, ORIGIN)
         if (!nativeMic) Log.w(TAG, "WebView too old for the native bridge; the web app will use its own microphone path")
 

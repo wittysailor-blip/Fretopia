@@ -7,7 +7,8 @@
    in-tune counter per measurement).
    Pure computation: no DOM, no audio graph. Ear (listen.js) feeds it samples and copies its results out.
    Choices the reference leaves open are marked "open:". */
-const TunerSpec=(()=>{
+/* a module function, so a Web Worker can be built from its source (see Ear.tsFeed) */
+function TunerSpecModule(){
   const FS=44100,N=4096,H=2048,L=8192,DT=H/FS,EPS=3.74e-23,B_W=52;
   /* ---------- real FFT (radix-2 complex, size L) ---------- */
   const rev=new Uint16Array(L),cs=new Float64Array(L/2),sn=new Float64Array(L/2);
@@ -56,11 +57,12 @@ const TunerSpec=(()=>{
     let G=grid(Math.min(...S.midi),Math.max(...S.midi));
     const re=new Float64Array(L),im=new Float64Array(L),M=new Float64Array(K),W=new Float64Array(K),P_=new Float64Array(NB),gb=new Float64Array(NB);
     let sal,hist,flo,pref,rs,buf,fill,alpha,peak,valley,prevPitch,stable,below,locked,noteOn,lvRing,tIn,spH,beH,beFloor,forced,avoid,offT,offF,lastOnF,noteF,ringF;
-    const D_=new Float64Array(K),bgM=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
+    let bgN=0;
+    const D_=new Float64Array(K),bgM=new Float64Array(K),lgBg=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
     let tr;   // string tracker state
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
-      spH=[];beH=[];beFloor=0;bgM.fill(0);forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
+      spH=[];beH=[];beFloor=0;bgM.fill(0);lgBg.fill(0);bgN=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
       tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
       api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
@@ -120,6 +122,10 @@ const TunerSpec=(()=>{
             for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
       for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   // per-bin background: the level over about the last second
+      /* v46: the steady background per bin: the log level averaged over about 4 s, learnt only while no note is on and
+         not in the second after one ends, so it holds what the room keeps playing (mains hum, a fan's tone) and never a
+         string. peaks() leaves out what doesn't stand 4x over it */
+      if(stable==null&&tEnd-offT>1){const a=Math.max(1/(bgN+1),DT/4);for(let k=0;k<K;k++)lgBg[k]+=a*(Math.log(M[k]+1e-30)-lgBg[k]);bgN++;}
       spH.push(Float64Array.from(M));beH.push(be);if(spH.length>3){spH.shift();beH.shift();}
       const q=i=>sal[i]/Math.max(flo[i],EPS),r=i=>sal[i]/Math.max(peak,EPS),jump=i=>Math.abs(f[i]-prevPitch)/Math.max(f[i],EPS)>.04;
       const binOf=hz=>Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(hz/f[0]))));
@@ -169,6 +175,7 @@ const TunerSpec=(()=>{
     function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
       const cand=[];for(let k=lo;k<=hi;k++){if(!(A[k]>A[k-1]&&A[k]>=A[k+1]))continue;if(A[k]<amax*.01)continue;   // within 40 dB of the strongest
         let loc=0,c=0;for(let j=Math.max(1,k-24);j<=Math.min(K-1,k+24);j++){if(Math.abs(j-k)>3){loc+=A[j];c++;}}if(A[k]<3*loc/c)continue;   // 3x over its surroundings
+        if(A===M&&bgN>5&&A[k]<4*Math.exp(lgBg[k]))continue;   // and over that bin's steady background (hum)
         const a=Math.log(A[k-1]+1e-30),m=Math.log(A[k]+1e-30),z=Math.log(A[k+1]+1e-30),den=a+z-2*m,off=den?(a-z)/(2*den):0;cand.push([(k+off)*df,A[k]]);}
       cand.sort((x,y)=>y[1]-x[1]);for(const [f_,a_] of cand.slice(0,24)){pkF[n]=f_;pkA[n]=a_/amax;n++;}return n;}
     /* explained amplitude: the share of the measured peaks (up to 1 kHz) lying within 30 cents of a partial of f0 */
@@ -178,9 +185,14 @@ const TunerSpec=(()=>{
     /* up-check: is fL really m*fL? Its own partials (not multiples of m) inside the measured band are all but absent
        (at most one at 10% of the strongest, at least three under 3%): a G at its 1/2 pluck point has only odd partials,
        3, 5, 7 x 196 Hz, which are also 6, 10, 14 x 98 Hz; 98 Hz's own 294, 490, 686 Hz aren't there */
+    const flBuf=new Float64Array(81);
+    function localFloor(c){let n=0;for(let k=Math.max(1,c-40);k<=Math.min(K-1,c+40);k++)flBuf[n++]=M[k];const a=flBuf.subarray(0,n).sort();return a[n>>1];}
     function upCheck(fL,m,n){let lo=1e9,amax=0;for(let j=0;j<n;j++)lo=Math.min(lo,pkF[j]);for(let k=Math.ceil(60/df);k<=Math.min(K-2,Math.floor(2500/df));k++)amax=Math.max(amax,M[k]);
       let abs=0,pres=0;for(let h=1;h*fL<=1000;h++){if(h%m===0||h*fL<.95*lo)continue;const c=h*fL/df,r=Math.max(1,Math.round(c*.015));let v=0;
-        for(let k=Math.max(1,Math.round(c)-r);k<=Math.min(K-1,Math.round(c)+r);k++)v=Math.max(v,M[k]);v/=amax;if(v<.015)abs++;else if(v>=.1)pres++;}
+        for(let k=Math.max(1,Math.round(c)-r);k<=Math.min(K-1,Math.round(c)+r);k++)v=Math.max(v,M[k]);
+        /* v46: "absent" also means no more than twice the local noise (the median level within +-40 bins): a soft note
+           near the noise floor has no partial under 1.5% of its strongest, so the absent ones were never counted */
+        const fl=localFloor(Math.round(c));if(v/amax<.015||v<2*fl)abs++;else if(v/amax>=.1&&v>=4*fl)pres++;}
       let up=0;for(let j=0;j<n;j++){const h=Math.round(pkF[j]/(m*fL));if(h>=1&&Math.abs(1200*Math.log2(pkF[j]/(h*m*fL)))<40&&pkA[j]>=.05)up++;}   // and the higher pitch's own partials are clearly there
       return abs>=3&&pres<=1&&up>=3;}
     /* ...or, up to 1.6 kHz, at least two clear peaks (5% of the strongest or more, 20% together) that the higher pitch
@@ -267,12 +279,44 @@ const TunerSpec=(()=>{
       tr.wasElig=elig||skip;tr.lastOn=m.noteOn;tr.id++;
       api.str={id:tr.id,det:tr.det,hz:elig||skip?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig||skip,tol:tr.det!=null?tolFor(tr.det):null,
         prog:tr.count/cmax,ok:tr.count/cmax>=.95,pluck:tr.pluck,noteOn:m.noteOn,cand:tr.cand,score:tr.score,raw:m};}
-    /* feed samples at the capture rate; returns the span's last measurement (or null) */
-    function push(x,tEnd){const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    /* feed samples at the capture rate; returns the span's last measurement (or null). gap: samples were lost just
+       before x (the Android bridge drops blocks when the page falls behind): the half-filled window and the resampler's
+       history are dropped, so no analysis window splices the audio before the gap onto the audio after it */
+    function push(x,tEnd,gap){if(gap){fill=0;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},
       setTuning(midi){S.midi=midi;G=grid(Math.min(...midi),Math.max(...midi));reset();},get grid(){return G;},get sal(){return sal;},get W(){return W;},last:null,str:null};
     reset();return api;}
   return {create,resampler,FS,N,H};
-})();
+}
+const TunerSpec=TunerSpecModule();
+/* The tuner engine off the page's main thread (v46). Inside the Android app every audio block reaches the page's main
+   thread (the bridge can only deliver there), and that thread also draws the screen: an 8,192-point FFT and the
+   675-candidate salience on it make animation and analysis wait on each other. tsClient runs the same engine in a Web
+   Worker built from TunerSpecModule's source: the main thread copies each block across (transferred, not cloned) and
+   gets the reading back. Where there is no Worker (or it fails to start), the same engine runs inline, as before.
+   apply(m,str) gets each measurement and the tracker's state, in order; a reset drops results still in flight. */
+function tsClient(rate,a4,apply){
+  let ep=0,w=null,T=null;const c={str:null,worker:false};
+  const inline=()=>{if(w){try{w.terminate();}catch(e){}w=null;}c.worker=false;T=TunerSpec.create({rate,a4});};
+  const pick=m=>({noteOn:m.noteOn,hz:m.hz,mic:m.mic,t:m.t,q:m.q,grid:m.grid,onset:m.onset});
+  try{
+    if(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL==='undefined'||!URL.createObjectURL)throw 0;
+    if(!tsClient.url)tsClient.url=URL.createObjectURL(new Blob([`const TunerSpec=(${TunerSpecModule.toString()})();let T=null,ep=0;
+      const pick=${pick.toString()};
+      onmessage=e=>{const m=e.data;if(m.t==='init'){T=TunerSpec.create({rate:m.rate,a4:m.a4});ep=m.ep;return;}if(!T)return;
+        if(m.t==='a4'){T.setA4(m.a4);return;}if(m.t==='reset'){T.reset();ep=m.ep;return;}
+        if(m.t==='x'){T.setRate(m.rate);const r=T.push(m.x,m.tEnd,m.gap);if(r){const s=Object.assign({},T.str);delete s.raw;postMessage({ep,m:pick(r),s});}}};`],{type:'text/javascript'}));
+    w=new Worker(tsClient.url);c.worker=true;
+    w.onmessage=e=>{const d=e.data;if(d.ep!==ep)return;c.str=d.s;apply(d.m,d.s);};
+    w.onerror=()=>inline();
+    w.postMessage({t:'init',rate,a4,ep});
+  }catch(e){inline();}
+  c.feed=(d,t,gap,r)=>{rate=r||rate;
+    if(w){const x=Float32Array.from(d);w.postMessage({t:'x',x,tEnd:t,gap:!!gap,rate},[x.buffer]);return;}
+    T.setRate(rate);const m=T.push(d,t,gap);if(m){c.str=T.str;apply(pick(m),T.str);}};
+  c.reset=()=>{ep++;c.str=null;if(w)w.postMessage({t:'reset',ep});else T.reset();};
+  c.setA4=a=>{a4=a;if(w)w.postMessage({t:'a4',a4});else T.setA4(a);};
+  c.close=()=>{ep++;if(w){try{w.terminate();}catch(e){}w=null;}};
+  return c;}

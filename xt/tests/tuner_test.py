@@ -63,22 +63,26 @@ STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;const 
 
 
 # ANDROID=1: the audio comes through a stand-in for the Android app's bridge instead of the browser mic, in the app's
-# exact format: AudioRecord PCM16 at 44,100 Hz (sample/32768), blocks of BLK frames (default 1,764 = 40 ms, the usual
+# exact format: AudioRecord PCM16 at ARATE Hz (sample/32768), blocks of BLK frames (default 1,764 = 40 ms, the usual
 # minimum read), each an ArrayBuffer [float64 generation, firstOutputFrame, count, discontinuity] + float32 samples,
 # delivered in real time. The page then runs NATIVE / Ear.attachNative exactly as inside the app.
 ANDROID = bool(os.environ.get('ANDROID')); BLK = int(os.environ.get('BLK', '1764'))
+# ARATE: the capture rate the stand-in reports (48000 = most phones since v46, 44100 = the fallback); DROP=n drops a
+# burst of 70 blocks (2.8 s) from block n on, as the bridge does after its 64 in-flight blocks when the page stalls
+ARATE = int(os.environ.get('ARATE', '48000')); DROP = int(os.environ.get('DROP', '0'))
 FAKE_ANDROID = r"""
 (() => { let listener = null, timer = null, gen = 0;
   const deliver = d => setTimeout(() => listener && listener({ data: d }), 0);
   window.FretopiaNative = {
     postMessage(s) { const m = JSON.parse(s);
-      if (m.t === 'mic-start') { gen++; deliver(JSON.stringify({ t: 'mic-state', state: 'STARTING', gen }));
-        fetch('/__android.pcm').then(r => r.arrayBuffer()).then(ab => { const pcm = new Int16Array(ab), B = __BLK__; let frame = 0, first = true;
+      if (m.t === 'mic-start') { gen++; const R = __RATE__, st = s => JSON.stringify({ t: 'mic-state', state: s, gen, rate: R, channels: 1, src: 'unprocessed', fxOff: '' });
+        deliver(JSON.stringify({ t: 'mic-state', state: 'OPENING', gen })); deliver(st('READY')); deliver(st('STARTING'));
+        fetch('/__android.pcm').then(r => r.arrayBuffer()).then(ab => { const pcm = new Int16Array(ab), B = __BLK__; let frame = 0, first = true, nb = 0;
           const t0 = performance.now();
-          const tick = () => { const due = Math.floor((performance.now() - t0) / 1000 * 44100);
+          const tick = () => { const due = Math.floor((performance.now() - t0) / 1000 * R);
             while (frame + B <= due) { const n = Math.min(B, Math.max(0, pcm.length - frame)); const buf = new ArrayBuffer(32 + B * 4), h = new Float64Array(buf, 0, 4), x = new Float32Array(buf, 32, B);
               h[0] = gen; h[1] = frame; h[2] = B; h[3] = 0; for (let i = 0; i < n; i++) x[i] = pcm[frame + i] / 32768;
-              frame += B; deliver(buf); if (first) { first = false; deliver(JSON.stringify({ t: 'mic-state', state: 'RUNNING', gen })); } } };
+              frame += B; nb++; if (!(__DROP__ && nb >= __DROP__ && nb < __DROP__ + 70)) deliver(buf); if (first) { first = false; deliver(st('RUNNING')); } } };
           timer = setInterval(tick, 5); }); }
       if (m.t === 'mic-stop') { clearInterval(timer); deliver(JSON.stringify({ t: 'mic-state', state: 'STOPPED', gen })); } },
     addEventListener(t, f) { if (t === 'message') listener = f; } };
@@ -90,14 +94,14 @@ def android_pcm(wav):
     import scipy.io.wavfile as W, scipy.signal as SG
     sr, x = W.read(wav); x = x.astype(np.float64) / 32768 if x.dtype == np.int16 else x.astype(np.float64)
     if x.ndim > 1: x = x[:, 0]
-    if sr != 44100: g = np.gcd(44100, sr); x = SG.resample_poly(x, 44100 // g, sr // g)
+    if sr != ARATE: g = np.gcd(ARATE, sr); x = SG.resample_poly(x, ARATE // g, sr // g)
     return np.clip(np.round(x * 32768), -32768, 32767).astype('<i2').tobytes()
 
 
 async def watch(p, url, wav, js, secs):
     if ANDROID:
         b = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); c = await b.new_context(viewport={'width': 844, 'height': 390})
-        await c.add_init_script(FAKE_ANDROID.replace('__BLK__', str(BLK))); body = android_pcm(wav)
+        await c.add_init_script(FAKE_ANDROID.replace('__BLK__', str(BLK)).replace('__RATE__', str(ARATE)).replace('__DROP__', str(DROP))); body = android_pcm(wav)
         await c.route('**/__android.pcm', lambda r: r.fulfill(status=200, body=body, headers={'content-type': 'application/octet-stream'}))
         pg = await c.new_page(); errs = []
     else:
@@ -110,7 +114,11 @@ async def watch(p, url, wav, js, secs):
     log = []
     for i in range(int(secs / .1)):
         await pg.wait_for_timeout(100); log.append((i * .1, await pg.evaluate(STATE)))
+    DIAG.append(await pg.evaluate("({worker:!!(Ear.ts&&Ear.ts.worker),lean:!!Ear.want.lean,hops:Ear.hopN,sr:Ear.sr,gaps:typeof NATIVE!=='undefined'&&NATIVE?NATIVE.gaps:0})"))
     await b.close(); return log, errs
+
+
+DIAG = []  # per watch(): where the tuner engine ran and what else the page analysed
 
 
 async def main():
@@ -121,6 +129,9 @@ async def main():
         for n in NAMES: parts += [note(n, -30, 2.4), gap(.5)]
         write(parts, os.path.join(d, 'flat.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'flat.wav'), "openTuner([0,1,2,3,4,5],{})", .6 + 6 * 2.9 + .5)
+        g = DIAG[-1]
+        check(g['worker'] and g['lean'] and g['hops'] < 5, f"the tuner engine runs in a worker, and nothing else analyses on the page's main thread meanwhile ({g})")
+        if ANDROID: check(g['sr'] == ARATE, f"the page runs at the rate the bridge reports ({g['sr']} vs {ARATE})")
         for i, n in enumerate(NAMES):
             # inside each note only (the fake mic's start can shift by a couple of tenths)
             t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'] in ('Tighten', 'Loosen')]

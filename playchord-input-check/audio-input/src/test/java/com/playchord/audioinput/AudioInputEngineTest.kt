@@ -223,6 +223,25 @@ class AudioInputEngineTest {
     }
 
     @Test
+    fun aRequestWithFallbackRatesTakesTheFirstThatOpens() {
+        val req = CaptureRequest(sampleRateHz = 48_000, channelCount = 1, fallbackRates = listOf(44_100))
+        assertEquals(listOf(48_000, 44_100), req.rates)
+        assertTrue(req.accepts(StreamFormat(48_000, 1, PcmEncoding.PCM_16BIT)))
+        assertTrue(req.accepts(StreamFormat(44_100, 1, PcmEncoding.PCM_16BIT)))
+        assertFalse(req.accepts(StreamFormat(16_000, 1, PcmEncoding.PCM_16BIT)))
+        assertFalse(req.accepts(StreamFormat(48_000, 2, PcmEncoding.PCM_16BIT)))
+        assertFalse(CaptureRequest().accepts(StreamFormat(48_000, 1, PcmEncoding.PCM_16BIT))) // Gate A stays 44,100 only
+
+        val src = ScriptedPcmSource(listOf(ScriptedPcmSource.samples(1, 2, 3, 4)), 4, StreamFormat(48_000, 1, PcmEncoding.PCM_16BIT))
+        lateinit var e: AudioInputEngine
+        val c = Collector({ e }, 1)
+        e = AudioInputEngine(ScriptedSourceFactory(listOf(src)), req).also { engines += it }
+        assertTrue(e.start(c))
+        c.await() // a 48 kHz source is accepted and delivers
+        assertEquals(48_000, e.snapshot.info!!.format.sampleRateHz)
+    }
+
+    @Test
     fun consumerFailureDuringInitAbortsTheStart() {
         val src = ScriptedPcmSource(listOf(ScriptedPcmSource.samples(1, 2, 3, 4)), 4)
         val e = engineFor(src)

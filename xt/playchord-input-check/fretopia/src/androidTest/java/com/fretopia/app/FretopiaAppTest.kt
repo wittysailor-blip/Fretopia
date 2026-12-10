@@ -124,10 +124,13 @@ class FretopiaAppTest {
             js(s, "Mic.start().then(ok=>{window.__micOk=ok})")
             assertTrue("native mic did not start: " + js(s, "String(Mic.err)"), waitJs(s, "window.__micOk===true"))
             Thread.sleep(3_000)
-            val st = JSONObject(js(s, "JSON.stringify({sr:Ear.sr,w:Ear.w,gaps:NATIVE.gaps,blocks:NATIVE.blocks,native:!!Mic.native,level:Ear.level})") as String)
-            assertEquals(44_100, st.getInt("sr"))
+            val st = JSONObject(js(s, "JSON.stringify({sr:Ear.sr,w:Ear.w,gaps:NATIVE.gaps,blocks:NATIVE.blocks,native:!!Mic.native,level:Ear.level,src:NATIVE.src,rate:NATIVE.rate})") as String)
+            // the phone's own rate (48,000 Hz where it opens, else 44,100), and the web side runs at the rate the bridge reports
+            assertTrue("capture rate: $st", st.getInt("sr") == 48_000 || st.getInt("sr") == 44_100)
+            assertEquals("web rate = bridge rate: $st", st.getInt("rate"), st.getInt("sr"))
+            assertTrue("a raw source where the phone has one: $st", st.getString("src") in setOf("unprocessed", "voice-recognition", "default"))
             assertTrue("native mic flag", st.getBoolean("native"))
-            assertTrue("too few samples reached the app: $st", st.getLong("w") > 44_100L * 2)
+            assertTrue("too few samples reached the app: $st", st.getLong("w") > st.getLong("sr") * 2)
             assertEquals("frame gaps: $st", 0, st.getInt("gaps"))
             s.onActivity { a -> assertEquals("RUNNING", a.bridge.snapshot.state.name) }
             // The screen stays on while the app is open.

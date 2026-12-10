@@ -20,8 +20,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Release builds get their numbers from CI (android-release workflow): -PappVersionCode / -PappVersionName.
-        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 45
-        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 45)"
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 46
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 46)"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
     }

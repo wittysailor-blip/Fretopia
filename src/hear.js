@@ -17,11 +17,21 @@ function noteView(n0,fl,m0,guitar){const D=n0.length,lev=new Float32Array(D),lo=
   if(mx>0)for(let j=0;j<D;j++){const a=lev[j]/mx;act[j]=a;pe[(m0+j)%12]+=a;if(a<.12)continue;c[(m0+j)%12]+=Math.sqrt(a);if(bass==null&&a>.3)bass=m0+j;}
   return{lev,max:mx,c,pe,act,bass};}
 const PROFILE_OF={guitar:'guitar',sitar:'chromatic',harmonium:'keys',tabla:'chromatic',bansuri:'chromatic',vocals:'voice'};
-/* linear resampler to the engine's 44.1 kHz, shared by the worker and the inline fallback (a 48 kHz phone used to
-   get no chord frames at all when the worker failed) */
-function Resampler(sr){const ratio=44100/sr,step=sr/44100;let frac=0,prev=0;
-  return(x,t0)=>{if(ratio===1)return[x,t0];const n=x.length,o=[];let p=frac;const t=t0+p/sr;
-    while(p<n-1){const k=Math.floor(p),z=p-k,a=k<0?prev:x[k],b=x[k+1];o.push(a+(b-a)*z);p+=step;}frac=p-n;prev=x[n-1];return[Float32Array.from(o),t];};}
+/* resampler to the engine's 44.1 kHz, shared by the worker and the inline fallback: a 33-tap Hamming-windowed sinc,
+   polyphase (the tuner's own design; the cutoff sits at the lower of the two Nyquists), so a 48 kHz input folds no
+   energy above 22 kHz back into the band. v46: it was two-point linear interpolation, which let faint aliases of high
+   partials into the chord analysis. Returns [samples, time of the first one]; disc drops the history (samples lost) */
+function Resampler(sr){sr=Math.round(sr);if(sr===44100)return(x,t0)=>[x,t0];
+  const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(44100,sr),P=44100/g,Q=sr/g,r=Math.min(1,P/Q),T=33,C=new Float32Array(P*T);
+  for(let p=0;p<P;p++){let s=0;for(let j=0;j<T;j++){const u=r*(j+p/P-16),sc=Math.abs(u)<1e-9?1:Math.sin(Math.PI*u)/(Math.PI*u),v=r*sc*(.54-.46*Math.cos(2*Math.PI*j/32));C[p*T+j]=v;s+=v;}
+    for(let j=0;j<T;j++)C[p*T+j]/=s;}
+  const H=new Float32Array(64);let hw=0,n=-1,m=0;   // H: the last 33 inputs (H[(hw-1-j)&63] = input n-j); m: next output
+  return(x,t0,disc)=>{if(disc){H.fill(0);n=-1;m=0;}const out=[],base=n+1;let tFirst=null;
+    for(let i=0;i<x.length;i++){H[hw]=x[i];hw=(hw+1)&63;n++;
+      for(;;){const pos=Math.floor(Q*m/P);if(pos>n)break;
+        if(pos===n){const p=(Q*m)%P;let a=0;for(let j=0;j<T;j++)a+=C[p*T+j]*H[(hw-1-j)&63];if(tFirst==null)tFirst=t0+(Q*m/P-16-base)/sr;out.push(a);}m++;}}
+    if(m>1e9){m-=P*1e6;n-=Q*1e6;}
+    return[Float32Array.from(out),tFirst==null?t0:tFirst];};}
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,gen=0,rs=null;const RS=(${Resampler.toString()});
@@ -29,7 +39,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
       const v={seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
         up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};postMessage(v,[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer]);}
     onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;rs=RS(m.sr);return;}
-      if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0);
+      if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0,m.disc);
         if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
   start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
     const msg={t:'start',profile:this.profile,gen:this.gen,sr};
@@ -41,7 +51,7 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
   /* one block: samples x at the capture rate, t0 = AudioContext time of its first sample, disc = a gap before it */
   push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
-    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
+    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0,disc);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
   /* Part 3, Fretopia's side: chroma and note levels from one view */
   /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
