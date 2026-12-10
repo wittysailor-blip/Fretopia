@@ -1,0 +1,159 @@
+12-10 21:50:33.814  4895  5002 I TestRunner: started: everySyntheticCasePassesOnDevice(com.playchord.inputcheck.OnDeviceSelfTest)
+12-10 21:50:33.794   838   890 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-10 21:50:33.833   524   551 E system_server: No package ID 7f found for resource ID 0x7f140af3.
+12-10 21:50:33.838  1475  3146 I GmsModuleFndr: Beginning GMS chimera module scan
+12-10 21:50:33.841   524  2419 I RecoverySnapshotLstnrs: Registered listener for agent with uid 10131
+12-10 21:50:33.850  5026  5026 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10134; state: ENABLED
+12-10 21:50:33.850  5026  5026 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10134; state: ENABLED
+12-10 21:50:33.863  5026  5026 W ziparchive: Unable to open '/data/app/~~MvbQNl4-i6k5jU4huc4KQA==/com.google.android.trichromelibrary_567263637-fdiPxDQ89Hfac-Rcs3lTaw==/TrichromeLibrary.dm': No such file or directory
+12-10 21:50:33.863  5026  5026 W ziparchive: Unable to open '/data/app/~~MvbQNl4-i6k5jU4huc4KQA==/com.google.android.trichromelibrary_567263637-fdiPxDQ89Hfac-Rcs3lTaw==/TrichromeLibrary.dm': No such file or directory
+12-10 21:50:33.863  5026  5026 W android.webview: Entry not found
+12-10 21:50:33.866   524   551 E system_server: No package ID 7f found for resource ID 0x7f0806d0.
+12-10 21:50:33.867  5026  5026 D nativeloader: Configuring clns-6 for other apk /data/app/~~MvbQNl4-i6k5jU4huc4KQA==/com.google.android.trichromelibrary_567263637-fdiPxDQ89Hfac-Rcs3lTaw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~h2GC4tvt8XKb1Vpp9qUr1w==/com.google.android.webview-oVWW4ByK53Nl_t5DqXSEqw==/lib/x86_64:/data/app/~~h2GC4tvt8XKb1Vpp9qUr1w==/com.google.android.webview-oVWW4ByK53Nl_t5DqXSEqw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~MvbQNl4-i6k5jU4huc4KQA==/com.google.android.trichromelibrary_567263637-fdiPxDQ89Hfac-Rcs3lTaw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-10 21:50:33.875  1429  1491 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-10 21:50:33.884   838   890 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-10 21:50:33.888   524   551 E system_server: No package ID 7f found for resource ID 0x7f140c3f.
+12-10 21:50:33.890  5026  5026 D nativeloader: Configuring clns-7 for other apk /data/app/~~h2GC4tvt8XKb1Vpp9qUr1w==/com.google.android.webview-oVWW4ByK53Nl_t5DqXSEqw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~h2GC4tvt8XKb1Vpp9qUr1w==/com.google.android.webview-oVWW4ByK53Nl_t5DqXSEqw==/lib/x86_64:/data/app/~~h2GC4tvt8XKb1Vpp9qUr1w==/com.google.android.webview-oVWW4ByK53Nl_t5DqXSEqw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~MvbQNl4-i6k5jU4huc4KQA==/com.google.android.trichromelibrary_567263637-fdiPxDQ89Hfac-Rcs3lTaw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-10 21:50:33.894   524   551 E system_server: No package ID 7f found for resource ID 0x7f0806ca.
+12-10 21:50:33.894   524   551 E system_server: No package ID 7f found for resource ID 0x7f140422.
+12-10 21:50:33.901   838   890 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-10 21:50:33.906  1475  4811 I MS_Utils: version of com.google.android.apps.maps = 1066937505
+12-10 21:50:33.906  1475  4834 I MobileDataHub: Scheduling periodic tasks
+12-10 21:50:33.906  1475  4834 W MobileDataHub: [Service] appsupload-periodic periodic task disabled
+12-10 21:50:33.906  1475  3195 I RecoverableKeyStoreGms: [EnrollmentManager] Returning certificates list from cache [CONTEXT service_id=172 ]
+12-10 21:50:33.907  1475  4833 I GmsDebugLogger: [101] +mlkit.ocr.common:1
+12-10 21:50:33.913  1475  4811 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment: Currently set values for:
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
+12-10 21:50:33.917  5026  5026 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-10 21:50:33.919   524   538 I RecoverableKeyStoreMgr: The cert file serial number is the same, so skip updating.
+12-10 21:50:33.920  5026  5026 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+12-10 21:50:33.920  5026  5026 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-10 21:50:33.921  1475  3195 I RecoverableKeyStoreGms: [EnrollmentManager] Recovery service is initialized. [CONTEXT service_id=172 ]
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: Error reading snapshot for 10131 from disk
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: java.io.FileNotFoundException: /data/system/recoverablekeystore/snapshots/10131.xml: open failed: ENOENT (No such file or directory)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.readFromDisk(RecoverySnapshotStorage.java:152)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.get(RecoverySnapshotStorage.java:104)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.RecoverableKeyStoreManager.getKeyChainSnapshot(RecoverableKeyStoreManager.java:369)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at com.android.server.locksettings.LockSettingsService.getKeyChainSnapshot(LockSettingsService.java:2494)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:838)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-10 21:50:33.922   524   920 E RecoverySnapshotStorage: 	... 8 more
+12-10 21:50:33.924   524   920 W PlatformKeyManager: Platform generation ID was 0 but no entry was present in AndroidKeyStore. Generating fresh key.
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: [WrappingKeyManager] InternalRecoveryServiceException during wrapping key generation [CONTEXT service_id=172 ]
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: android.security.keystore.recovery.InternalRecoveryServiceException: Failed to import secret key.
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.wrapUnexpectedServiceSpecificException(RecoveryController.java:783)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:569)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at qiw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at qiw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at qfw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at com.google.android.gms.auth.folsom.operation.GserviceChangeIntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at java.lang.Thread.run(Thread.java:1012)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at com.android.internal.widget.ILockSettings$Stub$Proxy.generateKey(ILockSettings.java:1679)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:556)
+12-10 21:50:33.929  1475  3195 W RecoverableKeyStoreGms: 	... 12 more
+12-10 21:50:33.931  1475  4834 I SystemUpdate: [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.gservices.intent.action.GSERVICES_CHANGED flg=0x1000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-10 21:50:33.934  4170  4170 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.gsa.pcp.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-10 21:50:33.953  1475  4805 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 2.
+12-10 21:50:33.957  4170  4170 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.podcasts_android.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-10 21:50:33.965  1475  4824 I SystemUpdate: [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-10 21:50:33.969  1475  4824 I SystemUpdate: [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-10 21:50:33.981  1475  4811 W PrereqChecker: No rear-facing camera detected.
+12-10 21:50:33.982  1475  4811 I OcrModelUpStIntentOp: Downloading text recognizer
+12-10 21:50:34.015   853   859 I ssioncontroller: Background young concurrent copying GC freed 84346(4544KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 7435KB/12MB, paused 19us,8us total 203.909ms
+12-10 21:50:34.044   524   617 I RoleService: Granting default roles...
+12-10 21:50:34.056  2899  2931 I id.gms.unstable: CollectorTransition concurrent copying GC freed 6093(433KB) AllocSpace objects, 7(332KB) LOS objects, 49% free, 3136KB/6273KB, paused 40us,14us total 107.375ms
+12-10 21:50:34.078  1539  1752 I SP      : Sync for dynamic_art succeeded in 1784 ms: {added: [305f81355a729e382ea9f374dd286d9f, b1f6f47a53f7820be91b9fe247728980], metadata: false
+12-10 21:50:34.136  1429  4717 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction com.google.gservices.intent.action.GSERVICES_CHANGED
+12-10 21:50:34.137  1429  4717 I GCoreUlr: WorldUpdater:com.google.gservices.intent.action.GSERVICES_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-10 21:50:34.151  1539  1752 I SP      : GC for 'dynamic_art' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-10 21:50:34.151  1558  4998 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-10 21:50:34.194   838   890 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-10 21:50:34.195   838   890 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-10 21:50:34.195   838   890 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-10 21:50:34.195   838   890 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-10 21:50:34.196   838   890 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-10 21:50:34.197   838   890 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-10 21:50:34.198   838   890 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-10 21:50:34.198   838   890 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-10 21:50:34.199   838   890 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-10 21:50:34.211  1558  4999 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.apps.wellbeing
+12-10 21:50:34.256  2059  5001 D DownloadManager: [4] Finished with status SUCCESS
+12-10 21:50:34.256  1475  3146 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-10 21:50:34.278  1475  3146 I ModuleSetMgr: Download of container feature antifingerprinting is disabled.
+12-10 21:50:34.278  1475  3146 I ModuleSetMgr: Download of container feature appsearch_dynamite_impl is disabled.
+12-10 21:50:34.292  1475  3146 I ModuleSetMgr: Download of container feature brella_dynamite is disabled.
+12-10 21:50:34.292  1475  3146 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-10 21:50:34.293  1475  3146 I ModuleSetMgr: Download of container feature dck_management is disabled.
+12-10 21:50:34.293  1475  3146 I ModuleSetMgr: Download of container feature easyunlock is disabled.
+12-10 21:50:34.297  1475  3146 I ModuleSetMgr: Download of container feature enterprise is disabled.
+12-10 21:50:34.300  1475  3146 I ModuleSetMgr: Download of container feature enterprise_zt_mp_complete is disabled.
+12-10 21:50:34.303  1475  3146 I ModuleSetMgr: Download of container feature fast_pair is disabled.
+12-10 21:50:34.304  1475  3146 I ModuleSetMgr: Download of container feature game_platform is disabled.
+12-10 21:50:34.312  1475  3146 I ModuleSetMgr: Download of container feature games is disabled.
+12-10 21:50:34.314  1475  3146 I ModuleSetMgr: Download of container feature growth_upgradeparty is disabled.
+12-10 21:50:34.315  1475  3146 I ModuleSetMgr: Download of container feature tflite_dynamite is disabled.
+12-10 21:50:34.316  1475  3146 I ModuleSetMgr: Download of container feature homegraph is disabled.
+12-10 21:50:34.319  1475  3146 I ModuleSetMgr: Download of container feature magictether is disabled.
+12-10 21:50:34.319  1475  3146 I ModuleSetMgr: Download of container feature maps_core is disabled.
+12-10 21:50:34.320  1475  3146 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-10 21:50:34.320  1475  3146 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-10 21:50:34.323  1475  3146 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-10 21:50:34.323  1475  3146 I ModuleSetMgr: Download of container feature payse is disabled.
+12-10 21:50:34.325  1475  3146 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-10 21:50:34.328  1475  3146 I ModuleSetMgr: Download of container feature play_cloud_search is disabled.
+12-10 21:50:34.328  1475  3146 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-10 21:50:34.329  1475  3146 I ModuleSetMgr: Download of container feature tflite_delegate_edgetpu is disabled.
+12-10 21:50:34.329  1475  3146 I ModuleSetMgr: Download of container feature tflite_delegate_test is disabled.
+12-10 21:50:34.329  1475  3146 I ModuleSetMgr: Download of container feature tflite_gpu_dynamite is disabled.
+12-10 21:50:34.329  1475  3146 I ModuleSetMgr: Download of container feature userstatus_impl is disabled.
+12-10 21:50:34.332  1475  3146 I ModuleSetMgr: Download of container feature usonia_iam is disabled.
+12-10 21:50:34.332  1475  3146 I ModuleSetMgr: Download of container feature vision.face is disabled.
+12-10 21:50:34.334  1475  3146 I ModuleSetMgr: Download of container feature vision.ica is disabled.
+12-10 21:50:34.335  1475  3146 I ModuleSetMgr: Download of container feature vision.ocr is disabled.
+12-10 21:50:34.339  1658  1658 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.youtube.
+12-10 21:50:34.342  1658  3501 I AiAiEcho: AppIndexer Package:[com.google.android.youtube] UserProfile:[0] Enabled:[true].
+12-10 21:50:34.342  1658  3501 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.youtube], userId:[0], reason:[package is updated.].
+12-10 21:50:34.351   853  4757 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 21:50:34.360   853  4757 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-10 21:50:34.360   853  4757 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 21:50:34.361   853  4757 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-10 21:50:34.387  1475  3146 I ModuleSetMgr: Pending container module APKs: []
+12-10 21:50:34.411  1088  1775 D EGL_emulation: app_time_stats: avg=380.93ms min=1.50ms max=2272.19ms count=7
+12-10 21:50:34.470  1475  3146 I ModuleSetMgr: Pending non-container module APKs: []
+12-10 21:50:34.488  1429  4717 I GCoreUlr: Unbound from all signal providers.
+12-10 21:50:34.510  2899  2935 W SystemServiceRegistry: No service published for: persistent_data_block
+12-10 21:50:34.519   336   379 I netd    : tetherGetStats() -> {[]} <1.10ms>
+12-10 21:50:34.535  1539  1548 I putmethod.latin: Background concurrent copying GC freed 253933(11MB) AllocSpace objects, 106(2168KB) LOS objects, 49% free, 10MB/21MB, paused 217us,1.560ms total 155.484ms
+12-10 21:50:34.545   336   379 I netd    : bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-10 21:50:34.547   336   379 I netd    : bandwidthRemoveInterfaceQuota(eth0) <1.09ms>
+12-10 21:50:34.549   336   379 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <1.03ms>
+12-10 21:50:34.555  1429  4847 W DroidguardProvider: droidguard took a lot of time : 2729 millis [CONTEXT service_id=257 ]
+12-10 21:50:34.664  1475  3657 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-10 21:50:34.664  1475  3657 W Icing   : getSignedInAccountName: Falling back to default value
+12-10 21:50:34.736  1429  2354 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:7 exec_start_elapsed_seconds: 118 [CONTEXT service_id=218 ]
+12-10 21:50:34.758  2059  4993 D DownloadManager: [3] Finished with status SUCCESS
+12-10 21:50:34.763  4895  5002 I TestRunner: finished: everySyntheticCasePassesOnDevice(com.playchord.inputcheck.OnDeviceSelfTest)

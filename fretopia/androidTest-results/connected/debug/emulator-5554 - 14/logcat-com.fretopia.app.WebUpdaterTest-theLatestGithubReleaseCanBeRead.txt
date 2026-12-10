@@ -1,0 +1,10 @@
+12-10 21:51:45.708  6392  6428 I TestRunner: started: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
+12-10 21:51:45.711   336  6923 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-10 21:51:45.712   336  6924 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-10 21:51:45.712   336  6925 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-10 21:51:45.722   336  6924 I resolv  : res_nsend: used send_dg 116 terrno: 0
+12-10 21:51:45.722   336  6924 I resolv  : doQuery: rcode=0, ancount=0, return value=116
+12-10 21:51:45.724   336  6925 I resolv  : res_nsend: used send_dg 48 terrno: 0
+12-10 21:51:45.724   336  6925 I resolv  : doQuery: rcode=0, ancount=1, return value=48
+12-10 21:51:45.725  6392  6428 D TrafficStats: tagSocket(171) with statsTag=0xffffffff, statsUid=-1
+12-10 21:51:46.576  6392  6428 I TestRunner: finished: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
