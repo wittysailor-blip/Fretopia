@@ -11,7 +11,7 @@ const NATIVE = (() => {
   if (!b || typeof b.postMessage !== 'function') return null;
   const RATE = 44100; // only until a session reports its rate
   const N = {
-    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0,
+    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0, capCh: 1, pickCh: null, pickDecided: false,
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
@@ -34,7 +34,7 @@ const NATIVE = (() => {
       if (m.t === 'mic-state') {
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
           if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
-          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
+          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; this.capCh = m.capCh || m.channels || 1; this.pickCh = m.pickCh != null ? m.pickCh : null; this.pickDecided = !!m.pickDecided; if (m.dropped != null) this.dropped = m.dropped; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
           // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
           if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
         } else if (m.state === 'RUNNING') {
