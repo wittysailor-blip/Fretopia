@@ -7,7 +7,8 @@ notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a 
   - a string in tune fills the block and finishes (the peg gets its tick)
   - a low E left to ring for 6 s (beating, through a steep phone low cut) stays the E string in every frame, re-plucked too
   - a soft pluck (-48 dBFS) is still recognised; a soft high e (-50 dBFS) is e, never D (v40)
-  - a string far off (160 cents) keeps the pitch line inside the meter, pinned at its end as an arrow (v40)
+  - a string far off (260 cents, past the Standard meter's ±2.2 semitones) keeps the pitch line inside the meter, pinned at its end as an arrow (v40, v47)
+  - Standard mode shows the spec's coarse label (v47)
   - a soft, tuned low E (-50 dBFS) reaches In tune, never Tighten (v42)
   - a soft A plucked while the low E still rings is the A; a soft e under a ringing B is the e (v42)
 Run: python3 tests/tuner_test.py
@@ -59,7 +60,7 @@ def write(parts, path):
 
 STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;const nd=r.querySelector('.tn2-needle'),mt=r.querySelector('.tn2-meter').getBoundingClientRect(),nb=nd.getBoundingClientRect();
   return {cap:nd.classList.contains('cap'),lo:nd.classList.contains('lo'),inMeter:nb.left>=mt.left-3&&nb.right<=mt.right+3&&nb.left>=0&&nb.right<=innerWidth,m:r.querySelector('.tn2-msg').textContent,
-  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
+  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,num:(r.querySelector('.tn2-num')||{}).textContent||'',pos:(nb.left+nb.width/2-mt.left)/mt.width,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
 
 
 # ANDROID=1: the audio comes through a stand-in for the Android app's bridge instead of the browser mic, in the app's
@@ -137,6 +138,9 @@ async def main():
             t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'] in ('Tighten', 'Loosen')]
             right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tighten']
             check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tighten" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
+            if i == 0:  # v47, Standard mode (the default): the spec's coarse label, -30 cents -> "-4" (ceil(0.1c-1)); the needle 30/220 of 40% left of centre
+                lab = [x['num'] for x in right]; pos = [x['pos'] for x in right]
+                check(lab and sum(l in ('−3', '−4', '−5') for l in lab) >= .8 * len(lab) and all(.38 < p_ < .5 for p_ in pos), f'Standard mode: a string 30 cents flat shows the spec label −4 (−3…−5) and the needle about 5% left of centre ({sorted(set(lab))}, pos {min(pos) if pos else 0:.3f}–{max(pos) if pos else 0:.3f})')
         check(not errs, f'no page errors {errs[:1]}')
         # 2) a very slack low E: 5 semitones flat
         write([gap(.6), note('E2', -500, 3)], os.path.join(d, 'slack.wav'))
@@ -169,10 +173,10 @@ async def main():
             shown = [s['n'] for t, s in log if s and s['n'] and (s['m'] in ('Tighten', 'Loosen') or s['m'] in ('Let it ring', 'In tune'))]
             check(shown and set(shown) == {'E'}, f'a soft high e ({cents} cents, about -50 dBFS) is the e string, never D ({len(shown)} frames: {sorted(set(shown))})')
         # 5c) far out of tune: the line stays inside the meter, pinned at the low end as an arrow
-        write([gap(.6), note('E2', -160, 3)], os.path.join(d, 'far.wav'))
+        write([gap(.6), note('E2', -260, 3)], os.path.join(d, 'far.wav'))   # v47: past the Standard meter's 220-cent end
         log, errs = await watch(p, url, os.path.join(d, 'far.wav'), "openTuner([0,1,2,3,4,5],{})", 3.2)
         far = [s for t, s in log if s and s['m'] == 'Tighten']
-        check(far and all(s['cap'] and s['lo'] and s['inMeter'] for s in far), f'a low E 160 cents flat pins the line at the meter\'s low end, on screen ({sum(s["cap"] and s["inMeter"] for s in far)}/{len(far)} frames)')
+        check(far and all(s['cap'] and s['lo'] and s['inMeter'] for s in far), f'a low E 260 cents flat pins the line at the meter\'s low end, on screen ({sum(s["cap"] and s["inMeter"] for s in far)}/{len(far)} frames)')
         # 5d) a soft low E that is in tune: In tune, not Tighten (the reading no longer leans on the upper partials)
         write([gap(.6), ringing('E2', 4.0, rms=10 ** (-50 / 20), beat=.2, cut=150)], os.path.join(d, 'softE.wav'))
         log, errs = await watch(p, url, os.path.join(d, 'softE.wav'), "openTuner([0,1,2,3,4,5],{})", 4.4)

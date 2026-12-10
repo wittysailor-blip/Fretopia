@@ -6,8 +6,9 @@
    Pitch and string come from Ear's tuner tracker (listen.js tunerAt): a band-passed 85 ms frame down to 45 Hz, a
    steady-pitch test that follows a peg being turned, and one string per pluck (decided from the first readings,
    kept until a real new pluck), so a ringing string never jumps to another letter. Zero reads from speech in testing.
-   The meter: a fixed zone in the centre, as wide as in tune (±5 cents), fills green; a thin line moves for the pitch.
-   The line never leaves the meter: past ±50 cents it stays at the end, orange, with an arrow the way the pitch went.
+   The meter: a fixed zone in the centre, as wide as in tune, fills green; a thin line moves for the pitch. v47: the
+   line spans ±2.2 semitones (Standard) or ±1.4 (Precise), per the spec, with the spec's number label under it.
+   The line never leaves the meter: past its end it stays there, orange, with an arrow the way the pitch went.
    In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
    edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
@@ -29,6 +30,20 @@ function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MID
   [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
     g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(ctx.__out||ctx.destination);o.start(t+d);o.stop(t+d+1);});}catch(e){}}
 
+/* v47: the spec's two display modes (Six_String_Tuner_Implementation.md, "Display rules"). The needle spans ±R semitones
+   (2.2 in Standard, 1.4 in Precise) over 80% of the meter's half-width and pins at the end past that. Standard shows the
+   spec's coarse number (−20 cents → "−3": ceil(0.1c−1) below, floor(0.1c+1) above) and a check mark inside ±7 cents;
+   Precise shows the signed cents. The direction word follows the spec: Too low ≤−8, Low −7…−1, High 0…7, Too high ≥8. */
+function tnAcc(){return S.tunerAcc==='pre'?'pre':'std';}
+function tnR(){return tnAcc()==='pre'?1.4:2.2;}
+function tnPos(c){const R=tnR();return 50+40*Math.max(-R,Math.min(R,c/100))/R;}
+function tnLabel(cents){const c=Math.round(cents);if(c>=-7&&c<=7)return{ok:true,t:'✓'};
+  if(tnAcc()==='pre')return{ok:false,t:(c>0?'+':'−')+Math.abs(c)+'¢'};
+  return{ok:false,t:c<0?'−'+Math.abs(Math.ceil(.1*c-1)):'+'+Math.floor(.1*c+1)};}
+function tnDir(cents){const c=Math.round(cents);return c<=-8?'Too low':c<0?'Low':c<=7?'High':'Too high';}
+/* ticks: the meter's ends at ±R, a taller mark at each whole semitone, short ones every 50 cents (Standard) or 25 (Precise) */
+function tnTicks(){const R=tnR(),step=tnAcc()==='pre'?25:50,out=[];for(let k=-Math.floor(R*100/step)*step;k<=R*100;k+=step)if(Math.abs(k)<=R*100-30||k===0)out.push(`<em class="${k===0?'mid':k%100===0?'semi':''}" style="left:${tnPos(k)}%"></em>`);
+  out.push(`<em class="end" style="left:${tnPos(-R*100)}%"></em><em class="end" style="left:${tnPos(R*100)}%"></em>`);return out.join('');}
 function openTuner(strings,o={}){
   const lesson=!!o.onDone,only=strings.length===1?strings[0]:null,tuned=new Set();
   let auto=only==null,pick=only,det=null,pluckN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
@@ -42,8 +57,10 @@ function openTuner(strings,o={}){
         <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
-        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
-        <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
+        <div class="tn2-meter" aria-hidden="true">${tnTicks()}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
+        <span class="tn2-num" aria-hidden="true"></span>
+        <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small>
+        <div class="tn2-acc" role="group" aria-label="Accuracy"><button data-acc="std" aria-pressed="${tnAcc()==='std'}" class="${tnAcc()==='std'?'on':''}">Standard</button><button data-acc="pre" aria-pressed="${tnAcc()==='pre'}" class="${tnAcc()==='pre'?'on':''}">Precise</button></div></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
         <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
@@ -54,6 +71,7 @@ function openTuner(strings,o={}){
     </div>`;
     wireBack(el,()=>{stop();popScreen();});
     if(q('[data-skip]'))q('[data-skip]').onclick=()=>{fin=true;stop();el.render();};
+    q('.tn2-acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b||b.dataset.acc===tnAcc())return;S.tunerAcc=b.dataset.acc;saveS();el.render();};
     if(q('[data-auto]'))q('[data-auto]').onclick=()=>{auto=!auto;if(auto)pick=null;else pick=det!=null?det:pick;reset();el.render();};
     if(q('[data-hear]'))q('[data-hear]').onclick=()=>{const s=target();if(s==null){toast('Tap a peg to hear that string');return;}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     if(q('[data-nx]'))q('[data-nx]').onclick=()=>{popScreen();if(o.onDone)setTimeout(o.onDone,250);};
@@ -74,9 +92,10 @@ function openTuner(strings,o={}){
     const on=cents!=null,ok=on&&state==='in',done=state==='done';
     zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
     /* the line is pinned inside the meter: ±50 cents is its end. Further off, it stays at that end and turns into an arrow */
-    const cap=on&&!ok&&!done&&Math.abs(cents)>50;
+    const cap=on&&!ok&&!done&&Math.abs(cents)>tnR()*100;
     nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);nd.classList.toggle('cap',cap);nd.classList.toggle('lo',cap&&cents<0);
-    if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+    if(on)nd.style.left=tnPos(cents)+'%';
+    const nm=q('.tn2-num');if(nm){const L=on&&state!=='wrong'?(done?{ok:true,t:'✓'}:tnLabel(cents)):null;nm.textContent=L?L.t:'';nm.classList.toggle('on',!!L);nm.classList.toggle('ok',!!(L&&L.ok));}
     /* the turn arrow on the peg to turn, pointing the way its button turns */
     const tn=q('.tn2-turn'),turn=on&&state==='off'&&s!=null;tn.classList.toggle('on',turn);
     if(turn){tn.style.left=TN_PEG[s][0]+'%';tn.style.top=TN_PEG[s][1]+'%';tn.classList.toggle('l',!tnTurnRight(s,cents<0));}
@@ -105,19 +124,19 @@ function openTuner(strings,o={}){
        the smoothed cents sit inside the string's tolerance (12 low E, 10 D, 7 the rest) and success is 16 in a row
        (0.74 s). The screen only shows it. The green zone is drawn as wide as the tolerance. */
     if(Ear.tunerEngine==='spec'&&Ear.tuneTol!=null){const tol=Ear.tuneTol,a=Math.abs(cents);c=cents;prog=Ear.tuneProg||0;
-      const zn=q('.tn2-zone');if(zn&&zn.dataset.tol!==String(tol)){zn.dataset.tol=tol;zn.style.width=(2*tol)+'%';}
+      const zn=q('.tn2-zone'),zw=(tnPos(tol)-50)*2;if(zn&&zn.dataset.tol!==tol+tnAcc()){zn.dataset.tol=tol+tnAcc();zn.style.width=zw+'%';}
       if(det===doneS&&pluckN===doneAtk&&a<tol+3){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
       if(Ear.tuneOk){celebrate(det);return;}
       if(a<tol){offT=0;paint(c,det,'Let it ring','','in');return;}
       offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
-      paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');return;}
+      paint(c,det,c<0?'Tighten':'Loosen',`${tnDir(c)} · turn the ${name(det)} peg ${a>100?'':'a little'}`.trim(),'off');return;}
     c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
     const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
     /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
     if(det===doneS&&pluckN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
     if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
     prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
-    paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');}
+    paint(c,det,c<0?'Tighten':'Loosen',`${tnDir(c)} · turn the ${name(det)} peg ${a>100?'':'a little'}`.trim(),'off');}
   if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
     want0={...Ear.want,lean:!!Ear.want.lean};Ear.want.tuner=true;Ear.want.pitch=false;Ear.want.lean=true;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();

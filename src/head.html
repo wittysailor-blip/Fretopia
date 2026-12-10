@@ -652,6 +652,12 @@ svg{display:block}
 @keyframes tnNudgeL{50%{transform:translateX(-4px)}}
 .tn2-note.pop{animation:tnPop .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tnPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.tn2-num{min-height:26px;padding:0 12px;border-radius:99px;font-weight:700;font-size:17px;line-height:26px;font-variant-numeric:tabular-nums;color:var(--ink-2);opacity:0;transition:opacity .15s,color .2s,background-color .2s}
+.tn2-num.on{opacity:1}.tn2-num.ok{color:#fff;background:var(--tg)}
+.tn2-acc{display:flex;gap:0;margin:10px auto 0;width:max-content;border:1px solid var(--line);border-radius:99px;background:var(--surface);padding:2px}
+.tn2-acc button{border:0;background:none;border-radius:99px;padding:6px 12px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;color:var(--ink-2)}
+.tn2-meter em.semi{height:40px;margin-top:-20px;background:#B9B9B4}
+.tn2-acc button.on{background:var(--ink);color:var(--bg)}
 .tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .tn2-sub{min-height:18px;margin-top:2px;font-size:13.5px;color:var(--ink-2)}
 .tn2-head{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:44px 20px 70px}
@@ -687,7 +693,7 @@ svg{display:block}
 .tn2-how-card .hg-vid{display:block;width:100%;max-height:52dvh;border-radius:12px;object-fit:contain;background:#fff}
 .tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:var(--ink-2)}
 .tn2-how-card .tn2-pill{background:var(--ink);border-color:var(--ink);color:#fff}
-@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:22px;margin-top:-11px}.tn2-meter em.end{height:38px;margin-top:-19px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
+@media (orientation:landscape) and (max-height:560px){.tn2-acc{position:absolute;z-index:3;margin:0;top:calc(66px + env(safe-area-inset-top));right:16px}.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:22px;margin-top:-11px}.tn2-meter em.end{height:38px;margin-top:-19px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
   .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
   .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60vw,calc((100dvh - 222px) * 1.704))}
   .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 16px))}.tn2-peg.lo{transform:translate(-50%,16px)}.tn2-peg::after{height:8px}

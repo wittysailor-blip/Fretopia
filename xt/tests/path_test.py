@@ -80,10 +80,11 @@ async def main():
         msgs = []
         for _ in range(100):
             await pg.wait_for_timeout(300)
-            m = await pg.evaluate("(()=>{const r=document.querySelector('.ps:last-of-type .tn2');if(!r)return null;return r.querySelector('.tn2-msg').textContent+' | '+r.querySelector('.tn2-sub').textContent+' | '+r.querySelector('.tn2-note').textContent})()")
+            m = await pg.evaluate("(()=>{const r=document.querySelector('.ps:last-of-type .tn2');if(!r)return null;return r.querySelector('.tn2-msg').textContent+' | '+r.querySelector('.tn2-sub').textContent+' | '+r.querySelector('.tn2-note').textContent+' | '+r.querySelector('.tn2-num').textContent})()")
             if not msgs or msgs[-1] != m: msgs.append(m)
             if m and m.startswith('E string in tune'): break
-        check(any(m and m.startswith('Tighten | 5') and m.endswith('| E') for m in msgs), f'tuner: a low E at 80 Hz reads as the E string, about 51 cents low {[m for m in msgs if m and "Tighten" in m][:2]}')
+        # v47 Standard display: -51 cents shows the spec's coarse "-6" (ceil(0.1c-1)) and "Too low"
+        check(any(m and m.startswith('Tighten | Too low') and m.endswith('| E | −6') for m in msgs), f'tuner: a low E at 80 Hz reads as the E string, about 51 cents low (−6, Too low) {[m for m in msgs if m and "Tighten" in m][:2]}')
         check(msgs[-1] and msgs[-1].startswith('E string in tune'), f'tuner: 82.41 Hz fills and finishes the E string {msgs[-2:]}')
         check(await pg.evaluate("!!document.querySelector('.ps:last-of-type .tn2-peg.ok[data-peg=\"0\"]')"), 'tuner: the low E peg gets its tick')
         vlog = await pg.evaluate('Voice.log')

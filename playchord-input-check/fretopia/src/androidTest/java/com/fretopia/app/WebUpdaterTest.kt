@@ -61,8 +61,13 @@ class WebUpdaterTest {
 
     @Test
     fun theLatestGithubReleaseCanBeRead() {
-        // Network check of the release feed the app uses (null is fine before the first release exists).
-        val r = AppUpdater.latest()
+        // Network check of the release feed the app uses (null is fine before the first release exists). GitHub's API
+        // turns away unauthenticated calls from busy CI addresses with HTTP 403 (rate limit): that skips the check
+        // rather than failing it, since it says nothing about the app.
+        val r = try { AppUpdater.latest() } catch (e: java.io.IOException) {
+            assumeTrue("GitHub API refused the call: ${e.message}", e.message?.contains("403") != true && e.message?.contains("429") != true)
+            throw e
+        }
         if (r != null) assertTrue(r.apkUrl.endsWith(".apk") && r.versionCode > 1000)
     }
 }

@@ -652,6 +652,12 @@ svg{display:block}
 @keyframes tnNudgeL{50%{transform:translateX(-4px)}}
 .tn2-note.pop{animation:tnPop .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tnPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.tn2-num{min-height:26px;padding:0 12px;border-radius:99px;font-weight:700;font-size:17px;line-height:26px;font-variant-numeric:tabular-nums;color:var(--ink-2);opacity:0;transition:opacity .15s,color .2s,background-color .2s}
+.tn2-num.on{opacity:1}.tn2-num.ok{color:#fff;background:var(--tg)}
+.tn2-acc{display:flex;gap:0;margin:10px auto 0;width:max-content;border:1px solid var(--line);border-radius:99px;background:var(--surface);padding:2px}
+.tn2-acc button{border:0;background:none;border-radius:99px;padding:6px 12px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;color:var(--ink-2)}
+.tn2-meter em.semi{height:40px;margin-top:-20px;background:#B9B9B4}
+.tn2-acc button.on{background:var(--ink);color:var(--bg)}
 .tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .tn2-sub{min-height:18px;margin-top:2px;font-size:13.5px;color:var(--ink-2)}
 .tn2-head{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:44px 20px 70px}
@@ -687,7 +693,7 @@ svg{display:block}
 .tn2-how-card .hg-vid{display:block;width:100%;max-height:52dvh;border-radius:12px;object-fit:contain;background:#fff}
 .tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:var(--ink-2)}
 .tn2-how-card .tn2-pill{background:var(--ink);border-color:var(--ink);color:#fff}
-@media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:22px;margin-top:-11px}.tn2-meter em.end{height:38px;margin-top:-19px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
+@media (orientation:landscape) and (max-height:560px){.tn2-acc{position:absolute;z-index:3;margin:0;top:calc(66px + env(safe-area-inset-top));right:16px}.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58vw)}.tn2-meter em{height:22px;margin-top:-11px}.tn2-meter em.end{height:38px;margin-top:-19px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
   .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
   .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60vw,calc((100dvh - 222px) * 1.704))}
   .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 16px))}.tn2-peg.lo{transform:translate(-50%,16px)}.tn2-peg::after{height:8px}
@@ -2866,7 +2872,7 @@ function loop(){const t=now();runGhosts(t);
   requestAnimationFrame(loop);}
 /* ================= always the latest version on the same link =================
    Once at start and when the app comes back to the front, at most once a minute. APP_V comes from version.json at build time. */
-const APP_V='46';let lastCheck=0;
+const APP_V='47';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -4111,8 +4117,9 @@ const TUNE_MIDI=[40,45,50,55,59,64];
    Pitch and string come from Ear's tuner tracker (listen.js tunerAt): a band-passed 85 ms frame down to 45 Hz, a
    steady-pitch test that follows a peg being turned, and one string per pluck (decided from the first readings,
    kept until a real new pluck), so a ringing string never jumps to another letter. Zero reads from speech in testing.
-   The meter: a fixed zone in the centre, as wide as in tune (±5 cents), fills green; a thin line moves for the pitch.
-   The line never leaves the meter: past ±50 cents it stays at the end, orange, with an arrow the way the pitch went.
+   The meter: a fixed zone in the centre, as wide as in tune, fills green; a thin line moves for the pitch. v47: the
+   line spans ±2.2 semitones (Standard) or ±1.4 (Precise), per the spec, with the spec's number label under it.
+   The line never leaves the meter: past its end it stays there, orange, with an arrow the way the pitch went.
    In tune: within ±5 cents fills the block from the bottom; it keeps filling up to ±8 (so a reading that wobbles at the
    edge doesn't flicker), drains beyond that, and is full after 1 s of in-tune ringing. Full = tuned: a chime, a
    buzz, the letter pops, a ring pulses and the peg gets its tick. */
@@ -4134,6 +4141,20 @@ function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MID
   [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
     g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(ctx.__out||ctx.destination);o.start(t+d);o.stop(t+d+1);});}catch(e){}}
 
+/* v47: the spec's two display modes (Six_String_Tuner_Implementation.md, "Display rules"). The needle spans ±R semitones
+   (2.2 in Standard, 1.4 in Precise) over 80% of the meter's half-width and pins at the end past that. Standard shows the
+   spec's coarse number (−20 cents → "−3": ceil(0.1c−1) below, floor(0.1c+1) above) and a check mark inside ±7 cents;
+   Precise shows the signed cents. The direction word follows the spec: Too low ≤−8, Low −7…−1, High 0…7, Too high ≥8. */
+function tnAcc(){return S.tunerAcc==='pre'?'pre':'std';}
+function tnR(){return tnAcc()==='pre'?1.4:2.2;}
+function tnPos(c){const R=tnR();return 50+40*Math.max(-R,Math.min(R,c/100))/R;}
+function tnLabel(cents){const c=Math.round(cents);if(c>=-7&&c<=7)return{ok:true,t:'✓'};
+  if(tnAcc()==='pre')return{ok:false,t:(c>0?'+':'−')+Math.abs(c)+'¢'};
+  return{ok:false,t:c<0?'−'+Math.abs(Math.ceil(.1*c-1)):'+'+Math.floor(.1*c+1)};}
+function tnDir(cents){const c=Math.round(cents);return c<=-8?'Too low':c<0?'Low':c<=7?'High':'Too high';}
+/* ticks: the meter's ends at ±R, a taller mark at each whole semitone, short ones every 50 cents (Standard) or 25 (Precise) */
+function tnTicks(){const R=tnR(),step=tnAcc()==='pre'?25:50,out=[];for(let k=-Math.floor(R*100/step)*step;k<=R*100;k+=step)if(Math.abs(k)<=R*100-30||k===0)out.push(`<em class="${k===0?'mid':k%100===0?'semi':''}" style="left:${tnPos(k)}%"></em>`);
+  out.push(`<em class="end" style="left:${tnPos(-R*100)}%"></em><em class="end" style="left:${tnPos(R*100)}%"></em>`);return out.join('');}
 function openTuner(strings,o={}){
   const lesson=!!o.onDone,only=strings.length===1?strings[0]:null,tuned=new Set();
   let auto=only==null,pick=only,det=null,pluckN=null,c=null,prog=0,quietT=0,raf=0,ours=false,fin=false,lastT=0,offT=0,said=0,lockT=0,lockS=null,hadRead=false,want0=null,doneS=null,doneAtk=null,ending=false;
@@ -4147,8 +4168,10 @@ function openTuner(strings,o={}){
         <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
-        <div class="tn2-meter" aria-hidden="true">${Array.from({length:17},(_,i)=>`<em class="${i===0||i===16?'end':i===8?'mid':''}" style="left:${i*6.25}%"></em>`).join('')}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
-        <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
+        <div class="tn2-meter" aria-hidden="true">${tnTicks()}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
+        <span class="tn2-num" aria-hidden="true"></span>
+        <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small>
+        <div class="tn2-acc" role="group" aria-label="Accuracy"><button data-acc="std" aria-pressed="${tnAcc()==='std'}" class="${tnAcc()==='std'?'on':''}">Standard</button><button data-acc="pre" aria-pressed="${tnAcc()==='pre'}" class="${tnAcc()==='pre'?'on':''}">Precise</button></div></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
         <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
@@ -4159,6 +4182,7 @@ function openTuner(strings,o={}){
     </div>`;
     wireBack(el,()=>{stop();popScreen();});
     if(q('[data-skip]'))q('[data-skip]').onclick=()=>{fin=true;stop();el.render();};
+    q('.tn2-acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b||b.dataset.acc===tnAcc())return;S.tunerAcc=b.dataset.acc;saveS();el.render();};
     if(q('[data-auto]'))q('[data-auto]').onclick=()=>{auto=!auto;if(auto)pick=null;else pick=det!=null?det:pick;reset();el.render();};
     if(q('[data-hear]'))q('[data-hear]').onclick=()=>{const s=target();if(s==null){toast('Tap a peg to hear that string');return;}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     if(q('[data-nx]'))q('[data-nx]').onclick=()=>{popScreen();if(o.onDone)setTimeout(o.onDone,250);};
@@ -4179,9 +4203,10 @@ function openTuner(strings,o={}){
     const on=cents!=null,ok=on&&state==='in',done=state==='done';
     zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
     /* the line is pinned inside the meter: ±50 cents is its end. Further off, it stays at that end and turns into an arrow */
-    const cap=on&&!ok&&!done&&Math.abs(cents)>50;
+    const cap=on&&!ok&&!done&&Math.abs(cents)>tnR()*100;
     nd.classList.toggle('on',on);nd.classList.toggle('in',ok||done);nd.classList.toggle('cap',cap);nd.classList.toggle('lo',cap&&cents<0);
-    if(on)nd.style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+    if(on)nd.style.left=tnPos(cents)+'%';
+    const nm=q('.tn2-num');if(nm){const L=on&&state!=='wrong'?(done?{ok:true,t:'✓'}:tnLabel(cents)):null;nm.textContent=L?L.t:'';nm.classList.toggle('on',!!L);nm.classList.toggle('ok',!!(L&&L.ok));}
     /* the turn arrow on the peg to turn, pointing the way its button turns */
     const tn=q('.tn2-turn'),turn=on&&state==='off'&&s!=null;tn.classList.toggle('on',turn);
     if(turn){tn.style.left=TN_PEG[s][0]+'%';tn.style.top=TN_PEG[s][1]+'%';tn.classList.toggle('l',!tnTurnRight(s,cents<0));}
@@ -4210,19 +4235,19 @@ function openTuner(strings,o={}){
        the smoothed cents sit inside the string's tolerance (12 low E, 10 D, 7 the rest) and success is 16 in a row
        (0.74 s). The screen only shows it. The green zone is drawn as wide as the tolerance. */
     if(Ear.tunerEngine==='spec'&&Ear.tuneTol!=null){const tol=Ear.tuneTol,a=Math.abs(cents);c=cents;prog=Ear.tuneProg||0;
-      const zn=q('.tn2-zone');if(zn&&zn.dataset.tol!==String(tol)){zn.dataset.tol=tol;zn.style.width=(2*tol)+'%';}
+      const zn=q('.tn2-zone'),zw=(tnPos(tol)-50)*2;if(zn&&zn.dataset.tol!==tol+tnAcc()){zn.dataset.tol=tol+tnAcc();zn.style.width=zw+'%';}
       if(det===doneS&&pluckN===doneAtk&&a<tol+3){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
       if(Ear.tuneOk){celebrate(det);return;}
       if(a<tol){offT=0;paint(c,det,'Let it ring','','in');return;}
       offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
-      paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');return;}
+      paint(c,det,c<0?'Tighten':'Loosen',`${tnDir(c)} · turn the ${name(det)} peg ${a>100?'':'a little'}`.trim(),'off');return;}
     c=c==null?cents:c+(cents-c)*(1-Math.exp(-dt/.09));
     const a=Math.abs(c),inZone=a<=TN_IN||(prog>0&&a<=TN_KEEP);
     /* the string just tuned, still ringing from the same pluck: it stays tuned (no second chime) while it holds */
     if(det===doneS&&pluckN===doneAtk&&a<=TN_KEEP){paint(c,det,'In tune',auto&&!lesson?'Pluck the next string':'','done');return;}
     if(inZone){prog=Math.min(1,prog+dt/TN_FILL);offT=0;paint(c,det,'Let it ring','','in');if(prog>=1)celebrate(det);return;}
     prog=Math.max(0,prog-dt*.8);offT=a>12?offT+dt:0;if(offT>1.6&&lesson){offT=0;hint(c<0?'tune_low':'tune_high');}
-    paint(c,det,c<0?'Tighten':'Loosen',`${Math.round(a)} cents ${c<0?'low':'high'} · turn the ${name(det)} peg a little`,'off');}
+    paint(c,det,c<0?'Tighten':'Loosen',`${tnDir(c)} · turn the ${name(det)} peg ${a>100?'':'a little'}`.trim(),'off');}
   if(lesson&&!Voice.off()){said=performance.now();Voice.play(sayIn);}
   (async()=>{if(!Mic.active){const ok=await Mic.start();if(!ok){const m=q('.tn2-msg');if(m)m.textContent=micWhy();const sb=q('.tn2-sub');if(sb)sb.textContent='You can tune with any tuner, then skip.';return;}ours=true;}
     want0={...Ear.want,lean:!!Ear.want.lean};Ear.want.tuner=true;Ear.want.pitch=false;Ear.want.lean=true;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
@@ -4392,7 +4417,17 @@ function labLevel(){const S=[];let built=false;
     el.querySelector('#gauto').onclick=()=>{const t0=performance.now()/1000,b=el.querySelector('#gauto');b.disabled=true;b.textContent='Listening… stay quiet';
       setTimeout(()=>{const r=S.filter(p=>p.t>=t0).map(p=>p.rms).sort((a,b)=>a-b),p10=r[Math.floor(r.length*.1)]||.004;Mic.gate=Math.max(.004,Math.min(.02,p10*3));showG();b.disabled=false;b.textContent='Set from this room (2 s of quiet)';},2000);};
     labMic(el);
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,g=Mic.gate||.012;S.push({t,rms:Ear.rms||0,nf:Ear.nfloor||0,ag:g*1.2,pg:labPitchGate()});while(S.length&&S[0].t<t-8)S.shift();
+    let micT=0;
+    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
+       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
+    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
+      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
+      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
+      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
+      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
+      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
+      const g=Mic.gate||.012;S.push({t,rms:Ear.rms||0,nf:Ear.nfloor||0,ag:g*1.2,pg:labPitchGate()});while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#lv'),S,[{k:'nf',c:'#A1A1A6',w:1.5},{k:'ag',c:'#E8572A',dash:[5,4]},{k:'pg',c:'#1F9D55',dash:[2,3]},{k:'rms',c:'#111113',w:1.6}],
         {span:8,y:labDbY(-80,-10),grid:[[1e-4,'-80'],[.001,'-60'],[.01,'-40'],[.1,'-20']]});
       const last2=S.filter(p=>p.t>t-2).map(p=>labDb(p.rms)),sw=last2.length?Math.max(...last2)-Math.min(...last2):0,r=Ear.rms||0;
@@ -4422,7 +4457,17 @@ function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let
        <h3 class="sh">This session<span class="shn"><button class="tbtn" id="kr">Reset</button></span></h3><div class="lab-stats" id="kt"></div>`);
     el.querySelector('#kr').onclick=()=>{for(const k in tot)tot[k]=0;S.length=0;};
     labMic(el,{voice:'chords'});
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,e=labClass(),dt=S.length?Math.min(.1,t-S[S.length-1].t):0;tot[e.k]+=dt;S.push({t,k:e.k});while(S.length&&S[0].t<t-10)S.shift();
+    let micT=0;
+    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
+       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
+    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
+      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
+      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
+      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
+      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
+      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
+      const e=labClass(),dt=S.length?Math.min(.1,t-S[S.length-1].t):0;tot[e.k]+=dt;S.push({t,k:e.k});while(S.length&&S[0].t<t-10)S.shift();
       el.querySelector('#kb').textContent=LAB_N[e.k];el.querySelector('#kb').style.color=e.k==='silence'?'var(--ink-3)':LAB_C[e.k];
       el.querySelector('#ks').textContent={silence:'Under the gate and near the room’s floor',noise:'Loud enough, but no steady pitch and no clear attack',voice:e.on&&e.on.vs==='voice'?'The attack swelled again like a syllable':e.glide?'The pitch glided, as speech does':'Pitched, but it never held one pitch',note:`Held one pitch for ${e.run} reads (needs ${TUNER_HOLD})`,strum:e.on&&e.on.vs==='pending'?'An attack · still checking it isn’t a voice':'An attack that passed the voice check'}[e.k];
       const cv=el.querySelector('#kc'),f=fitCanvas(cv);if(f){const{g,W,H}=f;g.clearRect(0,0,W,H);for(let i=0;i<S.length;i++){const a=S[i],b=S[i+1],x0=W-(t-a.t)/10*W,x1=b?W-(t-b.t)/10*W:W;g.fillStyle=LAB_C[a.k];g.fillRect(x0,0,Math.max(1,x1-x0+.5),H);}}
@@ -4438,6 +4483,7 @@ function labTuner(){const S=[];let built=false,lastP=null;
       `<div class="lab-card lab-big"><b id="tn">–</b><small id="tc"></small></div>
        <div class="lab-card"><canvas class="lab-cv" id="tv"></canvas><div class="lab-key"><span style="--c:#A1A1A6">Raw read</span><span style="--c:#1F9D55">Accepted</span></div></div>
        <div class="lab-stats" id="ts"></div>
+       <h3 class="sh">Microphone</h3><div class="lab-card"><p class="fine" id="tmic">–</p></div>
        <h3 class="sh">Engine</h3>${labChips('te',['spec','yin'],Ear.tunerEngine,v=>v==='spec'?'Spectral (v43)':'YIN (v42)')}
        <p class="fine lab-fine">Spectral is the default: harmonic salience over 675 pitches, with the cents measured from each string's own partials. YIN is the v42 tracker, kept to compare. This also changes the real tuner until the app closes.</p>
        <h3 class="sh">Reference pitch<span class="shn">A4 in Hz</span></h3>${labChips('ta',[432,438,440,442,444],Ear.a4||440)}
@@ -4451,7 +4497,17 @@ function labTuner(){const S=[];let built=false,lastP=null;
       Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};
       const tick=setInterval(()=>{b.textContent=`Recording… ${Math.max(0,8-Math.floor(n/sr))} s`;if(n>=8*sr){clearInterval(tick);Ear.tap=prev;labSaveWav(ch,sr);b.disabled=false;b.textContent='Record 8 seconds';}},200);};el.querySelector('#topen').onclick=()=>openTuner([0,1,2,3,4,5],{});
     labMic(el,{tuner:true});
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
+    let micT=0;
+    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
+       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
+    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
+      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
+      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
+      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
+      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
+      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
+      const p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
       if(p&&p!==lastP){lastP=p;const n=p.f?labNote(p.f):null,acc=f?labNote(f):null;S.push({t,raw:n?n.cents:null,clar:p.clar||0,acc:acc?acc.cents:null});}
       while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#tv'),S,[{k:'raw',c:'#A1A1A6',dot:2.4,a:q=>q.clar>=.8?.9:.25},{k:'acc',c:'#1F9D55',dot:3.2}],{span:8,y:v=>(v+50)/100,grid:[[50,'+50¢'],[0,'0'],[-50,'−50¢']]});
@@ -4497,7 +4553,17 @@ function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
        <div class="lab-stats" id="ss"></div>
        <h3 class="sh">Last attacks</h3><div class="list" id="sl"><p class="empty">Nothing yet. Strum or pluck.</p></div>`);
     labMic(el,{voice:'chords'});
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,off=t-(Ear.endT||0);S.push({t,rms:Ear.rms||0,ag:(Mic.gate||.012)*1.2});while(S.length&&S[0].t<t-8)S.shift();
+    let micT=0;
+    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
+       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
+    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
+      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
+      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
+      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
+      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
+      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
+      const off=t-(Ear.endT||0);S.push({t,rms:Ear.rms||0,ag:(Mic.gate||.012)*1.2});while(S.length&&S[0].t<t-8)S.shift();
       for(const o of Ear.onsets)if(!seen.has(o)){seen.add(o);log.unshift(o);if(log.length>40)log.pop();}
       labPlot(el.querySelector('#sv'),S,[{k:'ag',c:'#E8572A',dash:[5,4]},{k:'rms',c:'#111113',w:1.6}],{span:8,y:labDbY(-80,-10),grid:[[.001,'-60'],[.01,'-40'],[.1,'-20']],
         marks:log.filter(o=>o.raw+off>t-8).map(o=>({t:o.raw+off,c:o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'#C9C9C6':LAB_C.strum}))});
@@ -4517,7 +4583,7 @@ const NATIVE = (() => {
   if (!b || typeof b.postMessage !== 'function') return null;
   const RATE = 44100; // only until a session reports its rate
   const N = {
-    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0,
+    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0, capCh: 1, pickCh: null, pickDecided: false,
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
@@ -4540,7 +4606,7 @@ const NATIVE = (() => {
       if (m.t === 'mic-state') {
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
           if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
-          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
+          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; this.capCh = m.capCh || m.channels || 1; this.pickCh = m.pickCh != null ? m.pickCh : null; this.pickDecided = !!m.pickDecided; if (m.dropped != null) this.dropped = m.dropped; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
           // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
           if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
         } else if (m.state === 'RUNNING') {
