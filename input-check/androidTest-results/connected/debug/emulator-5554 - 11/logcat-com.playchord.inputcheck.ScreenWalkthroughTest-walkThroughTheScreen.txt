@@ -1,0 +1,385 @@
+12-10 21:49:36.262  5453  5473 I TestRunner: started: walkThroughTheScreen(com.playchord.inputcheck.ScreenWalkthroughTest)
+12-10 21:49:36.262   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:36.262   494  1526 I chatty  : uid=1000(system) Binder:494_F identical 1 line
+12-10 21:49:36.262   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:36.263   494  1522 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:36.265  5453  5473 I UiDevice: Creating a new instance, old instance exists: false
+12-10 21:49:36.266  5453  5473 D UiDevice: Setting accessibility service flags: 65618
+12-10 21:49:36.270  5453  5473 I UiAutomationPermGranter: Permission: android.permission.RECORD_AUDIO is already granted!
+12-10 21:49:36.273  5453  5473 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-10 21:49:36.280   494   527 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-10 21:49:36.295   422   422 I perfetto: ing_service_impl.cc:758 Configured tracing session 4, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-10 21:49:36.296   415   415 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=4)
+12-10 21:49:36.319   415   415 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-10 21:49:36.333  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: PRE_ON_CREATE
+12-10 21:49:36.343  5453  5453 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-10 21:49:36.349  5453  5515 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-10 21:49:36.350  5453  5515 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-10 21:49:36.351  5453  5515 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-10 21:49:36.363  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: CREATED
+12-10 21:49:36.363  5453  5453 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.playchord.inputcheck.InputCheckActivity@8ff5e5a
+12-10 21:49:36.364  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: STARTED
+12-10 21:49:36.364  5453  5453 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.playchord.inputcheck.InputCheckActivity@8ff5e5a
+12-10 21:49:36.375  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: RESUMED
+12-10 21:49:36.375  5453  5453 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.playchord.inputcheck.InputCheckActivity@8ff5e5a
+12-10 21:49:36.515  5453  5453 W hord.inputchec: Class androidx.compose.runtime.snapshots.SnapshotStateList failed lock verification and will run slower.
+12-10 21:49:36.515  5453  5453 W hord.inputchec: Common causes for lock verification issues are non-optimized dex code
+12-10 21:49:36.515  5453  5453 W hord.inputchec: and incorrect proguard optimizations.
+12-10 21:49:36.606  5453  5513 D HostConnection: HostConnection::get() New Host Connection established 0x741146e60110, tid 5513
+12-10 21:49:36.612  5453  5513 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:36.613   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-10 21:49:36.614  5453  5513 D EGL_emulation: eglCreateContext: 0x741136e8add0: maj 3 min 0 rcv 3
+12-10 21:49:36.615  5453  5513 D EGL_emulation: eglMakeCurrent: 0x741136e8add0: ver 3 0 (tinfo 0x7410d6ea9b20) (first time)
+12-10 21:49:36.625   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-10 21:49:36.625  5453  5513 I Gralloc4: mapper 4.x is not supported
+12-10 21:49:36.626  5453  5513 D HostConnection: createUnique: call
+12-10 21:49:36.626  5453  5513 D HostConnection: HostConnection::get() New Host Connection established 0x741146e607d0, tid 5513
+12-10 21:49:36.634  5453  5513 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:36.966   494   527 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-10 21:49:36.968  5453  5453 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-10 21:49:36.970   347   374 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10167 pid=5453
+12-10 21:49:36.970   347   374 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10167 => denied (183 us)
+12-10 21:49:36.970   494   532 D ArtManagerInternalImpl: /data/misc/iorapd/com.playchord.inputcheck/1/com.playchord.inputcheck.InputCheckActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-10 21:49:36.975   494   532 I ActivityTaskManager: Displayed com.playchord.inputcheck/.InputCheckActivity: +685ms
+12-10 21:49:36.992  5453  5473 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QReady\E']].
+12-10 21:49:36.992  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QReady\E'].
+12-10 21:49:37.002  1691  2249 I PBSessionCacheImpl: Deleted sessionId[7438893589580138] from persistence.
+12-10 21:49:37.028  1691  2056 W SearchServiceCore: Abort, client detached.
+12-10 21:49:37.033  1691  2056 I MicroDetectionState: Should stop hotword detection immediately - false
+12-10 21:49:37.308  5453  5517 D ProfileInstaller: Installing profile for com.playchord.inputcheck
+12-10 21:49:37.610  1880  3213 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@6420d7f
+12-10 21:49:37.610  1880  3213 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-10 21:49:37.620   288   288 D Zygote  : Forked child process 5518
+12-10 21:49:37.623  5518  5518 W d.process.acor: Unexpected CPU variant for X86 using defaults: x86_64
+12-10 21:49:37.625   397   406 I adbd    : jdwp connection from 5518
+12-10 21:49:37.631  5518  5518 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-10 21:49:37.655  5518  5518 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:37.655  5518  5518 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:37.656  5518  5518 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-10 21:49:37.659  5518  5518 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-10 21:49:37.664  5518  5518 I ContactsPerf: VoicemailContentProvider.onCreate start
+12-10 21:49:37.665  1773  5015 W ChimeraConfigurator: Error syncing flags: qiy: COMMIT_TIMEOUT
+12-10 21:49:37.665  1773  5015 I ChmraDebugLogger: [79] COMMIT_TIMEOUT
+12-10 21:49:37.669  5518  5518 I ContactsPerf: VoicemailContentProvider.onCreate finish
+12-10 21:49:37.670  1773  5015 I ChmraDebugLogger: [52] null
+12-10 21:49:37.673  1773  5015 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43200] seconds from now (1796939377673)
+12-10 21:49:37.677  5518  5518 I ContactsDatabaseHelper: updateUseStrictPhoneNumberComparison: US
+12-10 21:49:37.725  5518  5536 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-10 21:49:37.726  1880  3213 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-10 21:49:37.726  1880  3213 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-10 21:49:37.727  5518  5536 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-10 21:49:37.731  5518  5546 D ContactsDatabaseHelper: WAL enabled for contacts2.db: true
+12-10 21:49:37.734  1013  1279 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-10 21:49:37.735  1013  1279 D SmsNumberUtils: destAddr is not formatted.
+12-10 21:49:37.735  1013  1279 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-10 21:49:37.748   347   379 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=2000 => granted (76 us)
+12-10 21:49:37.865   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-10 21:49:37.865  5441  5452 I Gralloc4: mapper 4.x is not supported
+12-10 21:49:37.872  5518  5545 I ContactLocale: AddressBook Labels [[en_US]]: […, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, Α, Β, Γ, Δ, Ε, Ζ, Η, Θ, Ι, Κ, Λ, Μ, Ν, Ξ, Ο, Π, Ρ, Σ, Τ, Υ, Φ, Χ, Ψ, Ω, …, А, Б, В, Г, Д, Ђ, Е, Є, Ж, З, И, І, Й, Ј, К, Л, Љ, М, Н, Њ, О, П, Р, С, Т, Ћ, У, Ф, Х, Ц, Ч, Џ, Ш, Щ, Ю, Я, …, א, ב, ג, ד, ה, ו, ז, ח, ט, י, כ, ל, מ, נ, ס, ע, פ, צ, ק, ר, ש, ת, …, ا, ب, ت, ث, ج, ح, خ, د, ذ, ر, ز, س, ش, ص, ض, ط, ظ, ع, غ, ف, ق, ك, ل, م, ن, ه, و, ي, …, ก, ข, ฃ, ค, ฅ, ฆ, ง, จ, ฉ, ช, ซ, ฌ, ญ, ฎ, ฏ, ฐ, ฑ, ฒ, ณ, ด, ต, ถ, ท, ธ, น, บ, ป, ผ, ฝ, พ, ฟ, ภ, ม, ย, ร, ฤ, ล, ฦ, ว, ศ, ษ, ส, ห, ฬ, อ, ฮ, …, ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㅇ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ, …, あ, か, さ, た, な, は, ま, や, ら, わ, #, …]
+12-10 21:49:37.876  5518  5546 D ContactsDatabaseHelper: WAL enabled for profile.db: false
+12-10 21:49:37.877  5441  5452 D HostConnection: createUnique: call
+12-10 21:49:37.878  5441  5452 D HostConnection: HostConnection::get() New Host Connection established 0x713425594510, tid 5452
+12-10 21:49:37.889  5441  5452 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:37.896  5441  5547 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-10 21:49:37.896  5441  5547 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-10 21:49:37.897  5441  5547 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-10 21:49:37.909  5441  5547 D HostConnection: HostConnection::get() New Host Connection established 0x713425593190, tid 5547
+12-10 21:49:37.912  5441  5547 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:37.912   288   288 D Zygote  : Forked child process 5548
+12-10 21:49:37.913   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-10 21:49:37.915  5441  5547 D EGL_emulation: eglCreateContext: 0x7134155a79d0: maj 3 min 0 rcv 3
+12-10 21:49:37.916  5441  5547 D EGL_emulation: eglMakeCurrent: 0x7134155a79d0: ver 3 0 (tinfo 0x7133b55b9370) (first time)
+12-10 21:49:37.918  5548  5548 W apters.contact: Unexpected CPU variant for X86 using defaults: x86_64
+12-10 21:49:37.922   397   406 I adbd    : jdwp connection from 5548
+12-10 21:49:37.935  5548  5548 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-10 21:49:37.936  5548  5548 I apters.contact: The ClassLoaderContext is a special shared library.
+12-10 21:49:37.937  5548  5548 I apters.contact: The ClassLoaderContext is a special shared library.
+12-10 21:49:37.938  5548  5548 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/GoogleContactsSyncAdapter/lib/x86_64:/product/lib64:/system/product/lib64
+12-10 21:49:37.947  5548  5548 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:37.947  5548  5548 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:37.955  5548  5548 I GoogleHttpClient: GMS http client unavailable, use old client
+12-10 21:49:37.962  5548  5565 I ProxyGalProvider: QueryGalProvider in Legacy provider.
+12-10 21:49:37.963  5548  5564 I ProxyGalProvider: QueryGalProvider in Legacy provider.
+12-10 21:49:37.970  5518  5546 I ContactDirectoryManager: deleted 0 stale rows which don't have any relevant directory
+12-10 21:49:37.971  5518  5546 I ContactDirectoryManager: Discovered 0 contact directories in 57ms
+12-10 21:49:37.971  5518  5545 I ContactDirectoryManager: deleted 0 stale rows which don't have any relevant directory
+12-10 21:49:37.971  5518  5545 I ContactDirectoryManager: Discovered 0 contact directories in 65ms
+12-10 21:49:37.972   688   688 D BluetoothPbapService:  onChange on contact uri
+12-10 21:49:37.973   688   688 D BluetoothPbapService:  onChange on contact uri
+12-10 21:49:37.987   688  5570 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+12-10 21:49:37.997   288   288 D Zygote  : Forked child process 5571
+12-10 21:49:38.001  5571  5571 I x.test.service: Late-enabling -Xcheck:jni
+12-10 21:49:38.011  5571  5571 I x.test.service: Unquickening 12 vdex files!
+12-10 21:49:38.012  5571  5571 W x.test.service: Unexpected CPU variant for X86 using defaults: x86_64
+12-10 21:49:38.018   397   406 I adbd    : jdwp connection from 5571
+12-10 21:49:38.058  5571  5571 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:38.059  5571  5571 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:38.061  5571  5571 I MultiDex: VM with version 2.1.0 has multidex support
+12-10 21:49:38.061  5571  5571 I MultiDex: Installing application
+12-10 21:49:38.061  5571  5571 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+12-10 21:49:38.074  5571  5588 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/01-ready.png': found
+12-10 21:49:38.091  3151  3719 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-10 21:49:38.091  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QStart mic\E'].
+12-10 21:49:38.091  3151  3719 E libc    : Access denied finding property "service.adb.tls.port"
+12-10 21:49:38.080  3151  3151 W Binder:3151_5: type=1400 audit(0.0:76): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=8260 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-10 21:49:38.088  3151  3151 W Binder:3151_5: type=1400 audit(0.0:77): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=8120 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-10 21:49:38.108  5453  5473 W hord.inputchec: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (blacklist,test-api, reflection, allowed)
+12-10 21:49:38.110  5453  5473 D UiObject2: Clicking on (160, 272).
+12-10 21:49:38.110  5453  5473 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@85b7; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(126, 260 - 195, 284); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Start mic; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-10 21:49:38.227   375  5597 I AudioFlinger: AudioFlinger's thread 0x790ced0c7040 tid=5597 ready to run
+12-10 21:49:38.227   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:38.227   494  1045 I chatty  : uid=1000(system) Binder:494_9 identical 1 line
+12-10 21:49:38.227   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:38.234  5453  5473 W GestureController: Gestures took longer than expected (123ms >> 16ms), device might be in a busy state.
+12-10 21:49:38.234  5453  5473 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QListening\E']].
+12-10 21:49:38.234  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QListening\E'].
+12-10 21:49:38.241   494  1522 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:38.242   494  1522 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:38.243   494  1045 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](true)
+12-10 21:49:38.243   294   364 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-10 21:49:38.243   294   364 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-10 21:49:38.254   294   364 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:38.254   294   364 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:38.256   375  5597 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:38.256   375  5597 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:38.275   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.290   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.295  1127  2111 W GLSUser : [AppCertManager] Failed to get security token.
+12-10 21:49:38.295  1127  2111 W GLSUser : java.io.IOException: Invalid scope
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at adac.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):23)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):18)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):11)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at huk.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):16)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at hui.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):41)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at hud.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at hug.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):10)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at fzn.call(:com.google.android.gms@201817023@20.18.17 (040800-311416286):5)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.295  1127  2111 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-10 21:49:38.301  1127  2111 I Auth    : [ReflectiveChannelBinder] Successfully bound channel!
+12-10 21:49:38.306   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.315  1127  2111 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:38.316  1127  2111 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:38.316  1127  2111 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.321   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.793   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 27 lines
+12-10 21:49:38.808   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.813  1127  2111 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:38.813  1127  2111 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:38.813  1127  2111 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.839   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.840  1127  2111 W GLSUser : [AppCertManager] IOException while requesting key:
+12-10 21:49:38.840  1127  2111 W GLSUser : java.io.IOException: Invalid device key response.
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at huk.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):46)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at hui.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):41)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at hud.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at hug.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):10)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at fzn.call(:com.google.android.gms@201817023@20.18.17 (040800-311416286):5)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:38.840  1127  2111 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-10 21:49:38.854   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.900   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 3 lines
+12-10 21:49:38.915   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:38.924  1773  5539 I Vision  : Requesting optional module download of ocr.
+12-10 21:49:38.924  1773  5539 I Vision  : Checking for download completion for 110315 -- ocr
+12-10 21:49:38.945   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.052   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 6 lines
+12-10 21:49:39.067   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.074  1127  2520 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:39.075  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:39.075  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:39.082   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.387   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 17 lines
+12-10 21:49:39.402   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.413  1127  2520 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:39.413  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:39.413  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at rex.b(PG:18)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at uqp.f(PG:65)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at uqp.g(PG:134)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at uqp.b(PG:99)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at pqt.run(PG:13)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at zsp.a(PG:135)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at zsp.get(PG:91)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at rex.b(PG:17)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	... 11 more
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at rdu.b(PG:106)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at pyo.a(PG:61)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	... 4 more
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: Caused by: bjj
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-10 21:49:39.414  5160  5298 W YouTubeMusic: 	... 4 more
+12-10 21:49:39.418   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.616   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 11 lines
+12-10 21:49:39.631   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:39.638  1127  2520 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:39.638  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:39.638  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:39.646   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:40.119   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 26 lines
+12-10 21:49:40.134   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:40.142  1127  2520 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-10 21:49:40.142  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-10 21:49:40.142  1127  2520 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-10 21:49:40.149   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:40.210   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 3 lines
+12-10 21:49:40.225   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:40.240  1773  2786 I ChmraDebugLogger: [52] null
+12-10 21:49:40.241   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:40.245  1773  2786 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43200] seconds from now (1796939380245)
+12-10 21:49:40.248  1773  2786 I ChimeraConfigService: Scheduling checkin every 43200 seconds, with flex of 1800 seconds
+12-10 21:49:40.256   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.277   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 57 lines
+12-10 21:49:41.292   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.298   415   415 I perfetto: probes_producer.cc:329  Producer stop (id=4)
+12-10 21:49:41.299   415   415 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-10 21:49:41.300   422   422 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-10 21:49:41.300   422   422 I perfetto: ng_service_impl.cc:1948 Tracing session 4 ended, total sessions:0
+12-10 21:49:41.307   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.322   294  5599 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 1 line
+12-10 21:49:41.338   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.348  5571  5588 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/02-listening.png': found
+12-10 21:49:41.357  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QStop mic\E'].
+12-10 21:49:41.368   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.369  5453  5473 D UiObject2: Clicking on (160, 272).
+12-10 21:49:41.369  5453  5473 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@8e12; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(127, 260 - 193, 284); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Stop mic; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-10 21:49:41.383   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.398  5453  5473 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QStopped\E']].
+12-10 21:49:41.398  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QStopped\E'].
+12-10 21:49:41.399   294  5599 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:41.399   494  1973 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:41.400   494  1964 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:41.401   494  1964 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:41.403   494  1529 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:41.403   494  1973 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:41.403   494  1973 I chatty  : uid=1000(system) Binder:494_1C identical 1 line
+12-10 21:49:41.404   494  1973 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:41.547  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QStopped\E'].
+12-10 21:49:41.565  5571  5588 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/03-stopped.png': found
+12-10 21:49:41.574  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-10 21:49:41.582  5453  5473 D UiDevice: Node not found with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-10 21:49:41.582  5453  5473 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-10 21:49:42.023  1350  1383 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-10 21:49:42.023  1350  1383 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-10 21:49:42.124  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-10 21:49:42.143  5453  5473 D UiDevice: Node not found with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-10 21:49:42.143  5453  5473 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-10 21:49:42.680  4522  4754 W YouTube : Could not register for notifications with InnerTube:
+12-10 21:49:42.680  4522  4754 W YouTube : abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-10 21:49:42.680  4522  4754 W YouTube : 	at abwa.b(PG:18)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at aicr.f(PG:65)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at aicr.g(PG:133)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at aicr.b(PG:99)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at ahyh.run(Unknown Source:1)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at aosv.run(Unknown Source:1)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at zdm.run(PG:13)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at java.lang.Thread.run(Thread.java:923)
+12-10 21:49:42.680  4522  4754 W YouTube : Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-10 21:49:42.680  4522  4754 W YouTube : 	at apmr.a(PG:135)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at apmr.get(PG:89)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at abwa.b(PG:17)
+12-10 21:49:42.680  4522  4754 W YouTube : 	... 11 more
+12-10 21:49:42.680  4522  4754 W YouTube : Caused by: aacl: Precondition check failed.
+12-10 21:49:42.680  4522  4754 W YouTube : 	at abuo.c(PG:106)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at znq.a(PG:62)
+12-10 21:49:42.680  4522  4754 W YouTube : 	at zmp.run(Unknown Source:18)
+12-10 21:49:42.680  4522  4754 W YouTube : 	... 4 more
+12-10 21:49:42.680  4522  4754 W YouTube : Caused by: btc
+12-10 21:49:42.680  4522  4754 W YouTube : 	at zmp.run(Unknown Source:6)
+12-10 21:49:42.680  4522  4754 W YouTube : 	... 4 more
+12-10 21:49:42.706  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-10 21:49:42.726  5571  5588 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/04-stopped-diagnostics.png': found
+12-10 21:49:42.734  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-10 21:49:42.760  5453  5473 D UiDevice: Node not found with selector: BySelector [TEXT='\QRun self-test\E'].
+12-10 21:49:42.760  5453  5473 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-10 21:49:43.227   288   288 I Zygote  : Process 4785 exited due to signal 9 (Killed)
+12-10 21:49:43.247   494   535 I libprocessgroup: Successfully killed process cgroup uid 10160 pid 4785 in 45ms
+12-10 21:49:43.307  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-10 21:49:43.357  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-10 21:49:43.409  5453  5473 D UiObject2: Clicking on (160, 572).
+12-10 21:49:43.409  5453  5473 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@8db5; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(113, 560 - 208, 584); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Run self-test; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-10 21:49:43.448  5453  5473 W GestureController: Gestures took longer than expected (39ms >> 16ms), device might be in a busy state.
+12-10 21:49:43.448  5453  5473 D UiDevice: Waiting 20000ms for SearchCondition[hasObject=BySelector [TEXT='\QPassed: 9 of 9\E']].
+12-10 21:49:43.448  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QPassed: 9 of 9\E'].
+12-10 21:49:43.697  5453  5473 D UiDevice: Searching for node with selector: BySelector [TEXT='\QPassed: 9 of 9\E'].
+12-10 21:49:43.724  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-10 21:49:43.758  5453  5473 D UiDevice: Node not found with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-10 21:49:43.759  5453  5473 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-10 21:49:44.374  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-10 21:49:44.385  5453  5473 D UiDevice: Node not found with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-10 21:49:44.385  5453  5473 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-10 21:49:44.889  5453  5473 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-10 21:49:44.933  5571  5588 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/05-self-test.png': found
+12-10 21:49:45.524   494   527 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-10 21:49:45.527   422   422 I perfetto: ing_service_impl.cc:758 Configured tracing session 5, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-10 21:49:45.527   415   415 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=5)
+12-10 21:49:45.533  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: PAUSED
+12-10 21:49:45.533  5453  5453 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.playchord.inputcheck.InputCheckActivity@8ff5e5a
+12-10 21:49:45.543   415   415 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-10 21:49:45.544   288   288 D Zygote  : Forked child process 5638
+12-10 21:49:45.547  5638  5638 I inputcheck.tes: Late-enabling -Xcheck:jni
+12-10 21:49:45.557  5638  5638 I inputcheck.tes: Unquickening 12 vdex files!
+12-10 21:49:45.558  5638  5638 W inputcheck.tes: Unexpected CPU variant for X86 using defaults: x86_64
+12-10 21:49:45.560   397   406 I adbd    : jdwp connection from 5638
+12-10 21:49:45.565   347   379 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (59 us)
+12-10 21:49:45.638  5638  5638 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-10 21:49:45.638  5638  5638 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-10 21:49:45.646  5638  5638 I inputcheck.tes: The ClassLoaderContext is a special shared library.
+12-10 21:49:45.646  5638  5638 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-10 21:49:45.646  5638  5638 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-10 21:49:45.646  5638  5638 I inputcheck.tes: The ClassLoaderContext is a special shared library.
+12-10 21:49:45.662  5638  5638 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:45.663  5638  5638 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-10 21:49:45.679  5638  5659 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-10 21:49:45.681  5638  5659 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-10 21:49:45.685  5638  5659 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-10 21:49:45.701  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: STOPPED
+12-10 21:49:45.701  5453  5453 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.playchord.inputcheck.InputCheckActivity@8ff5e5a
+12-10 21:49:45.715   494   527 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-10 21:49:45.718   494  5661 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-10 21:49:45.718   494  5661 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-10 21:49:45.719   494  5661 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-10 21:49:45.725  5453  5453 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@8ff5e5a in: DESTROYED
+12-10 21:49:45.725  5453  5453 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-10 21:49:45.727  5638  5658 D HostConnection: HostConnection::get() New Host Connection established 0x741146e5c8d0, tid 5658
+12-10 21:49:45.728  5638  5658 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:45.729   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-10 21:49:45.730  5638  5658 D EGL_emulation: eglCreateContext: 0x741136ea8d00: maj 3 min 0 rcv 3
+12-10 21:49:45.731  5638  5658 D EGL_emulation: eglMakeCurrent: 0x741136ea8d00: ver 3 0 (tinfo 0x7410d6ea4e10) (first time)
+12-10 21:49:45.737   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-10 21:49:45.737  5638  5658 I Gralloc4: mapper 4.x is not supported
+12-10 21:49:45.737  5638  5658 D HostConnection: createUnique: call
+12-10 21:49:45.738  5638  5658 D HostConnection: HostConnection::get() New Host Connection established 0x741146e5bf10, tid 5658
+12-10 21:49:45.752   494  5661 D HostConnection: HostConnection::get() New Host Connection established 0x741146e5d950, tid 5661
+12-10 21:49:45.763   494  5661 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:45.765   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-10 21:49:45.767  5638  5658 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-10 21:49:45.773   494  5661 D EGL_emulation: eglCreateContext: 0x741136f0b6d0: maj 3 min 0 rcv 3
+12-10 21:49:45.774   494  5661 D EGL_emulation: eglMakeCurrent: 0x741136f0b6d0: ver 3 0 (tinfo 0x7410d6f774a0) (first time)
+12-10 21:49:45.779  5453  5473 I TestRunner: finished: walkThroughTheScreen(com.playchord.inputcheck.ScreenWalkthroughTest)

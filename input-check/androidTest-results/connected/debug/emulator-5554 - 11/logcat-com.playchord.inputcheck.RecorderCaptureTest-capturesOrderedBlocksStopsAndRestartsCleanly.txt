@@ -1,0 +1,101 @@
+12-10 21:49:32.184  5453  5473 I TestRunner: started: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
+12-10 21:49:32.200  5453  5473 I UiAutomationPermGranter: Attempting to grant android.permission.RECORD_AUDIO to com.playchord.inputcheck
+12-10 21:49:32.204  5453  5491 V UiAutomation: Init UiAutomation@8ab5f69[id=1, flags=0]
+12-10 21:49:32.220   494   777 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:32.220   494   777 I chatty  : uid=1000(system) Binder:494_7 identical 2 lines
+12-10 21:49:32.220   494   777 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:32.286   917  1954 E FrameEvents: updateAcquireFence: Did not find frame.
+12-10 21:49:32.313   289   289 I Zygote  : Process 4440 exited due to signal 9 (Killed)
+12-10 21:49:32.315   688   688 V AvrcpMediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-10 21:49:32.316   375  1999 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_OUTPUT from uid=10167 pid=5453
+12-10 21:49:32.316   375  1999 D PermissionCache: checking android.permission.CAPTURE_AUDIO_OUTPUT for uid=10167 => denied (60 us)
+12-10 21:49:32.317   375  1999 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_HOTWORD from uid=10167 pid=5453
+12-10 21:49:32.317   375  1999 D PermissionCache: checking android.permission.CAPTURE_AUDIO_HOTWORD for uid=10167 => denied (186 us)
+12-10 21:49:32.324   375  5495 I AudioFlinger: AudioFlinger's thread 0x790ced0c7040 tid=5495 ready to run
+12-10 21:49:32.326   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:32.328   494  1045 I chatty  : uid=1000(system) Binder:494_9 identical 3 lines
+12-10 21:49:32.328   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:32.330   494  1522 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](true)
+12-10 21:49:32.331   294   454 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-10 21:49:32.331   294   364 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-10 21:49:32.333   294   454 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:32.333   294   454 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:32.333   494   535 I libprocessgroup: Successfully killed process cgroup uid 10143 pid 4440 in 44ms
+12-10 21:49:32.335   375  5495 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:32.335   375  5495 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:32.354   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:32.552   294  5497 I chatty  : uid=1041(audioserver) HwBinder:294_3 identical 12 lines
+12-10 21:49:32.567   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:32.569  1880  3213 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-10 21:49:32.569  1880  1880 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-10 21:49:32.570  1880  1880 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-10 21:49:32.570  1880  1880 I Dialer  : VvmTaskReceiver - task received
+12-10 21:49:32.570  1880  1880 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-10 21:49:32.570  1880  1880 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-10 21:49:32.571  1880  1880 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@6420d7f queued, executing in 5000
+12-10 21:49:32.571  1880  1880 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@6420d7f added
+12-10 21:49:32.571  1880  1880 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-10 21:49:32.571  1880  1880 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-10 21:49:32.597   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:34.487   294  5497 I chatty  : uid=1041(audioserver) HwBinder:294_3 identical 106 lines
+12-10 21:49:34.502   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at rex.b(PG:18)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at uqp.f(PG:65)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at uqp.g(PG:134)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at uqp.b(PG:99)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at pqt.run(PG:13)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at zsp.a(PG:135)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at zsp.get(PG:91)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at rex.b(PG:17)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	... 11 more
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at rdu.b(PG:106)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at pyo.a(PG:61)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	... 4 more
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: Caused by: bjj
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-10 21:49:34.508  5160  5298 W YouTubeMusic: 	... 4 more
+12-10 21:49:34.517   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:35.188   294  5497 I chatty  : uid=1041(audioserver) HwBinder:294_3 identical 38 lines
+12-10 21:49:35.218   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:35.230   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.230   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.234   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:35.371   294  5497 I chatty  : uid=1041(audioserver) HwBinder:294_3 identical 8 lines
+12-10 21:49:35.386   294  5497 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:35.387   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.387   494  1045 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.388   494  1045 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:35.390   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.390   494  1526 I chatty  : uid=1000(system) Binder:494_F identical 1 line
+12-10 21:49:35.390   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.390   494  1526 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:35.702   375  5502 I AudioFlinger: AudioFlinger's thread 0x790ced0c7040 tid=5502 ready to run
+12-10 21:49:35.703   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.705   494  1526 I chatty  : uid=1000(system) Binder:494_F identical 3 lines
+12-10 21:49:35.705   494  1526 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:35.705   494  1526 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](true)
+12-10 21:49:35.706   294   364 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-10 21:49:35.706   294   364 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:35.706   294   364 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:35.706   294   364 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-10 21:49:35.706   375  5502 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:35.706   375  5502 E FMQ     : grantorIdx must be less than 3
+12-10 21:49:35.725   294  5503 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:36.228   294  5503 I chatty  : uid=1041(audioserver) HwBinder:294_1 identical 29 lines
+12-10 21:49:36.258   294  5503 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-10 21:49:36.259   494  1522 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:36.260   494  1522 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-10 21:49:36.260   494  1522 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@17666d9, caller=1041/375](false)
+12-10 21:49:36.261  5453  5473 I TestRunner: finished: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
