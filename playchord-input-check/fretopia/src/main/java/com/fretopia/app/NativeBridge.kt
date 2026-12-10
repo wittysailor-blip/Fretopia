@@ -191,6 +191,8 @@ class NativeBridge(
             o.put("src", AudioRecordSourceFactory.sourceName(capture.lastSource))
             o.put("fxOff", capture.lastEffectsOff.joinToString(","))
             o.put("dropped", droppedBlocks)
+            o.put("capCh", capture.lastCaptureChannels)
+            capture.lastPicker?.let { o.put("pickCh", it.channel).put("pickDecided", it.decided) }
         }
         capture.lastEchoEnabled?.let { if (s.state == EngineState.RUNNING) o.put("echo", it) }
         errorCode(s.error)?.let { o.put("error", it) }
@@ -242,7 +244,7 @@ class NativeBridge(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 MediaRecorder.AudioSource.DEFAULT,
             )
-            return AudioRecordSourceFactory(chain.first(), chain.drop(1), effectsOff = true)
+            return AudioRecordSourceFactory(chain.first(), chain.drop(1), effectsOff = true, pickChannel = true)
         }
 
         private const val TAG = "FretopiaBridge"
