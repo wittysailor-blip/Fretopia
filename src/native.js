@@ -1,16 +1,17 @@
 
 /* ================= inside the Fretopia Android app =================
    The Android app injects `FretopiaNative` (a WebView message listener limited to the app's own origin).
-   When it is there, the microphone comes from the native PlayChord audio-input engine (AudioRecord,
-   44,100 Hz mono, ordered blocks numbered from 0 per session) instead of getUserMedia.
+   When it is there, the microphone comes from the native PlayChord audio-input engine (AudioRecord mono at the
+   phone's own rate, 48,000 Hz where it opens else 44,100, from the rawest source the phone offers; ordered blocks
+   numbered from 0 per session) instead of getUserMedia. The rate comes with the mic state; everything here uses it.
    Blocks arrive as ArrayBuffers: 4 float64 header values [generation, firstOutputFrame, count, discontinuity]
    followed by `count` float32 samples. Older WebViews get the same bytes as base64 text prefixed "A:". */
 const NATIVE = (() => {
   const b = window.FretopiaNative;
   if (!b || typeof b.postMessage !== 'function') return null;
-  const RATE = 44100;
+  const RATE = 44100; // only until a session reports its rate
   const N = {
-    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false,
+    bridge: b, gen: 0, next: -1, gaps: 0, blocks: 0, frames: 0, anchor: null, attached: false, rate: RATE, src: null, fxOff: '', dropped: 0,
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
@@ -23,18 +24,22 @@ const NATIVE = (() => {
       const gap = this.next >= 0 && first !== this.next;
       if (gap) { this.gaps++; this.anchor = null; } // a gap: re-anchor time
       this.next = first + count; this.blocks++; this.frames += count;
-      const endFrame = first + count, cand = ctx.currentTime - endFrame / RATE;
+      const endFrame = first + count, cand = ctx.currentTime - endFrame / this.rate;
       // lowest-delay arrival anchors the clock; a slow upward creep follows clock drift
       this.anchor = this.anchor == null ? cand : Math.min(this.anchor + 0.00002, cand);
-      Ear.push(x, this.anchor + endFrame / RATE, gap);
+      Ear.push(x, this.anchor + endFrame / this.rate, gap);
       if (this.out) { try { this.out.port.postMessage(x.slice()); } catch (e) {} }
     },
     control(m) {
       if (m.t === 'mic-state') {
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
           if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
-          if (!this.attached) { Ear.attachNative(RATE); this.attached = true; }
+          if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
+          // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
+          if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
         } else if (m.state === 'RUNNING') {
+          if (!this.attached) { if (m.rate) this.rate = m.rate; Ear.attachNative(this.rate); this.attached = true; }
+          if (m.dropped != null) this.dropped = m.dropped;
           this.settle({ ok: true });
         } else if (m.state === 'STOPPED' || m.state === 'FAILED') {
           const err = m.error ? m.error : null;
@@ -54,8 +59,8 @@ const NATIVE = (() => {
     /* a MediaStream track made from the native samples (for clips), resampled to the context rate */
     track() {
       if (!this.outDest) {
-        const code = `class S extends AudioWorkletProcessor{constructor(){super();this.N=65536;this.r=new Float32Array(this.N);this.w=0;this.p=-1;this.step=${RATE}/sampleRate;
-          this.port.onmessage=e=>{const d=e.data;for(let k=0;k<d.length;k++)this.r[(this.w+k)%this.N]=d[k];this.w+=d.length;if(this.p<0)this.p=Math.max(0,this.w-2205);if(this.w-this.p>${RATE}*0.4)this.p=this.w-${RATE}*0.1;};}
+        const code = `class S extends AudioWorkletProcessor{constructor(){super();this.N=65536;this.r=new Float32Array(this.N);this.w=0;this.p=-1;this.R=${this.rate};this.step=this.R/sampleRate;
+          this.port.onmessage=e=>{const d=e.data;if(d.rate){this.R=d.rate;this.step=d.rate/sampleRate;this.p=-1;return;}for(let k=0;k<d.length;k++)this.r[(this.w+k)%this.N]=d[k];this.w+=d.length;if(this.p<0)this.p=Math.max(0,this.w-Math.round(this.R*.05));if(this.w-this.p>this.R*0.4)this.p=this.w-this.R*0.1;};}
           process(_,o){const out=o[0][0];for(let k=0;k<out.length;k++){if(this.p>=0&&this.p+1<this.w){const i=Math.floor(this.p),f=this.p-i;out[k]=this.r[i%this.N]*(1-f)+this.r[(i+1)%this.N]*f;this.p+=this.step;}else out[k]=0;}return true;}}
           registerProcessor('fretopia-native-src',S);`;
         this.outDest = ctx.createMediaStreamDestination();

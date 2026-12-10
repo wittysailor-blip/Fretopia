@@ -132,7 +132,7 @@ function labTuner(){const S=[];let built=false,lastP=null;
        <button class="btn" id="topen">Open the tuner</button>
        <h3 class="sh">Record for diagnosis</h3><div class="lab-card"><p class="fine">Records 8 seconds of exactly what the mic hears and saves it as a WAV file. Pluck the string that misbehaves, let it ring, then send the file.</p><button class="btn" id="trec">Record 8 seconds</button></div>`);
     el.querySelector('#te').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;el.querySelectorAll('#te .cc-chip').forEach(x=>x.classList.toggle('on',x===b));
-      Ear.tunerEngine=b.dataset.v;Ear.ts=null;Ear.tune=null;Ear.tuneF=null;Ear.tuneStr=null;Ear.tuneTol=null;};
+      Ear.tunerEngine=b.dataset.v;Ear.tsDrop();Ear.tune=null;Ear.tuneF=null;Ear.tuneStr=null;Ear.tuneTol=null;};
     labWireChips(el,'ta',v=>{Ear.a4=v;labSetting('a4',v);if(Ear.ts)Ear.ts.setA4(v);});
     el.querySelector('#trec').onclick=()=>{const b=el.querySelector('#trec');if(!Mic.active||b.disabled)return;const ch=[],sr=Ear.sr,prev=Ear.tap;let n=0;b.disabled=true;
       Ear.tap=d=>{if(prev)prev(d);ch.push(new Float32Array(d));n+=d.length;};

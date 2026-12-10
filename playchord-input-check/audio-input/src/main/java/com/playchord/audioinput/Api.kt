@@ -7,11 +7,22 @@ package com.playchord.audioinput
  * with a [ScriptedPcmSource].
  */
 
-/** What the caller asks for. Gate A supports exactly 44,100 Hz mono PCM16. */
+/**
+ * What the caller asks for. Gate A (the default) is exactly 44,100 Hz mono PCM16. [fallbackRates] lets a caller that
+ * resamples for itself take the first rate the phone opens natively instead (Fretopia: 48,000, then 44,100), so the
+ * phone doesn't resample before the app does.
+ */
 data class CaptureRequest(
     val sampleRateHz: Int = 44_100,
     val channelCount: Int = 1,
-)
+    val fallbackRates: List<Int> = emptyList(),
+) {
+    /** The rates to try, in order. */
+    val rates: List<Int> get() = (listOf(sampleRateHz) + fallbackRates).distinct()
+
+    /** Whether a source that opened with [f] can be used: one of [rates], [channelCount] channels, PCM16. */
+    fun accepts(f: StreamFormat): Boolean = f.sampleRateHz in rates && f.channelCount == channelCount && f.encoding == PcmEncoding.PCM_16BIT
+}
 
 enum class PcmEncoding { PCM_16BIT, PCM_8BIT, PCM_FLOAT, OTHER }
 

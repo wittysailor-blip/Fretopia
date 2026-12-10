@@ -1,7 +1,7 @@
 // A harsh phone-capture model for tuner tests (deterministic): a plucked-string model with a pluck point (every
 // 1/beta-th partial missing), two slightly detuned polarisations (beating swells) and the guitar body's low resonances,
 // then a phone: 8th-order low cut, low-tilted room noise, mains hum, and STFT Wiener noise suppression (floor -18 dB,
-// noise from the 0.3 s lead-in), which drops weak partials frame by frame. Used by tests/tuner_phone_test.js.
+// noise from the 0.3 s lead-in; nsOn:false leaves it out, as a raw source does), which drops weak partials frame by frame. Used by tests/tuner_phone_test.js.
 function rng(seed){let s=seed;return ()=>(s=(s*16807)%2147483647)/2147483647;}
 function body(f,g){if(!g)return 1;const pk=(c,q)=>1/Math.sqrt(1+Math.pow(q*(f/c-c/f),2));return 1+(Math.pow(10,g/20)-1)*Math.max(pk(100,3),pk(200,2.5));}
 function rms(x){let m=0;for(const v of x)m+=v*v;return Math.sqrt(m/x.length);}
@@ -23,10 +23,10 @@ function ns(x,SR,{floorDb=-18,over=2,lead=.3}={}){const N=512,H=256,win=new Floa
     for(let k=0;k<nb;k++){const p=re[k]*re[k]+im[k]*im[k],nk=nn?noise[k]/nn:0,g=Math.max(fl,1-over*nk/Math.max(p,1e-30));re[k]*=g;im[k]*=g;if(k>0&&k<N/2){re[N-k]*=g;im[N-k]*=g;}}
     for(let i=0;i<N;i++)im[i]=-im[i];fft(re,im);for(let i=0;i<N;i++)y[s+i]+=re[i]/N*win[i];}
   return y;}
-function phone(x,{SR=44100,fc=220,nz=-58,hum=-56,noiseSeed=7}={}){const rnd=rng(noiseSeed);let y=hp8(Float32Array.from(x),fc,SR);const n=y.length,g=Math.pow(10,nz/20)*Math.sqrt(3);let b=0;
+function phone(x,{SR=44100,fc=220,nz=-58,hum=-56,noiseSeed=7,nsOn=true}={}){const rnd=rng(noiseSeed);let y=hp8(Float32Array.from(x),fc,SR);const n=y.length,g=Math.pow(10,nz/20)*Math.sqrt(3);let b=0;
   for(let i=0;i<n;i++){const w=(rnd()*2-1)*g;b=.97*b+.03*w*6;y[i]+=w*.5+b;}
   const h=Math.pow(10,hum/20)*Math.SQRT2;for(let i=0;i<n;i++){const t=i/SR;y[i]+=h*(Math.sin(2*Math.PI*50*t)+.5*Math.sin(2*Math.PI*100*t+1)+.3*Math.sin(2*Math.PI*150*t+2));}
-  return ns(hp8(y,Math.min(fc,90),SR),SR);}
+  y=hp8(y,Math.min(fc,90),SR);return nsOn?ns(y,SR):y;}   // nsOn false: a raw source (UNPROCESSED / VOICE_RECOGNITION) with no noise suppression
 /* the Android app's input: PCM16 from AudioRecord */
 const pcm16=x=>Float32Array.from(x,v=>Math.max(-32768,Math.min(32767,Math.round(v*32768)))/32768);
 module.exports={string,phone,pcm16};

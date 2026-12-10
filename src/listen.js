@@ -87,7 +87,11 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);if(typeof XT!=='undefined')XT.startTap();},
   detach(){this.tabPitchMinRms=null;Hear.stop();if(typeof XT!=='undefined')XT.stopTap();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  push(d,t,disc){if(!this.active)return;d=MicGain.process(d);Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  /* want.lean (the tuner screen): the tuner engine alone. The chord engine and the onset/flux analysis stay off, so the
+     page's main thread only stores the samples and hands them to the tuner's worker */
+  push(d,t,disc){if(!this.active)return;d=MicGain.process(d);const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
+    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+    if(lean){let e=0;for(let k=0;k<d.length;k++)e+=d[k]*d[k];const rms=Math.sqrt(e/Math.max(1,d.length));this.rms=rms;this.level=this.level*.7+rms*.3;this.next=this.w+this.hop;return;}
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
   analyse(end){const sr=this.sr,b=this.copy(end,2048,this.buf);let rms=0;for(let k=1024;k<2048;k++)rms+=b[k]*b[k];rms=Math.sqrt(rms/1024);this.level=this.level*.7+rms*.3;this.rms=rms;
@@ -204,8 +208,9 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
      six-string tuner reference, every 2,048 samples at 44.1 kHz. Its results are copied into the fields the tuner
      screen and Lab read. 'yin' keeps the v42 tracker (tunerAt below) for comparison. */
   tunerEngine:'spec',
-  tsFeed(d,t){if(!this.ts){if(!this.a4)this.a4=(typeof S!=='undefined'&&S&&+S.a4)||440;this.ts=TunerSpec.create({rate:this.sr,a4:this.a4});}this.ts.setRate(this.sr);const m=this.ts.push(d,t);if(!m)return;
-    const s=this.ts.str;this.tuneStr=s.det;this.tuneCents=s.det!=null?s.cents:null;this.tuneF=s.det!=null?s.hz:null;this.tunePluckN=s.pluck;
+  tsFeed(d,t,disc){if(!this.ts){if(!this.a4)this.a4=(typeof S!=='undefined'&&S&&+S.a4)||440;this.ts=tsClient(this.sr,this.a4,(m,s)=>this.tsApply(m,s));}this.ts.feed(d,t,disc,this.sr);},
+  tsDrop(){if(this.ts)this.ts.close();this.ts=null;},
+  tsApply(m,s){this.tuneStr=s.det;this.tuneCents=s.det!=null?s.cents:null;this.tuneF=s.det!=null?s.hz:null;this.tunePluckN=s.pluck;
     this.tuneProg=s.prog;this.tuneOk=s.ok;this.tuneTol=s.tol;this.tuneLive=s.live;this.tuneId=s.id;this.tPluckWhy=m.onset?'onset':'';
     this.tunerPitch={f:m.noteOn?m.hz:null,clar:m.noteOn?1:0,rms:m.mic/128,t:m.t,on:m.noteOn,q:m.q,grid:m.grid};},
   tsReset(){if(this.ts)this.ts.reset();this.tuneProg=0;this.tuneOk=false;this.tuneTol=null;this.tuneLive=false;this.tuneId=0;},
