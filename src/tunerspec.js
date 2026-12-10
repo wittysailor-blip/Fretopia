@@ -57,11 +57,12 @@ function TunerSpecModule(){
     let G=grid(Math.min(...S.midi),Math.max(...S.midi));
     const re=new Float64Array(L),im=new Float64Array(L),M=new Float64Array(K),W=new Float64Array(K),P_=new Float64Array(NB),gb=new Float64Array(NB);
     let sal,hist,flo,pref,rs,buf,fill,alpha,peak,valley,prevPitch,stable,below,locked,noteOn,lvRing,tIn,spH,beH,beFloor,forced,avoid,offT,offF,lastOnF,noteF,ringF;
-    const D_=new Float64Array(K),bgM=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
+    let bgN=0;
+    const D_=new Float64Array(K),bgM=new Float64Array(K),lgBg=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
     let tr;   // string tracker state
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
-      spH=[];beH=[];beFloor=0;bgM.fill(0);forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
+      spH=[];beH=[];beFloor=0;bgM.fill(0);lgBg.fill(0);bgN=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
       tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
       api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
@@ -121,6 +122,10 @@ function TunerSpecModule(){
             for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
       for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   // per-bin background: the level over about the last second
+      /* v46: the steady background per bin: the log level averaged over about 4 s, learnt only while no note is on and
+         not in the second after one ends, so it holds what the room keeps playing (mains hum, a fan's tone) and never a
+         string. peaks() leaves out what doesn't stand 4x over it */
+      if(stable==null&&tEnd-offT>1){const a=Math.max(1/(bgN+1),DT/4);for(let k=0;k<K;k++)lgBg[k]+=a*(Math.log(M[k]+1e-30)-lgBg[k]);bgN++;}
       spH.push(Float64Array.from(M));beH.push(be);if(spH.length>3){spH.shift();beH.shift();}
       const q=i=>sal[i]/Math.max(flo[i],EPS),r=i=>sal[i]/Math.max(peak,EPS),jump=i=>Math.abs(f[i]-prevPitch)/Math.max(f[i],EPS)>.04;
       const binOf=hz=>Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(hz/f[0]))));
@@ -170,6 +175,7 @@ function TunerSpecModule(){
     function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
       const cand=[];for(let k=lo;k<=hi;k++){if(!(A[k]>A[k-1]&&A[k]>=A[k+1]))continue;if(A[k]<amax*.01)continue;   // within 40 dB of the strongest
         let loc=0,c=0;for(let j=Math.max(1,k-24);j<=Math.min(K-1,k+24);j++){if(Math.abs(j-k)>3){loc+=A[j];c++;}}if(A[k]<3*loc/c)continue;   // 3x over its surroundings
+        if(A===M&&bgN>5&&A[k]<4*Math.exp(lgBg[k]))continue;   // and over that bin's steady background (hum)
         const a=Math.log(A[k-1]+1e-30),m=Math.log(A[k]+1e-30),z=Math.log(A[k+1]+1e-30),den=a+z-2*m,off=den?(a-z)/(2*den):0;cand.push([(k+off)*df,A[k]]);}
       cand.sort((x,y)=>y[1]-x[1]);for(const [f_,a_] of cand.slice(0,24)){pkF[n]=f_;pkA[n]=a_/amax;n++;}return n;}
     /* explained amplitude: the share of the measured peaks (up to 1 kHz) lying within 30 cents of a partial of f0 */
@@ -179,9 +185,14 @@ function TunerSpecModule(){
     /* up-check: is fL really m*fL? Its own partials (not multiples of m) inside the measured band are all but absent
        (at most one at 10% of the strongest, at least three under 3%): a G at its 1/2 pluck point has only odd partials,
        3, 5, 7 x 196 Hz, which are also 6, 10, 14 x 98 Hz; 98 Hz's own 294, 490, 686 Hz aren't there */
+    const flBuf=new Float64Array(81);
+    function localFloor(c){let n=0;for(let k=Math.max(1,c-40);k<=Math.min(K-1,c+40);k++)flBuf[n++]=M[k];const a=flBuf.subarray(0,n).sort();return a[n>>1];}
     function upCheck(fL,m,n){let lo=1e9,amax=0;for(let j=0;j<n;j++)lo=Math.min(lo,pkF[j]);for(let k=Math.ceil(60/df);k<=Math.min(K-2,Math.floor(2500/df));k++)amax=Math.max(amax,M[k]);
       let abs=0,pres=0;for(let h=1;h*fL<=1000;h++){if(h%m===0||h*fL<.95*lo)continue;const c=h*fL/df,r=Math.max(1,Math.round(c*.015));let v=0;
-        for(let k=Math.max(1,Math.round(c)-r);k<=Math.min(K-1,Math.round(c)+r);k++)v=Math.max(v,M[k]);v/=amax;if(v<.015)abs++;else if(v>=.1)pres++;}
+        for(let k=Math.max(1,Math.round(c)-r);k<=Math.min(K-1,Math.round(c)+r);k++)v=Math.max(v,M[k]);
+        /* v46: "absent" also means no more than twice the local noise (the median level within +-40 bins): a soft note
+           near the noise floor has no partial under 1.5% of its strongest, so the absent ones were never counted */
+        const fl=localFloor(Math.round(c));if(v/amax<.015||v<2*fl)abs++;else if(v/amax>=.1&&v>=4*fl)pres++;}
       let up=0;for(let j=0;j<n;j++){const h=Math.round(pkF[j]/(m*fL));if(h>=1&&Math.abs(1200*Math.log2(pkF[j]/(h*m*fL)))<40&&pkA[j]>=.05)up++;}   // and the higher pitch's own partials are clearly there
       return abs>=3&&pres<=1&&up>=3;}
     /* ...or, up to 1.6 kHz, at least two clear peaks (5% of the strongest or more, 20% together) that the higher pitch

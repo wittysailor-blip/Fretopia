@@ -28,6 +28,14 @@ for(const [s,beta,bodyDb,fc,pk,ns] of CASES){
   for(let i=0;i+BLK<=x.length;i+=BLK)if(T.push(x.subarray(i,i+BLK),(i+BLK)/SR)){const q=T.str;if(q.det!=null&&q.hz!=null)shown[NM[q.det]]=(shown[NM[q.det]]||0)+1;}
   const ok=Object.keys(shown).length===1&&shown[NM[s]]>0,label=`${NM[s]} pluck ${beta.toFixed(2)} body ${bodyDb} dB, cut ${fc} Hz, ${pk} dBFS`;
   if(ok)pass++;else{fail++;console.log('FAIL',label,JSON.stringify(shown));}}
+// v46: mains hum through a raw source (no noise suppression, as the app now captures). India's 50 Hz mains hums at
+// 100 Hz, 35 cents from a G's sub-octave (98 Hz): v45 took a soft G with hum for the octave below and showed A.
+for(const [cents,pk,beta,hum,ns] of [[40,-46,1/3,-56,7],[40,-46,1/3,-56,11],[40,-50,1/5,-56,11],[40,-46,1/5,-50,7]]){
+  const x=PM.pcm16(PM.phone(PM.string(196*Math.pow(2,cents/1200),{beta,pk,seed:1,SR}),{fc:250,hum,noiseSeed:ns,nsOn:false,SR}));
+  const T=TunerSpec.create({rate:SR}),shown={};
+  for(let i=0;i+BLK<=x.length;i+=BLK)if(T.push(x.subarray(i,i+BLK),(i+BLK)/SR)){const q=T.str;if(q.det!=null&&q.hz!=null)shown[NM[q.det]]=(shown[NM[q.det]]||0)+1;}
+  const ok=Object.keys(shown).length===1&&shown.G>0,label=`G +${cents} c at ${pk} dBFS with ${hum} dB hum, raw source`;
+  if(ok)pass++;else{fail++;console.log('FAIL',label,JSON.stringify(shown));}}
 // v46: samples lost between blocks (the Android bridge drops blocks when the page falls behind). With the gap flag no
 // analysis window splices the audio before the gap onto the audio after it; spliced, the cents wander (rms over 6).
 {let worst=0,wrong=0;
