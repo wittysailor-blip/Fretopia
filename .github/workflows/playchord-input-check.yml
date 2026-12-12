@@ -30,6 +30,17 @@ jobs:
           python3 ../tools/app_files.py
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :audio-input:testDebugUnitTest :input-check:testDebugUnitTest :fretopia:testDebugUnitTest :app:assembleDebug :fretopia:assembleDebug
+      - name: APK content check (web-only files and removed songs stay out)
+        run: |
+          apk=fretopia/build/outputs/apk/debug/fretopia-debug.apk
+          unzip -l "$apk" | awk '{print $4}' | grep '^assets/web/' > /tmp/apk-web.txt
+          echo "$(wc -l < /tmp/apk-web.txt) web files in the APK"
+          bad=$(python3 ../tools/app_files.py --web-only | sed 's#^#assets/web/#' | grep -xFf - /tmp/apk-web.txt || true)
+          bad="$bad$(grep -E 'choolo' /tmp/apk-web.txt || true)"
+          if [ -n "$bad" ]; then echo "::error::files that must not ship are in the APK:"; echo "$bad"; exit 1; fi
+          grep -q '^assets/web/fonts/OFL-Inter.txt$' /tmp/apk-web.txt || { echo "::error::the Inter licence text is missing from the APK"; exit 1; }
+          if unzip -p "$apk" assets/web/index.html | grep -qiE 'yousician|PlayChord_|_SPEC\.md'; then echo "::error::developer references in the shipped page"; exit 1; fi
+          echo "APK contents OK"
       - name: APK checksums
         run: |
           sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256

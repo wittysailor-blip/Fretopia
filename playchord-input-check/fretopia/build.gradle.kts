@@ -5,9 +5,14 @@ plugins {
 
 // The web app (built by build.py at the repository root) is bundled into the APK, so it works offline.
 val webRoot: File = rootProject.projectDir.parentFile
+val webOnly: List<String> = Regex("WEB_ONLY = \\[([^\\]]*)\\]").find(webRoot.resolve("tools/app_files.py").readText())!!
+    .groupValues[1].let { Regex("\"([^\"]+)\"").findAll(it).map { m -> m.groupValues[1] }.toList() }
+    .also { require(it.isNotEmpty()) { "WEB_ONLY list not found in tools/app_files.py" } }
 val copyWebApp by tasks.registering(Sync::class) {
     from(webRoot) {
         include("index.html", "version.json", "app-files.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/**", "sounds/**", "img/**")
+        // web-only files (see WEB_ONLY in tools/app_files.py): photos and a font only the web's classic pages use
+        exclude(webOnly)
     }
     into(layout.buildDirectory.dir("generated/webapp/assets/web"))
 }
@@ -20,8 +25,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Release builds get their numbers from CI (android-release workflow): -PappVersionCode / -PappVersionName.
-        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 48
-        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 48)"
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 49
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 49)"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
     }

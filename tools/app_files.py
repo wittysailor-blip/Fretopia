@@ -8,6 +8,11 @@ import hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOP = ["index.html", "version.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
 DIRS = ["fonts", "sounds", "img"]
+# Web-only files the phone app never uses, kept out of the APK and its updates. The five instrument photos
+# (Wikimedia Commons, CC BY-SA / GFDL) only appear in classic.html, which credits them; Petaluma only in
+# constellation.html. The Android build reads this list too (fretopia/build.gradle.kts), so the two always agree.
+WEB_ONLY = ["img/bansuri.jpg", "img/harmonium.jpg", "img/sitar.jpg", "img/tabla.jpg", "img/tanpura.jpg",
+            "fonts/petaluma-music.woff2", "fonts/petaluma-script.woff2", "fonts/OFL-Petaluma.txt"]
 BRIDGE = 1  # bump when the page needs something new from the app's native side
 
 
@@ -18,7 +23,9 @@ def files():
             for n in names:
                 if n.startswith("."):
                     continue
-                out.append(os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, "/"))
+                f = os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, "/")
+                if f not in WEB_ONLY:
+                    out.append(f)
     return sorted(out)
 
 
@@ -41,6 +48,9 @@ def write():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--web-only"]:
+        print("\n".join(WEB_ONLY))
+        sys.exit(0)
     changed = write()
     print("app-files.json", "updated" if changed else "unchanged")
     sys.exit(0)
