@@ -192,6 +192,7 @@ class NativeBridge(
             o.put("fxOff", capture.lastEffectsOff.joinToString(","))
             o.put("dropped", droppedBlocks)
             o.put("capCh", capture.lastCaptureChannels)
+            o.put("api", capture.lastApi)
             capture.lastPicker?.let { o.put("pickCh", it.channel).put("pickDecided", it.decided) }
         }
         capture.lastEchoEnabled?.let { if (s.state == EngineState.RUNNING) o.put("echo", it) }
@@ -244,11 +245,11 @@ class NativeBridge(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 MediaRecorder.AudioSource.DEFAULT,
             )
-            return AudioRecordSourceFactory(chain.first(), chain.drop(1), effectsOff = true, pickChannel = true)
+            return AudioRecordSourceFactory(chain.first(), chain.drop(1), effectsOff = true, pickChannel = true, aaudioFirst = true)
         }
 
         private const val TAG = "FretopiaBridge"
         private const val HEADER_BYTES = 32
-        private const val MAX_IN_FLIGHT = 64
+        private const val MAX_IN_FLIGHT = 256 // blocks posted and not yet handled; 2.5 s of 10 ms (AAudio) blocks
     }
 }

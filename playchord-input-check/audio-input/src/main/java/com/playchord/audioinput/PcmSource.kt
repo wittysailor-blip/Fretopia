@@ -40,6 +40,13 @@ interface PcmSource {
 
     /** Human-readable name of a negative read code. */
     fun describeReadError(code: Int): String = "error"
+
+    /**
+     * Frames the source lost just before the frames its last positive [read] returned (a ring buffer that overflowed
+     * while nobody drained it). The engine skips that many frame numbers and marks the block discontinuous, so the
+     * consumer sees the gap instead of audio spliced across it. Sources that can't lose frames keep the default.
+     */
+    fun lostFramesBefore(): Long = 0L
 }
 
 sealed class OpenResult {

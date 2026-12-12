@@ -30,7 +30,17 @@ class AudioRecordSourceFactory(
      * difference to the guitar notches some partials). Falls back to mono capture where stereo won't open.
      */
     private val pickChannel: Boolean = false,
+    /**
+     * Plain mode: try AAudio first (Android 9+, [AAudioPcmSource]: low-latency, shared, PCM16, the same sources as input
+     * presets, a 131,072-frame ring drained every 10 ms), and fall back to AudioRecord where AAudio won't open.
+     */
+    private val aaudioFirst: Boolean = false,
 ) : PcmSourceFactory {
+
+    /** "aaudio" or "audiorecord": which API the last session opened through. */
+    @Volatile
+    var lastApi: String = "audiorecord"
+        private set
 
     /**
      * Echo mode, read when the next session opens. When the app plays a song through the phone speaker that it has no
@@ -70,6 +80,17 @@ class AudioRecordSourceFactory(
         val sources = if (echo) listOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION) else (listOf(audioSource) + fallbackSources).distinct()
         var failed: OpenResult.Failed? = null
         val stereoFirst = pickChannel && !echo && request.channelCount == 1
+        if (aaudioFirst && !echo && request.channelCount == 1 && AAudioNative.available) {
+            for (src in sources) for (rate in request.rates) for (ch in if (stereoFirst) listOf(2, 1) else listOf(1)) {
+                val preset = if (src == MediaRecorder.AudioSource.DEFAULT) MediaRecorder.AudioSource.MIC else src
+                val a = AAudioPcmSource.open(preset, rate, ch, stereoFirst) { session -> if (effectsOff) plainEffects(session) else emptyList() } ?: continue
+                lastApi = "aaudio"; lastSource = src; lastEchoEnabled = false
+                lastCaptureChannels = ch; lastPicker = a.pickerOrNull()
+                lastEffectsOff = a.effectNames()
+                return OpenResult.Opened(a)
+            }
+        }
+        lastApi = "audiorecord"
         for (src in sources) for (rate in request.rates) for (stereo in if (stereoFirst) listOf(true, false) else listOf(false)) {
             when (val r = openOne(src, rate, request.channelCount, echo, stereo)) {
                 is OpenResult.Opened -> { lastSource = src; return r }
