@@ -275,7 +275,7 @@ class AudioInputEngine(
                 when {
                     n > 0 -> {
                         zeroReads = 0
-                        processor.process(pcm, minOf(n, pcm.size))
+                        processor.process(pcm, minOf(n, pcm.size), source.lostFramesBefore())
                     }
                     n == 0 -> {
                         // Nothing to deliver. Back off a little if a source keeps returning zero.
