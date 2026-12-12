@@ -42,7 +42,7 @@ internal class BlockProcessor(
      * Zero delivers nothing and leaves the frame index unchanged.
      * Negative counts are errors and must be handled by the caller before calling this.
      */
-    fun process(pcm: ShortArray, count: Int): Outcome {
+    fun process(pcm: ShortArray, count: Int, lostBefore: Long = 0L): Outcome {
         if (count == 0) return Outcome.NOTHING
         require(count > 0) { "negative counts are errors, not blocks" }
         // Every delivery checks the active generation and the gate (§0.3).
@@ -53,6 +53,7 @@ internal class BlockProcessor(
         for (i in 0 until count) floats[i] = pcm[i] / 32768f
 
         val arrivalNs = clockNs()
+        if (lostBefore > 0) outputFrameIndex += lostBefore // the frames the source lost keep their numbers: a gap, not a splice
         val first = outputFrameIndex
         if (anchorFrame < 0) {
             anchorFrame = first + count
@@ -65,7 +66,7 @@ internal class BlockProcessor(
         block.firstFrameTimeNs = frameTimeNs(first)
         block.timingQuality = TimingQuality.ARRIVAL_ESTIMATE
         block.anchorRevision = anchorRevision
-        block.discontinuityBefore = false
+        block.discontinuityBefore = lostBefore > 0
 
         val accepted = try {
             consumer.onBlock(block)

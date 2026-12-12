@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(playchord_aaudio CXX)
+add_library(playchord_aaudio SHARED aaudio_capture.cpp)
+target_compile_options(playchord_aaudio PRIVATE -Wall -Wextra -O2)
+target_link_libraries(playchord_aaudio aaudio log)

@@ -79,17 +79,7 @@ function labLevel(){const S=[];let built=false;
     el.querySelector('#gauto').onclick=()=>{const t0=performance.now()/1000,b=el.querySelector('#gauto');b.disabled=true;b.textContent='Listening… stay quiet';
       setTimeout(()=>{const r=S.filter(p=>p.t>=t0).map(p=>p.rms).sort((a,b)=>a-b),p10=r[Math.floor(r.length*.1)]||.004;Mic.gate=Math.max(.004,Math.min(.02,p10*3));showG();b.disabled=false;b.textContent='Set from this room (2 s of quiet)';},2000);};
     labMic(el);
-    let micT=0;
-    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
-       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
-    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
-      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
-      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
-      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
-      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
-      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
-      const g=Mic.gate||.012;S.push({t,rms:Ear.rms||0,nf:Ear.nfloor||0,ag:g*1.2,pg:labPitchGate()});while(S.length&&S[0].t<t-8)S.shift();
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,g=Mic.gate||.012;S.push({t,rms:Ear.rms||0,nf:Ear.nfloor||0,ag:g*1.2,pg:labPitchGate()});while(S.length&&S[0].t<t-8)S.shift();
       labPlot(el.querySelector('#lv'),S,[{k:'nf',c:'#A1A1A6',w:1.5},{k:'ag',c:'#E8572A',dash:[5,4]},{k:'pg',c:'#1F9D55',dash:[2,3]},{k:'rms',c:'#111113',w:1.6}],
         {span:8,y:labDbY(-80,-10),grid:[[1e-4,'-80'],[.001,'-60'],[.01,'-40'],[.1,'-20']]});
       const last2=S.filter(p=>p.t>t-2).map(p=>labDb(p.rms)),sw=last2.length?Math.max(...last2)-Math.min(...last2):0,r=Ear.rms||0;
@@ -119,17 +109,7 @@ function labKind(){const S=[],tot={silence:0,noise:0,voice:0,note:0,strum:0};let
        <h3 class="sh">This session<span class="shn"><button class="tbtn" id="kr">Reset</button></span></h3><div class="lab-stats" id="kt"></div>`);
     el.querySelector('#kr').onclick=()=>{for(const k in tot)tot[k]=0;S.length=0;};
     labMic(el,{voice:'chords'});
-    let micT=0;
-    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
-       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
-    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
-      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
-      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
-      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
-      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
-      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
-      const e=labClass(),dt=S.length?Math.min(.1,t-S[S.length-1].t):0;tot[e.k]+=dt;S.push({t,k:e.k});while(S.length&&S[0].t<t-10)S.shift();
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,e=labClass(),dt=S.length?Math.min(.1,t-S[S.length-1].t):0;tot[e.k]+=dt;S.push({t,k:e.k});while(S.length&&S[0].t<t-10)S.shift();
       el.querySelector('#kb').textContent=LAB_N[e.k];el.querySelector('#kb').style.color=e.k==='silence'?'var(--ink-3)':LAB_C[e.k];
       el.querySelector('#ks').textContent={silence:'Under the gate and near the room’s floor',noise:'Loud enough, but no steady pitch and no clear attack',voice:e.on&&e.on.vs==='voice'?'The attack swelled again like a syllable':e.glide?'The pitch glided, as speech does':'Pitched, but it never held one pitch',note:`Held one pitch for ${e.run} reads (needs ${TUNER_HOLD})`,strum:e.on&&e.on.vs==='pending'?'An attack · still checking it isn’t a voice':'An attack that passed the voice check'}[e.k];
       const cv=el.querySelector('#kc'),f=fitCanvas(cv);if(f){const{g,W,H}=f;g.clearRect(0,0,W,H);for(let i=0;i<S.length;i++){const a=S[i],b=S[i+1],x0=W-(t-a.t)/10*W,x1=b?W-(t-b.t)/10*W:W;g.fillStyle=LAB_C[a.k];g.fillRect(x0,0,Math.max(1,x1-x0+.5),H);}}
@@ -166,7 +146,7 @@ function labTuner(){const S=[];let built=false,lastP=null;
       if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
       const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
       const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
-      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
+      return`Phone microphone · ${N.api==='aaudio'?'AAudio (10 ms ring)':'AudioRecord'} · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
     el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
       if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
       const p=Ear.tunerPitch,f=Ear.tuneF,R=Ear.tune;
@@ -215,17 +195,7 @@ function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
        <div class="lab-stats" id="ss"></div>
        <h3 class="sh">Last attacks</h3><div class="list" id="sl"><p class="empty">Nothing yet. Strum or pluck.</p></div>`);
     labMic(el,{voice:'chords'});
-    let micT=0;
-    /* what the phone's microphone actually opened (v46/v47): the source, rate, channel, the effects switched off, blocks
-       the bridge dropped and the frame gaps the page saw; on the web, the browser's capture */
-    const micLine=()=>{const N=(typeof NATIVE!=='undefined'&&NATIVE)?NATIVE:null,w=Ear.ts&&Ear.ts.worker?'tuner in a background worker':'tuner on the main thread';
-      if(!N)return`Browser microphone · ${Ear.sr} Hz · processing off · ${w}`;
-      const src={unprocessed:'raw (unprocessed)','voice-recognition':'voice recognition (no noise reduction)',default:'default'}[N.src]||N.src||'–';
-      const ch=N.capCh===2?`stereo, using mic ${N.pickCh!=null?N.pickCh+1:1}${N.pickDecided?'':' (choosing…)'}`:'mono';
-      return`Phone microphone · ${src} · ${N.rate} Hz · ${ch} · effects off: ${N.fxOff?N.fxOff.replace(/,/g,', '):'none attached'} · dropped blocks ${N.dropped||0}, gaps ${N.gaps||0} · ${w}`;};
-    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000;
-      if(t-micT>2){micT=t;if(typeof NATIVE!=='undefined'&&NATIVE)NATIVE.send({t:'hello'});el.querySelector('#tmic').textContent=micLine();}
-      const off=t-(Ear.endT||0);S.push({t,rms:Ear.rms||0,ag:(Mic.gate||.012)*1.2});while(S.length&&S[0].t<t-8)S.shift();
+    el.tick=()=>{if(!Mic.active)return;const t=performance.now()/1000,off=t-(Ear.endT||0);S.push({t,rms:Ear.rms||0,ag:(Mic.gate||.012)*1.2});while(S.length&&S[0].t<t-8)S.shift();
       for(const o of Ear.onsets)if(!seen.has(o)){seen.add(o);log.unshift(o);if(log.length>40)log.pop();}
       labPlot(el.querySelector('#sv'),S,[{k:'ag',c:'#E8572A',dash:[5,4]},{k:'rms',c:'#111113',w:1.6}],{span:8,y:labDbY(-80,-10),grid:[[.001,'-60'],[.01,'-40'],[.1,'-20']],
         marks:log.filter(o=>o.raw+off>t-8).map(o=>({t:o.raw+off,c:o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'#C9C9C6':LAB_C.strum}))});

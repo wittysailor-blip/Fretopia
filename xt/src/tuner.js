@@ -108,10 +108,19 @@ function openTuner(strings,o={}){
     /* the praise interrupts a tighten/loosen hint still speaking */
     said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
     if(lesson&&strings.every(k=>tuned.has(k))){ending=true;lockT=1.1;}}
-  function loop(t){raf=requestAnimationFrame(loop);if(fin)return;const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+  /* v48: with the spectral engine the screen changes only when the tracker publishes a new state (Ear.tuneId, one per
+     46 ms measurement), as the spec's display does; animation frames in between only run the in-tune hold and the
+     voice prompt. Its "nothing heard" state is the tracker's too: it already holds a string's last reading while the
+     string rings and drops it when the string is gone, so the screen adds no hold of its own (the 0.6 s quietT hold
+     stays for the YIN engine, which has none). dt then counts time between measurements, for the hint timer. */
+  let seenId=-1,specT=0;
+  function loop(t){raf=requestAnimationFrame(loop);if(fin)return;let dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
-    if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');return;}
+    if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');seenId=-1;return;}
+    const spec=Ear.tunerEngine==='spec';
+    if(spec){if(Ear.tuneId===seenId&&seenId>=0)return;seenId=Ear.tuneId==null?-1:Ear.tuneId;dt=specT?Math.min(.25,t/1000-specT):0;specT=t/1000;}
     const f=Ear.tuneStr!=null?Ear.tuneF:null;
+    if(!f&&spec){prog=Ear.tuneProg||0;const s=target();c=null;paint(null,auto?null:s,s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string','','idle');return;}
     if(!f){quietT+=dt;if(Ear.tunerEngine==='spec')prog=Ear.tuneProg||0;else if(quietT>.6)prog=Math.max(0,prog-dt*.5);const s=target();
       const hold=quietT<.6&&c!=null;paint(hold?c:null,hold?s:(auto?null:s),hold?null:(s!=null&&!auto?`Pluck the open ${name(s)} string`:'Pluck a string'),hold?null:'',hold?(prog>0?'in':'off'):'idle');return;}
     quietT=0;hadRead=true;if(el.hideHow)el.hideHow();
