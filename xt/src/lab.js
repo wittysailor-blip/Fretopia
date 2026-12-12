@@ -47,11 +47,12 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
       ${row('tsens','Tuner sensitivity','Every raw pitch read against the ones the tuner accepts')}
       ${row('note','Note detector','Single notes, as tab lessons see them')}
       ${row('strum','Attack and strum detector','Each attack it finds, and whether it was a voice')}</div>
+    <h3 class="sh">About</h3><div class="list">${row('credits','Credits & licences','Who made the sounds, songs and type, and their licences')}</div>
     <p class="fine lab-fine">Changes you make here (gate, how long a note must hold) last until you close the app.</p></div>`;
   wireBack(el);
   el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
     if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{});
-    if(k==='cc')return openChordCheck();if(k==='chal')return openChallenges();
+    if(k==='cc')return openChordCheck();if(k==='credits')return openCredits();if(k==='chal')return openChallenges();
     ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
 
 function labPath(){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Learning path</h1><p>Tap any step. Later ones ask before jumping ahead.</p></header>${GPath.html()}</div>`;wireBack(el);

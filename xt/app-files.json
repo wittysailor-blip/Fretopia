@@ -2,10 +2,7 @@
  "bridge": 1,
  "files": {
   "fonts/OFL-Inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
-  "fonts/OFL-Petaluma.txt": "5789e74d38031e93a4fbdb0a72392d1fd58cf15c29da3efa695c5099433ad0ce",
   "fonts/inter.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
-  "fonts/petaluma-music.woff2": "ba926cf611dc6a2ecc09cdf66240eb8d7e8ffd72c1a7819f3b505a387a2d61dd",
-  "fonts/petaluma-script.woff2": "175a5fbdb1eb5e168c388e11eb048f6896af151903316be472cac339f50cf52a",
   "icon-192.png": "2809542a14c482f7ff516760ff663f8ba2323e39f03d66ca5212e3dae39a55b6",
   "icon-512.png": "be27ced32e428d7a7730aa691a4138b15715721caf08a2eb85721605f78ec247",
   "img/art/bansuri.svg": "be517b7c1629d6f6405de8c9b218fbf79759d99ed3510d25fffffb25fe111dab",
@@ -19,8 +16,6 @@
   "img/art/ukulele.svg": "d423216431b57cba7b093b72b9df987c66041797462f3d45971fe3c5c9e2a382",
   "img/art/violin.svg": "6c69e11fad4664bba91ad94773abd714f365fde2fc1fc921cd663aba15fb7ec6",
   "img/art/voice.svg": "9a6766a5c985ad22cc06b9704326d88cedd55447cb8fce9ccb5256742583e09f",
-  "img/bansuri.jpg": "4ca3199f582e036bdf5d32f869dab548fd2d7597639e8ef97f28141069347c96",
-  "img/harmonium.jpg": "6db50ba13f05f4357615479d402a54688af9ffffb8c5f85ac00cd700ded50dd1",
   "img/lesson1/lesson1_01_meet_your_guitar.jpg": "a7eaf245d60a528bc774856faff0b147c52f5a7f0a8208d1151f942352e5959b",
   "img/lesson1/lesson1_01_meet_your_guitar.mp4": "2c54f6f8cb330fcc7bda4771aef8f1049ac08d93bc50080f3302c54a043daf02",
   "img/lesson1/lesson1_02_sit_down.jpg": "5d9760be8ac30326ceab91ab3d2e8319ef941c6859460d4fe7f79655715c6975",
@@ -41,11 +36,8 @@
   "img/lesson1/lesson1_09_play_open_6th_string.mp4": "f783eed59770c4ad806fa8a4762f778e9806246b51261b4d1e927b1182ab19fb",
   "img/lesson1/lesson1_10_how_tab_writes_it.jpg": "f2612d2b5c33c8686c47749060bb9103729cf89c1d7dfa7683fcd232b98e91f2",
   "img/lesson1/lesson1_10_how_tab_writes_it.mp4": "56771ce90957cb5bf67a00b66f9a5d6d656ffcefaeb2546c5836554d17220973",
-  "img/sitar.jpg": "c6744cad0ae306599d64da43fe686bab97e8c8d4fee4be1c66c738dd3d50a70b",
-  "img/tabla.jpg": "c5fc031bc65b17b3440c0648ce04122dd1b72815e99b5483784ca32a15af6558",
-  "img/tanpura.jpg": "35185347dc04e1760f7db55dc705228f94add80dcbacebf18f493a142edd3aef",
   "img/tuner/headstock.webp": "3bfe310192ca3de903c8709df2ad5df146b34dc2253381cf643d429fc12e9117",
-  "index.html": "556b0660790236dbc1608bf3e62481e2e1c1f633b991d12bf817eb1eee9ad8b8",
+  "index.html": "897a3f7761fc1b79e67e40c0544e11192d692ebd17e13a2d8510e9d14d571cc7",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -65,12 +57,11 @@
   "sounds/guitar/G3.mp3": "d78d55f38eec2f0e5d4fbf03a77743068d89f098acd364e08439d49dae224131",
   "sounds/guitar/G4.mp3": "bfbf963e39fb2fc8e0cfde1a370d9f406b501b499db0872a089bb06a7f9e74a0",
   "sounds/songs/auld-lang-syne-backing.mp3": "b86f64b291b45ad73e93dab6c781f48025703e992b026d576f34786d6b5eee1a",
-  "sounds/songs/choolo-backing.mp3": "376c947a0dc7812a451820f868c49838ce6f1f0a11d3a267f20c8db37fa9aeff",
+  "sounds/songs/cover-something.mp3": "4e4381d63f44866896e26efa950b7f880163f8c23f3df0ea3f78929713e2bf76",
+  "sounds/songs/cover-the-trip.mp3": "54957b5df2e32339b9282efc0fb5e87ee1ef60ee0d070e329356c41edfc6fb1e",
+  "sounds/songs/cover-tumi-suwa-jetiya.mp3": "d24eedf15c0ad38c28f1d10a9be18b934553e167cdbebdca2f03219eb45d4d98",
   "sounds/songs/greensleeves-backing.mp3": "93492c591f64fa70104d2d538b451d96116dcef106ee9f99821bdd18803dcb99",
   "sounds/songs/saints-backing.mp3": "065ab098b85cbb19d984a2850f31e369ab6fcaee545057f6f998427ffa8c22de",
-  "sounds/songs/something.mp3": "4e4381d63f44866896e26efa950b7f880163f8c23f3df0ea3f78929713e2bf76",
-  "sounds/songs/the-trip.mp3": "54957b5df2e32339b9282efc0fb5e87ee1ef60ee0d070e329356c41edfc6fb1e",
-  "sounds/songs/tumi-suwa-jetiya.mp3": "d24eedf15c0ad38c28f1d10a9be18b934553e167cdbebdca2f03219eb45d4d98",
   "sounds/voice/hold1.mp3": "f85f3ce2d918dac5ee687816a710ac2d1ebdc6e4777b40807ed8b5f95847384d",
   "sounds/voice/hold2.mp3": "b2d12f42ba04178dd3ecd39eecc7568b60d9ac4b634a48fa02d24a681001785c",
   "sounds/voice/hold3.mp3": "a61a73966083be1617689830d5b8d2d6d650e83883bb4f9f0245239833678fb9",
@@ -88,7 +79,7 @@
   "sounds/voice/tune_s2.mp3": "745bb61a5aafbdcd14657ae2ba300cdd73561d8c6c3ddcc3f27137624ac341ff",
   "sounds/voice/tune_s3.mp3": "7350e996c038a9d3e9a08d9f34411e9bcfaf4951d748572b0b54e2f60db4262d",
   "sounds/voice/tune_s6.mp3": "2bc00a5542047dc265a094797eea78549ae298caf4ebfcf8a554702305956dc9",
-  "version.json": "cf8e3f02b172fb19eaf3736f4d6a1797f79048d3996f36b86b5144a48d50db93"
+  "version.json": "1b4058044c4eb9bac16f329385e8cd7cd47d3c5f9c95f3646fefa5a749bbd360"
  },
- "v": "48"
+ "v": "49"
 }

@@ -27,11 +27,13 @@ Earlier versions: `constellation.html` (glowing night-sky design) and `classic.h
 
 Every melody is stored once as a compact line of movable sargam (`S R G m P D N`, komal in lower case, `.` lower octave, `'` upper octave, `:2` beats). The app turns it into sargam for sitar, harmonium, bansuri and vocals, and into guitar tab in open position. Raag practice (aaroh-avaroh and alankars for 15 raags) is generated from each raag's scale. Rhymes, folk, festive, Western classical and Indian pieces are public-domain melodies.
 
-Popular rock, pop and Bollywood songs are copyrighted and aren't bundled. Users can import their own MIDI files (melody is extracted, key detected, stored on the device).
+Popular rock, pop and Bollywood songs are copyrighted. The app ships no recordings of them except three home covers played by the Fretopia team (`sounds/songs/cover-*.mp3`: Tumi Suwa Jetiya, Something, The Trip). Covers still use the songwriters' compositions, so they need licences before a public store release. Songs played from YouTube use YouTube's own player; the built-in charts for them hold chords only, never lyrics. Users can import their own MIDI files (melody is extracted, key detected, stored on the device).
 
 ## Listening
 
-The listening engine (`src/listen.js`) is written for Fretopia from published music-analysis methods. It contains no third-party code, models or reverse-engineered material.
+`src/listen.js` (capture, pitch and onset tracking) is written for Fretopia from published music-analysis methods.
+
+**Provenance, pending legal review.** Some engine code was built from specification documents that describe another music app's behaviour, some of them recovered by reverse engineering: `src/engine.js` (`02_AUDIO_PROCESSING_ENGINE.md`), `src/tunerspec.js` and the resampler in `src/hear.js` (the six-string tuner reference specification), and on the `crosstalk-xt` branch `crosstalk/` plus `src/xtwork.js`, `src/xtgate.js` and `src/xtnotes.js` (the crosstalk build spec and the PlayChord noise-handling and pitch/note documents). The source comments name each document. Get legal advice before a public release on whether to keep, document or replace these parts.
 
 - Capture: an AudioWorklet (ScriptProcessor fallback), with every 512-sample hop analysed and timestamped.
 - Onsets: log-magnitude spectral flux with adaptive peak picking. A spectral-flatness gate ignores claps, taps and breath for pitched instruments.
@@ -125,7 +127,13 @@ The site runs on Vercel's free Hobby plan with a private repo. On that plan Verc
 
 ## Credits
 
+The app shows these on its **Credits & licences** screen (Home and Lab; `src/credits.js`). Keep the two in step.
+
 - Guitar samples: University of Iowa Electronic Music Studios recordings, edited by Nicholas Brosowsky ([tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)), CC BY 3.0
-- Fonts: Inter © The Inter Project Authors, SIL Open Font License 1.1 (`fonts/OFL-Inter.txt`); Petaluma and Petaluma Script © Steinberg Media Technologies, SIL Open Font License 1.1 (`fonts/OFL-Petaluma.txt`)
-- Classic app instrument photos: Wikimedia Commons (credits inside `classic.html`)
-- Guitar line art: Fretopia
+- Backing tracks (Saints, Greensleeves, Auld Lang Syne): traditional tunes arranged by Fretopia, rendered with FluidSynth and the FluidR3 GM soundfont (Frank Wen, MIT licence)
+- Lesson voice: Kokoro-82M text-to-speech (Apache License 2.0), see `tools/lesson_voice.py`
+- Cover recordings: Tumi Suwa Jetiya (Zubeen Garg), Something (George Harrison, The Beatles), The Trip (Still Corners), played by the Fretopia team; the songs belong to their writers and publishers
+- Fonts: Inter © The Inter Project Authors, SIL Open Font License 1.1 (`fonts/OFL-Inter.txt`); Petaluma and Petaluma Script © Steinberg Media Technologies, SIL Open Font License 1.1 (`fonts/OFL-Petaluma.txt`, web pages only)
+- Classic app instrument photos: Wikimedia Commons, CC BY-SA / GFDL (credits inside `classic.html`). Web only: `tools/app_files.py` (`WEB_ONLY`) keeps them, and Petaluma, out of the Android app
+- Illustrations, guitar renders and lesson photos: Fretopia
+- Android app: AndroidX and Kotlin standard library, Apache License 2.0
