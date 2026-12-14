@@ -43,7 +43,15 @@ Popular rock, pop and Bollywood songs are copyrighted. The app ships no recordin
 - Tabla: low-band versus mid-band energy at each onset (bayan, dayan or both).
 - Latency: measured from the count-in clicks.
 
-Fake-microphone tests with recorded guitar notes:
+### Guitar scoring in version 53
+
+The player and chord checker group short energy rises and tonal flux peaks into attacks. A pluck or strum can earn one hit. Wait for me requires another attack after advancing. Timed practice grades the original attack against the nearest target, even when a quiet bass note takes longer to confirm. The default windows are ±300 ms for beginner, ±200 ms for intermediate and ±150 ms for advanced, measured in song time.
+
+Clipping is checked on the microphone samples before filtering. A capture gap, invalid samples, overloaded input or ambiguous overlap can leave a target ungraded. Wait for me lets the player retry. An ordinary missed note still counts as a miss. Speaker backing and guide playback are unscored while audible. For scoring, mute both or connect headphones and select **Using headphones**. This setting is self-reported.
+
+To build an isolated Android test app, run `./gradlew :fretopia:assembleDebug -PisolatedDebug=true` in `playchord-input-check` after building the web page. **Fretopia 3A** uses a separate app ID and the bundled page. Regular builds keep their normal update behavior.
+
+Earlier fake-microphone results with recorded guitar notes are included below for context. They have not been remeasured on a handset for version 53.
 
 | Test | Result |
 |---|---|
@@ -105,6 +113,9 @@ These shortcuts are available while the player is open and are useful for quick 
 
 ```
 node tests/engine_test.js         # core audio engine
+node tests/guitar_integrity_test.js  # attack ownership, clipping, quiet low E and retries
+node tests/capture_timing_test.js    # capture clock and interruption handling
+node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
 pip install playwright numpy scipy && python -m playwright install chromium   # once; ffmpeg needed too

@@ -85,6 +85,93 @@ function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.tar
   const p=chordParse(name);if(!p||!voicingOK(ch,n,p))return false;
   return !acc||thirdAcc(acc,ch.pe,name,dt,weight);}
 
+/* One continuous clock for the guitar player and checker. Store quality flags,
+   not recordings, for two seconds of input. Inspect the original samples even
+   when the room filter bypasses or attenuates the signal. */
+class GuitarAttacks {
+  constructor(rate,epoch){
+    this.rate=rate;this.epoch=epoch;
+    this.flags=new Uint8Array(2*rate);
+    this.span=Math.round(7168*rate/44100);
+    this.hold=this.span+Math.ceil(512*rate/44100);
+    this.total=0;this.nextId=0;this.list=[];
+    this.levels=new Float32Array(88);this.sorted=new Float32Array(88);
+    this.samples=0;this.blocks=0;this.energy=0;this.floor=-90;this.quiet=0;
+    this.boundary=Math.round(256*rate/44100);
+  }
+  raw(d,end){
+    const flags=this.flags;
+    let out=d;
+    for(let i=0;i<d.length;i++){
+      const x=d[i],bad=!Number.isFinite(x);
+      flags[(this.total+i)%flags.length]=bad?2:Math.abs(x)>=.999?1:0;
+      if(bad){if(out===d)out=d.slice();out[i]=0;}
+    }
+    this.total+=d.length;this.end=end;
+    return out;
+  }
+  position(raw){return this.total+Math.round((raw-this.end)*this.rate);}
+  quality(first){
+    if(first<0||first<this.total-this.flags.length)return 'GAP';
+    if(first+this.hold>this.total)return 'PENDING';
+    let clips=0;
+    for(let i=first;i<first+this.span;i++){
+      const flag=this.flags[i%this.flags.length];
+      if(flag===2)return 'INVALID';
+      clips+=flag;
+    }
+    return clips*100>=this.span?'CLIPPED':'OK';
+  }
+  propose(raw,lat,source){
+    const start=this.position(raw),last=this.list.at(-1);
+    if(start<0||last&&start-last.start<.1*this.rate)return;
+    // A flux peak on the last string of a single sweep is not a second
+    // attack. Inside the evidence window require a fresh two-block rise.
+    if(last&&source==='flux'){
+      if(start-last.start<this.span)return;
+      // The nonlinear tail of an overloaded strum can look like another
+      // onset as it falls below full scale. Require a new rise or a release.
+      if(!last.released&&this.quality(last.start)!=='OK')return;
+    }
+    if(last){
+      last.until=raw-lat;
+      if(start-last.start<this.span)last.overlap=true;
+    }
+    this.list.push({id:++this.nextId,epoch:this.epoch,start,raw,t:raw-lat,source,until:Infinity});
+    if(this.list.length>24)this.list.shift();
+    this.quiet=0;
+  }
+  // Track 256/44100-second blocks across arbitrary capture packet boundaries.
+  // Absolute boundaries avoid accumulating rounding error on 48 kHz devices.
+  feed(d,end,lat){
+    for(let i=0;i<d.length;i++){
+      this.energy+=d[i]*d[i];
+      if(++this.samples!==this.boundary)continue;
+      const n=this.blocks++,left=Math.round(n*256*this.rate/44100);
+      const db=10*Math.log10(this.energy/(this.samples-left)+1e-12);
+      this.energy=0;this.boundary=Math.round((n+2)*256*this.rate/44100);
+      const L=this.levels,S=this.sorted,raw=end-(d.length-i-1+this.samples-left)/this.rate;
+      if(n>=8){
+        if(n%8===0&&(!this.list.length||raw-this.list.at(-1).raw>.6)){
+          const count=Math.min(88,n);
+          S.set(L.subarray(0,count));S.subarray(0,count).sort();
+          this.floor=Math.max(-90,Math.min(-45,(S[(count-1)>>1]+S[count>>1])/2));
+        }
+        if(this.pending&&db>=this.pending.min)this.propose(this.pending.raw,lat,'rise');
+        this.pending=null;
+        for(let k=0;k<6;k++)S[k]=L[(n-1-k)%88];
+        S.subarray(0,6).sort();
+        const rise=db-(S[2]+S[3])/2,threshold=this.floor+8;
+        const rearmed=!this.list.length||this.quiet>=3||rise>=8;
+        if(rearmed&&db>=threshold&&rise>=5)this.pending={raw,min:threshold};
+        this.quiet=db<this.floor+5?this.quiet+1:0;
+        if(this.quiet>=3&&this.list.length)this.list.at(-1).released=true;
+      }
+      L[n%88]=db;
+    }
+  }
+}
+
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
   want:{chroma:false,pitch:true,voice:null},onsets:[],vgl:[],vons:[],viv:[],pitch:null,pitchHistory:[],chroma:null,level:0,flux:[],fluxT:[],bands:[],hopN:0,lastOnset:-1,
@@ -100,7 +187,14 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
   detach(){this.endFilter();this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;},
+  resetAttacks(){
+    if(this.attacks){
+      this.pitchHistory=[];this.vons=[];this.vgl=[];this.viv=[];this.onsets=[];
+      this.flux=[];this.fluxT=[];this.bands=[];this.lastOnset=-1;
+    }
+    this.attacks=null;this.attackEpoch=(this.attackEpoch||0)+1;
+  },
+  endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;this.resetAttacks();},
   configureFilter(mode,node=null){
     this.endFilter();
     if(!mode||!this.active||typeof GuitarInput==='undefined')return;
@@ -117,10 +211,17 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   push(d,t,disc){
     if(!this.active)return;
     if(this.tap)this.tap(d);
+    if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
+      if(disc||this.attacks?.rate!==this.sr){
+        this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch);
+      }
+      d=this.attacks.raw(d,t);
+    }
     if(this.filter&&!this.want.tuner){this.filter.push(d,t,disc,this,this.learnRoom);return;}
     this.feed(d,t,disc);
   },
   feed(d,t,disc){const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
+    if(this.attacks&&!this.want.tuner)this.attacks.feed(d,t,this.lat);
     if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     if(lean){let e=0;for(let k=0;k<d.length;k++)e+=d[k]*d[k];const rms=Math.sqrt(e/Math.max(1,d.length));this.rms=rms;this.level=this.level*.7+rms*.3;this.next=this.w+this.hop;return;}
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
@@ -153,7 +254,12 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(hi<Math.max(.08,4*floor))return;
     }
     const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
+    if(this.attacks&&flat<=.08)this.attacks.propose(t,this.lat,'flux');
     const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat,quietChord};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
+    if(this.attacks){
+      const a=this.attacks.list.at(-1);
+      if(a&&Math.abs(a.raw-t)<.1)o.attack=a;
+    }
     if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
   /* ---------- talking is not playing ----------
      Speech and singing reach the mic too, and a spoken vowel has enough harmonics to pass for a chord. Two things tell
