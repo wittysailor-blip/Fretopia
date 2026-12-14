@@ -41,17 +41,48 @@ function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m',
   const k=dt*(w==null?1:w);n.M3=(n.M3||0)+pe[(c.root+4)%12]*k;n.m3=(n.m3||0)+pe[(c.root+3)%12]*k;const minor=c.type==='m'||c.type==='m7';return minor?n.m3>=n.M3:n.M3>=n.m3;}
 function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
   const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
-/* All target modes use the same acoustic gates. An add9 must contain the ninth as an
-   actual chart pitch; chroma alone cannot distinguish the named extension from C. */
-function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.target||n.snd||n.chord,fit=chordFit(ch&&ch.c,name);
-  if(!ch||ch.mono||!fit.ok||!thirdOK(ch.pe,name)||outsiderRatio(ch.c,name)>OUTSIDER_MAX)return false;
-  const p=chordParse(name);if(!p)return false;
-  if(p.type==='add9'){
-    const pcs=(p.root+2)%12,ms=typeof n==='string'?null:n.midis;
-    const sh=typeof CHORD_SHAPES!=='undefined'&&CHORD_SHAPES[typeof n==='string'?name:n.chord];
-    const expected=ms||sh&&sh.map((f,i)=>f<0?null:[40,45,50,55,59,64][i]+f+(n.capo||0)).filter(m=>m!=null);
-    if(!ch.act||!expected||!expected.some(m=>m%12===pcs&&ch.act[m-ch.m0]>=.12))return false;
+/* Use sounding MIDI pitches from the chart (including tuning and capo). The
+   standalone checker and simple charts can also supply a standard shape. */
+function chordPitches(n){
+  if(typeof n==='string')n={chord:n};
+  let ms=n.stringMidis??n.midis;
+  if(ms==null){
+    const sh=n.shape||(typeof CHORD_SHAPES!=='undefined'&&CHORD_SHAPES[n.chord]);
+    if(!Array.isArray(sh)||sh.length!==6)return [];
+    const open=[40,45,50,55,59,64];
+    ms=sh.map((f,i)=>f==null||f<0?null:open[i]+f+(n.capo||0));
   }
+  return Array.isArray(ms)?[...new Set(ms.filter(m=>m!=null))]:[];
+}
+/* Salience can explain a pitch through overtones alone. Also look for peaks
+   at the chart pitches, especially the third, suspension and extensions.
+   An omitted doubling is fine. A pitch an octave away cannot fill its slot. */
+function voicingOK(ch,n,p){
+  const ms=chordPitches(n),{act,peaks,m0}=ch;
+  if(!act||!Number.isInteger(m0)||ms.length<3)return false;
+  let matched=0,classes=0;
+  for(const m of ms){
+    const j=m-m0;
+    if(!Number.isInteger(m)||j<0||j>=act.length)return false;
+    if(peaks?peaks[j]>=.08:act[j]>=.12){matched++;classes|=1<<(m%12);}
+  }
+  if(matched*3<ms.length*2)return false;
+  for(const pc of p.pcs){
+    if(pc===(p.root+7)%12&&!ms.some(m=>m%12===pc))continue;
+    if(!(classes&(1<<pc)))return false;
+  }
+  const outside=outsiderRatio(ch.c,p);
+  if(outside<=OUTSIDER_MAX)return true;
+  /* Harmonics can inflate an outside class. Override a marginal veto only
+     with a complete voicing and a quiet background in the direct spectrum. */
+  if(!peaks||matched!==ms.length||outside>1.15)return false;
+  const direct=new Float32Array(12);
+  for(let j=0;j<peaks.length;j++){const pc=(j+m0)%12;direct[pc]=Math.max(direct[pc],peaks[j]);}
+  return outsiderRatio(direct,p)<=.5;
+}
+function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.target||n.snd||n.chord,fit=chordFit(ch&&ch.c,name);
+  if(!ch||ch.mono||!fit.ok||!thirdOK(ch.pe,name))return false;
+  const p=chordParse(name);if(!p||!voicingOK(ch,n,p))return false;
   return !acc||thirdAcc(acc,ch.pe,name,dt,weight);}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
@@ -92,12 +123,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
     const win=F.slice(Math.max(0,i-14),i).sort((a,b)=>a-b),med=win[win.length>>1]||0,gate=(typeof Mic!=='undefined'&&Mic.gate)||.01;
-    const B=this.bands,rmsMax=Math.max(B[i][2],B[i+1][2],B[i+2][2]),before=Math.min(B[i-1][2],B[i-2][2],B[i-3][2]);if(rmsMax<gate*1.2)return;
-    /* a real attack makes the sound louder; a glide or a decaying ring does not */
-    if(rmsMax<before*1.35&&rmsMax<before+gate*2)return;if(v<med*1.6+4)return;
-    const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
+    if(v<med*1.6+4)return;
+    const B=this.bands,rmsMax=Math.max(B[i][2],B[i+1][2],B[i+2][2]),before=Math.min(B[i-1][2],B[i-2][2],B[i-3][2]);
+    const quietChord=rmsMax<gate*1.2||(rmsMax<before*1.35&&rmsMax<before+gate*2);
     let lo=0,hi=0;for(let j=i;j<n;j++){lo=Math.max(lo,B[j][0]);hi=Math.max(hi,B[j][1]);}const flat=(B[i+1][3]+B[i+2][3])/2;
-    const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
+    if(quietChord){
+      /* Hum can hide an attack in broadband RMS. Require a tonal burst at
+         240–2600 Hz above the preceding band power, with the same flux peak. */
+      if(this.want.voice!=='chords'||!this.voiceOn()||this.want.backing||flat>.08)return;
+      let floor=0;for(let j=Math.max(0,i-10);j<i-2;j++)floor=Math.max(floor,B[j][1]);
+      if(hi<Math.max(.08,4*floor))return;
+    }
+    const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
+    const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat,quietChord};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
     if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
   /* ---------- talking is not playing ----------
      Speech and singing reach the mic too, and a spoken vowel has enough harmonics to pass for a chord. Two things tell

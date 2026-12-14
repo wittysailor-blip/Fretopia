@@ -126,7 +126,7 @@ const Player={
       <div class="pl-ctrl"><button class="round" id="plListen" aria-label="Hear it first">${IC.ear}</button><button class="round big" id="plPlay" aria-label="Play">${IC.play}</button><button class="round" id="plRestart" aria-label="Restart">${IC.restart}</button>${Parts.recBtn()}</div>
       <div class="opts" id="plOpts"></div><div class="pad-area" id="plPad"></div>`;
     SCREEN.appendChild(el);if(this.part)Parts.decorate(this,el);if(this.challenge)Parts.chDecorate(this,el);this.wire();this.opts();this.pad();this.reset();;this.enter(cont)},
-  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;closeSheet();const el=$('#player');if(!el)return;el.id='';
+  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;Ear.want.backing=false;closeSheet();const el=$('#player');if(!el)return;el.id='';
     const done=()=>{el.remove();if(!instant){$('.pl-back')?.remove();Orient.release();}if(!silent)renderHome();};
     if(instant){done();return;}this.leave(el,done);},
   /* ---------- landscape: rotate in, rotate out ---------- */
@@ -195,8 +195,8 @@ const Player={
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
-  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
+    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=!!this.part?.yt;if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
@@ -212,7 +212,35 @@ const Player={
   matches(v,n){return v!=null&&Math.abs(this.pitchError(v,n))<=.6;},
   current(){return this.notes.find(n=>!n.rest&&this.t>=n.start&&this.t<n.start+n.beats);},
   sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
-  hears(det,pv,n){if(this.kind==='chords'){if(!det||!det.chroma||det.rms<Mic.gate*.3)return false;this.chordHeard=chordFit(det.chroma.c,n.snd||n.chord).best;return chordFrameOK(det.chroma,n,n.waitAcc,1);}return this.matches(pv,n);},
+  chordLevel(rms,ch){
+    if(rms>=Mic.gate*(this.bleed?.8:.3))return true;
+    if(this.bleed||this.part?.yt)return false;
+    return Ear.vons.some(({o})=>o.quietChord&&o.vs!=='voice'&&ch.t-o.t>=.035&&ch.t-o.t<=.45);
+  },
+  hears(det,pv,n){if(this.kind==='chords'){if(!det||!det.chroma||!this.chordLevel(det.rms,det.chroma))return false;this.chordHeard=chordFit(det.chroma.c,n.target||n.snd||n.chord).best;return chordFrameOK(det.chroma,n,n.waitAcc,1);}return this.matches(pv,n);},
+  /* Keep attack-time readings while the speech check is pending. The player
+     can pause here for any length of time, so consume each engine frame once. */
+  waitChord(n,det,t){
+    if(n.waitSince==null){n.waitSince=t;n.waitQueue=[];n.waitHits=0;n.waitAttack=null;}
+    const queue=n.waitQueue;
+    for(const v of Hear.ok?Hear.take():[det]){
+      const ch=v&&v.chroma;if(!ch||ch===this.lastWaitCh)continue;
+      this.lastWaitCh=ch;
+      let on=Ear.lastOnset-Ear.lat;
+      for(let i=Ear.vons.length-1;i>=0;i--){const o=Ear.vons[i].o;if(o.t<=ch.t){on=o.t;break;}}
+      if(on<n.waitSince-.08||ch.t-on<.035||ch.t-on>.45)continue;
+      queue.push({chroma:ch,rms:v.rms,on});
+    }
+    while(queue.length){
+      const v=queue[0],ch=v.chroma,voice=Ear.voiceAt(ch.t);
+      if(voice==='pending'&&t-ch.t<1)break;
+      queue.shift();
+      if(v.on!==n.waitAttack){n.waitAttack=v.on;n.waitHits=0;n.waitAcc={};}
+      if(voice!=='clear'||t-ch.t>=1||!this.hears(v,null,n)){n.waitHits=0;continue;}
+      if(++n.waitHits<2)continue;
+      n.unlocked=true;n.byMic=true;this.hitMic(n,0);this.noteMissing(ch,n);queue.length=0;break;
+    }
+  },
   /* per string: how strongly its own note sounds while the chord rings (only strings whose note name is unique in the shape) */
   noteMissing(ch,n){const sh=CHORD_SHAPES[n.chord];if(!sh||!ch||!ch.act)return;const OPEN=[40,45,50,55,59,64],ms=n.stringMidis||sh.map((f,i)=>f<0?null:OPEN[i]+f+(n.capo||0));
     if(!n.uniq){n.uniq=ms.map((m,i)=>m!=null&&ms.filter(x=>x===m).length===1);n.strSum=[0,0,0,0,0,0];n.heardN=0;}
@@ -227,16 +255,8 @@ const Player={
     let adv=true;this.waitFor=null;
     if(this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
       if(pend){if(this.mode==='mic'){
-          if(this.kind==='chords'){
-            if(pend.waitSince==null){pend.waitSince=now_;pend.waitAcc={};}
-            const ch=det&&det.chroma,on=Ear.lastOnset-Ear.lat;
-            if(ch&&ch!==this.lastWaitCh){this.lastWaitCh=ch;
-              const attack=on>=pend.waitSince-.08&&ch.t-on>=.035&&ch.t-on<=.45;
-              const firstQuiet=!this.bleed&&!this.part?.yt&&this.notes.indexOf(pend)===0&&on<pend.waitSince-.08&&ch.t>=pend.waitSince+.07;
-              const fresh=(attack||firstQuiet)&&Ear.voiceAt(ch.t)==='clear';
-              if(fresh&&this.hears(det,pv,pend)){if(++pend.waitHits>=2){pend.unlocked=true;pend.byMic=true;this.hitMic(pend,0);this.noteMissing(ch,pend);}}
-              else pend.waitHits=0;}
-          }else if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
+          if(this.kind==='chords')this.waitChord(pend,det,now_);
+          else if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
     const prev=this.t;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=dt*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
@@ -255,7 +275,7 @@ const Player={
         }}else Mic.gate=.008;this.calibrate();}}
     while(this.nextIdx<this.notes.length&&this.t>=this.notes[this.nextIdx].start){const n=this.notes[this.nextIdx];if(this.listen||this.guide)this.sound(n,this.listen?.4:.22);this.nextIdx++;}
     /* onsets: latency calibration during the count-in, timing per note afterwards, strokes for tabla */
-    if(det&&det.onsets)for(const o of det.onsets){if(this.beatAt(o.t)<-.4){const c=this.clicks.find(c=>o.raw-c>.008&&o.raw-c<.4);if(c!=null)this.calib.push(o.raw-c);continue;}
+    if(det&&det.onsets)for(const o of det.onsets){if(this.beatAt(o.t)<-.4){if(o.quietChord)continue;const c=this.clicks.find(c=>o.raw-c>.008&&o.raw-c<.4);if(c!=null)this.calib.push(o.raw-c);continue;}
       if(this.kind!=='bols'&&o.flat!=null&&o.flat>(FLAT_MAX[this.kind]||.15))continue;this.pulse=now();
       if(this.kind==='bols'){const sh=o.lo/(o.lo+o.hi+1e-12),lanes=sh>.55?['b']:sh<.2?['d']:['b','d'];lanes.forEach(l=>this.tap({lane:l,t:o.t,silent:true}));continue;}
       const bt=adv?this.beatAt(o.t):this.t;let best=null,bd=this.kind==='chords'?.4:.3;for(const n of this.notes){if(n.rest||n.judged)continue;const d=Math.abs(bt-n.start)/bps;if(d<bd){bd=d;best=n;}}
@@ -296,7 +316,7 @@ const Player={
   repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
     return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
   listenTick(det,pv,dt,bps){const items=[],tw=(Ear.pitch&&Ear.pitch.t)||0;
-    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*(this.bleed?.8:.3))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true,lv:v.rms});}}
+    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||!this.chordLevel(v.rms,v.chroma))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true,lv:v.rms});}}
     else if(det){const p=Ear.pitch,fresh=this.kind==='chords'?det.chroma!==this.lastCh:p!==this.lastP;this.lastP=p;this.lastCh=det.chroma;
       items.push({b:this.kind==='chords'?this.t:(p&&p.t!=null?this.beatAt(p.t):this.t),tw:p&&p.t!=null?p.t:tw,dt,ch:det.chroma,pv,rms:det.rms,fresh});}
     /* talking or singing near the mic is not playing: voice is dropped, and readings right after an attack wait (≤0.45 s)
@@ -318,9 +338,10 @@ const Player={
       if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!n.lvAtk&&!this.bleed))return;
         /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
            right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
-        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
+        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.target||n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
           if(good)this.noteMissing(it.ch,n);
-          loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
+          else if(it.fresh){n.hits2=0;n.firstT=null;}
+          loud=true;}
       else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);
         /* a pitch that was already ringing before this note began (the last note carrying on) is not this note */
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const c=this.pitchError(it.pv,n)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
@@ -340,9 +361,9 @@ const Player={
     /* a repeated chord needs a fresh strum attack, so a chord left ringing can't score twice. With the song on the
        speaker the attack gate rises with it and misses most repeat strums (sync test: 100% → 45%), so there the
        chord's own readings decide, as before v31 */
-    if((this.kind!=='chords'||this.bleed)&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
+    if((this.kind!=='chords'||(this.bleed&&n.hits2>=2))&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
-    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
+    if(this.kind!=='chords'&&n.good>=.045&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=.6;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
     n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
   calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
