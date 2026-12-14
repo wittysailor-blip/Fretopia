@@ -164,7 +164,7 @@ let ctx=null,master,unlocked=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 function ac(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC({latencyHint:'interactive'});
-    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3.5;comp.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3.5;comp.connect(ctx.destination);ctx.guitarMix=comp;
     master=ctx.createGain();master.gain.value=.9;master.connect(comp);
     const conv=ctx.createConvolver();conv.buffer=impulse(2.8);const wet=ctx.createGain();wet.gain.value=.3;master.connect(conv);conv.connect(wet);wet.connect(comp);}
   if(ctx.state!=='running'){const p=ctx.resume();if(p&&p.then)p.then(soundUI,soundUI);}

@@ -224,7 +224,14 @@ function demoMedia(key){const D=DEMO_SONGS[key],spb=60/D.bpm,ev=demoEvents(key);
   dur(){return D.bars.length*D.meter*spb;},title(){return{title:'',author:''};},destroy(){m.run=false;}};return m;}
 /* an audio file that ships with the app (sounds/songs): same controls as the video, the element's own clock */
 function fileMedia(url,on={}){const a=new Audio();a.preload='auto';a.src=url;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
+  let source=null;
   const m={kind:'file',ready:false,err:null,base:0,wall:0,raw:-1,
+    reference(){
+      if(!source&&url.startsWith('blob:')&&ctx.createMediaElementSource){
+        try{source=ctx.createMediaElementSource(a);source.connect(ctx.destination);}catch(e){return null;}
+      }
+      return source;
+    },
     load(){if(m._p)return m._p;return m._p=new Promise(res=>{const ok=()=>{if(m.ready)return;m.ready=true;on.ready&&on.ready(m);res(m);};
       if(a.readyState>=1)return ok();a.addEventListener('loadedmetadata',ok,{once:true});
       a.addEventListener('error',()=>{if(m.ready)return;m.err='This recording couldn’t be loaded.';on.error&&on.error(m.err,m);res(m);},{once:true});a.load();});},
@@ -235,7 +242,7 @@ function fileMedia(url,on={}){const a=new Audio();a.preload='auto';a.src=url;a.p
     play(){const p=a.play();if(p&&p.catch)p.catch(()=>{on.error&&on.error('Tap play again to start the recording.',m);});},pause(){a.pause();},
     seek(t){try{a.currentTime=Math.max(0,t);}catch(e){}m.base=Math.max(0,t);m.wall=performance.now()/1000;m.raw=-1;},
     rateTo(r){a.playbackRate=r;},vol(on){a.muted=!on;},dur(){return isFinite(a.duration)?a.duration:0;},title(){return{title:'',author:''};},
-    destroy(){a.pause();a.removeAttribute('src');try{a.load();}catch(e){}}};return m;}
+    destroy(){a.pause();if(source)source.disconnect();a.removeAttribute('src');try{a.load();}catch(e){}}};return m;}
 function mediaFor(r,host,on){if(r.src==='yt')return ytMedia(host,r.vid,on);if(r.src==='file')return fileMedia(r.url,on);return demoMedia(r.demo);}
 /* a recording with its own clock (a video, or an audio file), as opposed to a tune the app plays */
 const extRec=r=>!!r&&(r.src==='yt'||r.src==='file');
@@ -357,15 +364,16 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
 Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
   R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
   if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
-  if(p.yt&&p.song)R.push({c:'out',l:'Using headphones',d:'Off: the phone takes the song out of what the mic hears',v:S.out==='phones'?'On':'Off',changed:false});
+  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'On speakers, the mic checks for echo',v:S.out==='phones'?'On':'Off',changed:false});
   R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
   if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
 Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.opts();return true;}
-  if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
+  if(c==='pmic'){if(P.mode==='mic'){P.inputToken=(P.inputToken||0)+1;P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}
+    else{P.mode='mic';S.input='mic';saveS();P.refreshInput();}return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
-  if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted());return true;}
+  if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.running||Mic.active)P.refreshInput();return true;}
   /* where the song comes out: on the speaker the phone's echo canceller takes it out of the mic; headphones need none */
-  if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted()).then(ok=>{if(ok)P.msg(S.out==='phones'?'Headphones: listening to the mic as it is':'Speaker: the phone cancels the song out of the mic');});return true;}
+  if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();P.opts();if(P.running||Mic.active)P.refreshInput();return true;}
   if(c==='speed'){P.speed=P.speed===1?.75:P.speed===.75?.5:1;if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
   return false;};
 Parts.timeLabel=function(P){const el=$('#plTime');if(!el)return;const a=P.part.a,len=arrLen(a),f=clamp(P.t/P.total,0,1);el.textContent=`${fmtT(f*len)} / ${fmtT(len)}`;};

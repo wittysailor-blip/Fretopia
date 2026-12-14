@@ -91,19 +91,37 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.tLock=null;this.tHist=[];this.tPend=null;this.tCandT=null;this.tsReset();this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.endFilter();this.setup();this.ring.fill(0);this.lastOnset=-1;this.rms=this.level=0;this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.tLock=null;this.tHist=[];this.tPend=null;this.tCandT=null;this.tsReset();this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
-  detach(){this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+  detach(){this.endFilter();this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  /* want.lean (the tuner screen): the tuner engine alone. The chord engine and the onset/flux analysis stay off, so the
-     page's main thread only stores the samples and hands them to the tuner's worker */
-  push(d,t,disc){if(!this.active)return;const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
-    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;},
+  configureFilter(mode,node=null){
+    this.endFilter();
+    if(!mode||!this.active||typeof GuitarInput==='undefined')return;
+    const ref=mode==='speaker'?SpeakerReference.open(node,this.sr):null;
+    if(mode==='speaker'&&!ref)return;
+    this.filter=new GuitarInput(this.sr,ref);
+    this.learnRoom=(end,duration)=>{
+      if(mode==='checker')return this.lastOnset<0||end-this.lastOnset>.55;
+      if(mode!=='room'||Player.t>=-.25)return null;
+      const t=end-this.lat;
+      return !Player.clicks.some(c=>t>=c-.02&&t-duration<c+.15);
+    };
+  },
+  push(d,t,disc){
+    if(!this.active)return;
+    if(this.tap)this.tap(d);
+    if(this.filter&&!this.want.tuner){this.filter.push(d,t,disc,this,this.learnRoom);return;}
+    this.feed(d,t,disc);
+  },
+  feed(d,t,disc){const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
+    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     if(lean){let e=0;for(let k=0;k<d.length;k++)e+=d[k]*d[k];const rms=Math.sqrt(e/Math.max(1,d.length));this.rms=rms;this.level=this.level*.7+rms*.3;this.next=this.w+this.hop;return;}
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},

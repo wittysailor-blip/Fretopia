@@ -68,7 +68,7 @@ function openChordCheck(){
     if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str,on};}}
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
       const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45&&!(st.pend.on.vs==='pending'&&lastT-st.pend.t<1.2))finish();}}
-  function stop(){clearInterval(st.timer);Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}
+  function stop(){clearInterval(st.timer);Ear.endFilter();Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}
   el.cleanup=stop;
   async function save(){if(!st.ring){toast('Nothing recorded yet');return;}const sr=st.sr,n=Math.min(st.rw,st.ring.length),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=st.ring[(st.rw-n+i+st.ring.length)%st.ring.length];
     const r=st.lastHeard,name=`fretopia-strum-${(st.target||'any').replace('#','s')}-heard-${(r&&r.heard||'unsure').replace('#','s')}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.wav`,blob=wavOf(x,sr),file=new File([blob],name,{type:'audio/wav'});
@@ -78,6 +78,7 @@ function openChordCheck(){
 
   (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;st.wasVoice=Ear.want.voice;Ear.want.voice='chords';const ok=await Mic.setEcho(false)||await Mic.start();
     if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
+    Ear.configureFilter('checker');
     st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
     Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
     $e('ccSub').textContent='Listening. Strum a chord and let it ring.';st.timer=setInterval(tick,40);})();}
