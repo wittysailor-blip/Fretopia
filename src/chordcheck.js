@@ -57,15 +57,25 @@ function openChordCheck(){
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
   /* talking or singing is not a strum: an attack the listener marks as voice, or readings mostly inside a voice glide, show nothing */
   function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;if(p.on&&p.on.vs==='voice')return;if(p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2)return;let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
-    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,st.target);r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintLog();}
+    const a=p.on.attack,stream=Ear.attacks;
+    if(!a||a.epoch!==stream?.epoch||a.checked)return;
+    a.checked=true;
+    const quality=stream.quality(a.start);
+    if(a.overlap||quality!=='OK'){
+      st.lastHeard=null;$e('ccBig').textContent='—';$e('ccDia').innerHTML='';
+      $e('ccSub').className='cc-sub';
+      $e('ccSub').textContent=quality==='CLIPPED'?'Mic overloaded. Play softer or move back.':'Unclear input. Strum again.';
+      return;
+    }
+    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,p.target);r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintLog();}
   function tick(){if(!el.isConnected){stop();return;}
     const lvl=Ear.level||0,g=(Mic.gate||.012);if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
     /* new readings from the engine (or the older reader if the engine isn't running) */
     const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
     else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
     const on=Ear.onsets[Ear.onsets.length-1];
-    /* a strum sweeps six strings and can trip several attacks: one within 0.25 s of the last is the same strum */
-    if(on&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.t-st.pend.t>.25){finish();st.pend={t:on.t,rd:[],str:on.str,on};}}
+    /* Several flux peaks can belong to one sweep of the strings. */
+    if(on?.attack&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.attack!==st.pend.on.attack){finish();st.pend={t:on.t,rd:[],str:on.str,on,target:st.target};}}
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
       const lastT=fresh.length?fresh[fresh.length-1].t:null;if(lastT!=null&&lastT-st.pend.t>.45&&!(st.pend.on.vs==='pending'&&lastT-st.pend.t<1.2))finish();}}
   function stop(){clearInterval(st.timer);Ear.endFilter();Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}

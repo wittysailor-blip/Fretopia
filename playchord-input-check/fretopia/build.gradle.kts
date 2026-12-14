@@ -25,8 +25,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Release builds get their numbers from CI (android-release workflow): -PappVersionCode / -PappVersionName.
-        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 51
-        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 51)"
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 53
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0 (web 53)"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
     }
@@ -40,11 +40,16 @@ android {
             keyPassword = System.getenv("FRETOPIA_KEYSTORE_PASSWORD")
         }
     }
+    // An isolated debug build can coexist with an installed release and
+    // stays on its bundled engine even while main serves an older page.
+    val isolated = project.findProperty("isolatedDebug") == "true"
+    if (isolated) sourceSets["debug"].res.srcDir("src/isolated/res")
     buildTypes {
         debug {
+            if (isolated) applicationIdSuffix = ".preview"
             // Test builds don't update themselves (they are signed with a throwaway key).
             buildConfigField("boolean", "UPDATES", "false")
-            buildConfigField("boolean", "WEB_UPDATES", "true") // web changes don't depend on the signing key
+            buildConfigField("boolean", "WEB_UPDATES", (!isolated).toString())
         }
         release {
             isMinifyEnabled = false
