@@ -3,9 +3,10 @@
 // The stream is opened low-latency, shared, PCM16, with an input preset (UNPROCESSED or VOICE_RECOGNITION: no noise
 // suppression or gain control) and 1 or 2 channels. AAudio's data callback runs on a real-time thread: it only copies
 // frames into the ring, never blocks and never allocates. The ring holds 131,072 frames (2.7 s at 48 kHz). If nobody
-// drains it, the callback drops the newest frames and records where the gap starts and how many were lost; the reader
-// stops at the gap, takes the count, and the engine numbers the frames after it as after a gap (not spliced).
+// drains it, the callback drops the newest frames. Each slot records its source position so the reader can
+// skip a backlog and report exact gaps without exchanging a loss counter with the writer.
 #include <jni.h>
+#include <time.h>
 #include <aaudio/AAudio.h>
 #include <android/log.h>
 #include <atomic>
@@ -17,8 +18,6 @@
 
 namespace {
 
-constexpr uint64_t kNoGap = ~0ull;
-
 struct Capture {
     AAudioStream* stream = nullptr;
     int32_t channels = 1;
@@ -28,8 +27,9 @@ struct Capture {
     std::vector<int16_t> ring;
     std::atomic<uint64_t> written{0};
     std::atomic<uint64_t> read{0};
-    std::atomic<uint64_t> gapAt{kNoGap};
-    std::atomic<uint64_t> lost{0};
+    std::vector<uint64_t> positions;
+    std::atomic<uint64_t> received{0};
+    uint64_t expected = 0; // reader only
     std::atomic<int32_t> error{0};
     uint64_t lastLost = 0; // reader thread only
 };
@@ -38,21 +38,18 @@ aaudio_data_callback_result_t onData(AAudioStream*, void* user, void* audio, int
     auto* c = static_cast<Capture*>(user);
     const uint64_t w = c->written.load(std::memory_order_relaxed);
     const uint64_t r = c->read.load(std::memory_order_acquire);
+    const uint64_t received = c->received.load(std::memory_order_relaxed);
     const uint64_t space = c->cap - (w - r);
     uint64_t n = static_cast<uint64_t>(frames);
-    if (c->gapAt.load(std::memory_order_acquire) != kNoGap) n = 0; // a gap is open: keep dropping until it is read up to
-    if (n > space) n = space;
-    if (n < static_cast<uint64_t>(frames)) {
-        uint64_t expected = kNoGap;
-        c->gapAt.compare_exchange_strong(expected, w + n, std::memory_order_acq_rel);
-        c->lost.fetch_add(static_cast<uint64_t>(frames) - n, std::memory_order_acq_rel);
-    }
+    if (n > space) n = 0; // reserve the whole callback or drop it
     const auto* in = static_cast<const int16_t*>(audio);
     const int32_t ch = c->channels;
     for (uint64_t i = 0; i < n; i++) {
+        c->positions[(w + i) % c->cap] = received + i;
         const uint64_t slot = ((w + i) % c->cap) * ch;
         for (int32_t k = 0; k < ch; k++) c->ring[slot + k] = in[i * ch + k];
     }
+    c->received.store(received + static_cast<uint64_t>(frames), std::memory_order_release);
     c->written.store(w + n, std::memory_order_release);
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
@@ -101,6 +98,7 @@ Java_com_playchord_audioinput_AAudioNative_open(JNIEnv* env, jclass, jint preset
         delete c;
         return 0;
     }
+    c->positions.resize(c->cap);
     c->ring.assign(static_cast<size_t>(c->cap) * c->channels, 0);
     jint out[4] = {c->rate, c->channels, c->session, AAudioStream_getFramesPerBurst(s)};
     env->SetIntArrayRegion(info, 0, 4, out);
@@ -113,6 +111,18 @@ Java_com_playchord_audioinput_AAudioNative_start(JNIEnv*, jclass, jlong h) {
     return c ? AAudioStream_requestStart(c->stream) : -1;
 }
 
+// Polled by the Kotlin reader. The audio callback never queries the clock or enters JNI.
+JNIEXPORT jboolean JNICALL
+Java_com_playchord_audioinput_AAudioNative_timestamp(JNIEnv* env, jclass, jlong h, jlongArray out) {
+    auto* c = reinterpret_cast<Capture*>(h);
+    int64_t frame, ns;
+    if (!c || !out || env->GetArrayLength(out) < 2 ||
+        AAudioStream_getTimestamp(c->stream, CLOCK_MONOTONIC, &frame, &ns) != AAUDIO_OK) return JNI_FALSE;
+    const jlong pair[] = {frame, ns};
+    env->SetLongArrayRegion(out, 0, 2, pair);
+    return JNI_TRUE;
+}
+
 // Copies up to maxFrames interleaved frames into dest. Returns frames copied (0 if none yet) or a negative AAudio error.
 // Frames lost just before the returned ones are then available from lostBefore().
 JNIEXPORT jint JNICALL
@@ -122,16 +132,24 @@ Java_com_playchord_audioinput_AAudioNative_read(JNIEnv* env, jclass, jlong h, js
     const int32_t err = c->error.load(std::memory_order_acquire);
     if (err != 0) return err < 0 ? err : -err;
     uint64_t r = c->read.load(std::memory_order_relaxed);
-    const uint64_t gap = c->gapAt.load(std::memory_order_acquire);
-    if (gap != kNoGap && r >= gap) { // everything before the gap has been read: take the loss, let the callback write again
-        c->gapAt.store(kNoGap, std::memory_order_release); // first reopen the ring, then take what was lost while closed
-        c->lastLost += c->lost.exchange(0, std::memory_order_acq_rel);
-        return 0; // the next read returns the frames after the gap, numbered after it
+    const uint64_t w = c->written.load(std::memory_order_acquire);
+    if (r == w || maxFrames <= 0) return 0;
+    // After a long reader stall retain only the newest 50 ms. Never splice across a callback loss.
+    if (w - r > static_cast<uint64_t>(c->rate / 5)) {
+        // A full ring may contain only old samples. Wait for fresh data in that case.
+        if (c->received.load(std::memory_order_acquire) - c->positions[(w - 1) % c->cap] >
+            static_cast<uint64_t>(c->rate / 20)) {
+            c->read.store(w, std::memory_order_release);
+            return 0;
+        }
+        r = w - c->rate / 20;
     }
-    uint64_t avail = c->written.load(std::memory_order_acquire) - r;
-    if (gap != kNoGap && avail > gap - r) avail = gap - r;
-    const uint64_t n = avail < static_cast<uint64_t>(maxFrames) ? avail : static_cast<uint64_t>(maxFrames);
-    if (n == 0) return 0;
+    const uint64_t first = c->positions[r % c->cap];
+    uint64_t n = 1;
+    while (n < w - r && n < static_cast<uint64_t>(maxFrames) &&
+           c->positions[(r + n) % c->cap] == first + n) ++n;
+    c->lastLost += first - c->expected;
+    c->expected = first + n;
     jshort* d = env->GetShortArrayElements(dest, nullptr);
     const int32_t ch = c->channels;
     for (uint64_t i = 0; i < n; i++) {
@@ -143,7 +161,7 @@ Java_com_playchord_audioinput_AAudioNative_read(JNIEnv* env, jclass, jlong h, js
     return static_cast<jint>(n);
 }
 
-// Frames lost before the next frames read (set by a read that reached a gap; taken once).
+// Loss before the most recent read, taken once.
 JNIEXPORT jlong JNICALL
 Java_com_playchord_audioinput_AAudioNative_takeLost(JNIEnv*, jclass, jlong h) {
     auto* c = reinterpret_cast<Capture*>(h);

@@ -47,6 +47,9 @@ interface PcmSource {
      * consumer sees the gap instead of audio spliced across it. Sources that can't lose frames keep the default.
      */
     fun lostFramesBefore(): Long = 0L
+
+    /** On the reader thread, fill [out] with stream frame position and CLOCK_MONOTONIC nanoseconds. */
+    fun timestamp(out: LongArray): Boolean = false
 }
 
 sealed class OpenResult {

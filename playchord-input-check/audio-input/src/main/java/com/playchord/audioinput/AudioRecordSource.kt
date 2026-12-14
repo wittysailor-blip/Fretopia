@@ -235,6 +235,15 @@ internal class AudioRecordSource(
         }
     }
 
+    private val stamp = android.media.AudioTimestamp()
+
+    override fun timestamp(out: LongArray): Boolean {
+        if (record.getTimestamp(stamp, android.media.AudioTimestamp.TIMEBASE_MONOTONIC) != AudioRecord.SUCCESS) return false
+        out[0] = stamp.framePosition
+        out[1] = stamp.nanoTime
+        return true
+    }
+
     override fun read(destination: ShortArray, offset: Int, length: Int): Int {
         val p = picker ?: return record.read(destination, offset, length)
         if (stereo.size < 2 * length) stereo = ShortArray(2 * length)

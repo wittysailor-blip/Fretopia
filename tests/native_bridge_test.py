@@ -1,7 +1,7 @@
 """Checks the web side of the Android bridge in a browser, with a fake FretopiaNative that speaks the
 same protocol as the app: JSON control messages and ArrayBuffer audio blocks
 [float64 generation, firstOutputFrame, count, discontinuity] + float32 samples at 44,100 Hz."""
-import asyncio, os, sys, threading, http.server, socketserver, functools
+import asyncio, os, sys, threading, http.server, socketserver, functools, tempfile
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = []
@@ -13,18 +13,23 @@ class Q(http.server.SimpleHTTPRequestHandler):
 FAKE = r"""
 (() => {
   const sent = []; window.__sent = sent; let listener = null; let timer = null, gen = 0, frame = 0, mode = 'b64';
+  let timed = false;
   const deliver = d => setTimeout(() => listener && listener({ data: d }), 0);
-  const block = (n, f0) => { const buf = new ArrayBuffer(32 + n * 4), h = new Float64Array(buf, 0, 4), x = new Float32Array(buf, 32, n);
+  const block = (n, f0) => { const header = timed ? 64 : 32;
+    const buf = new ArrayBuffer(header + n * 4), h = new Float64Array(buf, 0, header/8), x = new Float32Array(buf, header, n);
+    if (timed) { const now = performance.now() + 9000; h.set([now - n/44.1 - 10, 1, 2, now], 4); }
     h[0] = gen; h[1] = frame; h[2] = n; h[3] = 0;
     for (let i = 0; i < n; i++) { const t = (frame + i) / 44100; x[i] = 0.3 * Math.sin(2 * Math.PI * f0 * t) + 0.12 * Math.sin(2 * Math.PI * 2 * f0 * t) + 0.05 * Math.sin(2 * Math.PI * 3 * f0 * t); }
     frame += n; return buf; };
   const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return 'A:' + btoa(s); };
   window.FretopiaNative = {
     postMessage(s) { sent.push(s); const m = JSON.parse(s);
-      if (m.t === 'mic-start') { gen++; frame = 0; deliver(JSON.stringify({ t: 'mic-state', state: 'STARTING', gen }));
+      if (m.t === 'clock' && timed) deliver(JSON.stringify({t:'clock', id:m.id, ms:performance.now()+9000}));
+      if (m.t === 'mic-start') { gen++; frame = 0; timed = !!window.__timed && m.timing === 2;
+        deliver(JSON.stringify({ t: 'mic-state', state: 'STARTING', gen, timing:timed?2:1, rate:44100 }));
         let first = true;
         timer = setInterval(() => { const buf = block(1024, window.__f0 || 196); deliver(window.__binary ? buf : b64(buf));
-          if (first) { first = false; deliver(JSON.stringify({ t: 'mic-state', state: 'RUNNING', gen })); } }, 1024 / 44.1);
+          if (first) { first = false; deliver(JSON.stringify({ t: 'mic-state', state: 'RUNNING', gen, timing:timed?2:1, rate:44100 })); } }, 1024 / 44.1);
       }
       if (m.t === 'mic-stop') { clearInterval(timer); deliver(JSON.stringify({ t: 'mic-state', state: 'STOPPED', gen })); }
     },
@@ -66,11 +71,14 @@ async def main():
         await pg.evaluate('Mic.stop()'); await pg.wait_for_timeout(200)
         check(await pg.evaluate('!Mic.active && !Ear.active && window.__sent.some(x=>JSON.parse(x).t==="mic-stop")'), 'Mic.stop tells Android and detaches')
         # a lesson in the player listens through the bridge
+        await pg.evaluate("window.__timed=true")
         await pg.evaluate("S.goal='learn';S.onboarded=true;S.inst='guitar';S.input='mic';HV.tab='learn';showScene('home');renderHome();Player.open(HOME.cat[0],HOME.cat)")
         await pg.wait_for_timeout(300)
         await pg.evaluate("Player.start(false)"); await pg.wait_for_timeout(1500)
         check(await pg.evaluate('Player.mode==="mic" && Mic.active && Mic.native'), 'the player listens with the native mic')
-        await pg.screenshot(path='/tmp/native-player.png')
+        check(await pg.evaluate('NATIVE.timed && Ear.hardwareTiming && Ear.lat===0'), 'hardware timing replaces the combined latency correction')
+        check(await pg.evaluate('!!Hear.worker && Hear.last?.quality===1 && Hear.last?.revision===2'), 'capture timing reaches the worker')
+        await pg.screenshot(path=os.path.join(tempfile.gettempdir(), 'native-player.png'))
         await pg.evaluate('Player.close(true,true)')
         # back button walks the screens
         await pg.evaluate("showScene('home');renderHome()"); await pg.wait_for_timeout(300)

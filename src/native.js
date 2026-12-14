@@ -5,6 +5,7 @@
    phone's own rate, 48,000 Hz where it opens else 44,100, from the rawest source the phone offers; ordered blocks
    numbered from 0 per session) instead of getUserMedia. The rate comes with the mic state; everything here uses it.
    Blocks arrive as ArrayBuffers: 4 float64 header values [generation, firstOutputFrame, count, discontinuity]
+   Timing v2 appends 4 doubles [firstMonotonicMs, hardware, revision, queuedMonotonicMs] to that header,
    followed by `count` float32 samples. Older WebViews get the same bytes as base64 text prefixed "A:". */
 const NATIVE = (() => {
   const b = window.FretopiaNative;
@@ -15,25 +16,114 @@ const NATIVE = (() => {
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
-    /* one block of native audio → Ear, with frame-counter timing in AudioContext seconds */
+    timed: false, offsetFloor: Infinity, serial: 0, probe: null, sync: null, revision: 0, stale: 0, interrupted: false,
+    probeClock(now) {
+      if (!this.timed || (this.probe && now - this.probe.start < 250)) return;
+      if (this.sync && now - this.sync.at < 1000) return;
+      this.probe = { id: ++this.serial, start: now };
+      this.send({ t: 'clock', id: this.serial });
+    },
+    clockReply(m) {
+      const p = this.probe;
+      if (!p || p.id !== m.id || !Number.isFinite(m.ms)) return;
+      this.probe = null;
+      const now = performance.now(), rtt = now - p.start;
+      if (rtt < 0 || rtt > 20) return;
+      if (!this.sync || rtt <= this.sync.rtt || now - this.sync.at >= 3000)
+        this.sync = { at: now, rtt, offset: p.start + rtt / 2 - m.ms };
+    },
+    audibleTime(ms, now) {
+      let s;
+      try { s = ctx.getOutputTimestamp && ctx.getOutputTimestamp(); } catch (e) {}
+      if (s && s.contextTime > 0 && Math.abs(now - s.performanceTime) < 150) {
+        const present = s.contextTime + (now - s.performanceTime) / 1000;
+        if (present <= ctx.currentTime + .01 && present >= ctx.currentTime - .5)
+          return s.contextTime + (ms - s.performanceTime) / 1000;
+      }
+      return ctx.currentTime + (ms - now) / 1000 - (ctx.baseLatency || 0) - (ctx.outputLatency || 0);
+    },
+    useHardware(on) {
+      if (!!Ear.hardwareTiming === on) return;
+      if (on) { this.legacyLat = Ear.lat; Ear.lat = 0; }
+      else Ear.lat = this.legacyLat;
+      Ear.hardwareTiming = on;
+    },
+    interrupt(lost) {
+      if (this.interrupted) return;
+      this.interrupted = true;
+      this.anchor = null;
+      if (lost) this.gaps++;
+      this.gapStart = lost ? (this.lastEnd ?? ctx.currentTime) : null;
+      Hear.stop();
+      Mic.hist = [];
+      Player.captureGap(this.gapStart);
+    },
+    fresh() {
+      if (this.attached && !this.interrupted && performance.now() - this.lastDelivery > 200) this.interrupt(true);
+      if (this.interrupted && this.gapStart != null) Player.excludeGap(this.gapStart, ctx.currentTime);
+      return this.attached && !this.interrupted;
+    },
     audio(buf) {
-      if (buf.byteLength < 32) return;
-      const h = new Float64Array(buf, 0, 4), gen = h[0], first = h[1], count = h[2];
-      if (gen !== this.gen || !this.attached || count <= 0 || 32 + count * 4 > buf.byteLength) return; // stale or malformed
-      const x = new Float32Array(buf, 32, count);
-      const gap = this.next >= 0 && first !== this.next;
-      if (gap) { this.gaps++; this.anchor = null; } // a gap: re-anchor time
-      this.next = first + count; this.blocks++; this.frames += count;
-      const endFrame = first + count, cand = ctx.currentTime - endFrame / this.rate;
-      // lowest-delay arrival anchors the clock; a slow upward creep follows clock drift
-      this.anchor = this.anchor == null ? cand : Math.min(this.anchor + 0.00002, cand);
-      Ear.push(x, this.anchor + endFrame / this.rate, gap);
+      const header = this.timed ? 64 : 32;
+      if (!this.attached || buf.byteLength < header) return;
+      const h = new Float64Array(buf, 0, header / 8), gen = h[0], first = h[1], count = h[2];
+      if (gen !== this.gen || !Number.isSafeInteger(first) || first < 0 || !Number.isSafeInteger(count) ||
+          count <= 0 || !Number.isSafeInteger(first + count) || header + count * 4 !== buf.byteLength ||
+          (h[3] !== 0 && h[3] !== 1) || first < this.next) return;
+      if (this.timed && (!Number.isFinite(h[4]) || !Number.isFinite(h[7]) || (h[5] !== 0 && h[5] !== 1) ||
+          !Number.isSafeInteger(h[6]) || h[6] < 1 || h[6] < this.revision)) return;
+      const now = performance.now(), endFrame = first + count;
+      this.probeClock(now);
+      const sync = this.timed && this.sync && now - this.sync.at < 5000 ? this.sync : null;
+      if (this.timed) this.offsetFloor = Math.min(this.offsetFloor, now - h[7]);
+      const queuedAge = this.timed ? now - h[7] - (sync ? sync.offset : this.offsetFloor) : 0;
+      const hardware = !!sync && h[5] === 1;
+      const endMs = hardware ? h[4] + count * 1000 / this.rate + sync.offset : 0;
+      const lost = !!h[3] || first !== Math.max(0, this.next);
+      const revision = this.timed ? h[6] : 0;
+      this.next = endFrame;
+      if (queuedAge > 200 || queuedAge < -15 || (hardware && (now - endMs > 200 || endMs > now + 15))) {
+        this.stale++; this.interrupt(true); return;
+      }
+      if (lost || (this.blocks && (hardware !== !!Ear.hardwareTiming || revision !== this.revision)))
+        this.interrupt(lost);
+      this.useHardware(hardware);
+      this.revision = revision;
+      const disc = this.interrupted;
+      if (disc) {
+        if (this.gapStart != null) Player.excludeGap(this.gapStart, ctx.currentTime);
+        Ear.attachNative(this.rate);
+        this.interrupted = false;
+      }
+      Ear.captureRevision = revision;
+      const x = new Float32Array(buf, header, count);
+      let end;
+      if (hardware) end = this.audibleTime(endMs, now);
+      else {
+        const cand = ctx.currentTime - endFrame / this.rate;
+        this.anchor = this.anchor == null ? cand : Math.min(this.anchor + .00002, cand);
+        end = this.anchor + endFrame / this.rate;
+      }
+      this.lastDelivery = now;
+      this.lastEnd = end - Ear.lat;
+      this.blocks++; this.frames += count;
+      Ear.push(x, end, disc);
       if (this.out) { try { this.out.port.postMessage(x.slice()); } catch (e) {} }
     },
     control(m) {
+      if (m.t === 'clock') { this.clockReply(m); return; }
       if (m.t === 'mic-state') {
+        if (!Number.isSafeInteger(m.gen) || m.gen < this.gen) return;
+        if (m.gen !== this.gen) {
+          if (this.attached) this.interrupt(true);
+          this.useHardware(false);
+          this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = this.blocks = this.frames = 0;
+          this.offsetFloor = Infinity; this.revision = 0; this.probe = this.sync = null; this.attached = this.interrupted = false;
+          this.lastDelivery = performance.now(); this.lastEnd = null;
+        }
+        this.timed = m.timing === 2;
+        if (this.timed && m.rate) this.probeClock(performance.now());
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
-          if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
           if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; this.capCh = m.capCh || m.channels || 1; this.api = m.api || 'audiorecord'; this.pickCh = m.pickCh != null ? m.pickCh : null; this.pickDecided = !!m.pickDecided; if (m.dropped != null) this.dropped = m.dropped; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
           // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
           if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
@@ -42,9 +132,11 @@ const NATIVE = (() => {
           if (m.dropped != null) this.dropped = m.dropped;
           this.settle({ ok: true });
         } else if (m.state === 'STOPPED' || m.state === 'FAILED') {
+          if (this.attached) this.interrupt(true);
+          this.attached = false;
           const err = m.error ? m.error : null;
           if (this.waiters.length) this.settle({ ok: false, err: err || 'other' });
-          if (Mic.active && Mic.native) { // the app stopped capture (e.g. it went to the background)
+          if ((Mic.active && Mic.native) || Ear.active) {
             if (document.hidden) this.resumeWanted = true;
             if (err) Mic.err = err;
             Mic.release();
@@ -93,13 +185,13 @@ const NATIVE = (() => {
   };
   try { b.addEventListener('message', onMsg); } catch (e) { b.onmessage = onMsg; }
   document.documentElement.classList.add('in-app');
-  N.send({ t: 'hello' });
+  N.send({ t: 'hello', timing: 2 });
   return N;
 })();
 
 if (NATIVE) {
   Ear.attachNative = function (rate) {
-    this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
+    this.setup(); this.ring.fill(0); this.lastOnset = -1; this.level = this.rms = 0; this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
     this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tFloor = 0; this.tLv = null; this.tuneStr = null; this.tuneCents = null; this.tVotes = []; this.tFar = null; this.tQuietT = null; this.tPrev = null; this.tPluckRaw = null; this.tLock = null; this.tHist = []; this.tPend = null; this.tCandT = null; this.tsReset(); this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
   };
@@ -108,12 +200,14 @@ if (NATIVE) {
     this.err = null; ac();
     try { if (ctx.state !== 'running') await ctx.resume().catch(() => {}); } catch (e) {}
     if (localStorage.getItem('fretopia.lat') == null) Ear.lat = clamp((ctx.outputLatency || 0) + (ctx.baseLatency || 0) + .02, .02, .25);
-    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
+    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', timing: 2, echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
     if (!r.ok) { this.err = r.err || 'other'; this.release(); return false; }
     this.hist = []; this.active = true; this.native = true; this.echoOn = !!this.echo; return true;
   };
   /* local teardown only (the engine has already stopped or is being told to) */
   Mic.release = function () {
+    NATIVE.useHardware(false); Ear.captureRevision = 0;
+    NATIVE.sync = NATIVE.probe = null;
     Ear.detach(); NATIVE.attached = false; this.active = false; this.native = false; this.hist = []; this.level = 0; this.stream = null;
     if (NATIVE.waiters.length) NATIVE.settle({ ok: false, err: this.err || 'other' });
   };

@@ -31,10 +31,7 @@ internal class BlockProcessor(
     var outputFrameIndex: Long = 0L
         private set
 
-    // Arrival-only timing anchor (§0.5): exclusive end of the first block, at its arrival time.
-    private var anchorFrame = -1L
-    private var anchorTimeNs = 0L
-    private var anchorRevision = 0L
+    private val clock = CaptureClock(sampleRateHz)
     private var firstAcceptedReported = false
 
     /**
@@ -42,7 +39,7 @@ internal class BlockProcessor(
      * Zero delivers nothing and leaves the frame index unchanged.
      * Negative counts are errors and must be handled by the caller before calling this.
      */
-    fun process(pcm: ShortArray, count: Int, lostBefore: Long = 0L): Outcome {
+    fun process(pcm: ShortArray, count: Int, lostBefore: Long = 0L, source: PcmSource? = null): Outcome {
         if (count == 0) return Outcome.NOTHING
         require(count > 0) { "negative counts are errors, not blocks" }
         // Every delivery checks the active generation and the gate (§0.3).
@@ -55,18 +52,10 @@ internal class BlockProcessor(
         val arrivalNs = clockNs()
         if (lostBefore > 0) outputFrameIndex += lostBefore // the frames the source lost keep their numbers: a gap, not a splice
         val first = outputFrameIndex
-        if (anchorFrame < 0) {
-            anchorFrame = first + count
-            anchorTimeNs = arrivalNs
-            anchorRevision = 1
-        }
         block.firstOutputFrame = first
         block.count = count
         block.generation = generation
-        block.firstFrameTimeNs = frameTimeNs(first)
-        block.timingQuality = TimingQuality.ARRIVAL_ESTIMATE
-        block.anchorRevision = anchorRevision
-        block.discontinuityBefore = lostBefore > 0
+        clock.stamp(block, arrivalNs, lostBefore > 0, source)
 
         val accepted = try {
             consumer.onBlock(block)
@@ -80,14 +69,5 @@ internal class BlockProcessor(
             onFirstAccepted(generation)
         }
         return if (accepted) Outcome.ACCEPTED else Outcome.REJECTED
-    }
-
-    /** T + round((j − P) · 1e9 / rate), with checked arithmetic. */
-    private fun frameTimeNs(frame: Long): Long {
-        val delta = frame - anchorFrame
-        val scaled = Math.multiplyExact(delta, 1_000_000_000L)
-        val half = sampleRateHz / 2
-        val rounded = if (scaled >= 0) (scaled + half) / sampleRateHz else -((-scaled + half) / sampleRateHz)
-        return Math.addExact(anchorTimeNs, rounded)
     }
 }

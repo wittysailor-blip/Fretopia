@@ -1954,30 +1954,32 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
    
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,gen=0,rs=null;const RS=(${Resampler.toString()});
     function view(fr){const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
-      const v={seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,peaks:fr.peaks,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
+      const v={seq:fr.frameSequence,gen:fr.generation,quality:fr.timingQuality,revision:fr.anchorRevision,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,peaks:fr.peaks,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
         up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};const send=[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer];if(v.peaks)send.push(v.peaks.buffer);postMessage(v,send);}
     onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;rs=RS(m.sr);return;}
       if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0,m.disc);
-        if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!m.disc});}};`;},
+        if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:m.quality,anchorRevision:m.revision,discontinuityBefore:!!m.disc});}};`;},
   start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
     const msg={t:'start',profile:this.profile,gen:this.gen,sr};
-    try{if(!this.url)this.url=URL.createObjectURL(new Blob([this.glue()],{type:'text/javascript'}));this.worker=new Worker(this.url);this.worker.onmessage=e=>this.onView(e.data);this.worker.onerror=()=>this.fallback(msg);this.worker.postMessage(msg);}
+    try{if(!this.url)this.url=URL.createObjectURL(new Blob([this.glue()],{type:'text/javascript'}));this.worker=new Worker(this.url);this.worker.onmessage=e=>this.onView(e.data);this.worker.onerror=()=>{if(this.ok&&msg.gen===this.gen)this.fallback(msg);};this.worker.postMessage(msg);}
     catch(e){this.fallback(msg);}},
   fallback(msg){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;const PCE=PCEngineModule();const self=this;
     this.inline={E:new PCE.Engine({profile:msg.profile,onFrame:fr=>{const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
-      self.onView({seq:fr.frameSequence,gen:fr.generation,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,peaks:fr.peaks,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen,rs:Resampler(msg.sr)};},
+      self.onView({seq:fr.frameSequence,gen:fr.generation,quality:fr.timingQuality,revision:fr.anchorRevision,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,peaks:fr.peaks,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore});}}),pos:0,gen:msg.gen,rs:Resampler(msg.sr)};},
   stop(){try{this.worker&&this.worker.terminate();}catch(e){}this.worker=null;this.inline=null;this.ok=false;this.frames=[];this.last=null;},
    
-  push(x,t0,disc){if(!this.ok)return;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,sr:this.sr},[c.buffer]);}
-    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0,disc);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:0,anchorRevision:0,discontinuityBefore:!!disc});}},
+  push(x,t0,disc){if(!this.ok)return;const quality=Ear.hardwareTiming?1:0,revision=Ear.captureRevision||0;if(this.worker){const c=new Float32Array(x);this.worker.postMessage({t:'block',gen:this.gen,x:c,t0,disc,quality,revision,sr:this.sr},[c.buffer]);}
+    else if(this.inline){const I=this.inline,[y,t]=I.rs(x,t0,disc);if(!y.length)return;x=y;t0=t;const first=I.pos;I.pos+=x.length;I.E.onBlock({samples:x,firstOutputFrame:first,generation:I.gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:quality,anchorRevision:revision,discontinuityBefore:!!disc});}},
 
-  onView(v){if(v.gen!==this.gen)return;const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
+  onView(v){if(!this.ok||v.gen!==this.gen)return;
+    if(Ear.captureRevision&&Ear.endT-v.tE>.2)return;
+    const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
     const at=v.tC-Ear.lat,history=Ear.pitchHistory||[];let p=null;
     for(let i=history.length-1;i>=0;i--)if(Math.abs(history[i].t-at)<.035){p=history[i];break;}
     v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,peaks:v.peaks,m0:v.m0,t:at,tE:v.tE,max:mx,mono:!!(p&&p.f&&p.clar>.98)};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
    
-  take(){const f=this.frames;this.frames=[];return f;},
+  take(){const f=this.frames;this.frames=[];return Ear.captureRevision?f.filter(v=>Ear.endT-v.tE<=.2):f;},
    
   level(v,m){if(!v||!v.max)return 0;const j=m-v.m0;return j>=0&&j<v.lev.length?v.lev[j]/v.max:0;}};
 
@@ -2310,7 +2312,7 @@ const Player={
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+    this.notes.forEach(n=>Object.assign(n,{captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=!!this.part?.yt;if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
@@ -2362,8 +2364,28 @@ const Player={
   mutedString(tot){const cnt={};for(const n of tot){if(!n.heardN||n.heardN<4||!n.uniq)continue;n.uniq.forEach((u,i)=>{if(!u)return;const avg=n.strSum[i]/n.heardN;if(avg<MUTED_MAX){const k=n.chord+'|'+i;cnt[k]=(cnt[k]||0)+1;}});}
     let best=null,bc=0;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];best=k;}if(!best||bc<2)return null;const[ch,si]=best.split('|'),NAMES=['low E','A','D','G','B','high E'];
     return{chord:ch,string:NAMES[+si],num:6-si,count:bc};},
+  excludeGap(from,to){
+    if(!this.running||this.listen||this.wait||this.mode!=='mic'||from==null)return;
+    const bps=this.bps(),a=this.beatAt(from),b=this.beatAt(to+.09);
+    for(const n of this.notes){
+      if(n.rest||n.judged)continue;
+      if(n.start<=b&&n.start+this.lateWin(n)*bps>=a)n.captureGap=true;
+    }
+  },
+  captureGap(from){
+    if(!this.running||this.mode!=='mic'||this.listen)return;
+    this.excludeGap(from,ctx.currentTime);
+    this.vq=[];this.runPv=this.runStart=this.lastWaitCh=this.lastP=this.lastCh=this.envLo=this.heard=null;
+    this.matchAcc=0;this.calib=[];this.clicks=[];
+    for(const n of this.notes)if(!n.rest&&!n.judged)Object.assign(n,{
+      cand:null,firstT:null,hits2:0,frames:0,good:0,hits:{},onsetOff:null,cw:0,cs:0,other:0,early:0,
+      M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,
+      waitQueue:null,waitAttack:null,lvAtk:false
+    });
+  },
   beatAt(T){return this.t+(T-this.lastAudio)*this.bps();},
-  frame(t){if(!this.running)return;const now_=ctx.currentTime;let dt=Math.min(.1,now_-this.lastAudio);this.lastAudio=now_;const bps=this.bps(),mic=this.mode==='mic'&&!this.listen;
+  frame(t){if(!this.running)return;const now_=ctx.currentTime,delta=Math.max(0,now_-this.lastAudio);
+    const dt=Math.min(.1,delta),bps=this.bps(),mic=this.mode==='mic'&&!this.listen;
     const det=mic?Mic.read():null,pv=this.kind==='chords'?null:this.pitchVal(det);if(det&&this.t<0&&det.rms!=null&&!this.clicks.some(c=>now_-c>-.02&&now_-c<.18))this.floor.push(det.rms);this.heard=pv;
     let adv=true;this.waitFor=null;
     if(this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
@@ -2371,7 +2393,7 @@ const Player={
           if(this.kind==='chords')this.waitChord(pend,det,now_);
           else if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
-    const prev=this.t;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=dt*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
+    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=(mic&&Mic.native&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
       if(this.part&&this.part.yt&&this.part.song&&this.mode==='mic'){
@@ -2396,7 +2418,7 @@ const Player={
     this.notes.forEach(n=>{if(n.rest||n.judged)return;
       if(this.listen||this.mode==='off'){if(this.t>=n.start+n.beats){n.judged=true;n.state='demo';}return;}
       if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+.12&&!(this.vq&&this.vq.some(it=>(it.b-n.start)/bps<=this.lateWin(n))))this.missMic(n);}
-      else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
+      else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){if(mic&&n.captureGap){this.skipGap(n);return;}n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();}
     {const f=clamp(this.t/this.total,0,1),pb=$('#plProg');if(pb.parentNode.classList.contains('seek'))pb.style.width=f*100+'%';else pb.style.transform=`translateX(${(f-1)*100}%)`;}
     if(this.challenge){Parts.chHud(this);if(Parts.chTick(this))return;}
@@ -2456,13 +2478,14 @@ const Player={
     let txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
    
-  missMic(n){if(n.judged)return;
+  skipGap(n){n.judged=true;n.state='demo';n.score=0;this.pops.push({txt:'Mic gap',t:now(),n});},
+  missMic(n){if(n.judged)return;if(n.captureGap){this.skipGap(n);return;}
 
     if((this.kind!=='chords'||(this.bleed&&n.hits2>=2))&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
     if(this.kind!=='chords'&&n.good>=.045&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=.6;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
     n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
-  calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
+  calibrate(){if(Ear.hardwareTiming)return;const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
    
   feedback(tot,stars){const offs=tot.filter(n=>n.state==='hit'&&n.off!=null).map(n=>n.off),cents=tot.filter(n=>n.state==='hit'&&n.cents!=null).map(n=>n.cents),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,rows=[],tips=[];
@@ -2488,9 +2511,11 @@ const Player={
     this.combo(true);this.pops.push({txt:best.score===1?'Perfect':off<0?'Early':'Late',t:now(),n:best});buzz(6);},
   scores(){return this.notes.filter(n=>!n.rest&&n.judged&&n.state!=='demo').map(n=>n.score);},
   hud(){if(!$('#plAcc'))return;const s=this.scores();$('#plAcc').textContent=s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length*100)+'%':'–';
-    if($('#plCount'))$('#plCount').textContent=`${this.notes.filter(n=>n.state==='hit'||n.state==='almost').length}/${this.notes.filter(n=>!n.rest).length}`;},
+    if($('#plCount'))$('#plCount').textContent=`${this.notes.filter(n=>n.state==='hit'||n.state==='almost').length}/${this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo')).length}`;},
   finish(){this.running=false;this.ended=true;this.btn();if(this.listen){this.listen=false;this.reset();toast('Your turn');return;}if(this.part||this.challenge)return Parts.finish(this);
-    const tot=this.notes.filter(n=>!n.rest),pct=Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100),stars=pct>=90?3:pct>=70?2:pct>=45?1:0,prev=starsOf(this.song);
+    const tot=this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));
+    if(!tot.length){this.msg('Mic interrupted. Try again.');return;}
+    const pct=Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100),stars=pct>=90?3:pct>=70?2:pct>=45?1:0,prev=starsOf(this.song);
     if(stars>prev){S.stars[sk(this.song)]=stars;saveS();}const all=this.list||[],ix=all.findIndex(x=>x.id===this.song.id),nx=ix>=0?all[ix+1]:null;const m=Math.floor(this.elapsed/60),s=Math.round(this.elapsed%60);
     const o=Game.record({completed:true,song:this.song,inst:this.key,kind:this.kind,pct,stars,elapsed:this.elapsed,speed:this.speed,mode:this.mode});this.recorded=true;
     sheet(`<span class="grab"></span><div class="res"><div class="res-l">
@@ -2627,7 +2652,7 @@ Mic.start=async function(){if(this.active)return true;this.err=null;
   catch(e){this.err='other';this.stop();return false;}};
 Mic.stop=function(){Ear.detach();try{this.stream&&this.stream.getTracks().forEach(t=>t.stop());}catch(e){}this.stream=null;this.src=null;this.active=false;this.hist=[];this.level=0;
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}};
-Mic.read=function(){if(!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
+Mic.read=function(){if((typeof NATIVE!=='undefined'&&NATIVE&&!NATIVE.fresh())||!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
   if(f){this.hist.push(f);if(this.hist.length>3)this.hist.shift();f=[...this.hist].sort((a,b)=>a-b)[this.hist.length>>1];}else this.hist=[];
   const H=Ear.held;return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma,held:H?H.n:0,heldF:H?H.f:null};};
 function micWhy(){if(NATIVE&&Mic.err==='denied-permanent')return 'Mic blocked. Allow it in Settings, or open Check your microphone.';return{denied:'Mic blocked. Allow it in settings.',inapp:'Open in Safari or Chrome to use the mic.',insecure:'The mic needs https.',unsupported:'Mic not supported here.',nomic:'No mic found.',busy:'Mic in use by another app.',other:'Mic didn’t start. Try again.'}[Mic.err||'other'];}
@@ -2673,7 +2698,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='50';let lastCheck=0;
+const APP_V='51';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -3053,7 +3078,7 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
   P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
  
@@ -3067,9 +3092,9 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
  
 Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.notes.forEach(n=>Object.assign(n,{captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
   P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
-function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest);if(P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04)return null;
+function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));if(!tot.length||P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04)return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
 Parts.recordPass=function(P,last){const p=P.part,a=p.a,pct=scoreOf(P);const att={at:Date.now(),pct,speed:P.speed,mic:P.mode==='mic',done:true,unscored:P.mode==='mic'&&pct==null,rev:a.rev||1};
   (PS.attempts[a.id]=PS.attempts[a.id]||[]).push(att);if(PS.attempts[a.id].length>60)PS.attempts[a.id].shift();PS.last={arr:a.id,at:Date.now()};savePS();
@@ -3336,11 +3361,11 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
   const s=(HOME.cat||[]).find(x=>x.id===c.song);if(!s){toast('That song isn’t available');return;}Player.open(s,[s],{challenge:ch});}
  
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
-Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
+  P.notes.forEach(n=>Object.assign(n,{captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
-  const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
+  const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
   const before=bestOf(c.id,c.player);(PS.scores[c.id]=PS.scores[c.id]||[]).push({name:c.player,pts,acc,mode:P.mode,at:Date.now()});if(PS.scores[c.id].length>200)PS.scores[c.id]=board(c.id).slice(0,200);savePS();
   Game.record({completed:true,song:P.song.part?{id:'part-'+P.song.part.a.id,title:c.title,coll:'part'}:P.song,inst:P.key,kind:P.kind,pct:acc,stars:acc>=90?3:acc>=70?2:acc>=45?1:0,elapsed:P.elapsed,speed:P.speed,mode:P.mode});P.recorded=true;P.elapsed=0;
   const B=board(c.id),rank=B.findIndex(x=>x.name===c.player&&x.pts===pts)+1,pb=!before||pts>before.pts;
@@ -4279,25 +4304,114 @@ const NATIVE = (() => {
     waiters: [], resumeWanted: false, out: null, outDest: null, files: {},
     send(o) { try { b.postMessage(JSON.stringify(o)); } catch (e) {} },
     settle(r) { const w = this.waiters; this.waiters = []; w.forEach(f => f(r)); },
-     
+    timed: false, offsetFloor: Infinity, serial: 0, probe: null, sync: null, revision: 0, stale: 0, interrupted: false,
+    probeClock(now) {
+      if (!this.timed || (this.probe && now - this.probe.start < 250)) return;
+      if (this.sync && now - this.sync.at < 1000) return;
+      this.probe = { id: ++this.serial, start: now };
+      this.send({ t: 'clock', id: this.serial });
+    },
+    clockReply(m) {
+      const p = this.probe;
+      if (!p || p.id !== m.id || !Number.isFinite(m.ms)) return;
+      this.probe = null;
+      const now = performance.now(), rtt = now - p.start;
+      if (rtt < 0 || rtt > 20) return;
+      if (!this.sync || rtt <= this.sync.rtt || now - this.sync.at >= 3000)
+        this.sync = { at: now, rtt, offset: p.start + rtt / 2 - m.ms };
+    },
+    audibleTime(ms, now) {
+      let s;
+      try { s = ctx.getOutputTimestamp && ctx.getOutputTimestamp(); } catch (e) {}
+      if (s && s.contextTime > 0 && Math.abs(now - s.performanceTime) < 150) {
+        const present = s.contextTime + (now - s.performanceTime) / 1000;
+        if (present <= ctx.currentTime + .01 && present >= ctx.currentTime - .5)
+          return s.contextTime + (ms - s.performanceTime) / 1000;
+      }
+      return ctx.currentTime + (ms - now) / 1000 - (ctx.baseLatency || 0) - (ctx.outputLatency || 0);
+    },
+    useHardware(on) {
+      if (!!Ear.hardwareTiming === on) return;
+      if (on) { this.legacyLat = Ear.lat; Ear.lat = 0; }
+      else Ear.lat = this.legacyLat;
+      Ear.hardwareTiming = on;
+    },
+    interrupt(lost) {
+      if (this.interrupted) return;
+      this.interrupted = true;
+      this.anchor = null;
+      if (lost) this.gaps++;
+      this.gapStart = lost ? (this.lastEnd ?? ctx.currentTime) : null;
+      Hear.stop();
+      Mic.hist = [];
+      Player.captureGap(this.gapStart);
+    },
+    fresh() {
+      if (this.attached && !this.interrupted && performance.now() - this.lastDelivery > 200) this.interrupt(true);
+      if (this.interrupted && this.gapStart != null) Player.excludeGap(this.gapStart, ctx.currentTime);
+      return this.attached && !this.interrupted;
+    },
     audio(buf) {
-      if (buf.byteLength < 32) return;
-      const h = new Float64Array(buf, 0, 4), gen = h[0], first = h[1], count = h[2];
-      if (gen !== this.gen || !this.attached || count <= 0 || 32 + count * 4 > buf.byteLength) return; 
-      const x = new Float32Array(buf, 32, count);
-      const gap = this.next >= 0 && first !== this.next;
-      if (gap) { this.gaps++; this.anchor = null; } 
-      this.next = first + count; this.blocks++; this.frames += count;
-      const endFrame = first + count, cand = ctx.currentTime - endFrame / this.rate;
-      
-      this.anchor = this.anchor == null ? cand : Math.min(this.anchor + 0.00002, cand);
-      Ear.push(x, this.anchor + endFrame / this.rate, gap);
+      const header = this.timed ? 64 : 32;
+      if (!this.attached || buf.byteLength < header) return;
+      const h = new Float64Array(buf, 0, header / 8), gen = h[0], first = h[1], count = h[2];
+      if (gen !== this.gen || !Number.isSafeInteger(first) || first < 0 || !Number.isSafeInteger(count) ||
+          count <= 0 || !Number.isSafeInteger(first + count) || header + count * 4 !== buf.byteLength ||
+          (h[3] !== 0 && h[3] !== 1) || first < this.next) return;
+      if (this.timed && (!Number.isFinite(h[4]) || !Number.isFinite(h[7]) || (h[5] !== 0 && h[5] !== 1) ||
+          !Number.isSafeInteger(h[6]) || h[6] < 1 || h[6] < this.revision)) return;
+      const now = performance.now(), endFrame = first + count;
+      this.probeClock(now);
+      const sync = this.timed && this.sync && now - this.sync.at < 5000 ? this.sync : null;
+      if (this.timed) this.offsetFloor = Math.min(this.offsetFloor, now - h[7]);
+      const queuedAge = this.timed ? now - h[7] - (sync ? sync.offset : this.offsetFloor) : 0;
+      const hardware = !!sync && h[5] === 1;
+      const endMs = hardware ? h[4] + count * 1000 / this.rate + sync.offset : 0;
+      const lost = !!h[3] || first !== Math.max(0, this.next);
+      const revision = this.timed ? h[6] : 0;
+      this.next = endFrame;
+      if (queuedAge > 200 || queuedAge < -15 || (hardware && (now - endMs > 200 || endMs > now + 15))) {
+        this.stale++; this.interrupt(true); return;
+      }
+      if (lost || (this.blocks && (hardware !== !!Ear.hardwareTiming || revision !== this.revision)))
+        this.interrupt(lost);
+      this.useHardware(hardware);
+      this.revision = revision;
+      const disc = this.interrupted;
+      if (disc) {
+        if (this.gapStart != null) Player.excludeGap(this.gapStart, ctx.currentTime);
+        Ear.attachNative(this.rate);
+        this.interrupted = false;
+      }
+      Ear.captureRevision = revision;
+      const x = new Float32Array(buf, header, count);
+      let end;
+      if (hardware) end = this.audibleTime(endMs, now);
+      else {
+        const cand = ctx.currentTime - endFrame / this.rate;
+        this.anchor = this.anchor == null ? cand : Math.min(this.anchor + .00002, cand);
+        end = this.anchor + endFrame / this.rate;
+      }
+      this.lastDelivery = now;
+      this.lastEnd = end - Ear.lat;
+      this.blocks++; this.frames += count;
+      Ear.push(x, end, disc);
       if (this.out) { try { this.out.port.postMessage(x.slice()); } catch (e) {} }
     },
     control(m) {
+      if (m.t === 'clock') { this.clockReply(m); return; }
       if (m.t === 'mic-state') {
+        if (!Number.isSafeInteger(m.gen) || m.gen < this.gen) return;
+        if (m.gen !== this.gen) {
+          if (this.attached) this.interrupt(true);
+          this.useHardware(false);
+          this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = this.blocks = this.frames = 0;
+          this.offsetFloor = Infinity; this.revision = 0; this.probe = this.sync = null; this.attached = this.interrupted = false;
+          this.lastDelivery = performance.now(); this.lastEnd = null;
+        }
+        this.timed = m.timing === 2;
+        if (this.timed && m.rate) this.probeClock(performance.now());
         if (m.state === 'STARTING' || m.state === 'OPENING' || m.state === 'READY') {
-          if (m.gen && m.gen !== this.gen) { this.gen = m.gen; this.next = -1; this.anchor = null; this.gaps = 0; this.blocks = 0; this.frames = 0; }
           if (m.rate) { this.src = m.src || null; this.fxOff = m.fxOff || ''; this.capCh = m.capCh || m.channels || 1; this.api = m.api || 'audiorecord'; this.pickCh = m.pickCh != null ? m.pickCh : null; this.pickDecided = !!m.pickDecided; if (m.dropped != null) this.dropped = m.dropped; if (m.rate !== this.rate && this.attached) this.attached = false; this.rate = m.rate; if (this.out) try { this.out.port.postMessage({ rate: m.rate }); } catch (e) {} }
           
           if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
@@ -4306,9 +4420,11 @@ const NATIVE = (() => {
           if (m.dropped != null) this.dropped = m.dropped;
           this.settle({ ok: true });
         } else if (m.state === 'STOPPED' || m.state === 'FAILED') {
+          if (this.attached) this.interrupt(true);
+          this.attached = false;
           const err = m.error ? m.error : null;
           if (this.waiters.length) this.settle({ ok: false, err: err || 'other' });
-          if (Mic.active && Mic.native) { 
+          if ((Mic.active && Mic.native) || Ear.active) {
             if (document.hidden) this.resumeWanted = true;
             if (err) Mic.err = err;
             Mic.release();
@@ -4357,13 +4473,13 @@ const NATIVE = (() => {
   };
   try { b.addEventListener('message', onMsg); } catch (e) { b.onmessage = onMsg; }
   document.documentElement.classList.add('in-app');
-  N.send({ t: 'hello' });
+  N.send({ t: 'hello', timing: 2 });
   return N;
 })();
 
 if (NATIVE) {
   Ear.attachNative = function (rate) {
-    this.setup(); this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
+    this.setup(); this.ring.fill(0); this.lastOnset = -1; this.level = this.rms = 0; this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
     this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tFloor = 0; this.tLv = null; this.tuneStr = null; this.tuneCents = null; this.tVotes = []; this.tFar = null; this.tQuietT = null; this.tPrev = null; this.tPluckRaw = null; this.tLock = null; this.tHist = []; this.tPend = null; this.tCandT = null; this.tsReset(); this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
   };
@@ -4372,12 +4488,14 @@ if (NATIVE) {
     this.err = null; ac();
     try { if (ctx.state !== 'running') await ctx.resume().catch(() => {}); } catch (e) {}
     if (localStorage.getItem('fretopia.lat') == null) Ear.lat = clamp((ctx.outputLatency || 0) + (ctx.baseLatency || 0) + .02, .02, .25);
-    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
+    const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', timing: 2, echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
     if (!r.ok) { this.err = r.err || 'other'; this.release(); return false; }
     this.hist = []; this.active = true; this.native = true; this.echoOn = !!this.echo; return true;
   };
    
   Mic.release = function () {
+    NATIVE.useHardware(false); Ear.captureRevision = 0;
+    NATIVE.sync = NATIVE.probe = null;
     Ear.detach(); NATIVE.attached = false; this.active = false; this.native = false; this.hist = []; this.level = 0; this.stream = null;
     if (NATIVE.waiters.length) NATIVE.settle({ ok: false, err: this.err || 'other' });
   };

@@ -66,7 +66,7 @@ class OutputBlock(
     var samples: FloatArray = samples
         internal set
 
-    /** Zero-based index of `samples[0]` within this session generation, at 44,100 Hz. */
+    /** Zero-based index of `samples[0]` within this generation at the negotiated capture rate. */
     var firstOutputFrame: Long = firstOutputFrame
         internal set
 
@@ -82,7 +82,7 @@ class OutputBlock(
     var firstFrameTimeNs: Long = firstFrameTimeNs
         internal set
 
-    /** Gate A only has callback-arrival timing, never hardware timestamps. */
+    /** Hardware when device timestamps agree, otherwise an arrival-based estimate. */
     var timingQuality: TimingQuality = timingQuality
         internal set
 
