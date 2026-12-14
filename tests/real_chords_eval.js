@@ -1,7 +1,8 @@
 // Real-recording chord check: 2,000 strums of 10 chords on 4 real guitars (quiet and noisy rooms).
 // For each recording the app's question is "is the chord I asked for being played?". We ask it for the true chord
 // (should be yes: acceptance rate) and for each of the other 9 (should be no: false acceptance rate), using the
-// same engine frames and the same decision rule as play-along (2 agreeing frames within 0.35 s of the attack).
+// same acoustic verdict as play-along (2 agreeing frames within 0.35 s of the attack).
+// This offline test does not run the live onset, voice or single-pitch gates.
 // Usage: node tests/real_chords_eval.js <dataset dir with Guitar_Only/> [variant...]
 
 const fs = require('fs'), path = require('path');
@@ -36,9 +37,9 @@ function view(fr, V) {
 /* Stark & Plumbley style: energy left after masking the chord's expected notes (lower is better), from their ICMC 2009 paper */
 function residual(c, pcs) { let tot = 0, out = 0; for (let i = 0; i < 12; i++) { tot += c[i] * c[i]; if (!pcs.includes(i)) out += c[i] * c[i]; } return tot ? out / tot : 1; }
 function appView(fr) { const D = fr.D, fl = new Float32Array(D); for (let j = 0; j < D; j++) { let m = 0; for (let k = 0; k < 7; k++) m = Math.max(m, fr.noiseFloor[7 * j + k]); fl[j] = m; }
-  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, m0: fr.midiMin, max: R.max }; }
+  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, peaks: fr.peaks, m0: fr.midiMin, max: R.max }; }
 const TEST = {
-  app: (v, ch) => chordFit(v.c, ch).ok && thirdOK(v.pe, ch) && outsiderRatio(v.c, ch) <= OUTSIDER_MAX,
+  app: (v, ch, acc) => chordFrameOK(v, ch, acc, 1),
   fit: (v, ch) => chordFit(v.c, ch).ok,
   resid: (v, ch) => { const P = chordParse(ch); const r = residual(v.c, P.pcs); let best = 1; for (const x of CHORD_VOCAB) { const q = residual(v.c, x.pcs) * (x.pcs.length > 3 ? 1.1 : 1); if (q < best) best = q; } return r < .35 && r <= best + .05; },
 };
@@ -52,7 +53,7 @@ function run(dir, V, testName, limit) {
       const { x, sr } = readWav(path.join(dir, k, f)); const fr = frames(x, sr, V);
       let peak = 0; for (const v of fr) peak = Math.max(peak, v.rms); const start = fr.find(v => v.rms > peak * .3); if (!start) continue;
       const win = fr.filter(v => v.t >= start.t && v.t <= start.t + .35 && v.max > 0);
-      const decide = ch => { let run2 = 0; for (const v of win) { if (test(v, ch)) { if (++run2 >= 2) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
+      const decide = ch => { const state = {}; let run2 = 0; for (const v of win) { if (test(v, ch, state)) { if (++run2 >= 2) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
       if (decide(NAMES[k])) { ok++; acc++; } accN++;
       for (const o of Object.values(NAMES)) if (o !== NAMES[k]) { faN++; if (decide(o)) fa++; }
     }

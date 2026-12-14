@@ -11,8 +11,8 @@ const src=cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
   cut(min,'const FLAT_MAX','/* ================= orientation')+
   cut(min,'const Player={','function rr(')+cut(min,'Mic.read=function','function micWhy');
 const make=new Function('ctx','Mic','$','now','clamp','click','buzz',src+
-  'return {Ear,Hear,Player,ccJudge,chordParse,CHORD_SHAPES};');
-const sr=44100,cache=new Map();
+  'return {Ear,Hear,Player,ccJudge,chordParse,chordFrameOK,chordPitches,CHORD_SHAPES};');
+const sr=Number(process.env.CHORD_TEST_RATE||44100),cache=new Map();
 function pluck(m){if(cache.has(m))return cache.get(m);
   const names=fs.readdirSync(path.join(root,'sounds/guitar')),
     midi=f=>12*(Number(f[1])+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[f[0]],
@@ -32,9 +32,29 @@ function replay(x,target,wait=false,second=false){const ctx={currentTime:0},mic=
   p.reset();e.setup();Object.assign(e,{sr,active:true,lat:0,want:{chroma:true,pitch:true,voice:'chords'}});h.start(sr,'guitar');
   const view=h.onView.bind(h);h.onView=v=>{view(v);if(v.chroma&&v.tC>=2.1&&v.tC<=2.5)rd.push(v.chroma);};
   let tick=1;for(let i=0;i<x.length;i+=256){const b=x.subarray(i,i+256);ctx.currentTime=(i+b.length)/sr;e.push(b,ctx.currentTime);if(ctx.currentTime>=tick/60){p.frame();tick++;}}
-  return{state:n.state||'waiting',score:n.score,checker:ccJudge(rd,target).counts,states:notes.map(v=>v.state)};}
+  return{attack:e.lastOnset,streak:p.streak,state:n.state||'waiting',score:n.score,checker:ccJudge(rd,target).counts,states:notes.map(v=>v.state)};}
 
 const c=make({currentTime:0},{gate:.012,hist:[]},()=>null,()=>0,(v,a,b)=>Math.min(b,Math.max(a,v)),()=>{},()=>{});
+// Optional diagnostic: play every stock shape and ask the checker about every
+// target. Off-diagonal matches include deliberately accepted richer chords.
+if(process.env.CHORD_MATRIX==='1'){
+  const names=Object.keys(c.CHORD_SHAPES),missed=[],other=[];
+  for(const name of names){
+    const ms=c.CHORD_SHAPES[name].flatMap((f,i)=>f<0?[]:[[40,45,50,55,59,64][i]+f]);
+    const x=signal(ms,-26),ctx={currentTime:0},noop=()=>{};
+    const {Ear:e,Hear:h,ccJudge}=make(ctx,{gate:.004,hist:[]},noop,()=>ctx.currentTime,(v,a,b)=>Math.min(b,Math.max(a,v)),noop,noop);
+    e.setup();Object.assign(e,{sr,active:true,lat:0,want:{chroma:true,pitch:true,voice:'chords'}});h.start(sr,'guitar');
+    for(let i=0;i<2.6*sr;i+=256){ctx.currentTime=(i+256)/sr;e.push(x.subarray(i,i+256),ctx.currentTime);}
+    const rd=h.frames.filter(v=>v.tC>=2.115&&v.tC<=2.53).map(v=>v.chroma);
+    for(const target of names){
+      const ok=ccJudge(rd,target).counts;
+      if(target===name){if(!ok)missed.push(name);}
+      else if(ok)other.push(name+'>'+target);
+    }
+  }
+  console.log(JSON.stringify({sr,total:names.length,missed,otherCount:other.length,other}));
+  process.exit(0);
+}
 assert.deepEqual(c.chordParse('Cadd9').pcs,[0,4,7,2]);
 assert.equal(c.chordParse('E♭').root,3);
 assert.equal(c.chordParse('C♯m').type,'m');
@@ -48,6 +68,26 @@ assert.equal(a('half').snd,'D#');
 assert.deepEqual(a('half').stringMidis,[39,46,51,55,58,63]);
 assert.ok(a('dropd').target.pcs.includes(2));
 assert.equal(a('dropd').stringMidis[0],38);
+// Keep octave identity when a pitch-class match is perfect. A separate
+// case covers the legacy view, which supplies salience but no peak map.
+function frame(ms){
+  const act=new Float32Array(54),c=new Float32Array(12);
+  for(const m of ms){act[m-35]=1;c[m%12]=1;}
+  return {c,act,pe:c,m0:35,peaks:act.slice()};
+}
+const D=frame([50,57,62,66]),wrongOctave=frame([50,57,62,54]);
+assert.ok(c.chordFrameOK(D,'D'));
+assert.ok(!c.chordFrameOK(wrongOctave,'D'));
+assert.ok(!c.chordFrameOK({...D,peaks:wrongOctave.peaks},'D'));
+assert.ok(!c.chordFrameOK({...wrongOctave,peaks:null},'D'));
+assert.ok(!c.chordFrameOK({...D,mono:true},'D'));
+assert.ok(!c.chordFrameOK(D,{chord:'D',midis:[]}));
+assert.ok(!c.chordFrameOK(D,{chord:'D',midis:[50,57,62,66,90]}));
+assert.deepEqual(c.chordPitches({chord:'D',capo:2}),[52,59,64,68]);
+assert.ok(c.chordFrameOK(frame([52,59,64,68]),{chord:'D',snd:'E',capo:2}));
+assert.ok(c.chordFrameOK(frame(a('half').midis),a('half')));
+assert.ok(c.chordFrameOK(frame(a('dropd').midis),a('dropd')));
+assert.ok(!c.chordFrameOK(frame([40,47,52,56,59,64]),a('dropd')));
 const resetCtx={currentTime:0},reset=make(resetCtx,{gate:.012,hist:[]},()=>null,()=>0,(v,a,b)=>Math.min(b,Math.max(a,v)),()=>{},()=>{});
 const reused={chord:'E',start:0,beats:4,M3:9,m3:3,uniq:[true],strSum:[7],heardN:12};
 Object.assign(reset.Player,{notes:[reused],flushTime(){},hud(){},btn(){}});reset.Player.reset();
@@ -56,6 +96,16 @@ const cases=[
   ['full E','E',[40,47,52,56,59,64],-26,false,true],
   ['lone low E','E',[40],-26,false,false],
   ['E minor','E',[40,47,52,55,59,64],-26,false,false],
+  ['E without third','E',[40,47,52,59,64],-26,false,false],
+  ['G without third','G',[43,50,55,67],-26,false,false],
+  ['full D','D',[50,57,62,66],-26,false,true],
+  ['D without third','D',[50,57,62],-26,false,false],
+  ['very soft D','D',[57,62,66],-55,false,true],
+  ['D7','D7',[50,57,60,66],-26,false,true],
+  ['B7','B7',[47,51,57,59,66],-26,false,true],
+  ['Bm7','Bm7',[47,50,57,59,66],-26,false,true],
+  ['B7 versus minor','Bm7',[47,51,57,59,66],-26,false,false],
+  ['D without seventh','D7',[50,57,62,66],-26,false,false],
   ['treble D','D',[57,62,66],-40,false,true],
   ['quiet D','D',[57,62,66],-48,false,true],
   ['D over hum','D',[57,62,66],-34,true,true],
@@ -67,9 +117,24 @@ const cases=[
 ];
 for(const [label,target,notes,db,hum,expected] of cases){const pcm=signal(notes,db,hum);
   for(const wait of [false,true]){const r=replay(pcm,target,wait);assert.equal(r.state==='hit',expected,`${label} ${wait?'wait':'timed'} ${JSON.stringify(r)}`);
+    if(!expected){assert.equal(r.score,0,label+' must score zero');assert.equal(r.streak,0,label+' cannot extend a streak');}
+    if(expected)assert.ok(r.attack>2&&r.attack<2.5,label+' needs a detected strum');
+    if(label==='hum only')assert.equal(r.attack,-1,'hum must not trigger an attack');
     assert.equal(r.checker,expected,`${label} checker ${JSON.stringify(r)}`);}}
 const full=signal([40,47,52,56,59,64],-26),one=replay(full,'E',false,true);
 assert.equal(one.states[0],'hit');assert.notEqual(one.states[1],'hit','a held E must not score the second E');
 const twice=new Float32Array(full);for(let i=Math.round(2.08*sr);i<full.length-sr;i++)twice[i+sr]+=full[i];
 const two=replay(twice,'E',false,true);assert.deepEqual(two.states,['hit','hit'],'two distinct E strums should both score');
-console.log('Chord player and selected checker agree on full, incomplete, wrong and extended chords.');
+// Add the second strum to the same continuous hum. In wait mode the next
+// note starts later because the playhead stops for the first confirmation.
+for(const wait of [false,true]){
+  const ms=[57,62,66],pcm=signal(ms,-48,true),strum=signal(ms,-48);
+  const held=replay(pcm,'D',wait,true);
+  assert.equal(held.states[0],'hit');assert.notEqual(held.states[1],'hit');
+  const delay=Math.round(sr*(wait?1.5:1));
+  for(let i=2*sr;i<pcm.length-delay;i++)pcm[i+delay]+=strum[i];
+  const pair=replay(pcm,'D',wait,true);
+  assert.deepEqual(pair.states,['hit','hit'],'quiet D repeats over hum '+JSON.stringify(pair));
+  assert.ok(pair.attack>3);
+}
+console.log(sr+' Hz: '+cases.length+' chord cases in both modes, checker, tuning, octave, streak and repeat checks passed.');
