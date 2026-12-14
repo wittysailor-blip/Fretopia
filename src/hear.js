@@ -61,7 +61,12 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
     const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
     const at=v.tC-Ear.lat,history=Ear.pitchHistory||[];let p=null;
     for(let i=history.length-1;i>=0;i--)if(Math.abs(history[i].t-at)<.035){p=history[i];break;}
-    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,peaks:v.peaks,m0:v.m0,t:at,tE:v.tE,max:mx,mono:!!(p&&p.f&&p.clar>.98)};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
+    let mono=!!(p&&p.f&&p.clar>.98);
+    if(mono&&Ear.filter?.filtered&&v.peaks){
+      const bin=Math.round(69+12*Math.log2(p.f/440))-v.m0;
+      if(bin>=0&&bin<v.peaks.length&&v.peaks[bin]<.08)mono=false;
+    }
+    v.lev=lev;v.max=mx;v.chroma={c,pe,bass,act,peaks:v.peaks,m0:v.m0,t:at,tE:v.tE,max:mx,mono};this.last=v;this.frames.push(v);if(this.frames.length>64)this.frames.shift();
     if(Ear.want.chroma)Ear.chroma=mx>0?v.chroma:null;},
   /* views that completed since the caller last asked */
   take(){const f=this.frames;this.frames=[];return Ear.captureRevision?f.filter(v=>Ear.endT-v.tE<=.2):f;},

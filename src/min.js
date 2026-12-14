@@ -126,7 +126,7 @@ const Player={
       <div class="pl-ctrl"><button class="round" id="plListen" aria-label="Hear it first">${IC.ear}</button><button class="round big" id="plPlay" aria-label="Play">${IC.play}</button><button class="round" id="plRestart" aria-label="Restart">${IC.restart}</button>${Parts.recBtn()}</div>
       <div class="opts" id="plOpts"></div><div class="pad-area" id="plPad"></div>`;
     SCREEN.appendChild(el);if(this.part)Parts.decorate(this,el);if(this.challenge)Parts.chDecorate(this,el);this.wire();this.opts();this.pad();this.reset();;this.enter(cont)},
-  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;Ear.want.backing=false;closeSheet();const el=$('#player');if(!el)return;el.id='';
+  close(silent,instant){this.inputToken=(this.inputToken||0)+1;this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;Ear.want.backing=false;closeSheet();const el=$('#player');if(!el)return;el.id='';
     const done=()=>{el.remove();if(!instant){$('.pl-back')?.remove();Orient.release();}if(!silent)renderHome();};
     if(instant){done();return;}this.leave(el,done);},
   /* ---------- landscape: rotate in, rotate out ---------- */
@@ -168,10 +168,50 @@ const Player={
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
   optDo(c){if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='input')c=this.mode==='mic'?'tap':'mic';
-      if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
-      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();},
-  /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
-  echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
+      if(c==='mic'){this.mode='mic';S.input='mic';saveS();this.refreshInput();}
+      if(c==='tap'){this.inputToken=(this.inputToken||0)+1;this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='wait')this.wait=!this.wait;if(c==='guide'){this.guide=!this.guide;if(this.running||Mic.active)this.refreshInput();}
+      if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();if(this.running||Mic.active)this.refreshInput();}if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();},
+  backingOn(){
+    const p=this.part;
+    return !!(p&&p.song!==false&&(p.yt||p.r?.src==='demo'));
+  },
+  echoWanted(){return (this.backingOn()||!!this.guide)&&S.out!=='phones';},
+  configureInput(){
+    const song=this.backingOn(),speaker=this.echoWanted();
+    Ear.want.backing=speaker;
+    if(this.key!=='guitar'||this.listen||this.mode!=='mic'){Ear.endFilter();return;}
+    if(!speaker){
+      if(this.t<0||Ear.filter?.reference||!Ear.filter?.ready)Ear.configureFilter('room');
+      return;
+    }
+    const source=song&&this.part.yt?this.part.media?.reference?.():ctx.guitarMix;
+    Ear.configureFilter('speaker',source);
+  },
+  muteBleed(reason){
+    if(this.backingOn()){this.part.song=false;this.part.media?.vol(false);}
+    this.guide=false;
+    this.opts();this.msg(reason+' Backing muted. Use headphones to play along.');
+  },
+  async prepareInput(){
+    const token=this.inputToken=(this.inputToken||0)+1;
+    let ok=await Mic.setEcho(this.echoWanted())||await Mic.start();
+    if(token!==this.inputToken)return null;
+    if(this.key==='guitar'&&this.echoWanted()&&(ok?Mic.echoReal!==true:Mic.err==='unsupported')){
+      this.muteBleed('Echo control unavailable.');
+      ok=await Mic.setEcho(false)||await Mic.start();
+    }
+    if(token!==this.inputToken)return null;
+    if(ok)this.configureInput();
+    return ok;
+  },
+  async refreshInput(){
+    if(this.mode!=='mic'||(this.running&&this.listen))return;
+    this.captureGap(null);
+    const ok=await this.prepareInput();
+    if(ok===null)return;
+    if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.msg(micWhy());}
+    this.opts();this.pad();this.hud();
+  },
   /* one quiet settings button instead of a row of switches: the defaults (mic on, full speed, wait for me, no guide
      sound, song cancelled out of the mic) are what most people want, so they're never asked. The button shows only
      what has been changed from them */
@@ -181,7 +221,9 @@ const Player={
     R.push({c:'speed',l:'Speed',v:sp,changed:this.speed!==1,short:sp});
     if(this.kind!=='bols')R.push({c:'wait',l:'Wait for me',d:'The song pauses until you play the note',v:this.wait?'On':'Off',changed:!this.wait,short:'No wait'});
     if(this.kind==='tab'||this.kind==='chords')R.push({c:'input',l:'Listen with the mic',d:'Off: tap the screen instead',v:this.mode==='mic'?'On':'Off',changed:this.mode!=='mic',short:'Tap'});
-    if(this.kind!=='bols')R.push({c:'guide',l:'Play the notes with me',v:this.guide?'On':'Off',changed:this.guide,short:'Guide'});return R;},
+    if(this.kind!=='bols')R.push({c:'guide',l:'Play the notes with me',v:this.guide?'On':'Off',changed:this.guide,short:'Guide'});
+    if(this.key==='guitar'&&this.mode==='mic')R.push({c:'out',l:'Using headphones',v:S.out==='phones'?'On':'Off',changed:false});
+    return R;},
   settings(){const R=this.optRows();sheet(`<span class="grab"></span><p class="eyebrow">Play-along</p><h2>Settings</h2><div class="pick">${R.map(r=>`<button class="row" data-c="${r.c}"><span class="t"><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span><span class="r">${r.v}</span></button>`).join('')}</div>`);
     $('#sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(b){this.optDo(b.dataset.c);setTimeout(()=>{if($('#sheet'))this.settings();},b.dataset.c==='input'||b.dataset.c==='pmic'?400:0);}else if(e.target.id==='sheet')closeSheet();};},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
@@ -196,8 +238,9 @@ const Player={
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
     this.notes.forEach(n=>Object.assign(n,{captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
-  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=!!this.part?.yt;if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
-    if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
+  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=this.echoWanted();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
+    if(!listen&&this.mode==='mic'){const ok=await this.prepareInput();if(ok===null)return;if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
+    if(this.listen)Ear.endFilter();
     this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
   pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
@@ -214,10 +257,16 @@ const Player={
   sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
   chordLevel(rms,ch){
     if(rms>=Mic.gate*(this.bleed?.8:.3))return true;
-    if(this.bleed||this.part?.yt)return false;
+    if(this.bleed||Ear.want.backing)return false;
     return Ear.vons.some(({o})=>o.quietChord&&o.vs!=='voice'&&ch.t-o.t>=.035&&ch.t-o.t<=.45);
   },
-  hears(det,pv,n){if(this.kind==='chords'){if(!det||!det.chroma||!this.chordLevel(det.rms,det.chroma))return false;this.chordHeard=chordFit(det.chroma.c,n.target||n.snd||n.chord).best;return chordFrameOK(det.chroma,n,n.waitAcc,1);}return this.matches(pv,n);},
+  hears(det,pv,n){
+    if(this.key==='guitar'&&Ear.want.backing&&this.kind==='tab'){
+      if(n.waitSince==null)n.waitSince=ctx.currentTime;
+      const attack=Ear.lastOnset-Ear.lat;
+      if(attack<n.waitSince-.08||ctx.currentTime-attack>.45)return false;
+    }
+    if(this.kind==='chords'){if(!det||!det.chroma||!this.chordLevel(det.rms,det.chroma))return false;this.chordHeard=chordFit(det.chroma.c,n.target||n.snd||n.chord).best;return chordFrameOK(det.chroma,n,n.waitAcc,1);}return this.matches(pv,n);},
   /* Keep attack-time readings while the speech check is pending. The player
      can pause here for any length of time, so consume each engine frame once. */
   waitChord(n,det,t){
@@ -281,17 +330,21 @@ const Player={
     const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=(mic&&Mic.native&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
-      if(this.part&&this.part.yt&&this.part.song&&this.mode==='mic'){
+      if(this.backingOn()&&this.echoWanted()&&this.mode==='mic'){
         /* the recording plays through the speaker during the lead-in: set the gate above it, and keep the
            count-in calibration away from the recording's own beats */
         const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
-        if(this.bleed)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');}
+        if(this.bleed&&this.key==='guitar'){
+          this.muteBleed('Song reaching the mic.');
+          this.pause();this.reset();return;
+        }}
       else{if(this.floor.length>=5){const levels=[...this.floor].sort((a,b)=>a-b);
         Mic.gate=clamp(levels[Math.floor(levels.length*.1)]*3,.004,.02);
-        if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.part?.yt){
+        if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.echoWanted()){
           // Quiet tab notes can be periodic below the attack gate. Use the count-in background
           // and limit the extra sensitivity to 12 dB below the normal minimum pitch level.
-          Ear.tabPitchMinRms=Math.max(.0006,levels[Math.floor(levels.length/2)]*1.8);
+          const floorQuantile=Ear.filter?.filtered ? .1 : .5;
+          Ear.tabPitchMinRms=Math.max(.0006,levels[Math.floor(levels.length*floorQuantile)]*1.8);
         }}else Mic.gate=.008;this.calibrate();}}
     while(this.nextIdx<this.notes.length&&this.t>=this.notes[this.nextIdx].start){const n=this.notes[this.nextIdx];if(this.listen||this.guide)this.sound(n,this.listen?.4:.22);this.nextIdx++;}
     /* onsets: latency calibration during the count-in, timing per note afterwards, strokes for tabla */
@@ -353,6 +406,7 @@ const Player={
     /* when the heard pitch last changed: the start of the current run of one pitch */
     if(this.kind!=='chords'){const v=it.pv;if(v==null||this.runPv==null||Math.abs(v-this.runPv)>.6){this.runPv=v;this.runStart=v==null?null:it.b;}}
     {const n=this.windowNote(it.b,bps);if(!n)return;
+      if(this.key==='guitar'&&Ear.want.backing&&n.onsetOff==null)return;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)return;n.frames+=it.dt;let good,loud;
       if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!n.lvAtk&&!this.bleed))return;
@@ -554,7 +608,7 @@ Mic.start=async function(){if(this.active)return true;this.err=null;
   /* echo: with the song on the phone speaker, the system's echo canceller (it has the song's audio, the app doesn't) takes it
      back out of the mic. Noise suppression and gain control stay off: they flatten a sustained chord. */
   try{ac();const echo=!!this.echo;this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:echo,noiseSuppression:false,autoGainControl:false}});
-    const st=this.stream.getAudioTracks()[0]&&this.stream.getAudioTracks()[0].getSettings?this.stream.getAudioTracks()[0].getSettings():{};this.echoOn=echo;this.echoReal=st.echoCancellation==null?echo:!!st.echoCancellation;}
+    const st=this.stream.getAudioTracks()[0]&&this.stream.getAudioTracks()[0].getSettings?this.stream.getAudioTracks()[0].getSettings():{};this.echoOn=echo;this.echoReal=typeof st.echoCancellation==='boolean'?st.echoCancellation:null;}
   catch(e){const n=e&&e.name;this.err=n==='NotAllowedError'||n==='SecurityError'?(IN_APP?'inapp':'denied'):n==='NotFoundError'||n==='OverconstrainedError'?'nomic':n==='NotReadableError'||n==='AbortError'?'busy':(IN_APP?'inapp':'other');this.stop();return false;}
   try{if(ctx.state!=='running')await ctx.resume().catch(()=>{});
     if(localStorage.getItem('fretopia.lat')==null)Ear.lat=clamp((ctx.outputLatency||0)+(ctx.baseLatency||0)+.02,.02,.25);

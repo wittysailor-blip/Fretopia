@@ -128,6 +128,7 @@ const NATIVE = (() => {
           // attach once the session's format is known (READY and STARTING carry it; OPENING doesn't yet)
           if (!this.attached && m.state !== 'OPENING') { Ear.attachNative(this.rate); this.attached = true; }
         } else if (m.state === 'RUNNING') {
+          Mic.echoReal = typeof m.echo === 'boolean' ? m.echo : null;
           if (!this.attached) { if (m.rate) this.rate = m.rate; Ear.attachNative(this.rate); this.attached = true; }
           if (m.dropped != null) this.dropped = m.dropped;
           this.settle({ ok: true });
@@ -191,13 +192,14 @@ const NATIVE = (() => {
 
 if (NATIVE) {
   Ear.attachNative = function (rate) {
-    this.setup(); this.ring.fill(0); this.lastOnset = -1; this.level = this.rms = 0; this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
+    this.endFilter(); this.setup(); this.ring.fill(0); this.lastOnset = -1; this.level = this.rms = 0; this.sr = rate; this.w = 0; this.next = 4096; this.endW = 0; this.flux = []; this.fluxT = []; this.bands = []; this.onsets = []; this.vons = []; this.viv = []; this.vgl = [];
     this.held = null; this.nfloor = 0; this.tune = null; this.tuneF = null; this.tunerPitch = null; this.tuneRef = null; this.tFloor = 0; this.tLv = null; this.tuneStr = null; this.tuneCents = null; this.tVotes = []; this.tFar = null; this.tQuietT = null; this.tPrev = null; this.tPluckRaw = null; this.tLock = null; this.tHist = []; this.tPend = null; this.tCandT = null; this.tsReset(); this.pitch = null; this.pitchHistory = []; this.chroma = null; this.prevL.fill(0); this.hopN = 0; this.src = this.node = this.sink = null; this.active = true;
     Hear.start(rate, S.inst);
+    if(Player.running&&Player.mode==='mic'&&!Player.listen)Player.configureInput();
   };
   Mic.start = async function () {
     if (this.active) return true;
-    this.err = null; ac();
+    this.err = null; this.echoReal = null; ac();
     try { if (ctx.state !== 'running') await ctx.resume().catch(() => {}); } catch (e) {}
     if (localStorage.getItem('fretopia.lat') == null) Ear.lat = clamp((ctx.outputLatency || 0) + (ctx.baseLatency || 0) + .02, .02, .25);
     const r = await new Promise(res => { NATIVE.waiters.push(res); NATIVE.send({ t: 'mic-start', timing: 2, echo: !!this.echo }); setTimeout(() => res({ ok: false, err: 'other' }), 12000); });
