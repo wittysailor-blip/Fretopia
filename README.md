@@ -43,9 +43,11 @@ Popular rock, pop and Bollywood songs are copyrighted. The app ships no recordin
 - Tabla: low-band versus mid-band energy at each onset (bayan, dayan or both).
 - Latency: measured from the count-in clicks.
 
-### Guitar scoring in version 55
+### Guitar scoring in version 56
 
 Tabs on different strings at the same beat keep their individual fret cues and earn one score. Play all the written pitches together. The player checks distinct sounding pitches, so a unison cannot tell us which physical string you played. A single tab pitch keeps the fast monophonic path.
+
+In single-note exercises, when you pluck a neighbouring open string while the previous note rings, the player checks for a new pitch after subtracting a copy of the sound delayed by one period of the previous note. Two stable readings and a rise above the earlier residual are required. The tuner checks for a new fundamental and an independent overtone over two windows when the overall volume barely changes. These checks help with A to D and D to G. Muting unused strings still helps when several notes are ringing.
 
 The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. **Any chord** still gives a descriptive name. These checks can make mistakes on real guitars.
 
@@ -57,7 +59,7 @@ Clipping is checked on the microphone samples before filtering. A capture gap, i
 
 To build an isolated Android test app, run `./gradlew :fretopia:assembleDebug -PisolatedDebug=true` in `playchord-input-check` after building the web page. **Fretopia 3B** uses a separate app ID and the bundled page. Regular builds keep their normal update behavior.
 
-Earlier fake-microphone results with recorded guitar notes are included below for context. They have not been remeasured on a handset for version 55.
+Earlier fake-microphone results with recorded guitar notes are included below for context. They have not been remeasured on a handset for version 56.
 
 | Test | Result |
 |---|---|
