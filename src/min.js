@@ -241,7 +241,7 @@ const Player={
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();this.beginPass(true);Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+    this.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=this.echoWanted();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await this.prepareInput();if(ok===null)return;if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     if(this.listen)Ear.endFilter();
@@ -258,7 +258,7 @@ const Player={
   expects(v){return this.notes.some(n=>!n.rest&&Math.abs(n.start-this.t)<=.75&&this.matches(v,n));},
   matches(v,n){return v!=null&&Math.abs(this.pitchError(v,n))<=.6;},
   current(){return this.notes.find(n=>!n.rest&&this.t>=n.start&&this.t<n.start+n.beats);},
-  sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
+  sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab'){for(const cue of n.cues||[n])if(Number.isFinite(cue.midi))guitarNote(cue.midi,v,0,cue.beats/this.bps());}else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
   chordLevel(rms,ch){
     if(rms>=Mic.gate*(this.bleed?.8:.3))return true;
     if(this.bleed||Ear.want.backing)return false;
@@ -273,6 +273,10 @@ const Player={
   // expires pending audio only. A replay opens a new ledger for this pass.
   beginPass(newRun=false){
     if(newRun||!this.runId){this.runId=(this.runId||0)+1;this.passId=0;}
+    if(newRun&&(this.kind==='chords'||this.kind==='tab')){
+      this.notes=guitarEvents(this.notes,this.kind,this.bpm);
+      this.hasPoly=this.notes.some(n=>n.plans?.[0]?.notes.length>1);
+    }
     this.passId++;
     this.credits=new Map();
     this.notes.forEach((n,i)=>{n.eventId=i;});
@@ -313,7 +317,7 @@ const Player={
   guitarEvidence(a,n){
     const end=Math.min(a.t+.45,a.until);
     let hits=0;
-    if(this.kind==='tab'){
+    if(this.kind==='tab'&&n.plans?.[0]?.notes.length===1){
       let prior=null;
       for(const p of Ear.pitchHistory){
         if(!p||p.t<a.t+.018||p.t>=end||p.t+.021>=a.until)continue;
@@ -327,12 +331,13 @@ const Player={
       }
       return false;
     }
+    if(this.kind==='tab')return !Ear.inGlide(a.t+.08);
     const acc={};
     for(const v of this.guitarViews){
       const ch=v.chroma;
       if(!ch||ch.t<a.t+.035||ch.t>=end||ch.t+.047>=a.until)continue;
       if(Ear.voiceAt(ch.t)!=='clear'||!this.chordLevel(v.rms,ch)||
-          !chordFrameOK(ch,n,acc,1)){hits=0;continue;}
+          !guitarFrameOK(ch,n.verdict,acc)){hits=0;continue;}
       if(++hits>=2){
         this.chordHeard=chordFit(ch.c,n.target||n.snd||n.chord).best;
         this.noteMissing(ch,n);return true;
@@ -342,9 +347,11 @@ const Player={
   },
   noCredit(n,reason){
     const text={CLIPPED:'Mic overloaded. Play softer or move back.',INVALID:'Invalid mic audio',
+      TARGET:'Check the tab, tuning and capo.',SOLVER:'Unclear notes. Play again.',
+      UNCLEAR:'Unclear notes. Play again.',AMBIGUOUS:'More than one shape fits. Play again.',
       OVERLAP:'Notes too close. Try a slower speed.',GAP:'Mic gap',PLAYBACK:'Speaker playback is unscored.'}[reason];
     n.reason=reason;this.noGrade=text;
-    if(this.wait&&reason!=='PLAYBACK'){
+    if(this.wait&&reason!=='PLAYBACK'&&reason!=='TARGET'){
       this.pops.push({txt:text,t:now(),n});return;
     }
     n.captureGap=true;this.skipGap(n,text);
@@ -366,7 +373,7 @@ const Player={
       if(this.wait&&!waiting&&a.t+256/44100>this.lastAudio)continue;
       a.claimed=true;
       const n=this.owner(a,waiting);
-      if(!n||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
+      if(!n||!n.plans?.length||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
       if(pending.length>=8){this.noCredit(n,'GAP');continue;}
       pending.push({a,n,pass:this.credits});
     }
@@ -382,6 +389,24 @@ const Player={
         if(this.wait)this.noCredit(n,q);
         else n.reason=q;
         return false;
+      }
+      if(this.kind==='chords'||n.plans?.[0]?.notes.length>1){
+        const evidence=stream.evidence(a);
+        if(!evidence&&age<.75)return true;
+        const verdict=a.verdict||(a.verdict=guitarDecision(evidence,n.plans));
+// A sub-floor fluctuation during silence is not a played attempt.
+        if(verdict.reason==='UNCLEAR'&&a.rms<.0006)return false;
+        n.verdict=verdict;
+        if(verdict.status==='UNSCORABLE'){
+          if(this.wait)this.noCredit(n,verdict.reason);
+          else n.reason=verdict.reason;
+          return false;
+        }
+        n.reason=null;
+        if(verdict.status==='RETRY'){
+          if(this.wait)this.pops.push({txt:guitarHint(verdict),t:now(),n});
+          return false;
+        }
       }
       if(this.guitarEvidence(a,n)){
         n.onsetOff=a.off??0;n.byMic=this.wait;n.reason=null;
@@ -432,6 +457,7 @@ const Player={
     const guitar=this.guitarMic(),preview=guitar&&this.speakerPreview();
     let adv=true;this.waitFor=null;
     if(guitar&&!preview){
+      for(const n of this.notes)if(!n.rest&&!n.judged&&n.plans?.length===0&&this.t>=n.start)this.noCredit(n,'TARGET');
       const target=this.wait&&this.t>=0?this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start):null;
       this.guitarTick(target);
     }
@@ -554,6 +580,7 @@ const Player={
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
     const k=this.kind==='chords'?1.7:1;n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06*k?1:a<=.12*k?.95:a<=.2*k?.85:.75;
     let txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    if(n.cues)for(const cue of n.cues)cue.state='hit';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
   skipGap(n,txt='Mic gap'){n.judged=true;n.unlocked=true;n.state='demo';n.score=0;
@@ -563,7 +590,7 @@ const Player={
     if(this.guitarMic()){
       if(n.reason){this.noCredit(n,n.reason);return;}
       n.judged=true;n.state='miss';n.score=0;this.combo(false);
-      this.pops.push({txt:'Missed',t:now(),n});return;
+      this.pops.push({txt:guitarHint(n.verdict),t:now(),n});return;
     }
     /* a repeated chord needs a fresh strum attack, so a chord left ringing can't score twice. With the song on the
        speaker the attack gate rises with it and misses most repeat strums (sync test: 100% → 45%), so there the
@@ -634,19 +661,33 @@ const Player={
   visSpan(W,nowX,ppb,gut){return this.vis(this.t-(nowX-gut+40)/ppb,this.t+(W-nowX+40)/ppb);},
   ballPts(i,j,yOf){const N=this.notes,P=[];for(let k=Math.max(0,i-1);k<Math.min(N.length,j+1);k++){const n=N[k];if(!n.rest)P.push({s:n.start,y:yOf(n)});}return P;},
   noteColor(n,cur){return n.state==='hit'?[n.score>=.95?GOOD:GOOD2,'#fff']:n.state==='almost'?[ALMOST,'#fff']:n.state==='miss'?['rgba(17,17,19,.06)',MISSC]:n.state==='demo'?['rgba(17,17,19,.14)',INKC]:[INKC,'#fff'];},
+  heardString(midi,cur){
+    if(cur?.cues?.length>1||!Number.isFinite(midi))return null;
+    if(cur?.s!=null&&this.matches(midi,cur))return cur.s;
+    const tuning=cur?.tuningMidi||STANDARD_GUITAR,capo=cur?.capo??0;
+    const open=tuning.findIndex(m=>Math.abs(midi-m-capo)<=.6);
+    if(open>=0)return open;
+    const note=Math.round(midi)-capo;
+    let best=null;
+    for(let i=0;i<tuning.length;i++){
+      if(tuning[i]<=note&&(best==null||tuning[i]>tuning[best]))best=i;
+    }
+    return best;
+  },
   drawTab(g,W,H,t){const{gut,nowX,ppb,wide}=this.geom(W),top=wide?34:26,bot=H-(wide?20:24),gap=(bot-top)/5,ly=s=>top+(5-s)*gap,ph=clamp(gap*.62,15,28),r=clamp(ph*.3,5,8);
     this.beatLines(g,W,H,gut,nowX,ppb);const cur=this.current();
-    const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&cur.s===s,wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
+    const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&(cur.cues||[cur]).some(c=>c.s===s),wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
       if(wound&&w>1.3){g.setLineDash([.7,1.6]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=w*.7;g.stroke();g.setLineDash([]);}g.globalAlpha=1;
       g.fillStyle=hot?INKC:off?'#DCDCD8':'#A1A1A6';g.font=`${hot?600:500} 11px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(SNAME[s],gut/2,y);}
     this.nowLine(g,H,nowX);g.save();g.beginPath();g.rect(gut+2,0,W,H);g.clip();
-    const[vi,vj]=this.visSpan(W,nowX,ppb,gut);for(let q=vi;q<vj;q++){const n=this.notes[q];if(n.rest)continue;const x0=nowX+(n.start-this.t)*ppb,len=Math.max(ph,n.beats*ppb-6);if(x0-ph/2>W||x0-ph/2+len<gut-10)continue;const y=ly(n.s),c=n===cur&&!n.judged,[fill,ink]=this.noteColor(n,c);
+    const[vi,vj]=this.visSpan(W,nowX,ppb,gut);for(let q=vi;q<vj;q++){const n=this.notes[q];if(n.rest)continue;for(const cue of n.cues||[n]){const x0=nowX+(n.start-this.t)*ppb,len=Math.max(ph,cue.beats*ppb-6);if(x0-ph/2>W||x0-ph/2+len<gut-10)continue;const y=ly(cue.s),c=n===cur&&!n.judged,[fill,ink]=this.noteColor(n,c);
       rr(g,x0-ph/2,y-ph/2,len,ph,ph/2);g.fillStyle=fill;g.fill();if(n.state==='miss'){g.strokeStyle=MISSC;g.lineWidth=1;g.stroke();}
-      g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(n.f),x0,y+.5);}g.restore();
+      g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(cue.f),x0,y+.5);}}g.restore();
     this.drawBall(g,W,nowX,ppb,this.ballPts(vi,vj,n=>ly(n.s)-ph/2-r),r,gap*1.9);
     this.drawPops(g,nowX,n=>ly(n.s)-ph/2-r*2-14);
-    if(this.mode==='mic'&&this.heard!=null&&this.running){const p=tabPos(Math.round(this.heard));g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(p.s),ph*.62,0,6.283);g.stroke();}
-    if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
+    const heard=this.mode==='mic'&&this.running?this.heardString(this.heard,cur):null;
+    if(heard!=null){g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(heard),ph*.62,0,6.283);g.stroke();}
+    if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(this.waitFor.cues?.length>1?'Play together  '+this.waitFor.cues.map(c=>SNAME[c.s]+' '+c.f).join(' + '):`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
   /* the bouncing ball: rides a dotted path from note to note and lands on each one at the line */
   drawBall(g,W,nowX,ppb,pts,r,maxH){if(!pts.length)return;const X=s=>nowX+(s-this.t)*ppb,hop=(a,b)=>clamp((b.s-a.s)*ppb*.42,10,maxH);
     if(pts[0].s>-4){const f=pts[0],pre=[];for(let b=Math.min(-1,Math.ceil(f.s)-1);b>=-4;b--)pre.unshift({s:b,y:f.y});pts=[...pre,...pts];}

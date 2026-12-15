@@ -11,7 +11,7 @@ function section(a,b){
   assert.ok(i>=0&&j>i);return min.slice(i,j);
 }
 const create=new Function('ctx','Mic','S','$','now','clamp','click','buzz',
-  'const CHORD_SHAPES={E:[0,2,2,1,0,0]};'+read('engine')+read('guitarfilter')+
+  'const CHORD_SHAPES={E:[0,2,2,1,0,0]};'+read('engine')+read('voicing')+read('guitarfilter')+
   read('hear')+read('listen')+section('const FLAT_MAX','/* ================= orientation')+
   section('const Player={','function rr(')+section('Mic.read=function','function micWhy')+
   'return {Ear,Hear,Player,GuitarAttacks};');
@@ -24,8 +24,8 @@ function setup(){
 function replay(rate,pcm,options={}){
   const {ctx,noop,Ear:e,Hear:h,Player:p}=setup();
   const {wait=false,repeat=false,target=40,packets=[480],fps=60,speaker=false,gap=0,stall=false}=options;
-  const chord=target==='E',n={...(chord?{chord:target}:{midi:target}),start:0,beats:repeat?1:4};
-  const notes=repeat?[n,{...n,start:1,beats:3}]:[n];
+  const chord=typeof target==='string',n={...(chord?{chord:target}:{midi:target}),start:0,beats:repeat?1:4};
+  const notes=Array.isArray(target)?target.map(([s,f])=>({s,f,midi:[40,45,50,55,59,64][s]+f,start:0,beats:4})):repeat?[n,{...n,start:1,beats:3}]:[n];
   Object.assign(p,{key:'guitar',kind:chord?'chords':'tab',mode:'mic',running:true,listen:false,wait,
     lastAudio:0,notes,bpm:120,speed:1,total:4,guide:speaker,flushTime:noop,hud:noop,btn:noop,
     finish(){this.running=false;},sound:noop});
@@ -41,7 +41,7 @@ function replay(rate,pcm,options={}){
     if(stall&&ctx.currentTime>2.09&&ctx.currentTime<2.33)continue;
     if(ctx.currentTime>=tick/fps){p.frame();tick=Math.floor(ctx.currentTime*fps)+1;}
   }
-  return {notes,scores:p.scores(),streak:p.streak,attempts:e.attacks.list,credits:p.credits};
+  return {notes,events:p.notes,scores:p.scores(),streak:p.streak,attempts:e.attacks.list,credits:p.credits};
 }
 function add(x,sr,time,midi,amp=.04,decay=1){
   const f=440*2**((midi-69)/12);
@@ -55,6 +55,37 @@ const fresh=rate=>new Float32Array(Math.round(rate*3.3));
 const states=r=>r.notes.map(n=>n.state||'pending');
 for(const rate of [44100,48000]){
   const {GuitarAttacks,Player:p}=setup();
+  Object.assign(p,{key:'guitar',kind:'tab'});
+  for(const [s,midi] of [[2,50],[3,55]]){
+    const open={s,midi,f:0};
+    assert.equal(p.heardString(midi-.55,open),s);
+    assert.equal(p.heardString(midi-5,open),s-1);
+    assert.equal(p.heardString(midi-1,{...open,midi:midi-1,tuningMidi:[39,44,49,54,58,63]}),s);
+    assert.equal(p.heardString(midi,{...open,s:s-1,f:5}),s-1);
+    assert.equal(p.heardString(midi,{cues:[open,open]}),null);
+  }
+  assert.equal(p.heardString(null,null),null);
+  const pair=[[4,0],[5,0]],trio=[[3,0],...pair];
+  for(const wait of [false,true]){
+    for(const [target,midis,expected] of [
+      [pair,[59,64],true],[pair,[59],false],[pair,[64],false],
+      [pair,[59,76],false],[pair,[59,64,55],false],
+      [trio,[55,59,64],true],[trio,[59,64],false]
+    ]){
+      const audio=fresh(rate);
+      for(const m of midis)add(audio,rate,2.08,m);
+      const r=replay(rate,audio,{target,wait,packets:[128,480,256]});
+      assert.equal(r.events.length,1);
+      assert.deepEqual(r.events[0].cues.map(c=>[c.s,c.f]),target);
+      assert.equal(r.credits.size,+expected,JSON.stringify([rate,wait,target,midis,r.events[0].verdict]));
+      assert.equal(r.streak,+expected);
+      assert.equal(r.scores.length,expected||!wait?1:0);
+      if(expected){
+        assert.ok(r.scores[0]>0);
+        assert.ok(r.events[0].cues.every(c=>c.state==='hit'));
+      }else assert.deepEqual(r.scores,wait?[]:[0]);
+    }
+  }
   const q=new GuitarAttacks(rate,1),size=Math.ceil(q.span*.01);
   const raw=new Float32Array(q.hold);
   raw.fill(-1,0,size-1);q.raw(raw,raw.length/rate);

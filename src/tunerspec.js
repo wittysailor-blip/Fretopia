@@ -121,6 +121,10 @@ function TunerSpecModule(){
             const isPk=hz=>at(M,hz)>=3*at(bgM,hz);   // v45: and well over that bin's slow background: a steady hum (100, 150 Hz) the noise suppression lets through on and off is no partial
             for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
+      if(locked&&spH.length===3&&riseNow>=1.03){
+        const next=freshOpen(Tg,near(prevPitch),spH[0]);
+        if(next)nw={...next,rise:riseNow};
+      }
       for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   // per-bin background: the level over about the last second
       /* v46: the steady background per bin: the log level averaged over about 4 s, learnt only while no note is on and
          not in the second after one ends, so it holds what the room keeps playing (mains hum, a fan's tone) and never a
@@ -170,6 +174,34 @@ function TunerSpecModule(){
         if(Math.abs(off)<=.5)hz=f[i]+off*(f[i+1]-f[i-1])/2;}
       const fine=refine(hz);
       return {hz:fine||hz,grid:hz,fine:!!fine,forcedStr:forced?near(forced.f):null,newStr,oldStr:newStr!=null?near(avoid):null,rise:riseNow,noteOn,stable,onset:onset&&!wasOn||onset&&stable===1,rel:sal[i]/Math.max(flo[i],EPS),mic:micLevel,sal:sal[i],q:q(i),r:r(i),t:tEnd};}
+    /* An earlier string can still dominate total level, particularly when
+       adjacent open strings share a partial. Look for a new fundamental
+       and an independently rising overtone away from the previous note. */
+    function freshOpen(targets,old,pre){
+      const n=peaks();
+      const shared=hz=>{
+        const h=Math.round(hz/prevPitch);
+        return h>0&&Math.abs(1200*Math.log2(hz/(h*prevPitch)))<55;
+      };
+      const newFraction=j=>{
+        const k=Math.round(pkF[j]/df);
+        let past=0;
+        for(let i=k-1;i<=k+1;i++)past=Math.max(past,pre[i],bgM[i]);
+        return 1-past/Math.max(M[k],EPS);
+      };
+      for(let j=0;j<n&&pkA[j]>=.18;j++){
+        const hz=pkF[j];
+        const fraction=newFraction(j);
+        if(shared(hz)||fraction<=.75||!targets.some((f,s)=>s!==old&&Math.abs(1200*Math.log2(hz/f))<=90))continue;
+        for(let k=0;k<n&&pkA[k]>=.04;k++){
+          const h=Math.round(pkF[k]/hz);
+          if(h<2||h>8||shared(pkF[k])||Math.abs(1200*Math.log2(pkF[k]/(hz*h)))>30)continue;
+          const frac=Math.min(fraction,newFraction(k));
+          if(frac>.75)return {f:hz,frac};
+        }
+      }
+      return null;
+    }
     /* two-way mismatch arbiter (see analyse) */
     const pkF=new Float64Array(32),pkA=new Float64Array(32);
     function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
@@ -249,6 +281,9 @@ function TunerSpecModule(){
       if(tr.sup!=null&&(m.t-tr.supT>4||(p===tr.sup&&m.rise>=1.5&&m.onset)))tr.sup=null;
       if(tr.sup!=null&&p===tr.sup&&p!==tr.det)m={...m,noteOn:false};
       if(m.forcedStr!=null&&p===m.forcedStr&&tr.cand!==p){tr.cand=p;tr.score=m.noteOn?4:0;if(m.noteOn)tr.det=p;}   // Fretopia: a new string under a ringing one
+      if(m.noteOn&&m.fine&&m.stable>=5&&tr.det!=null&&p!==tr.det){
+        tr.score=0;tr.cand=null;tr.rec=[];tr.miss=0;
+      }
       if(m.noteOn){if(tr.cand==null||(tr.score===0&&tr.cand!==p)){tr.cand=p;tr.score=0;}
         if(p===tr.cand){tr.score+=(!tr.lastOn&&m.stable>=5)?Math.min(5,m.stable):1;if(tr.score>=1)tr.det=tr.cand;}
         else tr.score-=m.rel>2?2:1;}

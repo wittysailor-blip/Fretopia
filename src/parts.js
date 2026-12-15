@@ -327,17 +327,19 @@ function openSongRecs(r){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscr
 function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:a.part==='Three strings'?[3,4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
   part:Object.assign({a,r,map:tmap(a),yt:extRec(r),file:r.src==='file',loop:false,song:true,passes:0,seeked:false},o)};}
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
-Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||0,out=[];let prev=null;
-  const ev=[...a.ev].sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
-  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,start:e.b,beats:Math.max(.25,e.d||1)});}}
+Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std']?.m||[],capo=a.capo??0,out=[];let prev=null;
+  const ev=partEvents(a).sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
+  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
     const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
     const uniform=offsets.every(x=>x===offsets[0]);
     const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
     out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
-      capo,shape:sh,stringMidis:ms,midis,start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
-  /* a guitarist plays chords and notes in order: if two notes share a start (a dyad), keep them both */
-  return{notes:out,total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
+      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,grading:e.grading,start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
+  return{notes:guitarEvents(out,a.mode==='tab'?'tab':'chords',a.bpm??120),
+    total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
+// The editor keeps both palettes in one draft. Only the active part plays.
+function partEvents(a){return a.ev.filter(e=>a.mode==='tab'?e.s!=null:e.c!=null);}
 /* set up the player for a part: video, loop, seek bar, time */
 Parts.decorate=function(P,el){const p=P.part,a=p.a,r=p.r;if(p.yt&&noVideo(r)){p.yt=false;p.novideo=true;}
   el.querySelector('.pl-title small').textContent=p.preview?'Preview · not scored':`${a.part} · ${a.level} · ${fmtT(a.start)}–${fmtT(a.end)}`;
@@ -386,7 +388,7 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.beginPass();P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+Parts.resync=function(P,t){P.beginPass();P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
   P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
 /* each frame: the demo's own backing, the time label, how much the mic heard */
@@ -400,7 +402,7 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
 /* the end of the passage: loop or finish */
 Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);P.beginPass();
-  P.notes.forEach(n=>Object.assign(n,{attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
   P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
 function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));if(!tot.length||P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04&&!tot.some(n=>n.state==='hit'))return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
@@ -575,7 +577,7 @@ function openEditor(id){const d=draftOf(id);if(!d)return;const rec=recOf(d.rec);
     function advance(){const cp=cellsPer();let{bar,cell}=d.cur;cell+=keyDur;while(cell>=cp){cell-=cp;bar++;}if(bar>=d.bars){bar=d.bars-1;cell=cp-1;}d.cur.bar=bar;d.cur.cell=cell;saveDraft(d);el.render();}});}
 function fixDur(d){const ch=d.ev.filter(e=>e.c!=null).sort((x,y)=>x.b-y.b);ch.forEach((e,i)=>{e.d=(ch[i+1]?ch[i+1].b:d.bars*d.meter)-e.b;});}
 function draftArr(d){const a={...d,id:d.pubId||d.id,author:PS.me||'You'};fixDur(a);return a;}
-function previewDraft(d,done){const a=draftArr(d);if(!a.ev.length){toast('Add a chord or note first');return;}const s=partSong(a,{preview:true,onDone:()=>{Player.close(true);done&&done();}});
+function previewDraft(d,done){const a=draftArr(d);if(!partEvents(a).length){toast('Add a chord or note first');return;}const s=partSong(a,{preview:true,onDone:()=>{Player.close(true);done&&done();}});
   if(d.click)s.part.click=true;Player.open(s,[s]);}
 Parts.clickTick=function(P,prev){if(!P.part||!P.part.click||!P.running)return;for(let b=Math.ceil(prev);b<P.t;b++)if(b>=0)click(ctx.currentTime,b%P.part.a.meter===0);};
 
@@ -620,11 +622,13 @@ function openSync(draftId,pub){const d=draftId?draftOf(draftId):null,a=d||pub,re
 
 /* ================= creator: check and publish ================= */
 function missingStep(d){const rec=recOf(d.rec);if(!rec)return'Choose a recording';if(!(d.end>d.start))return'Mark where the passage starts and ends';if(!d.section||!d.part||!d.level)return'Name the section, part and difficulty';
-  if(!d.ev.length)return'Add at least one chord or note';if(extRec(rec)&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
+  if(!partEvents(d).length)return'Add at least one chord or note';if(!Number.isFinite(d.bpm)||d.bpm<=0)return'Check the tempo';
+  if(Parts.notes({a:d}).notes.some(n=>!n.plans?.length))return'Check tuning, capo and fret positions. Each string can play one note per beat.';
+  if(extRec(rec)&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
 function openReview(id){pushScreen(el=>{el.isRev=true;const d=draftOf(id);if(!d){popScreen();return;}const rec=recOf(d.rec),miss=missingStep(d),pubA=d.pubId&&arrOf(d.pubId);
   el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Review this passage</h1><p>${esc(d.section)} · ${esc(d.part)} · ${esc(d.level)}</p></header>
     <div class="list"><div class="row"><span class="t"><b>${esc(rec.song)}</b><small>${esc(rec.kind)} · ${fmtT2(d.start)}–${fmtT2(d.end)}</small></span></div>
-      <div class="row"><span class="t"><b>${d.ev.length} ${d.mode==='tab'?'notes':'chords'} in ${d.bars} bar${d.bars>1?'s':''}</b><small>${d.bpm} BPM · ${d.meter}/4 · ${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</small></span></div>
+      <div class="row"><span class="t"><b>${partEvents(d).length} ${d.mode==='tab'?'notes':'chords'} in ${d.bars} bar${d.bars>1?'s':''}</b><small>${d.bpm} BPM · ${d.meter}/4 · ${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</small></span></div>
       <div class="row"><span class="t"><b>${d.anchors.length} timing anchor${d.anchors.length===1?'':'s'}</b><small>${rec.src==='yt'?'Lined up with the video':rec.src==='file'?'Lined up with the recording':'Exact: the app plays this recording'}</small></span></div></div>
     <label class="field"><span>Musical goal (shown to players)</span><input class="inp" id="rgoal" value="${esc(d.goal||'')}" placeholder="e.g. Steady downstrokes"></label>
     <div class="links"><button class="lnk" data-pv>Play preview</button><button class="lnk" data-ed>Edit notes</button>${extRec(rec)?'<button class="lnk" data-tm>Adjust timing</button>':''}</div>
@@ -678,7 +682,7 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
 /* timed challenges keep going until the clock runs out */
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
 Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;P.beginPass();c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
   const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
