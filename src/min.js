@@ -661,6 +661,19 @@ const Player={
   visSpan(W,nowX,ppb,gut){return this.vis(this.t-(nowX-gut+40)/ppb,this.t+(W-nowX+40)/ppb);},
   ballPts(i,j,yOf){const N=this.notes,P=[];for(let k=Math.max(0,i-1);k<Math.min(N.length,j+1);k++){const n=N[k];if(!n.rest)P.push({s:n.start,y:yOf(n)});}return P;},
   noteColor(n,cur){return n.state==='hit'?[n.score>=.95?GOOD:GOOD2,'#fff']:n.state==='almost'?[ALMOST,'#fff']:n.state==='miss'?['rgba(17,17,19,.06)',MISSC]:n.state==='demo'?['rgba(17,17,19,.14)',INKC]:[INKC,'#fff'];},
+  heardString(midi,cur){
+    if(cur?.cues?.length>1||!Number.isFinite(midi))return null;
+    if(cur?.s!=null&&this.matches(midi,cur))return cur.s;
+    const tuning=cur?.tuningMidi||STANDARD_GUITAR,capo=cur?.capo??0;
+    const open=tuning.findIndex(m=>Math.abs(midi-m-capo)<=.6);
+    if(open>=0)return open;
+    const note=Math.round(midi)-capo;
+    let best=null;
+    for(let i=0;i<tuning.length;i++){
+      if(tuning[i]<=note&&(best==null||tuning[i]>tuning[best]))best=i;
+    }
+    return best;
+  },
   drawTab(g,W,H,t){const{gut,nowX,ppb,wide}=this.geom(W),top=wide?34:26,bot=H-(wide?20:24),gap=(bot-top)/5,ly=s=>top+(5-s)*gap,ph=clamp(gap*.62,15,28),r=clamp(ph*.3,5,8);
     this.beatLines(g,W,H,gut,nowX,ppb);const cur=this.current();
     const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&(cur.cues||[cur]).some(c=>c.s===s),wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
@@ -672,7 +685,8 @@ const Player={
       g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(cue.f),x0,y+.5);}}g.restore();
     this.drawBall(g,W,nowX,ppb,this.ballPts(vi,vj,n=>ly(n.s)-ph/2-r),r,gap*1.9);
     this.drawPops(g,nowX,n=>ly(n.s)-ph/2-r*2-14);
-    if(this.mode==='mic'&&this.heard!=null&&this.running&&!(cur?.cues?.length>1)){const p=tabPos(Math.round(this.heard));g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(p.s),ph*.62,0,6.283);g.stroke();}
+    const heard=this.mode==='mic'&&this.running?this.heardString(this.heard,cur):null;
+    if(heard!=null){g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(heard),ph*.62,0,6.283);g.stroke();}
     if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(this.waitFor.cues?.length>1?'Play together  '+this.waitFor.cues.map(c=>SNAME[c.s]+' '+c.f).join(' + '):`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
   /* the bouncing ball: rides a dotted path from note to note and lands on each one at the line */
   drawBall(g,W,nowX,ppb,pts,r,maxH){if(!pts.length)return;const X=s=>nowX+(s-this.t)*ppb,hop=(a,b)=>clamp((b.s-a.s)*ppb*.42,10,maxH);

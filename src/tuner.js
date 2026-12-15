@@ -115,6 +115,7 @@ function openTuner(strings,o={}){
      stays for the YIN engine, which has none). dt then counts time between measurements, for the hint timer. */
   let seenId=-1,specT=0;
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;let dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+    if(lockT>0&&!ending&&Ear.tuneStr!==lockS)lockT=0;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
     if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');seenId=-1;return;}
     const spec=Ear.tunerEngine==='spec';

@@ -192,6 +192,19 @@ async def main():
             after = [s['n'] for t, s in log if s and t > 2.6 and s['n']]
             name = {'A2': 'A', 'E4': 'high e'}[second]
             check(after and after.count(want) >= .8 * len(after) and (second != 'E4' or after[-1] == 'E'), f'a soft {name} plucked while {first[0]} still rings shows {want} ({len(after)} frames: {sorted(set(after))})')
+        # Start the next note while the previous success message is visible.
+        mix = gap(4.6)
+        for i, n in enumerate(('A2', 'D3', 'G3')):
+            offset = round((.5 + i * 1.25) * SR)
+            x = note(n, 0, 2.5)
+            mix[offset:offset + len(x)] += x[:len(mix) - offset]
+        write([mix], os.path.join(d, 'neighbours.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'neighbours.wav'), "openTuner([0,1,2,3,4,5],{})", 4.5)
+        check(not errs, f'adjacent string changes have no page errors ({errs})')
+        for i, want in enumerate('ADG'):
+            onset = .5 + i * 1.25
+            shown = [s['n'] for t, s in log if s and onset + .45 <= t <= onset + .95 and s['n']]
+            check(len(shown) >= 2 and set(shown) == {want}, f'next pluck shows {want} ({shown})')
         # 6) talking near the phone
         sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
         sp = [f for f in sp if f.endswith('.wav')][:2]

@@ -55,6 +55,16 @@ const fresh=rate=>new Float32Array(Math.round(rate*3.3));
 const states=r=>r.notes.map(n=>n.state||'pending');
 for(const rate of [44100,48000]){
   const {GuitarAttacks,Player:p}=setup();
+  Object.assign(p,{key:'guitar',kind:'tab'});
+  for(const [s,midi] of [[2,50],[3,55]]){
+    const open={s,midi,f:0};
+    assert.equal(p.heardString(midi-.55,open),s);
+    assert.equal(p.heardString(midi-5,open),s-1);
+    assert.equal(p.heardString(midi-1,{...open,midi:midi-1,tuningMidi:[39,44,49,54,58,63]}),s);
+    assert.equal(p.heardString(midi,{...open,s:s-1,f:5}),s-1);
+    assert.equal(p.heardString(midi,{cues:[open,open]}),null);
+  }
+  assert.equal(p.heardString(null,null),null);
   const pair=[[4,0],[5,0]],trio=[[3,0],...pair];
   for(const wait of [false,true]){
     for(const [target,midis,expected] of [

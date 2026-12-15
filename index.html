@@ -1702,6 +1702,10 @@ function TunerSpecModule(){
             const isPk=hz=>at(M,hz)>=3*at(bgM,hz);   
             for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
+      if(locked&&spH.length===3&&riseNow>=1.03){
+        const next=freshOpen(Tg,near(prevPitch),spH[0]);
+        if(next)nw={...next,rise:riseNow};
+      }
       for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   
 
       if(stable==null&&tEnd-offT>1){const a=Math.max(1/(bgN+1),DT/4);for(let k=0;k<K;k++)lgBg[k]+=a*(Math.log(M[k]+1e-30)-lgBg[k]);bgN++;}
@@ -1741,6 +1745,32 @@ function TunerSpecModule(){
         if(Math.abs(off)<=.5)hz=f[i]+off*(f[i+1]-f[i-1])/2;}
       const fine=refine(hz);
       return {hz:fine||hz,grid:hz,fine:!!fine,forcedStr:forced?near(forced.f):null,newStr,oldStr:newStr!=null?near(avoid):null,rise:riseNow,noteOn,stable,onset:onset&&!wasOn||onset&&stable===1,rel:sal[i]/Math.max(flo[i],EPS),mic:micLevel,sal:sal[i],q:q(i),r:r(i),t:tEnd};}
+
+    function freshOpen(targets,old,pre){
+      const n=peaks();
+      const shared=hz=>{
+        const h=Math.round(hz/prevPitch);
+        return h>0&&Math.abs(1200*Math.log2(hz/(h*prevPitch)))<55;
+      };
+      const newFraction=j=>{
+        const k=Math.round(pkF[j]/df);
+        let past=0;
+        for(let i=k-1;i<=k+1;i++)past=Math.max(past,pre[i],bgM[i]);
+        return 1-past/Math.max(M[k],EPS);
+      };
+      for(let j=0;j<n&&pkA[j]>=.18;j++){
+        const hz=pkF[j];
+        const fraction=newFraction(j);
+        if(shared(hz)||fraction<=.75||!targets.some((f,s)=>s!==old&&Math.abs(1200*Math.log2(hz/f))<=90))continue;
+        for(let k=0;k<n&&pkA[k]>=.04;k++){
+          const h=Math.round(pkF[k]/hz);
+          if(h<2||h>8||shared(pkF[k])||Math.abs(1200*Math.log2(pkF[k]/(hz*h)))>30)continue;
+          const frac=Math.min(fraction,newFraction(k));
+          if(frac>.75)return {f:hz,frac};
+        }
+      }
+      return null;
+    }
      
     const pkF=new Float64Array(32),pkA=new Float64Array(32);
     function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
@@ -1803,6 +1833,9 @@ function TunerSpecModule(){
       if(tr.sup!=null&&(m.t-tr.supT>4||(p===tr.sup&&m.rise>=1.5&&m.onset)))tr.sup=null;
       if(tr.sup!=null&&p===tr.sup&&p!==tr.det)m={...m,noteOn:false};
       if(m.forcedStr!=null&&p===m.forcedStr&&tr.cand!==p){tr.cand=p;tr.score=m.noteOn?4:0;if(m.noteOn)tr.det=p;}   
+      if(m.noteOn&&m.fine&&m.stable>=5&&tr.det!=null&&p!==tr.det){
+        tr.score=0;tr.cand=null;tr.rec=[];tr.miss=0;
+      }
       if(m.noteOn){if(tr.cand==null||(tr.score===0&&tr.cand!==p)){tr.cand=p;tr.score=0;}
         if(p===tr.cand){tr.score+=(!tr.lastOn&&m.stable>=5)?Math.min(5,m.stable):1;if(tr.score>=1)tr.det=tr.cand;}
         else tr.score-=m.rel>2?2:1;}
@@ -3392,6 +3425,19 @@ const Player={
   visSpan(W,nowX,ppb,gut){return this.vis(this.t-(nowX-gut+40)/ppb,this.t+(W-nowX+40)/ppb);},
   ballPts(i,j,yOf){const N=this.notes,P=[];for(let k=Math.max(0,i-1);k<Math.min(N.length,j+1);k++){const n=N[k];if(!n.rest)P.push({s:n.start,y:yOf(n)});}return P;},
   noteColor(n,cur){return n.state==='hit'?[n.score>=.95?GOOD:GOOD2,'#fff']:n.state==='almost'?[ALMOST,'#fff']:n.state==='miss'?['rgba(17,17,19,.06)',MISSC]:n.state==='demo'?['rgba(17,17,19,.14)',INKC]:[INKC,'#fff'];},
+  heardString(midi,cur){
+    if(cur?.cues?.length>1||!Number.isFinite(midi))return null;
+    if(cur?.s!=null&&this.matches(midi,cur))return cur.s;
+    const tuning=cur?.tuningMidi||STANDARD_GUITAR,capo=cur?.capo??0;
+    const open=tuning.findIndex(m=>Math.abs(midi-m-capo)<=.6);
+    if(open>=0)return open;
+    const note=Math.round(midi)-capo;
+    let best=null;
+    for(let i=0;i<tuning.length;i++){
+      if(tuning[i]<=note&&(best==null||tuning[i]>tuning[best]))best=i;
+    }
+    return best;
+  },
   drawTab(g,W,H,t){const{gut,nowX,ppb,wide}=this.geom(W),top=wide?34:26,bot=H-(wide?20:24),gap=(bot-top)/5,ly=s=>top+(5-s)*gap,ph=clamp(gap*.62,15,28),r=clamp(ph*.3,5,8);
     this.beatLines(g,W,H,gut,nowX,ppb);const cur=this.current();
     const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&(cur.cues||[cur]).some(c=>c.s===s),wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
@@ -3403,7 +3449,8 @@ const Player={
       g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(cue.f),x0,y+.5);}}g.restore();
     this.drawBall(g,W,nowX,ppb,this.ballPts(vi,vj,n=>ly(n.s)-ph/2-r),r,gap*1.9);
     this.drawPops(g,nowX,n=>ly(n.s)-ph/2-r*2-14);
-    if(this.mode==='mic'&&this.heard!=null&&this.running&&!(cur?.cues?.length>1)){const p=tabPos(Math.round(this.heard));g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(p.s),ph*.62,0,6.283);g.stroke();}
+    const heard=this.mode==='mic'&&this.running?this.heardString(this.heard,cur):null;
+    if(heard!=null){g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(heard),ph*.62,0,6.283);g.stroke();}
     if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(this.waitFor.cues?.length>1?'Play together  '+this.waitFor.cues.map(c=>SNAME[c.s]+' '+c.f).join(' + '):`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
    
   drawBall(g,W,nowX,ppb,pts,r,maxH){if(!pts.length)return;const X=s=>nowX+(s-this.t)*ppb,hop=(a,b)=>clamp((b.s-a.s)*ppb*.42,10,maxH);
@@ -3545,7 +3592,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='54';let lastCheck=0;
+const APP_V='55';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -4827,6 +4874,7 @@ function openTuner(strings,o={}){
 
   let seenId=-1,specT=0;
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;let dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+    if(lockT>0&&!ending&&Ear.tuneStr!==lockS)lockT=0;
     if(lockT>0){lockT-=dt;paint(0,lockS,'In tune',lesson?'':'Pluck the next string','done');if(lockT<=0&&ending){fin=true;stop();el.render();paint(0,lockS,null,'','done');}return;}
     if(Voice.loud()&&Voice.last===sayIn){paint(null,target(),'Listen first, then pluck.','');seenId=-1;return;}
     const spec=Ear.tunerEngine==='spec';

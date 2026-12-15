@@ -46,4 +46,24 @@ for(const [cents,pk,beta,hum,ns] of [[40,-46,1/3,-56,7],[40,-46,1/3,-56,11],[40,
     worst=Math.max(worst,cs.length?Math.sqrt(cs.reduce((a,c)=>a+c*c,0)/cs.length):99);}
   const ok=wrong===0&&worst<=6,label=`lost blocks (1 in 9) marked as gaps: right string, rms cents ${worst.toFixed(1)}`;
   if(ok)pass++;else{fail++;console.log('FAIL',label,'wrong',wrong);}}
+// At a midpoint pluck, the new fundamental can arrive while the former
+// string still dominates the total level. Keep both tails in the input.
+for(const rate of [44100,48000])for(const first of [1,2]){
+  const onset=Math.round(rate*.5),step=Math.round(rate*1.1),block=rate/100;
+  const x=new Float32Array(onset+2*step),T=TunerSpec.create({rate});
+  for(let i=0;i<2;i++){
+    const f=440*2**((MIDI[first+i]-69)/12);
+    const y=PM.string(f,{SR:rate,beta:.5,dur:2.2,seed:1}).subarray(Math.round(.4*rate));
+    const start=onset+i*step;
+    for(let j=0;j<x.length-start;j++)x[start+j]+=y[j];
+  }
+  const shown=[[],[]];
+  for(let j=0;j+block<=x.length;j+=block){
+    if(!T.push(x.subarray(j,j+block),(j+block)/rate)||j<onset)continue;
+    const i=Math.floor((j-onset)/step),age=(j-onset-i*step)/rate;
+    if(age>=.2&&T.str.hz!=null)shown[i].push(T.str.det);
+  }
+  const ok=shown.every((a,i)=>a.length>=8&&a.every(s=>s===first+i));
+  if(ok)pass++;else{fail++;console.log('FAIL',rate,NM[first]+' to '+NM[first+1],shown);}
+}
 console.log(`${pass} passed, ${fail} failed`);process.exit(fail?1:0);
