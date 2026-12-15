@@ -15,7 +15,7 @@ function section(start, stop) {
 }
 
 const create = new Function('ctx', 'Mic', '$', 'now', 'clamp', 'click', 'buzz',
-  source('engine') + source('hear') + source('listen') +
+  source('engine') + source('voicing') + source('hear') + source('listen') +
   section('const FLAT_MAX', '/* ================= orientation') +
   section('const Player={', 'function rr(') +
   section('Mic.read=function', 'function micWhy') + 'return {Ear,Hear,Player};');

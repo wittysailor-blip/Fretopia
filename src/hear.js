@@ -35,10 +35,15 @@ function Resampler(sr){sr=Math.round(sr);if(sr===44100)return(x,t0)=>[x,t0];
 const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,profile:'guitar',ok:false,res:null,
   /* the worker: engine + a linear resampler to 44.1 kHz for contexts that run at another rate (Part 1's job on Android) */
   glue(){return `const PCE=(${PCEngineModule.toString()})();let E=null,pos=0,gen=0,rs=null;const RS=(${Resampler.toString()});
+    const createFit=(${GuitarFit.toString()});let fit=null;
     function view(fr){const D=fr.D,fl=new Float32Array(D);for(let j=0;j<D;j++){let m=0;for(let k=0;k<7;k++)m=Math.max(m,fr.noiseFloor[7*j+k]);fl[j]=m;}
       const v={seq:fr.frameSequence,gen:fr.generation,quality:fr.timingQuality,revision:fr.anchorRevision,tC:fr.timeCenterNs/1e9,tE:fr.timeEndExclusiveNs/1e9,m0:fr.midiMin,peaks:fr.peaks,n0:fr.note[0],n1:fr.note[1],fl,flux:fr.fluxScaled,nl:fr.normalizedLoudness,rms:fr.rawMicRms,
         up:fr.maxWindowDiff1[0],disc:fr.discontinuityBefore};const send=[v.n0.buffer,v.n1.buffer,v.fl.buffer,v.up.buffer];if(v.peaks)send.push(v.peaks.buffer);postMessage(v,send);}
     onmessage=e=>{const m=e.data;if(m.t==='start'){E=new PCE.Engine({profile:m.profile,onFrame:view});gen=m.gen;pos=0;rs=RS(m.sr);return;}
+      if(m.t==='voicing'&&m.gen===gen){
+        if(!fit)fit=createFit(PCE,RS);
+        postMessage({t:m.t,gen,epoch:m.epoch,id:m.id,fit:fit(m)});return;
+      }
       if(m.t==='block'&&E&&m.gen===gen){const[x,t0]=rs(m.x,m.t0,m.disc);
         if(!x.length)return;const first=pos;pos+=x.length;E.onBlock({samples:x,firstOutputFrame:first,generation:gen,firstFrameTimeNs:Math.round(t0*1e9),timingQuality:m.quality,anchorRevision:m.revision,discontinuityBefore:!!m.disc});}};`;},
   start(sr,inst){this.stop();this.gen++;this.sr=sr;this.profile=PROFILE_OF[inst]||'guitar';this.frames=[];this.last=null;this.ok=true;
@@ -56,7 +61,19 @@ const Hear={worker:null,inline:null,gen:0,sent:0,frames:[],last:null,sr:44100,pr
   /* note levels above the adaptive floor (1.2 ×). Tuned on 2,000 real guitar strums (4 guitars, quiet and noisy rooms):
      only the root's 5th harmonic is removed (it lands on the major third and turns minor chords major); removing
      octave and twelfth "ghosts" helped on sampled audio but hurt on real guitars. On guitar nothing below drop-D counts. */
+  fitInline(job){
+    if(!this.fit)this.fit=GuitarFit(PCEngineModule(),Resampler);
+    return this.fit(job);
+  },
   onView(v){if(!this.ok||v.gen!==this.gen)return;
+    if(v.t==='voicing'){
+      const stream=Ear.attacks;
+      if(stream&&stream.epoch===v.epoch){
+        const a=stream.list.find(a=>a.id===v.id);
+        if(a)a.fit=v.fit;
+      }
+      return;
+    }
     if(Ear.captureRevision&&Ear.endT-v.tE>.2)return;
     const R=noteView(v.n0,v.fl,v.m0,this.profile==='guitar'),lev=R.lev,mx=R.max,c=R.c,pe=R.pe,act=R.act,bass=R.bass;
     const at=v.tC-Ear.lat,history=Ear.pitchHistory||[];let p=null;

@@ -85,13 +85,28 @@ function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.tar
   const p=chordParse(name);if(!p||!voicingOK(ch,n,p))return false;
   return !acc||thirdAcc(acc,ch.pe,name,dt,weight);}
 
-/* One continuous clock for the guitar player and checker. Store quality flags,
-   not recordings, for two seconds of input. Inspect the original samples even
-   when the room filter bypasses or attenuates the signal. */
+/* Cross-check the selected sounding pitches, including alternate shapes.
+   The closest displayed chord is descriptive and never changes a grade. */
+function guitarFrameOK(ch,verdict,acc){
+  if(!ch||ch.mono||verdict?.status!=='PASS')return false;
+  const midis=verdict.notes,pcs=[...new Set(midis.map(m=>m%12))];
+  const type=CHORD_VOCAB.find(c=>c.pcs.length===pcs.length&&pcs.every(p=>c.pcs.includes(p)));
+  if(type)return chordFrameOK(ch,{midis,target:type},acc,1);
+  const peaks=ch.peaks||ch.act;
+  if(!peaks)return false;
+  return verdict.matched.every(m=>peaks[m-ch.m0]>=(ch.peaks ? .08 : .12));
+}
+
+/* Keep quality flags before filtering. Polyphonic lessons also need a bounded
+   in-memory ring to extract attack-aligned windows. Never persist the ring. */
 class GuitarAttacks {
-  constructor(rate,epoch){
+  constructor(rate,epoch,poly=false){
     this.rate=rate;this.epoch=epoch;
     this.flags=new Uint8Array(2*rate);
+    if(poly){
+      this.wave=new Float32Array(this.flags.length);
+      this.room=new Float32Array(Math.ceil(22528*rate/44100)+34);
+    }
     this.span=Math.round(7168*rate/44100);
     this.hold=this.span+Math.ceil(512*rate/44100);
     this.total=0;this.nextId=0;this.list=[];
@@ -106,11 +121,43 @@ class GuitarAttacks {
       const x=d[i],bad=!Number.isFinite(x);
       flags[(this.total+i)%flags.length]=bad?2:Math.abs(x)>=.999?1:0;
       if(bad){if(out===d)out=d.slice();out[i]=0;}
+      if(this.wave){
+        const j=this.total+i;
+        this.wave[j%flags.length]=out[i];
+        if(this.room&&j<this.room.length){
+          if(bad||flags[j])this.room=null;
+          else this.room[j]=x;
+        }
+      }
     }
     this.total+=d.length;this.end=end;
     return out;
   }
   position(raw){return this.total+Math.round((raw-this.end)*this.rate);}
+  evidence(a){
+    if(!this.wave||this.epoch!==a.epoch)return {error:'GAP'};
+    if(a.fit)return a.fit;
+    if(a.fitting&&Hear.worker)return null;
+    const pad=this.rate===44100?0:16,begin=a.start-pad;
+    if(begin<Math.max(0,this.total-this.wave.length))return {error:'GAP'};
+    const size=Math.ceil(7168*this.rate/44100)+2*pad+2;
+    if(begin+size>this.total)return null;
+    const audio=new Float32Array(size);
+    let power=0;
+    for(let i=0;i<size;i++){
+      const x=audio[i]=this.wave[(begin+i)%this.wave.length];power+=x*x;
+    }
+    a.rms=Math.sqrt(power/size);
+    const room=this.room&&a.start>=this.room.length?this.room:null;
+    const job={t:'voicing',id:a.id,epoch:this.epoch,gen:Hear.gen,sr:this.rate,audio,room};
+    if(Hear.worker){
+      if(this.sent===Hear.worker)job.room=null;
+      this.sent=Hear.worker;
+      a.fitting=true;Hear.worker.postMessage(job,[audio.buffer]);
+      return null;
+    }
+    return a.fit=Hear.fitInline(job);
+  }
   quality(first){
     if(first<0||first<this.total-this.flags.length)return 'GAP';
     if(first+this.hold>this.total)return 'PENDING';
@@ -213,7 +260,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(this.tap)this.tap(d);
     if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
       if(disc||this.attacks?.rate!==this.sr){
-        this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch);
+        this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch,this.want.voice==='chords'||(typeof Player!=='undefined'&&Player.hasPoly));
       }
       d=this.attacks.raw(d,t);
     }

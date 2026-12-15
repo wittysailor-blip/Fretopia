@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, '../src', name + '.js'), 'utf8');
 const min = read('min');
-const source = read('engine') + read('hear') + read('listen') +
+const source = read('engine')+read('voicing') + read('hear') + read('listen') +
   min.slice(min.indexOf('const Player={'), min.indexOf('function rr(')) +
   min.slice(min.indexOf('Mic.read=function'), min.indexOf('function micWhy')) +
   read('native').split('function nativeBack')[0];

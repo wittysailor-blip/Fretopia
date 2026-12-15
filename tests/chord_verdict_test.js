@@ -7,7 +7,7 @@ function cut(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert.ok(i>=
 const min=read('min'),lib=read('lib'),parts=read('parts');
 const src=cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
   cut(parts,'Object.assign(CHORD_SHAPES','const PATTERNS')+
-  read('engine')+read('hear')+read('listen')+read('chordcheck')+
+  read('engine')+read('voicing')+read('hear')+read('listen')+read('chordcheck')+
   cut(min,'const FLAT_MAX','/* ================= orientation')+
   cut(min,'const Player={','function rr(')+cut(min,'Mic.read=function','function micWhy');
 const make=new Function('ctx','Mic','$','now','clamp','click','buzz',src+
@@ -32,7 +32,7 @@ function replay(x,target,wait=false,second=false){const ctx={currentTime:0},mic=
   p.reset();e.setup();Object.assign(e,{sr,active:true,lat:0,want:{chroma:true,pitch:true,voice:'chords'}});h.start(sr,'guitar');
   const view=h.onView.bind(h);h.onView=v=>{view(v);if(v.chroma&&v.tC>=2.1&&v.tC<=2.5)rd.push(v.chroma);};
   let tick=1;for(let i=0;i<x.length;i+=256){const b=x.subarray(i,i+256);ctx.currentTime=(i+b.length)/sr;e.push(b,ctx.currentTime);if(ctx.currentTime>=tick/60){p.frame();tick++;}}
-  return{attack:e.lastOnset,streak:p.streak,state:n.state||'waiting',score:n.score,checker:ccJudge(rd,target).counts,states:notes.map(v=>v.state)};}
+  return{attack:e.lastOnset,streak:p.streak,state:n.state||'waiting',score:n.score,checker:ccJudge(rd,target,e.attacks.list.find(a=>a.fit)?.fit).counts,states:notes.map(v=>v.state)};}
 
 const c=make({currentTime:0},{gate:.012,hist:[]},()=>null,()=>0,(v,a,b)=>Math.min(b,Math.max(a,v)),()=>{},()=>{});
 // Optional diagnostic: play every stock shape and ask the checker about every
@@ -47,7 +47,7 @@ if(process.env.CHORD_MATRIX==='1'){
     for(let i=0;i<2.6*sr;i+=256){ctx.currentTime=(i+256)/sr;e.push(x.subarray(i,i+256),ctx.currentTime);}
     const rd=h.frames.filter(v=>v.tC>=2.115&&v.tC<=2.53).map(v=>v.chroma);
     for(const target of names){
-      const ok=ccJudge(rd,target).counts;
+      const a=e.attacks.list.find(a=>a.t>=2);const ok=ccJudge(rd,target,a&&e.attacks.evidence(a)).counts;
       if(target===name){if(!ok)missed.push(name);}
       else if(ok)other.push(name+'>'+target);
     }
@@ -59,11 +59,19 @@ assert.deepEqual(c.chordParse('Cadd9').pcs,[0,4,7,2]);
 assert.equal(c.chordParse('E♭').root,3);
 assert.equal(c.chordParse('C♯m').type,'m');
 assert.equal(c.chordParse('Cwhatever'),null);
-const partFactory=new Function(cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
+const partFactory=new Function(read('voicing')+cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
   cut(parts,'Object.assign(CHORD_SHAPES','const PATTERNS')+read('listen')+
   'const Parts={};'+cut(parts,'const transposeChord=','/* beats <->')+
   cut(parts,'Parts.notes=function','/* set up the player')+'return Parts;');
 const partNotes=partFactory().notes,a=tuning=>partNotes({a:{mode:'chords',tuning,capo:0,bars:1,meter:4,ev:[{b:0,c:'E',d:4}]}}).notes[0];
+const mixed={bars:1,meter:4,bpm:90,ev:[{b:0,c:'G',d:2},{b:2,c:'D',d:2},{b:0,s:4,f:0},{b:0,s:5,f:0}]};
+const chords=partNotes({a:{...mixed,mode:'chords'}}).notes;
+assert.deepEqual(chords.map(n=>n.chord),['G','D']);
+assert.ok(chords.every(n=>n.plans.length));
+const tabs=partNotes({a:{...mixed,mode:'tab'}}).notes;
+assert.equal(tabs.length,1);
+assert.deepEqual(tabs[0].plans[0].notes,[59,64]);
+assert.equal(mixed.ev.length,4);
 assert.equal(a('half').snd,'D#');
 assert.deepEqual(a('half').stringMidis,[39,46,51,55,58,63]);
 assert.ok(a('dropd').target.pcs.includes(2));
@@ -92,6 +100,23 @@ const resetCtx={currentTime:0},reset=make(resetCtx,{gate:.012,hist:[]},()=>null,
 const reused={chord:'E',start:0,beats:4,M3:9,m3:3,uniq:[true],strSum:[7],heardN:12};
 Object.assign(reset.Player,{notes:[reused],flushTime(){},hud(){},btn(){}});reset.Player.reset();
 assert.equal(reused.M3,0);assert.equal(reused.m3,0);assert.equal(reused.uniq,null);assert.equal(reused.heardN,0);
+// Keep individual string levels comparable, as in the recorded replay set.
+function strum(ms){
+  const x=new Float32Array(5*sr);
+  ms.forEach((m,j)=>{
+    const y=pluck(m).slice(),start=Math.round(sr*(2.08+.012*j));
+    level(y,-32);
+    for(let k=0;k<y.length;k++)x[start+k]+=y[k];
+  });
+  return x;
+}
+for(const wait of [false,true]){
+  for(const bass of [false,true]){
+    const r=replay(strum([...(bass?[40]:[]),45,52,57,60,64]),'Am',wait);
+    assert.equal(r.state==='hit',!bass,'Am extra low E '+JSON.stringify(r));
+    assert.equal(r.checker,!bass,'checker Am extra low E');
+  }
+}
 const cases=[
   ['full E','E',[40,47,52,56,59,64],-26,false,true],
   ['lone low E','E',[40],-26,false,false],
