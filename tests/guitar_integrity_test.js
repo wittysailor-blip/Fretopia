@@ -26,6 +26,11 @@ function replay(rate,pcm,options={}){
   const {wait=false,repeat=false,target=40,packets=[480],fps=60,speaker=false,gap=0,stall=false}=options;
   const chord=typeof target==='string',n={...(chord?{chord:target}:{midi:target}),start:0,beats:repeat?1:4};
   const notes=Array.isArray(target)?target.map(([s,f])=>({s,f,midi:[40,45,50,55,59,64][s]+f,start:0,beats:4})):repeat?[n,{...n,start:1,beats:3}]:[n];
+  if(options.previous!=null){
+    // In Wait the first hit pauses the chart until it is confirmed.
+    n.start=wait?1:1.5;n.beats=4-n.start;
+    notes.unshift({midi:options.previous,start:0,beats:n.start});
+  }
   Object.assign(p,{key:'guitar',kind:chord?'chords':'tab',mode:'mic',running:true,listen:false,wait,
     lastAudio:0,notes,bpm:120,speed:1,total:4,guide:speaker,flushTime:noop,hud:noop,btn:noop,
     finish(){this.running=false;},sound:noop});
@@ -65,6 +70,28 @@ for(const rate of [44100,48000]){
     assert.equal(p.heardString(midi,{cues:[open,open]}),null);
   }
   assert.equal(p.heardString(null,null),null);
+  // The second pluck is 12 dB softer. The previous note is still audible
+  // and must never earn credit for the new attack, even in a repeated tab.
+  for(const previous of [45,50]){
+    const target=previous+5,pcm=new Float32Array(3.9*rate);
+    for(const [midi,at,gain] of [[previous,2.08,1],[target,2.83,.25]]){
+      const note=model.string(440*2**((midi-69)/12),{SR:rate,beta:.5,dur:2}).subarray(Math.round(.4*rate));
+      const start=Math.round(at*rate);
+      for(let j=0;j<pcm.length-start;j++)pcm[start+j]+=gain*note[j];
+    }
+    for(const wait of [false,true]){
+      const options={previous,wait,packets:[128,480,256]};
+      const r=replay(rate,pcm,{...options,target});
+      assert.deepEqual(states(r),['hit','hit'],JSON.stringify([rate,previous,wait,r.attempts]));
+      assert.notEqual(r.notes[0].attackId,r.notes[1].attackId);
+      if(!wait)assert.ok(Math.abs(r.notes[1].off-.08)<.03);
+      const wrong=replay(rate,pcm,{...options,target:previous});
+      assert.deepEqual(states(wrong),['hit',wait?'pending':'miss']);
+    }
+    // A higher note is not the open string, even while a neighbour rings.
+    const high=add(add(fresh(rate),rate,.98,previous),rate,2.08,target+12);
+    assert.equal(replay(rate,high,{target}).credits.size,0);
+  }
   const pair=[[4,0],[5,0]],trio=[[3,0],...pair];
   for(const wait of [false,true]){
     for(const [target,midis,expected] of [

@@ -293,6 +293,10 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const B=this.bands,rmsMax=Math.max(B[i][2],B[i+1][2],B[i+2][2]),before=Math.min(B[i-1][2],B[i-2][2],B[i-3][2]);
     const quietChord=rmsMax<gate*1.2||(rmsMax<before*1.35&&rmsMax<before+gate*2);
     let lo=0,hi=0;for(let j=i;j<n;j++){lo=Math.max(lo,B[j][0]);hi=Math.max(hi,B[j][1]);}const flat=(B[i+1][3]+B[i+2][3])/2;
+    // A new string can produce a clear spectral attack without much change
+    // in total volume. Check it before the broadband level gate.
+    if(this.attacks&&!this.attacks.wave&&this.want.voice==='notes'&&!this.want.backing&&flat<=.08)
+      this.checkStringChange(this.fluxT[i]);
     if(quietChord){
       /* Hum can hide an attack in broadband RMS. Require a tonal burst at
          240–2600 Hz above the preceding band power, with the same flux peak. */
@@ -356,8 +360,72 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       return clear?'clear':pend?'pending':'voice';}
     for(const[a,b]of this.viv)if(t>=a&&t<=b)return'voice';return'clear';},
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
+  // Remember a steady, already sounding string. Only use measurements
+  // whose entire analysis window precedes the candidate attack.
+  checkStringChange(raw){
+    const stream=this.attacks,t=raw-this.lat;
+    if(stream.change&&raw-stream.change.raw<.15)return;
+    let prior=null;
+    for(let i=this.pitchHistory.length-1;i>=0;i--){
+      const p=this.pitchHistory[i];
+      if(p.t>t-.035)continue;
+      if(p.t<t-.18)break;
+      // A phone's bass cut can leave the second harmonic dominant for
+      // the last few reads. Look back for the actual measured open pitch.
+      if(!p.f||p.clar<.9||this.tunerDist(p.f)>60){prior=null;continue;}
+      if(prior&&Math.abs(1200*Math.log2(p.f/prior.f))<20){
+        const f=(p.f+prior.f)/2;
+        const period=this.sr/f,before=this.endW+Math.round((raw-this.endT-.015)*this.sr);
+        if(before-2048-period<Math.max(0,this.w-this.N,this.w-stream.samples))return;
+        const floor=this.periodDifference(before,period);
+        stream.change={raw,old:this.tunerNearest(f),period,floor};
+        return;
+      }
+      prior=p;
+    }
+  },
+  // Subtract a copy delayed by one period of the ringing note, cancelling
+  // its fundamental and harmonics. Interpolate fractional sample delays.
+  periodDifference(end,period){
+    const delay=Math.floor(period),mix=period-delay,x=this.buf;
+    let energy=0;
+    for(let i=0;i<2048;i++){
+      const k=(end-2048+i-delay+this.N*2)%this.N;
+      const v=x[i]=this.ring[(k+delay)%this.N]-(1-mix)*this.ring[k]-mix*this.ring[(k+this.N-1)%this.N];
+      energy+=v*v;
+    }
+    return energy/2048;
+  },
+  // Require a rise over the pre-attack residual and two clear, agreeing
+  // reads of a neighbour. This check never sees the requested note.
+  changedPitch(end,normalMin){
+    const stream=this.attacks,c=stream.change,age=this.timeOf(end)-c.raw;
+    if(age<.06)return;
+    const limit=c.confirmed==null ? .16 : .45;
+    if(age>limit||stream.list.at(-1)?.raw>c.raw+.05){
+      stream.change=null;return;
+    }
+    const power=this.periodDifference(end,c.period);
+    if(power<Math.max(4*c.floor,.0012**2,(this.nfloor*2.5)**2)){c.last=null;return;}
+    const p=this.yin(this.buf,end,power<normalMin**2,true);
+    if(!p.f||p.clar<.85||this.inGlide(p.t)){c.last=null;return;}
+    // A higher octave mixed with the old string can make the raw YIN
+    // period twice as long. Keep the measured octave for scoring and UI.
+    const midi=69+12*Math.log2(p.f/440);
+    const adjacent=this.tuneStrings.some((m,s)=>Math.abs(s-c.old)===1&&
+      (Math.abs(midi-m)<=.6||Math.abs(midi-m-12)<=.6));
+    if(!adjacent){c.last=null;return;}
+    if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
+      stream.propose(c.raw,this.lat,'flux');
+      const a=stream.list.at(-1);
+      if(!a||Math.abs(a.raw-c.raw)>.05){stream.change=null;return;}
+      a.changeHz=p.f;c.confirmed=p.f;
+    }
+    c.last=p;
+    if(c.confirmed&&Math.abs(1200*Math.log2(p.f/c.confirmed))<=60)this.pitch=p;
+  },
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
-  pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
+  pitchAt(end){const x=this.copy(end,2048,this.buf);
     /* the pitch gate: never stricter than before, but in a quiet room it opens to 8 dB over the noise floor so soft
        playing is heard (a -44 dBFS pluck was lost entirely under the old 0.012 gate). Loudness can't tell speech from
        guitar, so what passes is judged by how steady its pitch holds (see holdPitch) */
@@ -374,6 +442,11 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       }
       x[2047]=(left+3*x[2047])*.25;
     }
+    this.pitch=this.yin(x,end,quietTab);
+    if(this.attacks?.change)this.changedPitch(end,normalMin);
+  },
+  yin(x,end,strict,residual=false){
+    const sr=this.sr,W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
     let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];const d=new Float32Array(maxT+2);let et=e0;d[0]=0;
@@ -381,9 +454,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let run=0,tau=-1;const c=new Float32Array(maxT+2);c[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];c[t]=run?d[t]*t/run:1;}
     for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;tau=t;break;}}
     if(tau<2){let bm=.3,bt=-1;for(let t=minT;t<=maxT;t++)if(c[t]<bm){bm=c[t];bt=t;}if(bt>0){tau=bt;while(tau+1<=maxT&&c[tau+1]<c[tau])tau++;}}
+    // A phone low cut and the period subtraction can both emphasise
+    // the second harmonic. Only prefer the full period if its measured
+    // mismatch is substantially smaller. A clean octave stays put.
+    if(residual&&tau>1&&c[tau]>.04&&2*tau<=maxT){
+      let full=2*tau;
+      for(let k=Math.ceil(1.96*tau);k<=Math.min(maxT,2.04*tau);k++)
+        if(c[k]<c[full])full=k;
+      if(c[full]<.5*c[tau])tau=full;
+    }
     // Below the normal gate require at least 0.90 YIN clarity.
-    if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
-    this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
+    if(tau<2||(strict&&c[tau]>.1))return {f:null,t:this.timeOf(end-1024)};
+    const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
+    return {f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
   /* ---------- the tuner's own pitch tracker ----------
      Lessons read pitch from a 2,048 frame tuned for speed. The tuner needs more: an open string can be slack, quiet,
      and heard through a phone mic that drops most of a low string's fundamental. So:

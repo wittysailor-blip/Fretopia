@@ -318,6 +318,9 @@ const Player={
     const end=Math.min(a.t+.45,a.until);
     let hits=0;
     if(this.kind==='tab'&&n.plans?.[0]?.notes.length===1){
+      // A confirmed string change owns this pluck. A later reading of
+      // the previous string's tail cannot score it a second time.
+      if(a.changeHz&&!this.matches(69+12*Math.log2(a.changeHz/440),n))return false;
       let prior=null;
       for(const p of Ear.pitchHistory){
         if(!p||p.t<a.t+.018||p.t>=end||p.t+.021>=a.until)continue;
