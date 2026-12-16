@@ -232,7 +232,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
-  detach(){this.endFilter();this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+  detach(){if(typeof Practice!=='undefined')Practice.stop();this.endFilter();this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
   resetAttacks(){
     if(this.attacks){
@@ -258,6 +258,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   push(d,t,disc){
     if(!this.active)return;
     if(this.tap)this.tap(d);
+    if(!this.want.tuner&&this.want.voice&&typeof Practice!=='undefined'&&Practice.offer(Player,d,t,disc))return;
     if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
       if(disc||this.attacks?.rate!==this.sr){
         this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch,this.want.voice==='chords'||(typeof Player!=='undefined'&&Player.hasPoly));

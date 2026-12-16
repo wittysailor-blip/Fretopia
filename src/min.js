@@ -169,8 +169,8 @@ const Player={
   optDo(c){if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='input')c=this.mode==='mic'?'tap':'mic';
       if(c==='mic'){this.mode='mic';S.input='mic';saveS();this.refreshInput();}
-      if(c==='tap'){this.inputToken=(this.inputToken||0)+1;this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='wait'){this.wait=!this.wait;this.clearAttempts();}if(c==='guide'){this.guide=!this.guide;if(this.running||Mic.active)this.refreshInput();}
-      if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();if(this.running||Mic.active)this.refreshInput();}if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();},
+      if(c==='tap'){this.inputToken=(this.inputToken||0)+1;this.mode='tap';this.clearAttempts();this.armClock();S.input='tap';saveS();Mic.stop();}if(c==='wait'){this.wait=!this.wait;this.clearAttempts();this.armClock();}if(c==='guide'){this.guide=!this.guide;if(this.running||Mic.active)this.refreshInput();}
+      if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();if(this.running||Mic.active)this.refreshInput();}if(c==='speed')this.setSpeed(this.speed===1?.75:this.speed===.75?.5:1);this.opts();this.pad();this.hud();},
   backingOn(){
     const p=this.part;
     return !!(p&&p.song!==false&&(p.yt||p.r?.src==='demo'));
@@ -201,7 +201,7 @@ const Player={
       ok=await Mic.setEcho(false)||await Mic.start();
     }
     if(token!==this.inputToken)return null;
-    if(ok)this.configureInput();
+    if(ok){this.configureInput();if(this.running)this.armClock();}
     return ok;
   },
   async refreshInput(){
@@ -227,8 +227,11 @@ const Player={
   settings(){const R=this.optRows();sheet(`<span class="grab"></span><p class="eyebrow">Play-along</p><h2>Settings</h2><div class="pick">${R.map(r=>`<button class="row" data-c="${r.c}"><span class="t"><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span><span class="r">${r.v}</span></button>`).join('')}</div>`);
     $('#sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(b){this.optDo(b.dataset.c);setTimeout(()=>{if($('#sheet'))this.settings();},b.dataset.c==='input'||b.dataset.c==='pmic'?400:0);}else if(e.target.id==='sheet')closeSheet();};},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
-  pad(){if(this.speakerPreview()){
-      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>Unscored play-along</b><span>Mute the backing and guide or use headphones for scoring.</span></div>';
+  pad(){if(this.previewReason()){
+      const tip=this.part?.yt?'Recording timing is unverified. Choose a lesson without video for a score.':
+        this.previewReason()==='CLOCK'?'Waiting for mic timing. You can use Wait for me.':
+        'Mute the backing and guide for timed scoring.';
+      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>Unscored play-along</b><span>'+tip+'</span></div>';
       return;
     }
     this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
@@ -241,14 +244,33 @@ const Player={
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
   reset(){this.flushTime();this.beginPass(true);Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+    this.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
   async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=this.echoWanted();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
     if(!listen&&this.mode==='mic'){const ok=await this.prepareInput();if(ok===null)return;if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
     if(this.listen)Ear.endFilter();
-    this.clearAttempts();this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
-  pause(){this.running=false;this.clearAttempts();this.btn();if(this.part)Parts.onPause(this);},
+    this.clearAttempts();this.running=true;this.lastAudio=ctx.currentTime;this.armClock();Hear.take();this.btn();if(this.part)Parts.onStart(this);},
+  pause(){
+    if(this.running&&this.clock)this.t=this.beatAt(ctx.currentTime);
+    if(this.running&&this.guitarMic()&&!this.wait){
+      const pending=typeof Practice!=='undefined'&&Practice.worker?Practice.pending:(this.guitarPending||[]).map(x=>x.n.eventId);
+      for(const i of pending)if(!this.notes[i].judged)this.notes[i].reason='CANCELLED';
+    }
+    this.running=false;this.clearAttempts();this.clock=null;this.btn();if(this.part)Parts.onPause(this);
+  },
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
+  armClock(){
+    this.clock=this.running&&this.guitarMic()&&!this.wait&&!this.part?.yt?
+      new GuitarClock(this.lastAudio,this.t,this.bpm,this.speed):null;
+  },
+  setSpeed(speed){
+    if(this.clock&&this.running)this.clock.change(ctx.currentTime,speed);
+    this.speed=speed;
+  },
+  songNs(t){
+    if(this.clock)return GuitarClock.at(this.clock.segments,t);
+    return evenRound(this.t*60e9/this.bpm)+evenRound((t-this.lastAudio)*1e9*this.speed);
+  },
   /* guitar notes count once their pitch has held ~110 ms (5 steady reads): speech rarely holds that long on one pitch */
   pitchVal(det){if(!det||!det.freq)return null;if(this.kind==='tab'&&Ear.voiceOn()&&det.held<this.noteHold&&!(det.held>=2&&this.expects(69+12*Math.log2(det.freq/440))))return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
   pitchError(v,n){const delta=this.kind==='tab'?v-n.midi:v-n.semi;
@@ -269,6 +291,14 @@ const Player={
       (this.key==='guitar'||(!this.key&&Hear.profile==='guitar'));
   },
   speakerPreview(){return this.guitarMic()&&this.echoWanted();},
+  previewReason(){
+    if(!this.guitarMic())return null;
+    if(this.speakerPreview())return 'PLAYBACK';
+    if(this.wait)return null;
+    if(this.part?.yt||this.backingOn()||this.guide)return 'OUTPUT';
+    if(Mic.native&&!Ear.hardwareTiming)return 'CLOCK';
+    return null;
+  },
   // Keep the score ledger separate from the microphone stream. A reconnect
   // expires pending audio only. A replay opens a new ledger for this pass.
   beginPass(newRun=false){
@@ -277,21 +307,24 @@ const Player={
       this.notes=guitarEvents(this.notes,this.kind,this.bpm);
       this.hasPoly=this.notes.some(n=>n.plans?.[0]?.notes.length>1);
     }
+    this.clock=null;
     this.passId++;
-    this.credits=new Map();
+    this.noGrade=null;this.credits=new Map();
     this.notes.forEach((n,i)=>{n.eventId=i;});
     this.clearAttempts();
   },
   clearAttempts(){
+    if(typeof Practice!=='undefined')Practice.stop();
     Ear.resetAttacks();
     this.guitarPending=[];
+    this.deadlines=null;
     this.guitarViews=[];
     this.waitTarget=null;
-    this.noGrade=null;
+    this.lastPreview=undefined;
   },
   tolerance(n){
     const level=this.part?.a?.level||this.song?.lvl;
-    return n.toleranceMs!=null?n.toleranceMs/1000:
+    return Number.isFinite(n.toleranceMs)&&n.toleranceMs>=0?n.toleranceMs/1000:
       level==='Advanced'||level===3?.15:level==='Intermediate'||level===2?.2:.3;
   },
   // A proposal owns its target even when its pitch decision is delayed.
@@ -301,15 +334,16 @@ const Player={
     // The proposal time is the start of a short analysis block. Include
     // the block straddling the instant that WAIT opened the target.
     if(this.wait)return waiting&&a.t+256/44100>waiting.waitSince?waiting:null;
-    const beat=this.beatAt(a.t),beatsPerSecond=this.bpm/60;
+    const song=this.songNs(a.t);
     let best=null,dist=Infinity;
     for(const n of this.notes){
       if(n.rest)continue;
-      const d=Math.abs(beat-n.start);
+      const d=Math.abs(song-evenRound(n.start*60e9/this.bpm));
       if(d<dist){best=n;dist=d;}
     }
-    if(!best||best.judged||Math.round(dist*1e9/beatsPerSecond)>Math.round(this.tolerance(best)*1e9))return null;
-    a.off=(beat-best.start)/beatsPerSecond;
+    if(!best||best.judged||dist>evenRound(this.tolerance(best)*1e9))return null;
+    a.errorNs=song-evenRound(best.start*60e9/this.bpm);
+    a.off=a.errorNs/1e9;
     return best;
   },
   // Use distinct analysis reads, never animation frames, as evidence.
@@ -352,7 +386,8 @@ const Player={
     const text={CLIPPED:'Mic overloaded. Play softer or move back.',INVALID:'Invalid mic audio',
       TARGET:'Check the tab, tuning and capo.',SOLVER:'Unclear notes. Play again.',
       UNCLEAR:'Unclear notes. Play again.',AMBIGUOUS:'More than one shape fits. Play again.',
-      OVERLAP:'Notes too close. Try a slower speed.',GAP:'Mic gap',PLAYBACK:'Speaker playback is unscored.'}[reason];
+      OVERLAP:'Notes too close. Try a slower speed.',CANCELLED:'Paused during this note',GAP:'Mic gap',CLOCK:'Mic timing unavailable. Try Wait for me.',
+      OUTPUT:'Playback timing unavailable. Use a silent lesson for timed scoring.',PLAYBACK:'Speaker playback is unscored.'}[reason];
     n.reason=reason;this.noGrade=text;
     if(this.wait&&reason!=='PLAYBACK'&&reason!=='TARGET'){
       this.pops.push({txt:text,t:now(),n});return;
@@ -380,11 +415,14 @@ const Player={
       if(pending.length>=8){this.noCredit(n,'GAP');continue;}
       pending.push({a,n,pass:this.credits});
     }
+    const blocked=new Set();
     this.guitarPending=pending.filter(({a,n,pass})=>{
       if(pass!==this.credits||pass.has(n.eventId)||a.epoch!==stream.epoch||n.judged||n.captureGap||(this.wait&&waiting!==n))return false;
+      if(blocked.has(n))return true;
+      const hold=()=>{blocked.add(n);return true;};
       const age=(stream.total-a.start)/stream.rate;
       const q=a.overlap?'OVERLAP':a.quality||stream.quality(a.start);
-      if(q==='PENDING')return true;
+      if(q==='PENDING')return hold();
       a.quality=q;
       if(q!=='OK'){
         // An unscorable noise transient must not use up a later clean
@@ -395,7 +433,7 @@ const Player={
       }
       if(this.kind==='chords'||n.plans?.[0]?.notes.length>1){
         const evidence=stream.evidence(a);
-        if(!evidence&&age<.75)return true;
+        if(!evidence&&age<.75)return hold();
         const verdict=a.verdict||(a.verdict=guitarDecision(evidence,n.plans));
 // A sub-floor fluctuation during silence is not a played attempt.
         if(verdict.reason==='UNCLEAR'&&a.rms<.0006)return false;
@@ -408,19 +446,41 @@ const Player={
         n.reason=null;
         if(verdict.status==='RETRY'){
           if(this.wait)this.pops.push({txt:guitarHint(verdict),t:now(),n});
+          else this.missMic(n);
           return false;
         }
       }
       if(this.guitarEvidence(a,n)){
         n.onsetOff=a.off??0;n.byMic=this.wait;n.reason=null;
         n.attackId=a.id;n.attackEpoch=a.epoch;
+        n.signedErrorNs=this.wait?null:a.errorNs;
+        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),this.wait);
         pass.set(n.eventId,{runId:this.runId,passId:this.passId,eventId:n.eventId,
-          epoch:a.epoch,attackId:a.id,onset:a.t,offset:n.onsetOff});
+          epoch:a.epoch,attackId:a.id,onset:a.t,offset:n.onsetOff,signedErrorNs:n.signedErrorNs,points:n.points});
         this.hitMic(n,n.onsetOff);
         return false;
       }
-      return age<.55&&a.until===Infinity;
+      if(age<.55&&a.until===Infinity)return hold();
+      if(!this.wait){n.reason=null;this.missMic(n);}
+      return false;
     });
+  },
+  expireGuitar(end){
+    if(this.wait)return;
+    // end is the microphone watermark. Allow the two-block rise, filter
+    // delay and onset lookback before closing a healthy empty window.
+    const through=this.songNs(end-.12);
+    if(!this.deadlines){
+      this.deadlines=this.notes.filter(n=>!n.rest&&!n.judged).map(n=>({
+        n,end:evenRound(n.start*60e9/this.bpm)+evenRound(this.tolerance(n)*1e9)
+      })).sort((a,b)=>b.end-a.end);
+    }
+    while(this.deadlines.length&&this.deadlines.at(-1).end<through){
+      const {n}=this.deadlines.at(-1);
+      if(!n.judged&&this.guitarPending.some(p=>p.n===n))break;
+      this.deadlines.pop();
+      if(!n.judged)this.missMic(n);
+    }
   },
   /* per string: how strongly its own note sounds while the chord rings (only strings whose note name is unique in the shape) */
   noteMissing(ch,n){const sh=CHORD_SHAPES[n.chord];if(!sh||!ch||!ch.act)return;const OPEN=[40,45,50,55,59,64],ms=n.stringMidis||sh.map((f,i)=>f<0?null:OPEN[i]+f+(n.capo||0));
@@ -436,7 +496,7 @@ const Player={
     for(const n of this.notes){
       if(n.rest||n.judged)continue;
       const late=this.guitarMic()?this.tolerance(n)*this.bpm/60:this.lateWin(n)*bps;
-      if(n.start<=b&&n.start+late>=a){n.captureGap=true;n.reason='GAP';}
+      if(n.start-(this.guitarMic()?late:0)<=b&&n.start+late>=a){n.captureGap=true;n.reason='GAP';}
     }
   },
   captureGap(from){
@@ -444,7 +504,8 @@ const Player={
     if(!this.wait)for(const {n} of this.guitarPending||[]){
       if(!n.judged){n.captureGap=true;n.reason='GAP';}
     }
-    this.clearAttempts();this.excludeGap(from,ctx.currentTime);
+    if(typeof Practice!=='undefined')from=Practice.gapStart(from);
+    this.excludeGap(from,ctx.currentTime);this.clearAttempts();
     this.vq=[];this.runPv=this.runStart=this.lastWaitCh=this.lastP=this.lastCh=this.envLo=this.heard=null;
     this.matchAcc=0;this.calib=[];this.clicks=[];
     for(const n of this.notes)if(!n.rest&&!n.judged)Object.assign(n,{
@@ -453,22 +514,36 @@ const Player={
       waitQueue:null,waitAttack:null,lvAtk:false
     });
   },
-  beatAt(T){return this.t+(T-this.lastAudio)*this.bps();},
+  beatAt(T){return this.clock?this.songNs(T)*this.bpm/60e9:this.t+(T-this.lastAudio)*this.bps();},
   frame(t){if(!this.running)return;const now_=ctx.currentTime,delta=Math.max(0,now_-this.lastAudio);
     const dt=Math.min(.1,delta),bps=this.bps(),mic=this.mode==='mic'&&!this.listen;
     const det=mic?Mic.read():null,pv=this.kind==='chords'?null:this.pitchVal(det);if(det&&this.t<0&&det.rms!=null&&!this.clicks.some(c=>now_-c>-.02&&now_-c<.18))this.floor.push(det.rms);this.heard=pv;
-    const guitar=this.guitarMic(),preview=guitar&&this.speakerPreview();
+    const guitar=this.guitarMic(),preview=guitar&&this.previewReason();
+    const remote=guitar&&typeof Practice!=='undefined'&&Practice.worker;
+    if(preview&&remote)Practice.stop();
+    if(guitar&&this.lastPreview!==preview){
+      this.lastPreview=preview;
+      if(typeof document!=='undefined')this.pad();
+    }
+    if(remote&&!preview&&Practice.warming){this.lastAudio=now_;return;}
     let adv=true;this.waitFor=null;
     if(guitar&&!preview){
       for(const n of this.notes)if(!n.rest&&!n.judged&&n.plans?.length===0&&this.t>=n.start)this.noCredit(n,'TARGET');
       const target=this.wait&&this.t>=0?this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start):null;
-      this.guitarTick(target);
+      if(this.wait&&target!==this.waitTarget){
+        if(target)target.waitSince=this.lastAudio+(target.start-this.t)/this.bps();
+        this.waitTarget=target;
+      }
+      if(!remote){
+        this.guitarTick(target);
+        if(Ear.attacks)this.expireGuitar(Ear.attacks.end-Ear.lat);
+      }
     }
     if(!preview&&this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
       if(pend){if(this.mode==='mic'&&!guitar){
           if(this.matches(pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
-    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
+    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
       if(this.backingOn()&&this.echoWanted()&&this.mode==='mic'){
@@ -499,10 +574,9 @@ const Player={
     if(mic&&!guitar&&this.kind!=='bols'&&adv)this.listenTick(det,pv,dt,bps);
     this.notes.forEach(n=>{if(n.rest||n.judged)return;
       if(guitar){
-        if(preview){if(this.t>=n.start)this.noCredit(n,'PLAYBACK');return;}
+        if(preview){if(this.t>=n.start)this.noCredit(n,preview);return;}
         if(n.captureGap&&this.wait){n.captureGap=false;n.reason=null;}
-        if(!this.wait&&!this.guitarPending.some(p=>p.n===n)&&
-           (this.t-n.start)*60/this.bpm>this.tolerance(n)+.12*this.speed)this.missMic(n);
+        if(n.captureGap&&!this.wait&&this.t>=n.start)this.noCredit(n,n.reason||'GAP');
         return;
       }
       if(this.listen||this.mode==='off'){if(this.t>=n.start+n.beats){n.judged=true;n.state='demo';}return;}
@@ -511,10 +585,14 @@ const Player={
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();}
     {const f=clamp(this.t/this.total,0,1),pb=$('#plProg');if(pb.parentNode.classList.contains('seek'))pb.style.width=f*100+'%';else pb.style.transform=`translateX(${(f-1)*100}%)`;}
     if(this.challenge){Parts.chHud(this);if(Parts.chTick(this))return;}
-    if(guitar&&!preview&&this.guitarPending.length&&this.t>=this.total+.6){
-      if(this.t<this.total+.6+bps*.7)return;
-      for(const {n} of this.guitarPending)if(!n.judged)this.noCredit(n,'GAP');
-      this.guitarPending=[];
+    if(guitar&&!preview&&!this.wait&&this.t>=this.total+.6){
+      for(const n of this.notes){
+        if(n.rest||n.judged)continue;
+        // Only a lost stream can force a timeout. Never convert a missing
+        // tail into a miss just because the last cue was short.
+        if((this.t-n.start)*60/this.bpm<=this.tolerance(n)+1.5*this.speed)return;
+        this.noCredit(n,'GAP');
+      }
     }
     if(this.t>=this.total+.6){if(!this.listen&&this.part&&Parts.loop(this))return;if(!this.listen&&this.challenge&&Parts.chLoop(this))return;this.finish();}},
   /* ---------- listening, Guitar Hero style ----------
@@ -581,13 +659,23 @@ const Player={
         if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,this.kind==='chords'?-.32:-.16,this.kind==='chords'?.55:.3));}
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
-    const k=this.kind==='chords'?1.7:1;n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06*k?1:a<=.12*k?.95:a<=.2*k?.85:.75;
-    let txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    let txt;
+    if(n.points!=null){
+      n.score=n.points/100;
+      txt=n.points===100?'Perfect':n.byMic?'Got it':a<.06?'Good':off<0?'A bit early':'A bit late';
+    }else{
+      const k=this.kind==='chords'?1.7:1;
+      n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06*k?1:a<=.12*k?.95:a<=.2*k?.85:.75;
+      txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';
+      if(off==null)txt='Good';
+      if(this.loose()){n.score=1;txt='Got it';}
+    }
+    if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22)txt=n.cents>0?'Sharp':'Flat';
     if(n.cues)for(const cue of n.cues)cue.state='hit';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
   skipGap(n,txt='Mic gap'){n.judged=true;n.unlocked=true;n.state='demo';n.score=0;
-    if(n.reason!=='PLAYBACK')this.pops.push({txt,t:now(),n});
+    if(!['PLAYBACK','CLOCK','OUTPUT'].includes(n.reason))this.pops.push({txt,t:now(),n});
     if(typeof $==='function')this.hud();},
   missMic(n){if(n.judged)return;if(n.captureGap){this.skipGap(n);return;}
     if(this.guitarMic()){
@@ -629,7 +717,7 @@ const Player={
   scores(){return this.notes.filter(n=>!n.rest&&n.judged&&n.state!=='demo').map(n=>n.score);},
   hud(){if(!$('#plAcc'))return;const s=this.scores();$('#plAcc').textContent=s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length*100)+'%':'–';
     if($('#plCount'))$('#plCount').textContent=`${this.notes.filter(n=>n.state==='hit'||n.state==='almost').length}/${this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo')).length}`;},
-  finish(){this.running=false;this.ended=true;this.btn();if(this.listen){this.listen=false;this.reset();toast('Your turn');return;}if(this.part||this.challenge)return Parts.finish(this);
+  finish(){this.running=false;this.clearAttempts();this.clock=null;this.ended=true;this.btn();if(this.listen){this.listen=false;this.reset();toast('Your turn');return;}if(this.part||this.challenge)return Parts.finish(this);
     const tot=this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));
     if(!tot.length){this.msg(this.noGrade||'Mic interrupted. Try again.');return;}
     const pct=Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100),stars=pct>=90?3:pct>=70?2:pct>=45?1:0,prev=starsOf(this.song);
