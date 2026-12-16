@@ -92,6 +92,22 @@ for(const rate of [44100,48000]){
     const high=add(add(fresh(rate),rate,.98,previous),rate,2.08,target+12);
     assert.equal(replay(rate,high,{target}).credits.size,0);
   }
+  // A low tone starts after room calibration. Play just D or G and
+  // check the same recording against the intended and lower strings.
+  for(const [target,bg] of [[50,100],[55,130]]){
+    const pluck=model.string(440*2**((target-69)/12),{SR:rate,dur:1.35,beta:.2,pk:-37});
+    const raw=fresh(rate),start=Math.round(1.68*rate);
+    raw.set(model.phone(pluck,{SR:rate,hum:-65,fc:180,nsOn:false}).subarray(0,raw.length-start),start);
+    for(let i=Math.floor(1.35*rate);i<raw.length;i++){
+      const a=2*Math.PI*bg*i/rate;
+      raw[i]+=10**(-32/20)*(Math.sin(a)+.2*Math.sin(2*a)+.03*Math.sin(3*a));
+    }
+    const pcm=model.pcm16(raw);
+    for(const wait of [false,true]){
+      assert.equal(replay(rate,pcm,{target,wait}).credits.size,1,JSON.stringify([rate,bg,target,wait]));
+      assert.equal(replay(rate,pcm,{target:target-5,wait}).credits.size,0);
+    }
+  }
   const pair=[[4,0],[5,0]],trio=[[3,0],...pair];
   for(const wait of [false,true]){
     for(const [target,midis,expected] of [
