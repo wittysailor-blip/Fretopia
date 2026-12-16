@@ -65,7 +65,7 @@ function openTuner(strings,o={}){
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
         <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
       </div></div>
-      <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':'<span></span>'}
+      <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':lesson?'<span></span>':'<span class="tn2-hz"></span>'}
         ${fin?`<button class="tn2-pill pri" data-nx>${esc(o.next?'Next: '+o.next:'Done')}</button>`:`<button class="tn2-pill" data-hear>Hear ${only!=null?name(only):'it'}</button>`}</div>
       ${clip?`<div class="tn2-how" hidden><div class="tn2-how-card">${figHTML({vid:L1V('08_tune_6th_string')})}<p>Turn the button, not the post. Tighten to raise the note, loosen to lower it.</p><button class="tn2-pill" data-howx>Got it</button></div></div>`:''}
     </div>`;
@@ -90,6 +90,12 @@ function openTuner(strings,o={}){
   /* draw one frame: cents (or null = nothing to show), the string shown, a message and its sub-line */
   function paint(cents,s,msg,sub,state){const zn=q('.tn2-zone'),nd=q('.tn2-needle'),nt=q('.tn2-note');if(!zn)return;
     const on=cents!=null,ok=on&&state==='in',done=state==='done';
+    const hz=q('.tn2-hz');
+    if(hz){
+      const reading=Ear.tuneF&&s===Ear.tuneStr&&(on||state==='wrong')?Ear.tuneF.toFixed(1)+' Hz':'';
+      const text=reading||'v'+APP_V;
+      if(hz.textContent!==text)hz.textContent=text;
+    }
     zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
     /* the line is pinned inside the meter: ±50 cents is its end. Further off, it stays at that end and turns into an arrow */
     const cap=on&&!ok&&!done&&Math.abs(cents)>tnR()*100;

@@ -60,18 +60,66 @@ function TunerSpecModule(){
     let bgN=0;
     const D_=new Float64Array(K),bgM=new Float64Array(K),lgBg=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
     const arriving=new Float64Array(K);
+    // A steady low tone can win the first salience vote before the peak
+    // arbiter ever sees the pluck. Learn only persistent narrow peaks.
+    // A ringing guitar decays or beats during this one-second interval.
+    const lowEnd=Math.floor(600/df),lowMin=new Float64Array(lowEnd+1),
+      lowMax=new Float64Array(lowEnd+1),runs=new Uint8Array(lowEnd+1),
+      room=new Float64Array(lowEnd+5);
+    let masking=false;
+    function clearRoom(){runs.fill(0);room.fill(0);masking=false;}
+    function removeDrone(){
+      let floor=0;
+      for(let k=k0;k<=lowEnd;k++){
+        const v=M[k];
+        if(!runs[k]||v<.94*lowMax[k]||v>1.06*lowMin[k]){
+          lowMin[k]=lowMax[k]=v;runs[k]=1;
+        }else{
+          lowMin[k]=Math.min(lowMin[k],v);lowMax[k]=Math.max(lowMax[k],v);
+          if(runs[k]<20)runs[k]++;
+        }
+        if(v<room[k]*.5)room[k]=0;
+        if(!masking&&runs[k]===20&&v>1e-5&&v>M[k-1]&&v>=M[k+1]){
+          for(let j=k-4;j<=k+4;j++)room[j]=Math.max(room[j],M[j]);
+        }
+        floor=Math.max(floor,room[k]);
+      }
+      if(!floor){masking=false;return;}
+      // Keep the current analysis intact if it is already tracking a
+      // clear note outside the stationary peaks.
+      if(!masking&&tr.smoothHz&&!room[Math.round(tr.smoothHz/df)])return;
+      // Preserve an isolated steady reference tone. Apply the mask only
+      // while there is energy independently above the established floor.
+      let fresh=false;
+      for(let k=k0;k<=k1500;k++){
+        if(M[k]>(room[k]||0)*1.3+.025*floor&&(masking||M[k]>5*bgM[k])){
+          fresh=true;break;
+        }
+      }
+      // A lock on the removed tone also carries a two-second veto on
+      // its harmonics. Release it before judging the clean spectrum.
+      if(fresh&&!masking&&room[Math.round(prevPitch/df)]>0){
+        locked=noteOn=false;stable=null;prevPitch=noteF=ringF=0;
+        offT=-9;offF=0;forced=null;avoid=0;peak=valley=0;
+        tr.score=0;tr.sup=null;
+      }
+      masking=fresh;
+      if(fresh)for(let k=k0;k<room.length;k++)if(room[k]>0)
+        M[k]=Math.max(0,M[k]-1.3*room[k]);
+    }
     let tr,softChange;
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
       spH=[];beH=[];beFloor=0;bgM.fill(0);lgBg.fill(0);bgN=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
       tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
-      softChange=null;api.last=null;api.str=null;}
+      clearRoom();softChange=null;api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
     function tolFor(i){const m=S.midi[i];return m<=42?12:i===2?10:7;}
     /* one complete window → one measurement */
     function analyse(tEnd){
       for(let n=0;n<N;n++){re[n]=buf[n]*ham[n];im[n]=0;}for(let n=N;n<L;n++){re[n]=0;im[n]=0;}fft(re,im);
       let lv=0;for(let k=0;k<K;k++){M[k]=k<k0?0:Math.hypot(re[k],im[k])/L;lv+=M[k]*M[k];}
+      removeDrone();
       lvRing.push(Math.sqrt(lv/K));if(lvRing.length>64)lvRing.shift();const micLevel=Math.max(...lvRing)*Math.sqrt(4*N);
       /* compression: each band's amplitude a → a^(1/3); the gain a^(1/3)/a is interpolated across bins */
       let mean=0;for(let b=0;b<NB;b++){const T=tri[b];let p=0;for(let j=0;j<T.ks.length;j++){const v=M[T.ks[j]];p+=T.ws[j]*v*v;}P_[b]=p;mean+=p;}mean/=NB;
@@ -349,7 +397,7 @@ function TunerSpecModule(){
     /* feed samples at the capture rate; returns the span's last measurement (or null). gap: samples were lost just
        before x (the Android bridge drops blocks when the page falls behind): the half-filled window and the resampler's
        history are dropped, so no analysis window splices the audio before the gap onto the audio after it */
-    function push(x,tEnd,gap){if(gap){fill=0;softChange=null;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    function push(x,tEnd,gap){if(gap){fill=0;clearRoom();softChange=null;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},

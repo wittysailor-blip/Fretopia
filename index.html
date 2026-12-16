@@ -673,6 +673,7 @@ svg{display:block}
 .tn2-turn.on g{animation:tnTurn 1.1s ease-in-out infinite}
 @keyframes tnTurn{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
 .tn2-bot{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
+.tn2-hz{align-self:center;color:var(--ink-2);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .tn2-pill{pointer-events:auto;border:1px solid var(--line);border-radius:99px;padding:12px 20px;background:var(--surface);color:var(--ink);font:600 15px/1 inherit;box-shadow:0 1px 3px rgba(17,17,19,.05)}
 .tn2-pill.pri{background:var(--ink);border-color:var(--ink);color:#fff}
 .tn2-how{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(17,17,19,.42)}
@@ -1651,18 +1652,61 @@ function TunerSpecModule(){
     let bgN=0;
     const D_=new Float64Array(K),bgM=new Float64Array(K),lgBg=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
     const arriving=new Float64Array(K);
+
+    const lowEnd=Math.floor(600/df),lowMin=new Float64Array(lowEnd+1),
+      lowMax=new Float64Array(lowEnd+1),runs=new Uint8Array(lowEnd+1),
+      room=new Float64Array(lowEnd+5);
+    let masking=false;
+    function clearRoom(){runs.fill(0);room.fill(0);masking=false;}
+    function removeDrone(){
+      let floor=0;
+      for(let k=k0;k<=lowEnd;k++){
+        const v=M[k];
+        if(!runs[k]||v<.94*lowMax[k]||v>1.06*lowMin[k]){
+          lowMin[k]=lowMax[k]=v;runs[k]=1;
+        }else{
+          lowMin[k]=Math.min(lowMin[k],v);lowMax[k]=Math.max(lowMax[k],v);
+          if(runs[k]<20)runs[k]++;
+        }
+        if(v<room[k]*.5)room[k]=0;
+        if(!masking&&runs[k]===20&&v>1e-5&&v>M[k-1]&&v>=M[k+1]){
+          for(let j=k-4;j<=k+4;j++)room[j]=Math.max(room[j],M[j]);
+        }
+        floor=Math.max(floor,room[k]);
+      }
+      if(!floor){masking=false;return;}
+
+      if(!masking&&tr.smoothHz&&!room[Math.round(tr.smoothHz/df)])return;
+
+      let fresh=false;
+      for(let k=k0;k<=k1500;k++){
+        if(M[k]>(room[k]||0)*1.3+.025*floor&&(masking||M[k]>5*bgM[k])){
+          fresh=true;break;
+        }
+      }
+
+      if(fresh&&!masking&&room[Math.round(prevPitch/df)]>0){
+        locked=noteOn=false;stable=null;prevPitch=noteF=ringF=0;
+        offT=-9;offF=0;forced=null;avoid=0;peak=valley=0;
+        tr.score=0;tr.sup=null;
+      }
+      masking=fresh;
+      if(fresh)for(let k=k0;k<room.length;k++)if(room[k]>0)
+        M[k]=Math.max(0,M[k]-1.3*room[k]);
+    }
     let tr,softChange;
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
       spH=[];beH=[];beFloor=0;bgM.fill(0);lgBg.fill(0);bgN=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
       tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
-      softChange=null;api.last=null;api.str=null;}
+      clearRoom();softChange=null;api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
     function tolFor(i){const m=S.midi[i];return m<=42?12:i===2?10:7;}
      
     function analyse(tEnd){
       for(let n=0;n<N;n++){re[n]=buf[n]*ham[n];im[n]=0;}for(let n=N;n<L;n++){re[n]=0;im[n]=0;}fft(re,im);
       let lv=0;for(let k=0;k<K;k++){M[k]=k<k0?0:Math.hypot(re[k],im[k])/L;lv+=M[k]*M[k];}
+      removeDrone();
       lvRing.push(Math.sqrt(lv/K));if(lvRing.length>64)lvRing.shift();const micLevel=Math.max(...lvRing)*Math.sqrt(4*N);
        
       let mean=0;for(let b=0;b<NB;b++){const T=tri[b];let p=0;for(let j=0;j<T.ks.length;j++){const v=M[T.ks[j]];p+=T.ws[j]*v*v;}P_[b]=p;mean+=p;}mean/=NB;
@@ -1891,7 +1935,7 @@ function TunerSpecModule(){
       api.str={id:tr.id,det:tr.det,hz:elig||skip?tr.smoothHz:tr.held,cents:tr.det!=null?tr.smoothCents:null,live:elig||skip,tol:tr.det!=null?tolFor(tr.det):null,
         prog:tr.count/cmax,ok:tr.count/cmax>=.95,pluck:tr.pluck,noteOn:m.noteOn,cand:tr.cand,score:tr.score,raw:m};}
 
-    function push(x,tEnd,gap){if(gap){fill=0;softChange=null;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    function push(x,tEnd,gap){if(gap){fill=0;clearRoom();softChange=null;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},
@@ -2432,27 +2476,53 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(p.t>t-.035)continue;
       if(p.t<t-.18)break;
 
-      if(!p.f||p.clar<.9||this.tunerDist(p.f)>60){prior=null;continue;}
+      if(!p.f||p.clar<.9){prior=null;continue;}
       if(prior&&Math.abs(1200*Math.log2(p.f/prior.f))<20){
         const f=(p.f+prior.f)/2;
         const period=this.sr/f,before=this.endW+Math.round((raw-this.endT-.015)*this.sr);
-        if(before-2048-period<Math.max(0,this.w-this.N,this.w-stream.samples))return;
-        const floor=this.periodDifference(before,period);
-        stream.change={raw,old:this.tunerNearest(f),period,floor};
+        const available=before-2048-Math.max(0,this.w-this.N,this.w-stream.samples);
+        if(period>available)return;
+
+        let delay=period;
+        const lag=Math.ceil(.18*f)*period;
+        if(f>=70&&f<=350&&lag+period/2+2<=available&&p.clar>=.94&&prior.clar>=.94){
+          const err=d=>{
+            let sum=0;
+            for(let k=before-2048;k<before;k+=8)
+              sum+=(this.ring[k%this.N]-this.ring[(k-d)%this.N])**2;
+            return sum;
+          };
+          let best=Math.round(lag),loss=err(best);
+          for(let step=Math.round(period/4);step>=1;step=Math.floor(step/2)){
+            const a=err(best-step),b=err(best+step);
+            if(Math.min(a,b)<loss){best+=a<b?-step:step;loss=Math.min(a,b);}
+          }
+
+          const short=err(Math.round(period)),opposite=err(Math.round(period/2));
+          if(loss<.08*opposite&&loss<2*short+.0001*opposite)delay=best;
+        }
+        if(delay===period&&(this.tunerDist(p.f)>60||this.tunerDist(prior.f)>60)){prior=p;continue;}
+        const step=delay===period?0:delay/Math.round(delay/period);
+        const cycles=step?Math.min(6,1+Math.floor((available-delay)/step)):1;
+        const floor=this.periodDifference(before,delay,step,cycles);
+        stream.change={raw,old:this.tunerNearest(f),period,delay,floor,step,cycles};
         return;
       }
       prior=p;
     }
   },
 
-  periodDifference(end,period){
-    const delay=Math.floor(period),mix=period-delay,x=this.buf;
-    let energy=0;
-    for(let i=0;i<2048;i++){
-      const k=(end-2048+i-delay+this.N*2)%this.N;
-      const v=x[i]=this.ring[(k+delay)%this.N]-(1-mix)*this.ring[k]-mix*this.ring[(k+this.N-1)%this.N];
-      energy+=v*v;
+  periodDifference(end,period,step=0,cycles=1){
+    const x=this.copy(end,2048,this.buf);
+    for(let n=0;n<cycles;n++){
+      const lag=period+n*step,delay=Math.floor(lag),mix=lag-delay;
+      for(let i=0;i<2048;i++){
+        const k=(end-2048+i-delay+this.N*2)%this.N;
+        x[i]-=((1-mix)*this.ring[k]+mix*this.ring[(k+this.N-1)%this.N])/cycles;
+      }
     }
+    let energy=0;
+    for(let i=0;i<2048;i++)energy+=x[i]*x[i];
     return energy/2048;
   },
 
@@ -2463,15 +2533,31 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(age>limit||stream.list.at(-1)?.raw>c.raw+.05){
       stream.change=null;return;
     }
-    const power=this.periodDifference(end,c.period);
+    const power=age<=.16?this.periodDifference(end,c.delay,c.step,c.cycles):this.periodDifference(end,c.period);
     if(power<Math.max(4*c.floor,.0012**2,(this.nfloor*2.5)**2)){c.last=null;return;}
-    const p=this.yin(this.buf,end,power<normalMin**2,true);
+    if(c.delay!==c.period){
+      const x=this.buf,span=Math.round(this.sr/3000);
+      let sum=0;
+      for(let i=0;i<2048;i++){
+        sum+=x[i];
+        if(i>=span-1){
+          const j=i-span+1,v=x[j];
+          x[j]=sum/span;sum-=v;
+        }
+      }
+    }
+    const p=this.yin(this.buf,end,power<normalMin**2,true,c.delay!==c.period);
     if(!p.f||p.clar<.85||this.inGlide(p.t)){c.last=null;return;}
 
     const midi=69+12*Math.log2(p.f/440);
     const adjacent=this.tuneStrings.some((m,s)=>Math.abs(s-c.old)===1&&
       (Math.abs(midi-m)<=.6||Math.abs(midi-m-12)<=.6));
     if(!adjacent){c.last=null;return;}
+
+    if(c.delay!==c.period&&c.confirmed==null&&this.pitch?.f){
+      const drift=1200*Math.log2(this.pitch.f*c.period/this.sr);
+      if(Math.min(Math.abs(drift),Math.abs(drift+1200))<60)this.pitch={f:null,t:p.t};
+    }
     if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
       stream.propose(c.raw,this.lat,'flux');
       const a=stream.list.at(-1);
@@ -2500,7 +2586,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.pitch=this.yin(x,end,quietTab);
     if(this.attacks?.change)this.changedPitch(end,normalMin);
   },
-  yin(x,end,strict,residual=false){
+  yin(x,end,strict,residual=false,smoothed=false){
     const sr=this.sr,W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
@@ -2510,7 +2596,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;tau=t;break;}}
     if(tau<2){let bm=.3,bt=-1;for(let t=minT;t<=maxT;t++)if(c[t]<bm){bm=c[t];bt=t;}if(bt>0){tau=bt;while(tau+1<=maxT&&c[tau+1]<c[tau])tau++;}}
 
-    if(residual&&tau>1&&c[tau]>.04&&2*tau<=maxT){
+    if(residual&&tau>1&&c[tau]>(smoothed ? .015 : .04)&&2*tau<=maxT){
       let full=2*tau;
       for(let k=Math.ceil(1.96*tau);k<=Math.min(maxT,2.04*tau);k++)
         if(c[k]<c[full])full=k;
@@ -3697,7 +3783,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='56';let lastCheck=0;
+const APP_V='57';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -4933,7 +5019,7 @@ function openTuner(strings,o={}){
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
         <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
       </div></div>
-      <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':'<span></span>'}
+      <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':lesson?'<span></span>':'<span class="tn2-hz"></span>'}
         ${fin?`<button class="tn2-pill pri" data-nx>${esc(o.next?'Next: '+o.next:'Done')}</button>`:`<button class="tn2-pill" data-hear>Hear ${only!=null?name(only):'it'}</button>`}</div>
       ${clip?`<div class="tn2-how" hidden><div class="tn2-how-card">${figHTML({vid:L1V('08_tune_6th_string')})}<p>Turn the button, not the post. Tighten to raise the note, loosen to lower it.</p><button class="tn2-pill" data-howx>Got it</button></div></div>`:''}
     </div>`;
@@ -4958,6 +5044,12 @@ function openTuner(strings,o={}){
    
   function paint(cents,s,msg,sub,state){const zn=q('.tn2-zone'),nd=q('.tn2-needle'),nt=q('.tn2-note');if(!zn)return;
     const on=cents!=null,ok=on&&state==='in',done=state==='done';
+    const hz=q('.tn2-hz');
+    if(hz){
+      const reading=Ear.tuneF&&s===Ear.tuneStr&&(on||state==='wrong')?Ear.tuneF.toFixed(1)+' Hz':'';
+      const text=reading||'v'+APP_V;
+      if(hz.textContent!==text)hz.textContent=text;
+    }
     zn.classList.toggle('on',on);zn.classList.toggle('in',ok||done);zn.firstChild.style.height=(done?100:prog*100)+'%';
      
     const cap=on&&!ok&&!done&&Math.abs(cents)>tnR()*100;

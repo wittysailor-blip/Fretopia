@@ -372,28 +372,59 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(p.t<t-.18)break;
       // A phone's bass cut can leave the second harmonic dominant for
       // the last few reads. Look back for the actual measured open pitch.
-      if(!p.f||p.clar<.9||this.tunerDist(p.f)>60){prior=null;continue;}
+      if(!p.f||p.clar<.9){prior=null;continue;}
       if(prior&&Math.abs(1200*Math.log2(p.f/prior.f))<20){
         const f=(p.f+prior.f)/2;
         const period=this.sr/f,before=this.endW+Math.round((raw-this.endT-.015)*this.sr);
-        if(before-2048-period<Math.max(0,this.w-this.N,this.w-stream.samples))return;
-        const floor=this.periodDifference(before,period);
-        stream.change={raw,old:this.tunerNearest(f),period,floor};
+        const available=before-2048-Math.max(0,this.w-this.N,this.w-stream.samples);
+        if(period>available)return;
+        // A steady room tone needn't be tuned to an open string. Verify
+        // that the same waveform was already present before this pluck.
+        // Use a whole number of cycles so the reference frame still
+        // precedes the attack when checking the first 160 ms of the note.
+        let delay=period;
+        const lag=Math.ceil(.18*f)*period;
+        if(f>=70&&f<=350&&lag+period/2+2<=available&&p.clar>=.94&&prior.clar>=.94){
+          const err=d=>{
+            let sum=0;
+            for(let k=before-2048;k<before;k+=8)
+              sum+=(this.ring[k%this.N]-this.ring[(k-d)%this.N])**2;
+            return sum;
+          };
+          let best=Math.round(lag),loss=err(best);
+          for(let step=Math.round(period/4);step>=1;step=Math.floor(step/2)){
+            const a=err(best-step),b=err(best+step);
+            if(Math.min(a,b)<loss){best+=a<b?-step:step;loss=Math.min(a,b);}
+          }
+          // The same waveform must repeat almost as well over 180 ms
+          // as over one cycle. A ringing guitar changes timbre and level.
+          const short=err(Math.round(period)),opposite=err(Math.round(period/2));
+          if(loss<.08*opposite&&loss<2*short+.0001*opposite)delay=best;
+        }
+        if(delay===period&&(this.tunerDist(p.f)>60||this.tunerDist(prior.f)>60)){prior=p;continue;}
+        const step=delay===period?0:delay/Math.round(delay/period);
+        const cycles=step?Math.min(6,1+Math.floor((available-delay)/step)):1;
+        const floor=this.periodDifference(before,delay,step,cycles);
+        stream.change={raw,old:this.tunerNearest(f),period,delay,floor,step,cycles};
         return;
       }
       prior=p;
     }
   },
-  // Subtract a copy delayed by one period of the ringing note, cancelling
-  // its fundamental and harmonics. Interpolate fractional sample delays.
-  periodDifference(end,period){
-    const delay=Math.floor(period),mix=period-delay,x=this.buf;
-    let energy=0;
-    for(let i=0;i<2048;i++){
-      const k=(end-2048+i-delay+this.N*2)%this.N;
-      const v=x[i]=this.ring[(k+delay)%this.N]-(1-mix)*this.ring[k]-mix*this.ring[(k+this.N-1)%this.N];
-      energy+=v*v;
+  // For a ringing string subtract one cycle. For persistent interference
+  // average up to six aligned pre-attack copies to avoid adding their hiss.
+  // Interpolate fractional delays and leave the captured samples untouched.
+  periodDifference(end,period,step=0,cycles=1){
+    const x=this.copy(end,2048,this.buf);
+    for(let n=0;n<cycles;n++){
+      const lag=period+n*step,delay=Math.floor(lag),mix=lag-delay;
+      for(let i=0;i<2048;i++){
+        const k=(end-2048+i-delay+this.N*2)%this.N;
+        x[i]-=((1-mix)*this.ring[k]+mix*this.ring[(k+this.N-1)%this.N])/cycles;
+      }
     }
+    let energy=0;
+    for(let i=0;i<2048;i++)energy+=x[i]*x[i];
     return energy/2048;
   },
   // Require a rise over the pre-attack residual and two clear, agreeing
@@ -405,9 +436,20 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(age>limit||stream.list.at(-1)?.raw>c.raw+.05){
       stream.change=null;return;
     }
-    const power=this.periodDifference(end,c.period);
+    const power=age<=.16?this.periodDifference(end,c.delay,c.step,c.cycles):this.periodDifference(end,c.period);
     if(power<Math.max(4*c.floor,.0012**2,(this.nfloor*2.5)**2)){c.last=null;return;}
-    const p=this.yin(this.buf,end,power<normalMin**2,true);
+    if(c.delay!==c.period){
+      const x=this.buf,span=Math.round(this.sr/3000);
+      let sum=0;
+      for(let i=0;i<2048;i++){
+        sum+=x[i];
+        if(i>=span-1){
+          const j=i-span+1,v=x[j];
+          x[j]=sum/span;sum-=v;
+        }
+      }
+    }
+    const p=this.yin(this.buf,end,power<normalMin**2,true,c.delay!==c.period);
     if(!p.f||p.clar<.85||this.inGlide(p.t)){c.last=null;return;}
     // A higher octave mixed with the old string can make the raw YIN
     // period twice as long. Keep the measured octave for scoring and UI.
@@ -415,6 +457,12 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const adjacent=this.tuneStrings.some((m,s)=>Math.abs(s-c.old)===1&&
       (Math.abs(midi-m)<=.6||Math.abs(midi-m-12)<=.6));
     if(!adjacent){c.last=null;return;}
+    // Don't show the steady background (or treat the jump from it as
+    // a vocal glide) while waiting for the second independent reading.
+    if(c.delay!==c.period&&c.confirmed==null&&this.pitch?.f){
+      const drift=1200*Math.log2(this.pitch.f*c.period/this.sr);
+      if(Math.min(Math.abs(drift),Math.abs(drift+1200))<60)this.pitch={f:null,t:p.t};
+    }
     if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
       stream.propose(c.raw,this.lat,'flux');
       const a=stream.list.at(-1);
@@ -445,7 +493,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     this.pitch=this.yin(x,end,quietTab);
     if(this.attacks?.change)this.changedPitch(end,normalMin);
   },
-  yin(x,end,strict,residual=false){
+  yin(x,end,strict,residual=false,smoothed=false){
     const sr=this.sr,W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
@@ -457,7 +505,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     // A phone low cut and the period subtraction can both emphasise
     // the second harmonic. Only prefer the full period if its measured
     // mismatch is substantially smaller. A clean octave stays put.
-    if(residual&&tau>1&&c[tau]>.04&&2*tau<=maxT){
+    if(residual&&tau>1&&c[tau]>(smoothed ? .015 : .04)&&2*tau<=maxT){
       let full=2*tau;
       for(let k=Math.ceil(1.96*tau);k<=Math.min(maxT,2.04*tau);k++)
         if(c[k]<c[full])full=k;
