@@ -184,9 +184,45 @@ function guitarChordPlans(n){
   }
   return plans;
 }
+// Rounding at the boundary, including negative count-in times, must be
+// symmetric. AudioContext seconds are converted once on entry.
+function evenRound(x){
+  const i=Math.floor(x),r=x-i;
+  return r<.5||r===.5&&i%2===0?i:i+1;
+}
+class GuitarClock {
+  constructor(t,beat,bpm,speed){
+    this.segments=[{at:evenRound(t*1e9),song:evenRound(beat*60e9/bpm),speed}];
+  }
+  static at(segments,t){
+    const ns=evenRound(t*1e9);
+    let i=segments.length-1;
+    while(i&&ns<segments[i].at)i--;
+    const s=segments[i];
+    return s.song+evenRound((ns-s.at)*s.speed);
+  }
+  change(t,speed){
+    const at=evenRound(t*1e9),song=GuitarClock.at(this.segments,t);
+    if(at===this.segments.at(-1).at)this.segments.pop();
+    this.segments.push({at,song,speed});
+  }
+}
+function guitarPoints(verdict,errorNs,windowNs,wait){
+  const coverage=verdict?verdict.matched.length/verdict.notes.length:1;
+  if(wait)return evenRound(100*coverage);
+  const error=Math.abs(errorNs);
+  if(error>windowNs)return 0;
+  const timing=windowNs===0?1:1-error/windowNs;
+  return evenRound(75*coverage+25*timing);
+}
 function guitarEvents(notes,kind,bpm){
   const out=[];
   for(const n of [...notes].sort((a,b)=>a.start-b.start)){
+    if(n.toleranceMs!=null&&(!Number.isFinite(n.toleranceMs)||n.toleranceMs<0||
+      !Number.isSafeInteger(evenRound(n.toleranceMs*1e6)))){
+      n.invalid=true;
+      if(n.plans)n.plans=[];
+    }
     if(n.rest||n.plans){out.push(n);continue;}
     const prev=out[out.length-1];
     const same=prev&&!prev.rest&&prev.start===n.start;
@@ -199,7 +235,8 @@ function guitarEvents(notes,kind,bpm){
       n.cues=[{s:n.s,f:n.f,midi:n.midi,beats:n.beats}];
       out.push(n);
     }else{
-      if(n.invalid)prev.invalid=true;
+      if(n.invalid||n.toleranceMs!=null&&prev.toleranceMs!=null&&n.toleranceMs!==prev.toleranceMs)prev.invalid=true;
+      if(prev.toleranceMs==null&&n.toleranceMs!=null)prev.toleranceMs=n.toleranceMs;
       prev.cues.push(n);prev.beats=Math.max(prev.beats,n.beats);
     }
   }

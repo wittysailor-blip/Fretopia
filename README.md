@@ -55,9 +55,15 @@ For authored chords, the default grading is `CHORD`. Set `grading` to `EXACT` to
 
 The player and chord checker group short energy rises and tonal flux peaks into attacks. A pluck or strum can earn one hit. Wait for me requires another attack after advancing. Timed practice grades the original attack against the nearest target, even when a quiet bass note takes longer to confirm. The default windows are ±300 ms for beginner, ±200 ms for intermediate and ±150 ms for advanced, measured in song time.
 
-Clipping is checked on the microphone samples before filtering. A capture gap, invalid samples, overloaded input or ambiguous overlap can leave a target ungraded. Wait for me lets the player retry. An ordinary missed note still counts as a miss. Speaker backing and guide playback are unscored while audible. For scoring, mute both or connect headphones and select **Using headphones**. This setting is self-reported.
+Clipping is checked on the microphone samples before filtering. A capture gap, invalid samples, overloaded input or ambiguous overlap can leave a target ungraded. Wait for me lets the player retry. An ordinary missed note still counts as a miss. Speaker backing and guide playback are unscored while audible. Use a lesson without a recording, backing or guide for timed scoring. The video cursor and the self-reported headphones setting cannot establish when a sound reached the player. Wait for me can still grade notes without a timing clock in supported lessons.
 
-To build an isolated Android test app, run `./gradlew :fretopia:assembleDebug -PisolatedDebug=true` in `playchord-input-check` after building the web page. **Fretopia 3B** uses a separate app ID and the bundled page. Regular builds keep their normal update behavior.
+### Phase 3C guitar timing
+
+A lesson worker processes microphone samples in order, including filtering, pitch, chord evidence and pending attacks. The WebView still delivers the Android samples. The player keeps committed scores and ignores replies from a previous pass or audio stream. On a gap or overflow, affected events are excluded. A restart without a count-in waits for 88 clean analysis blocks before grading resumes. The inline fallback uses the same player decision methods when workers are unavailable.
+
+The silent count-in uses audio time. Speed changes apply from their timestamp onward. Each timed attack belongs to the nearest onset, with the earlier event winning a tie. Windows include the endpoints at 300, 200 and 150 ms for beginner, intermediate and advanced lessons. A nonnegative event tolerance in milliseconds can override the default. A passing timed attempt earns up to 75 points for distinct pitches and 25 for timing. Wait for me grades pitch coverage only. A final pending pluck can finish after the chart ends.
+
+To build an isolated Android test app, run `./gradlew :fretopia:assembleDebug -PisolatedDebug=true` in `playchord-input-check` after building the web page. **Fretopia 3C** uses a separate app ID and the bundled page. Regular builds keep their normal update behavior.
 
 Earlier fake-microphone results with recorded guitar notes are included below for context. They have not been remeasured on a handset for version 56.
 
@@ -80,6 +86,7 @@ The app is one HTML file with no dependencies, built from the files in `src/`:
 | `src/head.html` | CSS and page markup |
 | `src/new.js` | Sound engine (samples, synths), mic setup, song format |
 | `src/lib.js` | Song library, chord lessons, MIDI import |
+| `src/practice.js` | Guitar lesson worker, audio queue and score delivery |
 | `src/listen.js` | Listening engine: onsets, pitch, chords, tabla strokes, latency |
 | `src/game.js` | Riyaz: XP, levels, streaks, daily goal, trophies, results animations |
 | `src/min.js` | App logic: landing, instrument picker, home, player, landscape mode |
@@ -122,6 +129,7 @@ These shortcuts are available while the player is open and are useful for quick 
 ```
 node tests/engine_test.js         # core audio engine
 node tests/guitar_voicing_test.js   # shapes, exact pitch sets and worker parity
+node tests/guitar_timing_test.js     # packaged lesson worker, timing boundaries and interruptions
 node tests/guitar_integrity_test.js  # attack ownership, clipping, quiet low E and retries
 node tests/capture_timing_test.js    # capture clock and interruption handling
 node tests/guitar_filter_test.js     # input filtering and playback routes

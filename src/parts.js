@@ -369,14 +369,14 @@ Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
   if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Speaker backing is for unscored practice',v:S.out==='phones'?'On':'Off',changed:false});
   R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
   if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
-Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.clearAttempts();P.opts();return true;}
-  if(c==='pmic'){if(P.mode==='mic'){P.inputToken=(P.inputToken||0)+1;P.mode='off';P.clearAttempts();Mic.stop();P.opts();P.pad();P.hud();}
+Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.clearAttempts();P.armClock();P.opts();P.pad();return true;}
+  if(c==='pmic'){if(P.mode==='mic'){P.inputToken=(P.inputToken||0)+1;P.mode='off';P.clearAttempts();P.armClock();Mic.stop();P.opts();P.pad();P.hud();}
     else{P.mode='mic';S.input='mic';saveS();P.refreshInput();}return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
   if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();P.pad();if(P.running||Mic.active)P.refreshInput();return true;}
   /* Speaker playback can leak into the mic even with echo control enabled. */
   if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();P.opts();P.pad();if(P.running||Mic.active)P.refreshInput();return true;}
-  if(c==='speed'){P.speed=P.speed===1?.75:P.speed===.75?.5:1;if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
+  if(c==='speed'){P.setSpeed(P.speed===1?.75:P.speed===.75?.5:1);if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
   return false;};
 Parts.timeLabel=function(P){const el=$('#plTime');if(!el)return;const a=P.part.a,len=arrLen(a),f=clamp(P.t/P.total,0,1);el.textContent=`${fmtT(f*len)} / ${fmtT(len)}`;};
 Parts.onStart=function(P){const p=P.part;if(!p)return;p.own=performance.now();
@@ -388,8 +388,8 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.beginPass();P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
-  P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
+Parts.resync=function(P,t){P.beginPass();P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+  P.t=t;P.lastAudio=ctx.currentTime;P.armClock();P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
 /* each frame: the demo's own backing, the time label, how much the mic heard */
 Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
@@ -402,8 +402,8 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
 /* the end of the passage: loop or finish */
 Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);P.beginPass();
-  P.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
-  P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;P.armClock();toast('Pass '+(p.passes+1));P.hud();return true;};
 function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));if(!tot.length||P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04&&!tot.some(n=>n.state==='hit'))return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
 Parts.recordPass=function(P,last){const p=P.part,a=p.a,pct=scoreOf(P);const att={at:Date.now(),pct,speed:P.speed,mic:P.mode==='mic',done:true,unscored:P.mode==='mic'&&pct==null,rev:a.rev||1};
@@ -682,7 +682,7 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
 /* timed challenges keep going until the clock runs out */
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
 Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;P.beginPass();c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{verdict:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;P.armClock();return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
   const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;

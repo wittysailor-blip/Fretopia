@@ -159,4 +159,6 @@ sec('speed');
   console.log(`   ${n} frames in ${ms.toFixed(0)} ms: ${(ms / n).toFixed(2)} ms per hop (budget 11.6 ms on the slowest phone, 23.2 ms real time)`);
   ok(ms / n < 11.6, 'per-hop time under budget on this host');
 }
-console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+console.log(`\n${pass} passed, ${fail} failed`); if (fail) process.exit(1);
+// Exercise the packed lesson worker on the same CI run as the DSP core.
+require('./guitar_timing_test.js');

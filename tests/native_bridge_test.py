@@ -28,7 +28,7 @@ FAKE = r"""
       if (m.t === 'mic-start') { gen++; frame = 0; timed = !!window.__timed && m.timing === 2;
         deliver(JSON.stringify({ t: 'mic-state', state: 'STARTING', gen, timing:timed?2:1, rate:44100 }));
         let first = true;
-        timer = setInterval(() => { const buf = block(1024, window.__f0 || 196); deliver(window.__binary ? buf : b64(buf));
+        timer = setInterval(() => { const buf = block(1024, window.__f0 ?? 196); deliver(window.__binary ? buf : b64(buf));
           if (first) { first = false; deliver(JSON.stringify({ t: 'mic-state', state: 'RUNNING', gen, timing:timed?2:1, rate:44100 })); } }, 1024 / 44.1);
       }
       if (m.t === 'mic-stop') { clearInterval(timer); deliver(JSON.stringify({ t: 'mic-state', state: 'STOPPED', gen })); }
@@ -77,8 +77,26 @@ async def main():
         await pg.evaluate("Player.start(false)"); await pg.wait_for_timeout(1500)
         check(await pg.evaluate('Player.mode==="mic" && Mic.active && Mic.native'), 'the player listens with the native mic')
         check(await pg.evaluate('NATIVE.timed && Ear.hardwareTiming && Ear.lat===0'), 'hardware timing replaces the combined latency correction')
-        check(await pg.evaluate('!!Hear.worker && Hear.last?.quality===1 && Hear.last?.revision===2'), 'capture timing reaches the worker')
+        check(await pg.evaluate('!!Practice.worker && !Practice.failed && Practice.timing?.quality===1 && Practice.timing?.revision===2'), 'capture timing reaches the worker')
         await pg.screenshot(path=os.path.join(tempfile.gettempdir(), 'native-player.png'))
+        # Use the native protocol, real Blob worker and display mapping.
+        # A zero-Hz fixture is silence between the two separate plucks.
+        await pg.evaluate("""async () => {
+          Player.pause();window.__f0=0;
+          Object.assign(Player,{kind:'tab',bpm:120,total:5,wait:true,
+            notes:[{s:2,f:0,midi:50,start:0,beats:1},{s:3,f:0,midi:55,start:1,beats:4}]});
+          Player.reset();Player.t=-2;Player.nextTick=0;await Player.start(false);
+        }""")
+        for i, hz, label in [(0, 146.83238, 'D'), (1, 195.99772, 'G')]:
+            await pg.wait_for_function(f'Player.waitFor?.eventId==={i} && Practice.watermark>Player.waitFor.waitSince+.025',timeout=5000)
+            await pg.evaluate(f'window.__f0={hz}')
+            await pg.wait_for_function(f'Player.credits.has({i})',timeout=4000)
+            check(await pg.evaluate(f'''!Practice.failed && !!Practice.worker &&
+                Player.credits.size==={i+1} && Player.notes[{i}].score===1 &&
+                Player.heardString(Player.heard,Player.notes[{i}])==={i+2}'''), label+' pluck reaches the correct string and earns one credit')
+            await pg.evaluate('window.__f0=0')
+        await pg.evaluate('Player.pause()')
+        check(await pg.evaluate('!Practice.worker && Player.credits.size===2'), 'pause cancels work and retains committed scores')
         await pg.evaluate('Player.close(true,true)')
         # back button walks the screens
         await pg.evaluate("showScene('home');renderHome()"); await pg.wait_for_timeout(300)
