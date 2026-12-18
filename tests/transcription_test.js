@@ -8,10 +8,22 @@ const peak=(midi,a)=>({midi,a,score:.8,row:Array(29).fill(.2)});
 const attack=[peak(60,1),peak(61,8)];
 const history=[[peak(60,.1),peak(59.5,.5)],[],[],[],[],attack,attack,attack,attack];
 const row=api.onsetRow(history,60);
-assert.equal(row.length,49);
+assert.equal(row.length,70);
 assert.equal(row[29],1/3);
 assert.equal(row[34],.5);
 assert.equal(api.onsetRow([attack,attack],60),null);
+assert.ok(row.every(Number.isFinite));
+// A new octave has more onset evidence than an equally loud ringing one.
+const withOctave=[...attack,peak(72,.4)];
+const before=[[],[],[],[],[]];
+const rising=api.onsetRow([...before,...Array(4).fill(withOctave)],60);
+const ringing=api.onsetRow(Array(9).fill(withOctave),60);
+assert.ok(rising[56]>.7);
+assert.equal(ringing[56],0);
+assert.equal(rising[61],0,'silence has zero background');
+assert.ok(ringing[61]>0);
+const scaled=withOctave.map(p=>({...p,a:p.a*.5}));
+assert.deepEqual(api.onsetRow(Array(9).fill(scaled),60),ringing);
 
 function track(x,sr,block=x.length){
   const notes=[],tracker=api.guitarTranscriber(sr,n=>notes.push(n));
@@ -98,7 +110,24 @@ for(let k=0;k<300;k++){
 }
 console.log('Transcription fixtures and 300 additional random bursts passed');
 
-if(process.argv[2]){
+if(process.argv.includes('--speech')){
+  const {execFileSync}=require('node:child_process');
+  const fs=require('node:fs'),path=require('node:path');
+  const dir=path.join(__dirname,'../sounds/voice');
+  const clips=fs.readdirSync(dir).filter(f=>f.endsWith('.mp3'));
+  let events=0,withNotes=0;
+  for(const name of clips){
+    const raw=execFileSync('ffmpeg',['-loglevel','error','-i',path.join(dir,name),
+      '-ac','1','-ar','44100','-f','f32le','pipe:1'],{maxBuffer:8e6});
+    const notes=track(new Float32Array(raw.buffer,raw.byteOffset,raw.length/4),44100);
+    events+=notes.length;
+    withNotes+=notes.length>0;
+  }
+  console.log('Spoken prompts',{files:clips.length,withNotes,events});
+  assert.ok(clips.length>0&&events<=70,'speech regression');
+}
+
+if(process.argv[2]&&!process.argv[2].startsWith('--')){
   const fs=require('node:fs'),path=require('node:path');
   const {readWav}=require('./real_chords_eval');
   const counts={files:0,seconds:0,withNotes:0,events:0,bends:0};
@@ -113,8 +142,12 @@ if(process.argv[2]){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 8.
+    // Fixed 100-clip subset from strum.md, compared with Phase 9.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<=38&&counts.events<=148&&counts.bends<=51);
+    assert.ok(counts.withNotes<37&&counts.events<120&&counts.bends<=41);
+  }
+  if(process.argv.includes('--fold3')){
+    assert.equal(counts.files,50);
+    assert.ok(counts.withNotes<20&&counts.events<72,'independent environmental regression');
   }
 }

@@ -1,5 +1,7 @@
 # Phase 9 guitar recognition in the Lab
 
+For these historical training commands and model weights use commit `80fcedf`. See [Phase 10](guitar_notes.md) for current instructions.
+
 Chord check and Guitar transcription run locally. The changes leave the play-along verifier, target grading, tuner and legacy single-note path unchanged.
 
 ## Recovering quiet chord tones

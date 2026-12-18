@@ -57,6 +57,8 @@ For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingerin
 
 For continuous playing, open **Guitar transcription** in the guitar Lab. The [note tracker](tests/transcription.md) follows up to six overlapping pitches, displays start and end times and traces pitch movement in cents. Pause to finish ringing notes and save the last 200 ended notes and pitch curves as JSON. Audio stays on the device. The tracker works best on solo lines in a quiet room. Other pitched sounds can register as notes.
 
+[Phase 10 measurements and training instructions](tests/guitar_notes.md) cover solo and overlapping notes in Guitar transcription. The tracker compares changes in overtones and background level and learns from separate environmental recordings. Speech and other pitched sounds can still produce false notes.
+
 [Phase 9 measurements and training instructions](tests/recognition.md) cover two changes in the guitar Lab. Chord check can suggest a tentative major or minor chord when a string is quiet and the third is clear. Guitar transcription uses a separate model to decide whether a pitch is a new pluck.
 
 [Neural tablature](tests/tab.md) ranks the possible string positions using a small model trained on GuitarSet microphone recordings. **Estimated tab** shows up to 12 logged strums, oldest first, with the high e string on top. A number is the fret, 0 is open and a column of question marks means there was no reliable shape for that strum. The tab stays on the device.
