@@ -257,7 +257,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   },
   push(d,t,disc){
     if(!this.active)return;
-    if(this.tap)this.tap(d);
+    if(this.tap)this.tap(d,t,disc);
     if(!this.want.tuner&&this.want.voice&&typeof Practice!=='undefined'&&Practice.offer(Player,d,t,disc))return;
     if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
       if(disc||this.attacks?.rate!==this.sr){

@@ -444,6 +444,9 @@ svg{display:block}
 .ith{width:112px;flex:none;align-self:stretch;min-height:104px;border-radius:14px;background:var(--bg);overflow:hidden;position:relative}
 .ith canvas{position:absolute;inset:0;width:100%;height:100%}
 .lab-hero{display:flex;align-items:center;gap:12px;margin:4px 0 8px;padding:18px 0 18px 18px;border-radius:22px;background:linear-gradient(180deg,#F1F1EF,#E7E7E4);overflow:hidden}.lab-hero .t{flex:1;min-width:0}.lab-hero h1{font-size:26px;line-height:1.1;margin:4px 0 8px}.lab-hero p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.4}.lab-hero img{height:230px;width:auto;flex:none;align-self:center;margin:-14px 14px -24px -4px;transform:rotate(-6deg)}
+.tr-status,.tr-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-status{margin:2px 0 12px;font-size:16px}.tr-status span,.tr-bend{white-space:nowrap;color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.tr-actions{margin-top:8px}.tr-actions .btn{flex:1;font-size:13px;height:44px}.tr-actions .btn:disabled{opacity:.45}
 .lab-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:12px;margin-bottom:10px}.lab-cv{display:block;width:100%;height:170px}.lab-strip{height:34px;border-radius:8px}
 .lab-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--ink-2)}.lab-key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
 .lab-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}.lab-st{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.lab-st small{font-size:11px;color:var(--ink-3)}.lab-st b{font-size:17px;font-variant-numeric:tabular-nums}
@@ -2434,7 +2437,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   },
   push(d,t,disc){
     if(!this.active)return;
-    if(this.tap)this.tap(d);
+    if(this.tap)this.tap(d,t,disc);
     if(!this.want.tuner&&this.want.voice&&typeof Practice!=='undefined'&&Practice.offer(Player,d,t,disc))return;
     if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
       if(disc||this.attacks?.rate!==this.sr){
@@ -4133,7 +4136,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='66';let lastCheck=0;
+const APP_V='67';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -6187,6 +6190,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
       ${g?row('path','Learning path','The guitar lessons in order, from holding the guitar onwards'):''}
       ${g?row('songs','Play along with songs',`${recs.length} songs: YouTube videos and Fretopia backing tracks`):''}
       ${g?row('tuner','Guitar tuner','All six strings, one after another'):''}
+      ${g?row('transcribe','Guitar transcription','Track overlapping notes, timing and pitch bends'):''}
       ${g?row('cc','Chord recogniser','Strum a chord, such as Am, and see what it hears'):''}
       ${row('chal','Challenges','Timed runs and duels')}</div>
     <h3 class="sh">The listener, part by part</h3><div class="list">
@@ -6200,6 +6204,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
   wireBack(el);
   el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
     if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{});
+    if(k==='transcribe')return openTranscription();
     if(k==='cc')return openChordCheck();if(k==='credits')return openCredits();if(k==='chal')return openChallenges();
     ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
 
@@ -6343,6 +6348,267 @@ function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
       const L=log.slice(0,10);const sig=L.map(o=>o.vs).join()+Math.floor(t);if(sig!==el.sig){el.sig=sig;
         el.querySelector('#sl').innerHTML=L.length?L.map(o=>`<div class="row"><span class="t"><b style="color:${o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'var(--ink-3)':LAB_C.strum}">${o.vs==='voice'?'Voice · not counted':o.vs==='pending'?'Checking…':'Attack'}</b><small>strength ${o.str.toFixed(0)} · ${o.lo>o.hi?'bass-heavy':'bright'}</small></span><span class="r">${(Ear.endT-o.raw).toFixed(1)} s ago</span></div>`).join(''):'<p class="empty">Nothing yet. Strum or pluck.</p>';}
       labStats(el,'ss',[['Attacks',log.filter(o=>o.vs!=='voice').length,LAB_C.strum],['Voices',log.filter(o=>o.vs==='voice').length,LAB_C.voice],['Level',labDbS(Ear.rms)],['Attack gate',labDbS((Mic.gate||.012)*1.2)]]);};});}
+
+const TRACK_NET=[[[0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.337586],[0.578,0.467114,-0.081213,-0.02323,0.621702,0.310317,0.014053,0.397173,0.504269,0.44178,0.648646,0.146611,0.107135,-0.379903,-0.567544,-0.397224,0.202738,-0.150167,0.108636,0.259486,-0.139664,0.131332,-0.072657,-0.330798,0.174325,0.260277,-0.040772,-0.410794,-0.573742,0.307393],[1.940906,-0.473954,0.594795,-0.254796,0.08735,-0.044952,-0.111621,-0.031186,0.088872,0.074571,-0.044125,0.388891,-0.452651,0.326696,-0.12349,0.025585,0.312793,-0.163307,0.008197,-0.35115,0.318695,0.113107,-0.164372,0.000837,-0.01931,-0.001717,-0.297331,-0.139141,-0.030514,-0.85942],[1.041038,-0.100314,0.025271,0.214381,-0.576272,-0.124916,-0.078266,0.178404,-0.058794,0.120601,-0.120254,0.181946,-0.218156,0.128632,0.054706,0.135728,0.078321,0.351176,-0.340551,-0.757294,-0.273405,0.417305,-0.283358,-1.325606,-2.8796,0.061446,-0.023195,-0.002328,0.096361,-0.459711],[0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.299624],[-0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.061389],[0.289758,-0.076991,0.461088,0.284052,-0.318371,-0.404514,-0.578305,-0.209201,-0.206367,-0.123006,-0.483415,0.002726,0.078222,-0.207692,-0.415648,0.713298,0.438419,0.196338,0.379216,0.133679,0.220188,0.190551,0.448837,-0.102607,0.304164,0.146557,0.105594,-0.230575,-0.037102,0.227564],[0.044147,0.068825,0.181598,0.398672,-0.172482,-0.194579,-1.064855,-1.246502,-0.50613,0.091957,-1.160424,0.209688,0.361458,0.364436,-0.32133,-0.3104,0.156029,-0.020506,-0.23379,0.184036,0.414533,0.221217,0.579082,-0.079934,0.319087,0.477324,0.337724,-0.524287,-0.007352,-0.051009],[-0.69063,-0.040796,-0.59892,-0.018031,0.20328,0.455296,0.009472,0.246166,0.001183,-0.135141,-0.027683,-0.092431,0.170419,-0.988449,-0.113738,-0.297503,0.177462,-0.202269,0.787217,0.289348,-0.603576,-0.03788,0.560851,-1.113921,-0.190435,-0.516404,0.194922,-0.018467,-0.350491,0.56133],[0.016989,0.346206,-0.239422,-0.066824,0.248173,0.221907,0.808216,0.092422,0.06541,-0.220219,-0.105316,-0.152441,-0.075052,0.392177,0.535631,-0.588847,-0.8667,0.281794,0.056087,0.021662,-0.524994,-0.081576,0.181232,-0.609586,-0.519982,-0.242295,0.035978,0.429501,-0.14309,0.666786],[0.501808,-0.615708,-0.421742,-0.063733,-0.129055,0.209778,-0.004643,-0.220206,0.399741,-0.069736,0.007391,0.142485,0.387503,-0.426773,-0.141386,0.006035,-0.343388,-1.562267,-1.274757,0.253803,0.112341,-0.142735,0.182707,0.70409,0.594391,0.278006,0.435229,0.531513,0.604173,0.180387],[0.452108,0.022952,-0.377552,0.024657,-0.240695,0.093078,0.261353,-0.278137,0.387016,0.52875,0.462549,-0.20913,-0.235101,0.476578,-0.120124,-0.002293,0.257807,-0.177132,0.167762,-0.02371,-0.239017,-0.371331,-0.14507,-0.255516,-0.026177,-0.321815,-0.734804,-0.098929,0.137627,0.438186],[-0.369671,0.138642,-1.168512,-0.508377,-0.075624,-0.202872,-0.0214,-0.271415,-0.207731,-0.37843,0.350693,-0.114907,-0.018383,0.021306,-0.147138,0.106773,-0.175925,0.005327,-0.162866,-0.037105,0.154451,0.08852,-0.184657,-0.071944,0.59948,-0.182291,0.030394,-2.6e-05,0.336347,0.994848],[-0.387518,0.062043,-0.549267,-0.271632,0.140623,-0.37769,-0.072965,0.314435,-0.12591,0.161159,0.242855,0.368763,0.374612,-0.138614,0.395243,0.308697,0.367095,-0.106996,-0.224686,0.209383,0.380101,0.154251,0.770284,-0.199877,-0.175521,-0.015986,0.185694,0.150277,-0.699768,0.145017],[-0.647906,0.162035,-0.209391,0.239305,-0.00726,0.020417,0.182916,0.448449,-0.586988,0.03669,0.322615,-0.209119,-0.468091,-0.464823,0.388503,0.021706,0.237625,-0.486698,-1.377732,0.748486,0.770632,-0.174703,0.077044,-0.590695,-0.264329,-0.254051,0.15241,-0.109274,-0.262019,0.112546],[-0.438606,0.186759,-0.075859,0.155618,0.030594,-0.405955,0.11867,-0.259427,-0.184751,0.160319,0.416862,-0.218016,-0.25808,0.089156,0.689286,0.028297,-0.548918,0.285043,0.11824,0.01529,-0.248607,0.098067,0.189466,0.581593,0.294297,0.459541,0.4482,0.708608,-0.017459,0.309034],[-0.186436,-0.145706,0.229997,0.171084,-0.189137,-0.779323,-1.26599,0.069032,0.337208,-0.022029,0.135106,0.001185,0.118706,-0.080141,-0.019392,-0.033141,0.152668,0.076656,-0.225375,0.331244,0.286523,0.042578,0.252633,0.074763,0.317567,0.19514,-1.669512,0.930681,0.578552,-0.243596],[0.530873,-0.150469,0.406794,0.223077,-0.8233,0.081928,-0.238198,-0.204775,-0.165483,-0.059328,-0.055026,-0.061132,-0.287183,0.445826,-0.36422,0.176081,0.582763,0.490922,0.133755,0.074144,0.005487,0.318349,0.781662,0.078979,0.521535,-0.130499,-0.789516,-0.461402,-0.330652,0.157777],[-1.489678,0.239887,0.062846,0.07382,-0.003021,0.473897,-0.124089,0.363157,-0.394635,-0.445117,0.389544,0.28127,-0.118766,-0.46711,0.103406,0.035721,0.744742,-0.129332,-0.091959,-0.024503,-0.395545,-0.142683,-0.322448,-0.590356,0.135278,-0.26336,-0.046162,-0.088694,0.03521,0.623294],[0.297365,0.103804,-0.280592,0.128035,-0.197906,0.348768,0.40047,-0.312219,0.086969,-0.425722,0.109655,-0.746767,-0.226298,-0.588679,-0.562913,0.345384,0.175381,-0.070085,-0.100135,0.087335,-0.261714,-0.154894,-0.199257,-0.796668,-0.117716,-1.298225,-0.304619,0.052285,-0.135494,0.697537]],[[-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.329957],[-0.0,-0.148001,1.607919,1.37332,0.0,-0.0,-0.123037,-0.319624,0.9989,0.754423,0.288472,0.41356,1.094598,0.291556,0.86497,0.585298,-0.633816,0.037065,0.886488,0.268942,-0.199857],[-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.344083],[0.0,-0.893071,-0.155422,-0.200003,-0.0,-0.0,0.423144,0.767772,-0.230134,0.339206,0.203765,-0.625101,-0.141661,-0.34436,0.357227,0.002271,-0.304002,0.276524,0.424464,-0.640624,-0.291594],[0.0,-0.89533,0.637575,0.47322,0.0,-0.0,0.440075,0.724177,-0.069318,-0.197747,0.517712,-0.713275,-0.061227,-1.044253,-0.252059,-0.195371,-0.1754,0.140336,0.297035,0.073907,-0.055752],[0.0,-0.492502,-0.445589,-0.97782,-0.0,0.0,0.106397,0.486777,-0.554989,0.112409,-0.139728,0.4445,-0.140218,-0.926124,0.076282,0.205564,0.777272,0.282011,0.371374,-0.539983,-0.068837],[0.0,0.376908,-0.904444,-0.715199,0.0,0.0,0.257934,-0.070238,-0.321903,0.189772,-0.708727,0.274745,-0.846324,0.185623,-0.271758,-0.569476,0.629742,0.189345,-0.523438,-0.17487,0.207968],[0.0,0.348779,-1.557848,-1.101096,-0.0,-0.0,0.538147,0.342297,-0.753614,-0.077138,-0.71193,0.343735,-0.613272,-0.014639,-0.389548,-0.501989,0.676266,0.237224,-1.023586,0.352713,0.316891],[-0.0,0.183973,1.996893,1.222945,-0.0,0.0,-0.169177,-0.58121,0.807773,0.661485,0.660978,0.239146,0.514238,0.122292,0.698466,0.352865,-0.683039,-0.314437,0.773768,0.404393,-0.218366],[-0.0,-0.112539,-1.713671,-0.94983,0.0,0.0,0.034606,0.472507,-0.800437,0.460011,-0.989128,0.515479,-1.235403,-0.275264,-0.659575,-0.942461,0.119266,0.782874,-0.79526,0.822731,0.011125]],[[-0.0,-1.191852,-0.0,1.165735,1.255377,1.002497,0.623324,1.389365,-1.436299,1.723835,-0.396516]]];
+
+function guitarSpectrum(sr,frame){
+  const size=2*Math.round(.036*sr),half=size/2,hop=Math.round(.015*sr);
+  const n=2**Math.ceil(Math.log2(size)),step=sr/n,fft=makeFFT(n),window=hann(size);
+  const ring=new Float32Array(size),re=new Float32Array(n),im=new Float32Array(n);
+  const mag=new Float32Array(n/2);
+  let pos=0,next=half;
+  function analyse(){
+    const t=(pos-half)/sr;
+    let energy=0;
+    for(let i=0;i<size;i++){
+      const v=ring[(pos+i)%size]*window[i];
+      re[i]=v;
+      energy+=v*v;
+    }
+    const rms=Math.sqrt(energy/(.375*size));
+    if(!(rms>.001))return frame(t,[]);
+    re.fill(0,size);
+    im.fill(0);
+    fft(re,im);
+    const scale=4/size;
+    let peak=0;
+    for(let k=0;k<mag.length;k++){
+      mag[k]=scale*Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+      if(k*step>74&&mag[k]>peak)peak=mag[k];
+    }
+    if(peak<.35*rms)return frame(t,[]);
+    const at=hz=>mag[Math.round(hz/step)]||0;
+    const peaks=[];
+    for(let k=2;k*step<1420;k++){
+      const a=mag[k];
+      if(a<peak*.055||a<mag[k-1]||a<=mag[k+1])continue;
+      const l=Math.log(Math.max(1e-9,mag[k-1])/a),r=Math.log(Math.max(1e-9,mag[k+1])/a);
+      const hz=(k+.5*(l-r)/(l+r))*step;
+      if(hz<78)continue;
+      const midi=69+12*Math.log2(hz/440);
+      const row=[(midi-40)/44,a/peak,a/rms,peak/rms,Math.abs(midi-Math.round(midi))];
+      for(const ratio of [.25,1/3,.5,2/3,1.5,2,3,4,5,6]){
+        const v=at(hz*ratio);
+        row.push(v/peak,v/(a+v));
+      }
+      for(const d of [-45,-25,25,45])row.push(at(hz+d)/peak);
+      peaks.push({midi,a,row});
+    }
+    frame(t,peaks);
+  }
+  return samples=>{
+    for(const x of samples){
+      ring[pos%size]=Number.isFinite(x)?x:0;
+      if(++pos===next){analyse();next+=hop;}
+    }
+  };
+}
+
+function guitarTranscriber(sr,onEnd,offset=0){
+  const active=[];
+  let samples=0,base=offset;
+  const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
+  function finish(tr){
+    active.splice(active.indexOf(tr),1);
+    if(tr.note)onEnd(tr.note);
+  }
+  function update(tr,p,t){
+    tr.last=t;
+    tr.pitch=p.midi;
+    tr.previousLevel=tr.level;
+    tr.level=p.a;
+    tr.hits++;
+    const y=tr.pitch;
+    tr.confidence=Math.max(tr.confidence,p.score);
+    if(tr.hits===3)tr.anchor=median(tr.first,tr.prev,y);
+    if(tr.hits===5){
+      const m=tr.anchor;
+      if(tr.confidence<.65||Math.abs(m-Math.round(m))>.38||Math.abs(m-y)>.40){
+        finish(tr);
+        return;
+      }
+      tr.note={start:tr.start,end:t,midi:Math.round(m),bend:0,points:[[tr.start,m]]};
+      tr.stride=1;
+    }
+    if(tr.note){
+      const note=tr.note;
+      const smooth=median(tr.prev2,tr.prev,y);
+      note.end=t;
+      const cents=Math.round((smooth-note.points[0][1])*100);
+      if(Math.abs(cents)>Math.abs(note.bend))note.bend=cents;
+      if(tr.hits%tr.stride===0){
+        if(note.points.length>=1024){
+          note.points=note.points.filter((_,i)=>i%2===0);
+          tr.stride*=2;
+        }
+        note.points.push([t,smooth]);
+      }
+    }
+    tr.prev2=tr.prev;tr.prev=y;
+  }
+  function frame(time,peaks){
+    const t=base+time;
+    for(const p of peaks){
+
+      if(p.midi>69&&p.row[1]>.75&&p.row[15]>.12)p.row[0]=29/44;
+      p.score=pitchNet(p.row,TRACK_NET);
+    }
+    const candidates=peaks.filter(p=>p.score>.35).sort((a,b)=>b.score-a.score);
+    for(const tr of active.slice()){
+      let best=null,distance=.62;
+      for(const p of candidates){
+        const d=Math.abs(tr.pitch-p.midi);
+        if(!p.used&&d<distance){best=p;distance=d;}
+      }
+      if(!best){
+        if(t-tr.last>.05||!tr.note)finish(tr);
+        continue;
+      }
+      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.8||best.a>tr.previousLevel*2.4)&&best.score>.65){
+        finish(tr);
+        continue;
+      }
+      best.used=true;
+      update(tr,best,t);
+    }
+    for(const p of candidates){
+      if(p.used||p.score<.40||p.row[3]<.50||active.length>=6)continue;
+      const tr={start:t,hits:0,first:p.midi,confidence:0};
+      active.push(tr);
+      update(tr,p,t);
+    }
+  }
+  let feed=guitarSpectrum(sr,frame);
+  function flush(){
+    feed(new Float32Array(Math.round(.036*sr)));
+    for(const tr of active.slice())finish(tr);
+    base=offset+samples/sr;
+    feed=guitarSpectrum(sr,frame);
+  }
+  return {
+    get time(){return offset+samples/sr;},
+    get notes(){return active.filter(tr=>tr.note).map(tr=>tr.note);},
+    push(data){feed(data);samples+=data.length;},
+    flush
+  };
+}
+
+function openTranscription(){
+  pushScreen(el=>{
+    if(el.built)return;
+    el.built=true;
+    labShell(el,'Guitar transcription','Play a melody or let notes ring together. The lines follow pitch as you bend a string.',
+      `<div class="lab-card">
+        <div class="tr-status"><b id="trNow">Starting microphone...</b><span id="trTime">0.00 s</span></div>
+        <canvas class="lab-cv" id="trRoll" aria-label="Pitch over the last six seconds"></canvas>
+        <div class="lab-key"><span style="--c:#1F9D55">Ringing</span><span style="--c:#2F6FDE">Ended</span><span style="--c:#E8572A">Pitch bend</span></div>
+        <div class="tr-actions"><button class="btn" id="trPause" disabled>Pause</button>
+          <button class="btn" id="trSave" disabled>Save JSON</button><button class="btn" id="trClear" disabled>Clear</button></div>
+      </div>
+      <h3 class="sh">Recent notes<span class="shn" id="trCount"></span></h3>
+      <div id="trEvents" class="list"></div>
+      <p class="fine lab-fine">Start and end times are in seconds. Bend shows the largest pitch change of at least 50 cents. A slide can look like a bend. The last 200 notes stay here until you clear them or leave. Pause to finish ringing notes before saving. Save exports ended notes only.</p>`);
+    const get=id=>el.querySelector('#'+id);
+    const pause=get('trPause'),save=get('trSave'),clear=get('trClear');
+    const name=m=>LAB_PC[m%12]+(Math.floor(m/12)-1);
+    const ended=[],previous=Ear.tap,ownMic=!Mic.active;
+    let tracker,paused=false,closed=false,rate,lastDraw=-1;
+    function reset(offset=0){
+      rate=Ear.sr;
+      if(!offset)ended.length=0;
+      tracker=guitarTranscriber(rate,n=>{
+        ended.push(n);
+        if(ended.length>200)ended.shift();
+      },offset);
+      lastDraw=-1;
+    }
+    function tap(data,time,gap){
+      if(previous)previous(data,time,gap);
+      if(!tracker||paused)return;
+      if(rate!==Ear.sr){
+        tracker.flush();
+        reset(tracker.time);
+      }
+      if(gap)tracker.flush();
+      tracker.push(data);
+    }
+    function draw(){
+      if(!tracker)return;
+      const t=tracker.time;
+      if(t-lastDraw<.075)return;
+      lastDraw=t;
+      const live=tracker.notes,all=ended.concat(live).sort((a,b)=>b.start-a.start);
+      get('trNow').textContent=paused?'Paused':live.map(n=>name(n.midi)).join(' ')||'Listening...';
+      get('trTime').textContent=t.toFixed(2)+' s';
+      get('trCount').textContent=ended.length+' ended';
+      save.disabled=!ended.length;
+      clear.disabled=!t;
+      drawTranscript(get('trRoll'),all,t,live);
+      get('trEvents').innerHTML=all.slice(0,12).map(n=>{
+        const bend=Math.abs(n.bend)>=50?(n.bend>0?'+':'')+n.bend+' cents':'';
+        const end=live.includes(n)?'ringing':n.end.toFixed(2)+' s';
+        return `<div class="row"><span class="t"><b>${name(n.midi)}</b><small>${n.start.toFixed(2)} s to ${end}</small></span><span class="tr-bend">${bend}</span></div>`;
+      }).join('')||'<p class="empty">Play a note to start.</p>';
+    }
+    pause.onclick=()=>{
+      if(!paused)tracker.flush();
+      paused=!paused;
+      pause.textContent=paused?'Resume':'Pause';
+      lastDraw=-1;draw();
+    };
+    clear.onclick=()=>{reset();draw();};
+    save.onclick=()=>{
+      const notes=ended.slice().sort((a,b)=>a.start-b.start);
+      const data={timeUnit:'seconds',pitchUnit:'MIDI',bendUnit:'cents',pointFields:['time','pitch'],notes};
+      const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+      const file='fretopia-notes.json';
+      if(NATIVE){NATIVE.sendFile(blob,file,'share');return;}
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=file;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    };
+    el.cleanup=()=>{
+      closed=true;el.tick=null;
+      if(Ear.tap===tap)Ear.tap=previous;
+      if(ownMic&&!$('#player'))Mic.stop();
+    };
+    Mic.start().then(ok=>{
+      if(closed){if(ok&&ownMic&&!$('#player')&&!Ear.tap)Mic.stop();return;}
+      if(!ok){get('trNow').textContent=micWhy();return;}
+      reset();Ear.tap=tap;pause.disabled=false;el.tick=draw;draw();
+    });
+  });
+}
+
+function drawTranscript(canvas,notes,t,live){
+  const f=fitCanvas(canvas);
+  if(!f)return;
+  const {g,W,H}=f,visible=notes.filter(n=>n.end>=t-6);
+  let lo=48,hi=72;
+  if(visible.length){
+    lo=Math.min(...visible.map(n=>n.midi))-4;
+    hi=Math.max(...visible.map(n=>n.midi))+4;
+    if(hi-lo<16){lo-=4;hi+=4;}
+  }
+  const x=time=>W-6+(time-t)*(W-42)/6,y=pitch=>10+(hi-pitch)*(H-20)/(hi-lo);
+  g.clearRect(0,0,W,H);
+  g.font='11px system-ui';g.textBaseline='middle';
+  for(let m=lo;m<=hi;m++){
+    if(![0,4,9].includes(m%12))continue;
+    g.fillStyle='#77777C';g.fillText(LAB_PC[m%12]+(Math.floor(m/12)-1),1,y(m));
+    g.fillStyle='#ECECEA';g.fillRect(34,y(m),W-34,1);
+  }
+  g.save();g.beginPath();g.rect(34,0,W-34,H);g.clip();
+  g.lineCap='round';g.lineWidth=3;
+  for(const n of visible){
+    g.strokeStyle=Math.abs(n.bend)>=50?LAB_C.voice:live.includes(n)?LAB_C.note:LAB_C.strum;
+    g.beginPath();g.moveTo(x(n.start),y(n.points[0][1]));
+    for(const [time,pitch] of n.points)g.lineTo(x(time),y(pitch));
+    g.stroke();
+  }
+  g.restore();
+}
 
 const CREDITS_LIST=[
   {h:'Sounds',items:[

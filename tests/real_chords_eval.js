@@ -19,7 +19,27 @@ const NAMES = { a: 'A', am: 'Am', bm: 'Bm', c: 'C', d: 'D', dm: 'Dm', e: 'E', em
 
 function readWav(f) {
   const b = fs.readFileSync(f); let o = 12, fmt = null;
-  while (o < b.length) { const id = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4); if (id === 'fmt ') fmt = { ch: b.readUInt16LE(o + 10), sr: b.readUInt32LE(o + 12), bits: b.readUInt16LE(o + 22) }; if (id === 'data') { const N = n / (fmt.bits / 8) / fmt.ch, x = new Float32Array(N); for (let i = 0; i < N; i++) { let s = 0; for (let c = 0; c < fmt.ch; c++) s += fmt.bits === 16 ? b.readInt16LE(o + 8 + 2 * (i * fmt.ch + c)) / 32768 : 0; x[i] = s / fmt.ch; } return { x, sr: fmt.sr }; } o += 8 + n + (n & 1); }
+  while (o + 8 <= b.length) {
+    const id = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4);
+    if (id === 'fmt ') {
+      fmt = { ch: b.readUInt16LE(o + 10), sr: b.readUInt32LE(o + 12), bits: b.readUInt16LE(o + 22) };
+    }
+    if (id === 'data') {
+      const bytes = fmt.bits / 8;
+      if (bytes !== 2 && bytes !== 3) throw Error('Expected 16 or 24 bit PCM in ' + f);
+      const x = new Float32Array(n / bytes / fmt.ch);
+      for (let i = 0; i < x.length; i++) {
+        let sum = 0;
+        for (let c = 0; c < fmt.ch; c++) {
+          const pos = o + 8 + bytes * (i * fmt.ch + c);
+          sum += bytes === 2 ? b.readInt16LE(pos) / 32768 : b.readIntLE(pos, 3) / 8388608;
+        }
+        x[i] = sum / fmt.ch;
+      }
+      return { x, sr: fmt.sr };
+    }
+    o += 8 + n + (n & 1);
+  }
   throw new Error('no data');
 }
 /* the app's reading layer (hear.js onView), with switches for variants */
