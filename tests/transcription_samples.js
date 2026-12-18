@@ -7,8 +7,8 @@ const src=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8')
 const fft=src('listen').split('/* chord vocabulary */')[0];
 const api=new Function([fft,src('pitch'),src('transcriptionweights'),src('onset'),src('onsetweights'),src('transcription')].join('\n')+'\nreturn {onsetRow,trackScores,guitarSpectrum,guitarTranscriber};')();
 
-function* recordings(audio,annotations,players,tracks=pitchTracks){
-  for(const player of players)for(const kind of ['solo','comp'])for(const track of tracks){
+function* recordings(audio,annotations,players,tracks=pitchTracks,kinds=['solo','comp']){
+  for(const player of players)for(const kind of kinds)for(const track of tracks){
     const name=player+'_'+track+'_'+kind;
     const wav=readWav(path.join(audio,name+'_mic.wav'));
     const {annotations:anns}=JSON.parse(fs.readFileSync(path.join(annotations,name+'.jams'),'utf8'));

@@ -5,13 +5,21 @@ const fs=require('node:fs'),path=require('node:path');
 const {readWav}=require('./real_chords_eval');
 const {api,recordings}=require('./transcription_samples');
 
-function evaluate(audio,annotations,players,tracks){
+// Mix seeded white noise at 15 dB SNR over each complete performance.
+function addNoise(x,seed){
+  let sum=0;
+  for(const v of x)sum+=v*v;
+  const gain=Math.sqrt(3*sum/x.length)*10**(-15/20);
+  return x.map(v=>v+gain*(2*(seed=seed*16807%2147483647)/2147483647-1));
+}
+
+function evaluate(audio,annotations,players,tracks,noisy=false){
   const stats={};
   for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks)){
     const s=stats[kind]??={files:0,seconds:0,reference:0,predicted:0,onsets:0,offsets:0,
-      onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
+      overlap:0,overlapMatched:0,onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
     const events=[],tracker=api.guitarTranscriber(sr,n=>events.push(n));
-    tracker.push(x);
+    tracker.push(noisy?addNoise(x,(kind==='solo'?7100:8100)+s.files):x);
     tracker.flush();
     s.files++;
     s.seconds+=x.length/sr;
@@ -19,10 +27,16 @@ function evaluate(audio,annotations,players,tracks){
     s.predicted+=events.length;
     // One-to-one nearest onset within 50 ms and half a semitone.
     for(const n of notes){
+      // Reference-only subset. Another distinct pitch must sound alongside
+      // this one 50 ms after its onset. Keep the global matching unchanged.
+      const t0=n.start+.05;
+      const overlap=n.end>t0&&notes.some(o=>o.start<=t0&&o.end>t0&&Math.round(o.midi)!==Math.round(n.midi));
+      if(overlap)s.overlap++;
       const found=events.filter(e=>!e.used&&Math.abs(e.start-n.start)<=.05&&Math.abs(e.midi-n.midi)<=.5)
         .sort((a,b)=>Math.abs(a.start-n.start)-Math.abs(b.start-n.start))[0];
       if(!found)continue;
       found.used=true;
+      if(overlap)s.overlapMatched++;
       s.onsets++;
       s.onsetError+=Math.abs(found.start-n.start);
       s.offsetError+=Math.abs(found.end-n.end);
@@ -80,15 +94,19 @@ if(require.main===module){
   if(mode==='bends')bends(audio,jams);
   else{
     const tracks=mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
-    const {solo,comp}=evaluate(audio,jams,mode==='dev'?['03']:['04','05'],tracks);
+    const {solo,comp}=evaluate(audio,jams,mode==='dev'?['03']:['04','05'],tracks,mode==='noise');
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
-    if(!mode){
-      // Phase 8 counts on the fixed player 04 and 05 benchmark.
-      for(const [s,expected,predicted,onsets,offsets] of [
-        [solo,945,850,733,541],[comp,2799,1882,1248,634]
-      ]){
+    if(mode!=='dev'){
+      // Phase 9 counts on the two player 04 and 05 benchmarks.
+      const baseline={
+        standard:[[solo,945,834,737,571,32],[comp,2799,1783,1340,775,1248]],
+        unseen:[[solo,949,860,746,595,42],[comp,2511,1584,1208,649,1138]],
+        noise:[[solo,945,828,733,570,32],[comp,2799,1716,1333,764,1240]]
+      }[mode||'standard'];
+      for(const [s,expected,predicted,onsets,offsets,overlapMatched] of baseline){
         assert.equal(s.reference,expected);
+        assert.ok(s.overlapMatched>=overlapMatched,'preserve simultaneous pitches');
         assert.ok(s.onsetF1>2*onsets/(expected+predicted),'improve pitch and onset F1');
         assert.ok(s.offsetF1>=2*offsets/(expected+predicted),'preserve onset and offset F1');
       }

@@ -71,8 +71,10 @@ function guitarTranscriber(sr,onEnd,offset=0){
     tr.level=p.a;
     tr.hits++;
     const y=tr.pitch;
-    tr.support+=p.score;
-    tr.concentration+=p.row[3];
+    if(tr.hits<=5){
+      tr.support+=p.score;
+      tr.concentration+=p.row[3];
+    }
     if(tr.hits===3)tr.anchor=median(tr.first,tr.prev,y);
     if(tr.hits===4){
       const row=onsetRow(history,tr.anchor);
@@ -83,8 +85,11 @@ function guitarTranscriber(sr,onEnd,offset=0){
       // A clear attack can admit a less centered initial pitch. Require
       // consistent spectral support even for the most confident starts.
       const clear=tr.attack>=.85;
-      const stable=tr.support/5>=.52&&tr.concentration/5>=(clear ? .50 : .60);
-      if(!(tr.attack>=.20&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
+      const stable=tr.support/5>=.42&&tr.concentration/5>=(clear ? .45 : .50);
+      // A dominant pitch can outlast its attack on a slow bend. Keep a
+      // lower onset floor only with sustained, high frame confidence.
+      const dominant=tr.support/5>=.90&&tr.concentration/5>.62;
+      if(!(tr.attack>=(dominant ? .08 : .35)&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
         finish(tr);
         return;
       }
@@ -123,7 +128,7 @@ function guitarTranscriber(sr,onEnd,offset=0){
         if(t-tr.last>.035||!tr.note)finish(tr);
         continue;
       }
-      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.4||best.a>tr.previousLevel*1.8)&&best.score>.65){
+      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.2||best.a>tr.previousLevel*1.55)&&best.score>.65){
         finish(tr);
         continue;
       }
@@ -131,7 +136,7 @@ function guitarTranscriber(sr,onEnd,offset=0){
       update(tr,best,t);
     }
     for(const p of candidates){
-      if(p.used||p.score<.40||p.row[3]<.50||active.length>=6)continue;
+      if(p.used||p.score<.32||p.row[3]<.45||active.length>=6)continue;
       const tr={start:t,hits:0,first:p.midi,support:0,concentration:0};
       active.push(tr);
       update(tr,p,t);
