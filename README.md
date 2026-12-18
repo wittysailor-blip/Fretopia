@@ -49,7 +49,9 @@ Tabs on different strings at the same beat keep their individual fret cues and e
 
 In single-note exercises, when you pluck a neighbouring open string while the previous note rings, the player checks for a new pitch after subtracting a copy of the sound delayed by one period of the previous note. Two stable readings and a rise above the earlier residual are required. The tuner checks for a new fundamental and an independent overtone over two windows when the overall volume barely changes. These checks help with A to D and D to G. Muting unused strings still helps when several notes are ringing.
 
-The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. **Any chord** still gives a descriptive name. These checks can make mistakes on real guitars.
+The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. These checks can make mistakes on real guitars.
+
+In the Lab, **Any** listens for two strong pitch classes in the attack and at least three chord tones together in three consecutive readings. Octave doubles count once. The recogniser ignores unsupported guesses so noise and single strings are less likely to appear in Last strums. Selecting a target still uses the play-along rules for scoring.
 
 For authored chords, the default grading is `CHORD`. Set `grading` to `EXACT` to require every distinct pitch. Optional `alternatives` are additional six-slot fret arrays from low to high, with `-1` for mute and `null` for omit. The player applies the chart tuning and capo, merges identical pitch sets and leaves close ties ungraded. For example, a Cadd9 chart can allow `[[-1,3,2,0,3,3]]` alongside the usual open high E. Use `alternatives: []` to restrict a chart to its primary shape.
 
@@ -136,6 +138,7 @@ node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
 pip install playwright numpy scipy && python -m playwright install chromium   # once; ffmpeg needed too
+python3 tests/chord_noise_test.py # Lab noise rejection and quiet strums through the fake mic
 python3 tests/mic_test.py quick   # 4 cases, about 2 minutes
 python3 tests/mic_test.py         # all 10 cases
 ```

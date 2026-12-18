@@ -1,30 +1,61 @@
 /* ================= What chord is this? =================
-   A plain test bench for the chord listener: strum once, see what Fretopia heard. It uses the same reading
-   (engine → noteView chroma) and the same rule play-along uses (two agreeing readings, the third decides major
-   or minor), without a song around it. Pick a chord to see whether play-along would count your strum as it. */
+   Name a strum without assuming a particular fingering. A selected target is
+   graded separately with the same voicing and frame checks as play-along. */
 const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
 function ccAscii(v){return CC_ASCII[v.root]+v.type;}
 /* every vocabulary chord against one chroma reading, best first (4-note chords pay the same small toll as in chordFit) */
 function ccRank(c){const r=[];for(const v of CHORD_VOCAB)r.push({name:ccAscii(v),sim:cosSim(c,v.tpl)-(v.pcs.length>3?.02:0)});return r.sort((a,b)=>b.sim-a.sim);}
+/* Even a single string has a nearest chord. Require two strong, distinct
+   pitch classes in the attack fit, then allow the rest of the strum to
+   arrive. Repeated octaves count once, whatever the fingering. Check
+   the attack before ranking because chroma is normalised. */
+function ccStrongClasses(fit){
+  const strong=new Set();
+  if(!fit||fit.error||!Number.isFinite(fit.quality)||fit.quality<.55||fit.r?.length!==47)return strong;
+  const strength=guitarStrengths(fit);
+  for(let i=0;i<strength.length;i++){
+    if(strength[i]>=.48&&fit.direct?.[i]>=.08)strong.add((38+i)%12);
+  }
+  return strong;
+}
+function ccSupported(rd,name,strong){
+  const chord=chordParse(name);
+  if(chord.pcs.filter(pc=>strong.has(pc)).length<2)return false;
+  let run=0;
+  for(const v of rd){
+    const peaks=v.peaks||v.act,classes=new Set();
+    if(!v.mono&&peaks&&chordFit(v.c,chord).ok&&outsiderRatio(v.c,chord)<=OUTSIDER_MAX){
+      for(let i=0;i<peaks.length;i++){
+        const pc=(v.m0+i)%12;
+        if(peaks[i]>=(v.peaks ? .08 : .12)&&v.c[pc]>0&&chord.pcs.includes(pc))classes.add(pc);
+      }
+    }
+    if(classes.size<3)run=0;
+    else if(++run>=3)return true;
+  }
+  return false;
+}
 /* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
    The name comes from the strum's average reading. Plain major and minor chords win unless a 7th, sus or dim chord fits
    clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
 function ccJudge(rd,target,evidence){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
-  const rank=n?ccRank(avg):[],tri=rank.filter(x=>/^[A-G][b#]?m?$/.test(x.name));
+  const strong=ccStrongClasses(evidence);
+  const rank=n&&strong.size>=2?ccRank(avg):[],tri=rank.filter(x=>/^[A-G][b#]?m?$/.test(x.name));
   let pick=tri[0]||rank[0];if(rank[0]&&pick&&rank[0]!==pick&&rank[0].sim-pick.sim>.08)pick=rank[0];
   let heard=pick&&pick.sim>.62&&outsiderRatio(avg,pick.name)<=OUTSIDER_MAX?pick.name:null;
   /* the third decides major or minor; if it disagrees, the other one is the better guess when it fits nearly as well */
   if(heard&&/^[A-G][b#]?m?$/.test(heard)&&!thirdOK(pe,heard)){const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);heard=a&&pick.sim-a.sim<.06?alt:null;}
+  if(heard&&!ccSupported(rd,heard,strong))heard=null;
   const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
-  const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):rank.slice(0,4);
+  const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):[];
   return{heard,sure,rank:shown,avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
@@ -47,12 +78,12 @@ function openChordCheck(){
     el.querySelector('#ccSave').onclick=save;});
   const $e=id=>el.querySelector('#'+id);
   function paintBig(){const r=st.lastHeard;if(!r){return;}
-    const name=r.heard||null;$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
-    let sub=name?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):`Not sure · closest is ${ccPretty(r.rank[0]&&r.rank[0].name)}`;
-    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+' · '+sub;
+    const name=r.heard||(r.counts?r.target:null);$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
+    let sub=r.heard?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):'';
+    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
     const d=name||st.target;$e('ccDia').innerHTML=d&&CHORD_SHAPES[d]?chordSVG(d,110):'';}
-  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${r.heard?ccPretty(r.heard):'Not sure'}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.heard?(r.sure?'Clear':'Close call'):'Closest: '+ccPretty(r.rank[0]&&r.rank[0].name)} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
 
   /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
@@ -68,12 +99,15 @@ function openChordCheck(){
       $e('ccSub').textContent=quality==='CLIPPED'?'Mic overloaded. Play softer or move back.':'Unclear input. Strum again.';
       return;
     }
-    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);const r=ccJudge(p.rd,p.target,p.fit);
+    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;
+    const r=ccJudge(p.rd,p.target,p.fit||a.fit);
+    if(!r.heard&&!r.counts)return;
     if(r.verdict?.status==='UNSCORABLE'){
       st.lastHeard=null;$e('ccBig').textContent='-';$e('ccDia').innerHTML='';
       $e('ccSub').className='cc-sub';$e('ccSub').textContent='Unclear notes. Strum again.';
       return;
     }
+    st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);
     r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintLog();}
   function tick(){if(!el.isConnected){stop();return;}
     const lvl=Ear.level||0,g=(Mic.gate||.012);if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
@@ -87,7 +121,7 @@ function openChordCheck(){
       const p=st.pend,a=p.on.attack,stream=Ear.attacks;
       if(!stream||a.epoch!==stream.epoch){st.pend=null;return;}
       const age=(stream.total-a.start)/stream.rate;
-      const needsFit=p.target&&!a.overlap&&stream.quality(a.start)==='OK';
+      const needsFit=!a.overlap&&stream.quality(a.start)==='OK';
       if(needsFit&&!p.fit)p.fit=stream.evidence(a);
       if(age>.50&&(!needsFit||p.fit||age>.75)&&!(p.on.vs==='pending'&&age<1.2))finish();}}
   function stop(){clearInterval(st.timer);Ear.endFilter();Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}

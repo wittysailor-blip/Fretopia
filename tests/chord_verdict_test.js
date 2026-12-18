@@ -84,6 +84,19 @@ function frame(ms){
   return {c,act,pe:c,m0:35,peaks:act.slice()};
 }
 const D=frame([50,57,62,66]),wrongOctave=frame([50,57,62,54]);
+// Even a perfect normalised D vector needs independent pitch evidence.
+const attack=new Float32Array(47);
+for(const m of [50,57,62,66])attack[m-38]=1;
+const fit={quality:.85,r:attack,direct:attack},mono={...D,mono:true};
+const any=(frames,evidence)=>c.ccJudge(frames,null,evidence);
+assert.equal(any([D,D,D,D],fit).heard,'D');
+for(const evidence of [null,{error:'GAP'},{...fit,quality:.2},{...fit,direct:new Float32Array(47)}]){
+  const result=any([D,D,D,D],evidence);
+  assert.equal(result.heard,null);
+  assert.deepEqual(result.rank,[]);
+}
+assert.equal(any([D,D,mono,D,D],fit).heard,null);
+assert.equal(any(Array(5).fill(frame([50,57,62])),fit).heard,null);
 assert.ok(c.chordFrameOK(D,'D'));
 assert.ok(!c.chordFrameOK(wrongOctave,'D'));
 assert.ok(!c.chordFrameOK({...D,peaks:wrongOctave.peaks},'D'));
