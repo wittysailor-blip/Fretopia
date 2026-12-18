@@ -5,12 +5,97 @@ const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
 function ccAscii(v){return CC_ASCII[v.root]+v.type;}
-/* every vocabulary chord against one chroma reading, best first (4-note chords pay the same small toll as in chordFit) */
-function ccRank(c){const r=[];for(const v of CHORD_VOCAB)r.push({name:ccAscii(v),sim:cosSim(c,v.tpl)-(v.pcs.length>3?.02:0)});return r.sort((a,b)=>b.sim-a.sim);}
-/* Even a single string has a nearest chord. Require two strong, distinct
-   pitch classes in the attack fit, then allow the rest of the strum to
-   arrive. Repeated octaves count once, whatever the fingering. Check
-   the attack before ranking because chroma is normalised. */
+/* Learn the recent room spectrum from frames ending before the attack.
+   Peaks are relative to the loudest bin. RMS puts them on a comparable
+   scale between frames. Take a median so brief clicks don't set the floor. */
+function ccBackground(before,n){
+  const floor=new Float32Array(n);
+  if(before.length<4)return floor;
+  const col=new Float32Array(before.length);
+  for(let i=0;i<n;i++){
+    for(let j=0;j<before.length;j++){
+      const v=before[j];
+      col[j]=(v.peaks?.[i]||0)*(v.rms||0);
+    }
+    floor[i]=col.sort()[col.length>>1];
+  }
+  return floor;
+}
+/* Klapuri-style iterative estimation and cancellation on the existing
+   semitone peak grid. Pick up to six fundamentals by harmonic salience.
+   Remove only a share of each upper partial, since a second string may
+   also sound there. The offsets below correspond to harmonics 2 to 8.
+   Don't normalise a tiny remainder after background subtraction. */
+const CC_PARTIALS=[12,19,24,28,31,34,36];
+function ccCancel(peaks){
+  if(Math.max(...peaks)<.20)return null;
+  const left=peaks.slice(),clean=peaks.slice();
+  for(let string=0;string<6;string++){
+    let best=-1,score=0;
+    for(let i=0;i<left.length;i++){
+      if(left[i]<.08)continue;
+      let s=left[i];
+      for(let j=0;j<CC_PARTIALS.length;j++)s+=(left[i+CC_PARTIALS[j]]||0)/(j+2);
+      if(s>score){score=s;best=i;}
+    }
+    if(best<0)break;
+    /* A bright single string can supply the root, fifth and major third
+       by itself. Require a peak outside its harmonic series. */
+    if(string===0&&!peaks.some((x,i)=>x>=.04&&i!==best&&!CC_PARTIALS.includes(i-best)))return null;
+    const level=left[best];
+    left[best]=0;
+    for(let j=0;j<CC_PARTIALS.length;j++){
+      const k=best+CC_PARTIALS[j];
+      if(!left[k])continue;
+      left[k]-=Math.min(.8*left[k],level/(j+2));
+      clean[k]=left[k];
+    }
+  }
+  return clean;
+}
+function ccSpectrum(rd,before){
+  const {m0,act}=rd[0];
+  if(!act||!Number.isInteger(m0))return null;
+  const n=act.length;
+  const floor=ccBackground(before,n),mean=new Float32Array(n);
+  for(const v of rd){
+    if(v.mono||!v.act||v.m0!==m0)continue;
+    const p=v.peaks||v.act;
+    for(let i=0;i<n;i++){
+      const excess=Math.max(0,p[i]-(v.rms?1.5*floor[i]/v.rms:0));
+      mean[i]+=Math.sqrt(v.act[i])*excess/rd.length;
+    }
+  }
+  const clean=ccCancel(mean);
+  if(!clean)return null;
+  const power=new Float32Array(12);
+  let total=0;
+  for(let i=0;i<n;i++){
+    const q=clean[i]*clean[i];
+    power[(i+m0)%12]+=q;total+=q;
+  }
+  if(!(total>0))return null;
+  for(let i=0;i<12;i++)power[i]/=total;
+  return power;
+}
+/* Stark & Plumbley: the residual is the fraction of energy outside a
+   chord's pitch mask. Penalise four-tone masks for covering more bins. */
+function ccResidual(power,pcs){
+  let out=1;
+  for(const pc of pcs)out-=power[pc];
+  return Math.max(0,out);
+}
+function ccRank(c,power){
+  const rank=[];
+  for(const v of CHORD_VOCAB){
+    const residual=ccResidual(power,v.pcs),sim=cosSim(c,v.tpl);
+    const score=sim-.10*residual-(v.pcs.length>3 ? .02 : 0);
+    rank.push({name:ccAscii(v),sim,residual,score});
+  }
+  return rank.sort((a,b)=>b.score-a.score);
+}
+/* One strong class must come from the attack fit. A later string can
+   supply the second if it carries at least 10% of the cleaned power. */
 function ccStrongClasses(fit){
   const strong=new Set();
   if(!fit||fit.error||!Number.isFinite(fit.quality)||fit.quality<.55||fit.r?.length!==47)return strong;
@@ -20,9 +105,11 @@ function ccStrongClasses(fit){
   }
   return strong;
 }
-function ccSupported(rd,name,strong){
+function ccSupported(rd,name,strong,power){
   const chord=chordParse(name);
-  if(chord.pcs.filter(pc=>strong.has(pc)).length<2)return false;
+  if(!chord.pcs.some(pc=>strong.has(pc)))return false;
+  if(chord.pcs.filter(pc=>strong.has(pc)||power[pc]>=.10).length<2)return false;
+  if(chord.pcs.filter(pc=>power[pc]>=.003||(strong.has(pc)&&power[pc]>0)).length<3)return false;
   let run=0;
   for(const v of rd){
     const peaks=v.peaks||v.act,classes=new Set();
@@ -40,19 +127,24 @@ function ccSupported(rd,name,strong){
 /* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
    The name comes from the strum's average reading. Plain major and minor chords win unless a 7th, sus or dim chord fits
    clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
-function ccJudge(rd,target,evidence){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
+function ccJudge(rd,target,evidence,before=[]){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
   const strong=ccStrongClasses(evidence);
-  const rank=n&&strong.size>=2?ccRank(avg):[],tri=rank.filter(x=>/^[A-G][b#]?m?$/.test(x.name));
-  let pick=tri[0]||rank[0];if(rank[0]&&pick&&rank[0]!==pick&&rank[0].sim-pick.sim>.08)pick=rank[0];
-  let heard=pick&&pick.sim>.62&&outsiderRatio(avg,pick.name)<=OUTSIDER_MAX?pick.name:null;
+  const power=n&&strong.size?ccSpectrum(rd,before):null;
+  const rank=power?ccRank(avg,power):[],tri=rank.find(x=>/^[A-G][b#]?m?$/.test(x.name));
+  const pick=tri&&rank[0].score-tri.score<=.08?tri:rank[0];
+  const matches=x=>x&&x.residual<=.35&&x.sim>.62&&outsiderRatio(avg,x.name)<=OUTSIDER_MAX;
+  let heard=matches(pick)?pick.name:null;
   /* the third decides major or minor; if it disagrees, the other one is the better guess when it fits nearly as well */
-  if(heard&&/^[A-G][b#]?m?$/.test(heard)&&!thirdOK(pe,heard)){const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);heard=a&&pick.sim-a.sim<.06?alt:null;}
-  if(heard&&!ccSupported(rd,heard,strong))heard=null;
+  if(heard&&pick===tri&&!thirdOK(pe,heard)){
+    const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);
+    heard=matches(a)&&pick.score-a.score<.06?alt:null;
+  }
+  if(heard&&!ccSupported(rd,heard,strong,power))heard=null;
   const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
-  const sure=!!(heard&&top&&second&&top.sim-second.sim>.03);
+  const sure=!!(heard&&top&&second&&top.score-second.score>.03);
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):[];
@@ -100,7 +192,7 @@ function openChordCheck(){
       return;
     }
     const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;
-    const r=ccJudge(p.rd,p.target,p.fit||a.fit);
+    const r=ccJudge(p.rd,p.target,p.fit||a.fit,p.before);
     if(!r.heard&&!r.counts)return;
     if(r.verdict?.status==='UNSCORABLE'){
       st.lastHeard=null;$e('ccBig').textContent='-';$e('ccDia').innerHTML='';
@@ -115,8 +207,18 @@ function openChordCheck(){
     const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
     else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
     const on=Ear.onsets[Ear.onsets.length-1];
-    /* Several flux peaks can belong to one sweep of the strings. */
-    if(on?.attack&&on!==st.lastOn){st.lastOn=on;if(!st.pend||on.attack!==st.pend.on.attack){finish();st.pend={t:on.t,rd:[],str:on.str,on,target:st.target};}}
+    /* A late string can produce another onset. Keep the first attack's
+       background so the bass strings don't become the new noise floor. */
+    if(on?.attack&&on!==st.lastOn){
+      st.lastOn=on;
+      const prev=st.pend?.on.attack;
+      const sweep=prev&&prev.epoch===on.attack.epoch&&!prev.released&&!prev.overlap&&on.t-st.pend.t<.26;
+      if(prev!==on.attack&&!sweep){
+        finish();
+        const before=Hear.frames.map(v=>v.chroma).filter(v=>v&&v.t>=on.t-.30&&v.t<on.t-.06);
+        st.pend={t:on.t,rd:[],str:on.str,on,target:st.target,before};
+      }
+    }
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
       const p=st.pend,a=p.on.attack,stream=Ear.attacks;
       if(!stream||a.epoch!==stream.epoch){st.pend=null;return;}

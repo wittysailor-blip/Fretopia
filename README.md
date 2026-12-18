@@ -51,7 +51,9 @@ In single-note exercises, when you pluck a neighbouring open string while the pr
 
 The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. These checks can make mistakes on real guitars.
 
-In the Lab, **Any** listens for two strong pitch classes in the attack and at least three chord tones together in three consecutive readings. Octave doubles count once. The recogniser ignores unsupported guesses so noise and single strings are less likely to appear in Last strums. Selecting a target still uses the play-along rules for scoring.
+In the Lab, **Any** listens for at least one strong pitch class at the attack. A later string can supply the second, and three chord tones must sound together in three consecutive readings. Octave doubles count once. Selecting a target still uses the play-along rules for scoring.
+
+The Lab estimates the background at each pitch from 60–300 ms before the attack. It subtracts that estimate before normalising the result, then reduces the overtones of up to six candidate strings. This adapts [Klapuri's iterative cancellation](https://archives.ismir.net/ismir2006/paper/000125.pdf) to the existing semitone peaks. Following [Stark and Plumbley](https://adamstark.co.uk/pdf/papers/chord-recognition-ICMC-2009.pdf), the Lab penalises energy outside each chord and rejects names that leave over 35% unexplained. These thresholds are specific to Fretopia. Two fast strums less than 260 ms apart can be grouped if the strings keep ringing.
 
 For authored chords, the default grading is `CHORD`. Set `grading` to `EXACT` to require every distinct pitch. Optional `alternatives` are additional six-slot fret arrays from low to high, with `-1` for mute and `null` for omit. The player applies the chart tuning and capo, merges identical pitch sets and leaves close ties ungraded. For example, a Cadd9 chart can allow `[[-1,3,2,0,3,3]]` alongside the usual open high E. Use `alternatives: []` to restrict a chart to its primary shape.
 
@@ -137,6 +139,8 @@ node tests/capture_timing_test.js    # capture clock and interruption handling
 node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
+node tests/lab_eval.js             # Lab DSP checks and 280 seeded noise and harmonic trials
+node tests/lab_eval.js "$CHORDS_DIR" test  # also evaluate 1,500 recorded guitar strums
 pip install playwright numpy scipy && python -m playwright install chromium   # once; ffmpeg needed too
 python3 tests/chord_noise_test.py # Lab noise rejection and quiet strums through the fake mic
 python3 tests/mic_test.py quick   # 4 cases, about 2 minutes
@@ -144,6 +148,8 @@ python3 tests/mic_test.py         # all 10 cases
 ```
 
 Each case renders the song from the guitar samples, with room echo, hiss, the count-in clicks, a distant guitar, strumming during the count-in, wrong notes or wrong chords, and checks the accuracy lands in the expected range.
+
+For recorded chords, set `CHORDS_DIR` to the `Guitar_Only` directory from [JIM2012](https://orbi.uliege.be/handle/2268/115963). The Lab benchmark uses the first 25 takes per chord and room for `dev` and the remaining 75 for `test`. Use `all` for all 2,000 takes. It estimates each attack from the first sample above 25% of the recording's peak and evaluates naming independently of live onset and voice detection. Wrong names and unnamed strums are reported separately. Run `python3 tests/chord_check_test.py` to exercise the built page with ten recorded strums through Chromium's fake microphone.
 
 **Releasing a change.** Bump `version.json` and `CACHE` in `sw.js` so phones pick it up; `build.py` embeds that version as `APP_V` in `index.html`. Then rebuild.
 
