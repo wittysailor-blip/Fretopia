@@ -99,6 +99,27 @@ for(const sr of [44100,48000]){
   const events=track(x,sr).sort((a,b)=>a.start-b.start);
   console.log(sr,events.map(n=>[n.midi,n.start,n.end]));
   assert.deepEqual(events.map(e=>e.midi),[57,57,60,64]);
+  assert.ok(events[1].start>=events[0].end,'correction cannot cross a re-pick');
+  for(const note of events)assert.equal(note.points[0][0],note.start);
+
+  // Review affects publication only. Rejecting a sustained peak must not
+  // create new attacks, surface in live notes or escape during flush.
+  const visible=[],proposals=[];
+  const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note)=>{
+    assert.equal(row.length,82);
+    assert.ok(row.every(Number.isFinite));
+    const lead=api.reviewNote(row);
+    assert.ok(lead===null||(lead>=0&&lead<=.036));
+    proposals.push(note.midi);
+    return null;
+  });
+  for(let pos=0;pos<x.length;pos+=1024){
+    blocked.push(x.subarray(pos,pos+1024));
+    assert.deepEqual(blocked.notes,[]);
+  }
+  blocked.flush();
+  assert.deepEqual(visible,[]);
+  assert.deepEqual(proposals,[57,57,60,64]);
   assert.ok(events[2].end>events[3].start);
   assert.equal(track(new Float32Array(sr),sr).length,0);
 
@@ -158,8 +179,8 @@ for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
   }
   console.log('Spoken words',{split,files,withNotes,events});
   assert.equal(files,split==='test'?234:750);
-  const [beforeEvents,beforeClips]=split==='test'?[104,83]:[319,253];
-  assert.ok(events<beforeEvents&&withNotes<beforeClips,'reduce speech triggers relative to Phase 10');
+  const [beforeEvents,beforeClips]=split==='test'?[39,29]:[81,64];
+  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 11 speech rejection');
 }
 
 if(process.argv.includes('--speech')){
@@ -176,7 +197,7 @@ if(process.argv.includes('--speech')){
     withNotes+=notes.length>0;
   }
   console.log('Spoken prompts',{files:clips.length,withNotes,events});
-  assert.ok(clips.length===17&&events<63&&withNotes<16,'speech regression');
+  assert.ok(clips.length===17&&events<=7&&withNotes<=5,'speech regression');
 }
 
 if(process.argv[2]&&!process.argv[2].startsWith('--')){
@@ -194,12 +215,12 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 10.
+    // Fixed 100-clip subset from strum.md, compared with Phase 11.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<=14&&counts.events<=30&&counts.bends<=14);
+    assert.ok(counts.withNotes<=9&&counts.events<=19&&counts.bends<=10);
   }
   if(process.argv.includes('--fold3')){
     assert.equal(counts.files,50);
-    assert.ok(counts.withNotes<=10&&counts.events<=20,'independent environmental regression');
+    assert.ok(counts.withNotes<=6&&counts.events<=13,'independent environmental regression');
   }
 }

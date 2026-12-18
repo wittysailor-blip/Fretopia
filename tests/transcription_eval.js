@@ -13,12 +13,12 @@ function addNoise(x,seed){
   return x.map(v=>v+gain*(2*(seed=seed*16807%2147483647)/2147483647-1));
 }
 
-function evaluate(audio,annotations,players,tracks,noisy=false){
+function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review){
   const stats={};
-  for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks)){
+  for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks,kinds)){
     const s=stats[kind]??={files:0,seconds:0,reference:0,predicted:0,onsets:0,offsets:0,
       overlap:0,overlapMatched:0,onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
-    const events=[],tracker=api.guitarTranscriber(sr,n=>events.push(n));
+    const events=[],tracker=api.guitarTranscriber(sr,n=>events.push(n),0,review);
     tracker.push(noisy?addNoise(x,(kind==='solo'?7100:8100)+s.files):x);
     tracker.flush();
     s.files++;
@@ -56,6 +56,8 @@ function evaluate(audio,annotations,players,tracks,noisy=false){
     }
   }
   for(const [kind,s] of Object.entries(stats)){
+    s.precision=s.onsets/s.predicted;
+    s.overlapRecall=s.overlapMatched/s.overlap;
     s.onsetF1=2*s.onsets/(s.reference+s.predicted);
     s.offsetF1=2*s.offsets/(s.reference+s.predicted);
     s.onsetMs=s.onsetError*1000/s.onsets;
@@ -93,27 +95,37 @@ if(require.main===module){
   const [audio,jams,mode]=process.argv.slice(2);
   if(mode==='bends')bends(audio,jams);
   else{
-    const tracks=mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
-    const {solo,comp}=evaluate(audio,jams,mode==='dev'?['03']:['04','05'],tracks,mode==='noise');
+    const reserve=["BN1-147-Gb","Funk2-108-Eb","Jazz1-200-B","Jazz2-187-F#","Rock1-130-A","SS2-107-Ab"];
+    const tracks=mode==='reserve'?reserve:mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
+    const players=mode==='dev'?['03']:['04','05'];
+    const run=(kinds,review)=>evaluate(audio,jams,players,tracks,mode==='noise',kinds,review).comp;
+    if(mode==='reserve'||process.argv.includes('--compare')){
+      console.log('Phase 11 proposals');
+      const baseline=run(['comp'],()=>0);
+      console.log('Verification only');
+      const filtered=run(['comp'],row=>api.reviewNote(row)===null?null:0);
+      console.log('Verification and onset timing');
+      const corrected=run(['comp']);
+      assert.equal(corrected.predicted,filtered.predicted);
+      assert.ok(corrected.precision>baseline.precision);
+      assert.ok(corrected.overlapMatched>=baseline.overlapMatched);
+      assert.ok(corrected.onsetMs<baseline.onsetMs);
+      return;
+    }
+    const {solo,comp}=evaluate(audio,jams,players,tracks,mode==='noise');
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
     if(mode!=='dev'){
-      // Phase 10 accompaniment counts for standard, additional and noisy takes.
-      const [emitted,matched,overlapping,ends]={
-        standard:[1841,1456,1360,873],unseen:[1648,1338,1263,721],noise:[1789,1445,1349,858]
-      }[mode||'standard'];
-      assert.ok(comp.overlapMatched>overlapping,'recover additional overlapping pitches');
-      assert.ok(comp.onsetF1>2*matched/(comp.reference+emitted),'improve accompaniment onset F1');
-      assert.ok(comp.offsetF1>=2*ends/(comp.reference+emitted),'preserve accompaniment offset F1');
-      // Phase 9 counts on the two player 04 and 05 benchmarks.
+      // Frozen Phase 11 counts on the same players and takes.
       const baseline={
-        standard:[[solo,945,834,737,571,32],[comp,2799,1783,1340,775,1248]],
-        unseen:[[solo,949,860,746,595,42],[comp,2511,1584,1208,649,1138]],
-        noise:[[solo,945,828,733,570,32],[comp,2799,1716,1333,764,1240]]
+        standard:[[solo,945,837,746,583,34],[comp,2799,2025,1551,953,1455]],
+        unseen:[[solo,949,874,756,603,43],[comp,2511,1779,1407,753,1333]],
+        noise:[[solo,945,824,739,575,33],[comp,2799,1967,1533,933,1437]]
       }[mode||'standard'];
       for(const [s,expected,predicted,onsets,offsets,overlapMatched] of baseline){
         assert.equal(s.reference,expected);
-        assert.ok(s.overlapMatched>=overlapMatched,'preserve simultaneous pitches');
+        assert.ok(s.precision>onsets/predicted,'improve note precision');
+        assert.ok(s.overlapMatched>=overlapMatched,'preserve overlapping note recall');
         assert.ok(s.onsetF1>2*onsets/(expected+predicted),'improve pitch and onset F1');
         assert.ok(s.offsetF1>=2*offsets/(expected+predicted),'preserve onset and offset F1');
       }
