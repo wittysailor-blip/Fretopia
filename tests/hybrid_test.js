@@ -49,7 +49,8 @@ for(let k=0;k<100;k++){
     return .002*white+(i>=start?gain*lp*Math.exp(-decay*(i-start)/sr):0);
   });
   const s=analyse(pcm,start);
-  assert.ok(!lab.ccRecognize(s.rd,null,s.evidence,s.before)?.heard,'noise burst '+k);
+  const result=lab.ccRecognize(s.rd,null,s.evidence,s.before);
+  assert.ok(!result?.heard&&!result?.fingering,'noise burst '+k);
 }
 console.log('Hybrid fixtures and 100 noise bursts passed');
 
@@ -66,6 +67,7 @@ if(process.argv.includes('--speech')){
       const result=lab.ccRecognize(rd,null,evidence,before);
       windows++;
       if(result)passed++;
+      assert.ok(!result?.fingering,'no fingering for speech');
       if(result?.heard)names++;
       if(lab.ccRecognize(rd,null,evidence,before,true))recovered++;
     }

@@ -29,7 +29,17 @@ for(const {group,label,sample} of examples(dir,'test',esc)){
   assert.equal(result!==null,score>=lab.STRUM_THRESHOLD);
   const baseline=lab.ccJudge(rd,null,evidence,before).heard;
   const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0,
-    phase2Correct:0,phase2Wrong:0,phase3Correct:0,phase3Wrong:0,phase4Correct:0,phase4Wrong:0,gained:0,lost:0};
+    phase2Correct:0,phase2Wrong:0,phase3Correct:0,phase3Wrong:0,phase4Correct:0,phase4Wrong:0,gained:0,lost:0,shapes:0};
+  if(result){
+    const previous=lab.ccJudge(rd,null,evidence,before,5);
+    assert.equal(previous.heard,result.heard,'adding a shape must preserve the name');
+    assert.equal(previous.sure,result.sure);
+    if(result.fingering){
+      assert.ok(result.heard&&result.sure);
+      assert.ok(label,'no fingering for noise');
+      s.shapes++;
+    }
+  }
   if(result)for(const phase of [2,3,4]){
     const name=lab.ccJudge(rd,null,evidence,before,phase).heard;
     if(name)s['phase'+phase+(name===label?'Correct':'Wrong')]++;
@@ -61,6 +71,7 @@ for(const [group,s] of Object.entries(scores)){
 }
 if(dir){
   const total=k=>scores.quiet[k]+scores.noisy[k];
+  assert.ok(total('shapes')>0,'no guitar shapes detected');
   assert.ok(total('correct')>total('phase2Correct'),'learned chroma should improve chord recall');
   assert.ok(total('wrong')<=total('phase2Wrong'),'avoid increasing wrong names');
   assert.ok(total('phase4Correct')>total('phase3Correct'),'hybrid should improve chord recall');

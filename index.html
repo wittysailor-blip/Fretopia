@@ -542,7 +542,15 @@ svg{display:block}
 .cc-card{display:flex;flex-direction:column;align-items:center;padding:22px 16px 16px;border:1px solid var(--line);border-radius:22px;background:var(--surface);text-align:center}
 .cc-big{font-size:72px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--ink)}.cc-big.unsure{color:var(--ink-3)}
 .cc-sub{margin-top:8px;font-size:14px;color:var(--ink-2)}.cc-sub.yes{color:var(--good)}.cc-sub.no{color:#B7791F}
-.cc-dia{margin-top:10px;min-height:0}.cc-dia svg{display:block}
+.cc-dia{margin-top:10px;min-height:0;max-width:100%}.cc-dia svg{display:block;margin:auto}
+.cc-dia small{display:block;color:var(--ink-2);font-size:12px}
+.cc-tab{margin-left:10px;font-weight:500;color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.cc-voicing{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px}
+.cc-details{text-align:left;font-size:14px;line-height:1.4;width:165px;max-width:100%}
+.cc-notes{margin:3px 0 10px;color:var(--ink-2);font-size:13px}
+.cc-frets{font-size:16px;font-weight:600;word-spacing:3px;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.cc-position{background:var(--surface);border:1px solid var(--line);border-radius:18px;color:var(--ink);font-size:13px;padding:8px 14px}
+@media(max-width:374px){.cc-details{text-align:center}.cc-voicing{flex-direction:column}}
 .cc-hint{min-height:18px;margin:6px 4px 0;font-size:12px;color:var(--ink-3)}
 .cc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}.cc-chip{height:34px;min-width:46px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);font-size:14px;color:var(--ink-2)}
 .cc-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -4122,7 +4130,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='64';let lastCheck=0;
+const APP_V='65';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -5053,16 +5061,18 @@ function drawDiagram(g,cx,top,w,h,name,main){const sh=CHORD_SHAPES[name];if(!sh)
     else{const y=y0+(f-base+.5)*fy;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
       if(main&&fg&&fg[i]>0&&r>=4){g.fillStyle='#fff';g.font=`700 ${Math.max(8,Math.round(r*1.35))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(fg[i]),x,y+.5);}}});}
 
-function chordSVG(name,W=150){const sh=CHORD_SHAPES[name];if(!sh)return'';const fg=CHORD_FINGERS[name]||[],bar=CHORD_BARRE[name],base=chordBase(sh);
-  const pad=Math.max(12,W*.15),top=30,sx=(W-2*pad)/5,fy=sx*1.15,H=top+fy*4+26,r=sx*.36,x=i=>pad+i*sx,y=f=>top+(f-base+.5)*fy;let o='';
+function chordSVG(name,W=150,shape=null){
+  const sh=shape||CHORD_SHAPES[name];if(!sh)return'';
+  const fg=shape?[]:CHORD_FINGERS[name]||[],bar=!shape&&CHORD_BARRE[name],base=chordBase(sh);
+  const pad=Math.max(shape&&base>1?(base>=10?31:25):12,W*.15),top=30,sx=(W-2*pad)/5,fy=sx*1.15,H=top+fy*4+26,r=sx*.36,x=i=>pad+i*sx,y=f=>top+(f-base+.5)*fy;let o='';
   for(let i=0;i<6;i++)o+=`<line x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top+fy*4}" stroke="#111113" stroke-opacity=".5" stroke-width="${1+(5-i)*.18}"/>`;
   for(let f=0;f<=4;f++)o+=`<line x1="${pad}" y1="${top+f*fy}" x2="${W-pad}" y2="${top+f*fy}" stroke="#111113" stroke-opacity="${f===0&&base===1?1:.35}" stroke-width="${f===0&&base===1?4:1}"/>`;
-  if(base>1)o+=`<text x="${pad-6}" y="${top+fy*.5+4}" text-anchor="end" font-size="11" fill="#5F5F64">${base}fr</text>`;
+  if(base>1)o+=`<text x="${pad-(shape?9:6)}" y="${top+fy*.5+4}" text-anchor="end" font-size="11" fill="#5F5F64">${base}fr</text>`;
   if(bar)o+=`<rect x="${x(bar[1])-r}" y="${y(bar[0])-r}" width="${(bar[2]-bar[1])*sx+2*r}" height="${2*r}" rx="${r}" fill="#111113"/>`;
   sh.forEach((f,i)=>{if(f<0)o+=`<path d="M${x(i)-5} ${top-17}l10 10m0-10l-10 10" stroke="#111113" stroke-width="1.6"/>`;else if(f===0)o+=`<circle cx="${x(i)}" cy="${top-12}" r="5" fill="none" stroke="#111113" stroke-width="1.5"/>`;
     else o+=`<circle cx="${x(i)}" cy="${y(f)}" r="${r}" fill="#111113"/>`+(fg[i]>0?`<text x="${x(i)}" y="${y(f)+r*.42}" text-anchor="middle" font-size="${Math.round(r*1.15)}" font-weight="700" fill="#fff">${fg[i]}</text>`:'');});
   ['E','A','D','G','B','e'].forEach((s,i)=>o+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#8E8E93">${s}</text>`);
-  return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(name)} chord diagram">${o}</svg>`;}
+  return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(name)} chord diagram${shape?', low to high '+shape.map(f=>f<0?'mute':f).join(', '):''}">${o}</svg>`;}
 
 function chordSteps(name){const sh=CHORD_SHAPES[name],fg=CHORD_FINGERS[name]||[],bar=CHORD_BARRE[name];if(!sh)return[];const out=[];
   if(bar)out.push(`Lay your index finger flat across the ${ordn(bar[0])} fret, from the ${STR_NAME[bar[1]]} string to the high e string.`);
@@ -5653,6 +5663,74 @@ function ccSegment(rd,path){
   return best;
 }
 
+function ccFingering(name,notes){
+  const chord=chordParse(name);
+  if(!chord||notes?.length!==47||!notes.every(p=>Number.isFinite(p)&&p>=0&&p<=1))return null;
+  const strong=[];
+  for(let i=0;i<notes.length;i++)if(notes[i]>=.65)strong.push(i+38);
+  if(strong.length>6||strong.some(m=>!chord.pcs.includes(m%12)))return null;
+  const options=STANDARD_GUITAR.map(base=>{
+    const row=[];
+    for(let fret=0;fret<=20;fret++){
+      const m=base+fret;
+      if(notes[m-38]>=.40&&chord.pcs.includes(m%12))row.push(fret);
+    }
+    return row;
+  });
+  const shape=Array(6).fill(-1),candidates=[];
+  const required=chord.pcs.reduce((mask,p)=>mask|(1<<p),0);
+  function visit(s,last,low,high,mask){
+    if(s===6){
+      if(mask!==required)return;
+      const midis=guitarShape(shape).notes;
+      if(strong.some(m=>!midis.includes(m))||midis.filter(m=>notes[m-38]>=.50).length<3)return;
+      const score=ccShapeScore(shape,midis,notes);
+      if(Number.isFinite(score))candidates.push({shape:shape.slice(),midis,score});
+      return;
+    }
+    shape[s]=-1;
+    visit(s+1,last,low,high,mask);
+    for(const fret of options[s]){
+      const m=STANDARD_GUITAR[s]+fret;
+      if(m<=last)continue;
+      const min=fret?Math.min(low,fret):low,max=Math.max(high,fret);
+      if(max-min>3)continue;
+      shape[s]=fret;
+      visit(s+1,m,min,max,mask|(1<<(m%12)));
+    }
+  }
+  visit(0,0,21,0,0);
+  if(!candidates.length)return null;
+  candidates.sort((a,b)=>b.score-a.score);
+  const {shape:best,midis}=candidates[0];
+  const positions=candidates.filter(x=>x.midis.join()===midis.join()).slice(0,3).map(x=>x.shape);
+  return {shape:best,midis,positions};
+}
+
+function ccShapeScore(shape,midis,notes){
+  let fingers=0,low=21,high=0,first=-1,last=-1;
+  for(let s=0;s<6;s++){
+    const fret=shape[s];
+    if(fret<0)continue;
+    if(first<0)first=s;
+    last=s;
+    if(!fret)continue;
+    low=Math.min(low,fret);
+    high=Math.max(high,fret);
+    let j=s-1;
+    while(j>=0&&shape[j]>fret)j--;
+    if(shape[j]!==fret)fingers++;
+  }
+  if(fingers>4)return -Infinity;
+  let score=0;
+  for(const m of midis){
+    const p=Math.min(.999,notes[m-38]);
+    score+=Math.log(p/(1-p))+.25;
+  }
+  const skips=last-first+1-midis.length;
+  return score-.6*skips-.1*fingers-.04*high-.13*(high?high-low:0);
+}
+
 const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
@@ -5852,10 +5930,10 @@ function ccName(rd,evidence,before,phase){
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.score-second.score>.03);
   const polyphonic=sure&&top.residual<=.08&&ccPolyphonic(hybrid,hp.pcs);
-  return {heard,sure,polyphonic,rank,avg};
+  return {heard,sure,polyphonic,rank,avg,notes:estimate?.notes};
 }
 
-function ccJudge(rd,target,evidence,before=[],phase=5){
+function ccJudge(rd,target,evidence,before=[],phase=6){
   const n=rd.length,whole=ccName(rd,evidence,before,phase);
   let decision=whole;
   if(phase>=5&&!whole.sure&&whole.rank.length&&n>6){
@@ -5869,7 +5947,8 @@ function ccJudge(rd,target,evidence,before=[],phase=5){
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[rank.find(x=>x.name===heard),...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  return{heard,sure,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  const fingering=phase>=6&&heard&&sure?ccFingering(heard,decision.notes):null;
+  return{heard,sure,fingering,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
@@ -5894,17 +5973,47 @@ function openChordCheck(){
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
     wireBack(el);
-    el.querySelector('#ccChips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.target=b.dataset.t==='Any'?null:b.dataset.t;el.querySelectorAll('.cc-chip').forEach(x=>x.classList.toggle('on',x===b));
-      paintBig();if(st.target&&CHORD_SHAPES[st.target])el.querySelector('#ccDia').innerHTML=chordSVG(st.target,110);};
+    el.querySelector('#ccChips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.classList.contains('on'))return;st.target=b.dataset.t==='Any'?null:b.dataset.t;el.querySelectorAll('.cc-chip').forEach(x=>x.classList.toggle('on',x===b));
+      st.lastHeard=null;
+      el.querySelector('#ccBig').textContent='–';
+      el.querySelector('#ccBig').classList.remove('unsure');
+      el.querySelector('#ccSub').textContent=st.target?'Strum to test '+ccPretty(st.target):'Strum a chord';
+      el.querySelector('#ccSub').className='cc-sub';
+      paintShape(st.target,null,'Target shape');};
     el.querySelector('#ccSave').onclick=save;});
   const $e=id=>el.querySelector('#'+id);
+  const fretText=shape=>shape.map(f=>f<0?'×':f).join(' ');
+  function paintShape(name,fingering,label){
+    const box=$e('ccDia');
+    if(!fingering){
+      box.innerHTML=name&&CHORD_SHAPES[name]?chordSVG(name,110)+'<small>'+label+'</small>':'';
+      return;
+    }
+    const {positions,midis}=fingering;
+    const notes=midis.map(m=>ccPretty(CC_ASCII[m%12])+(Math.floor(m/12)-1)).join(' ');
+    box.innerHTML=`<div class="cc-voicing"><div class="cc-board"></div>
+      <div class="cc-details"><b>Estimated voicing</b><div class="cc-notes">${notes}</div>
+      <small>Standard tuning · low to high</small><div class="cc-frets"></div>
+      ${positions.length>1?'<button type="button" class="cc-position"></button>':'<small>Possible fingering</small>'}</div></div>`;
+    const button=box.querySelector('.cc-position');
+    function show(i){
+      const shape=positions[i];
+      box.querySelector('.cc-board').innerHTML=chordSVG(name,128,shape);
+      box.querySelector('.cc-frets').textContent=fretText(shape);
+      if(button){
+        button.textContent=`Next shape · ${i+1}/${positions.length}`;
+        button.onclick=()=>show((i+1)%positions.length);
+      }
+    }
+    show(0);
+  }
   function paintBig(){const r=st.lastHeard;if(!r){return;}
     const name=r.heard||(r.counts?r.target:null);$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
     let sub=r.heard?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):'';
     if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
-    const d=name||st.target;$e('ccDia').innerHTML=d&&CHORD_SHAPES[d]?chordSVG(d,110):'';}
-  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b><small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+    paintShape(name||st.target,r.fingering,'Example shape');}
+  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b>${r.fingering?`<span class="cc-tab" aria-label="Estimated frets">${fretText(r.fingering.shape)}</span>`:''}<small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
 
   function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;
     const voice=p.on.vs==='voice'||p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2;

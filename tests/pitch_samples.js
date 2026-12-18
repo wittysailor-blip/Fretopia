@@ -14,7 +14,7 @@ function* guitarSet(audio,annotations,split){
       assert.equal(wav.sr,sr);
       const jams=JSON.parse(fs.readFileSync(path.join(annotations,name+'.jams'),'utf8'));
       const events=jams.annotations.filter(a=>a.namespace==='note_midi')
-        .flatMap(a=>a.data).sort((a,b)=>a.time-b.time);
+        .flatMap(a=>a.data.map(e=>({...e,string:Number(a.annotation_metadata.data_source)}))).sort((a,b)=>a.time-b.time);
       // Group staggered strings. Require at least two simultaneous notes
       // 100 ms into the strum, and space the analysis starts 450 ms apart.
       let next=0;
@@ -27,7 +27,8 @@ function* guitarSet(audio,annotations,split){
         if(midi.length<2||midi.some(m=>m<38||m>84))continue;
         next=t+.45;
         const {rd,evidence,before}=analyse(wav.x,Math.round(t*sr));
-        yield {player,midi,rd,evidence,before};
+        const strings=active.map(e=>[e.string,Math.round(e.value)]);
+        yield {player,midi,strings,rd,evidence,before};
       }
     }
   }
