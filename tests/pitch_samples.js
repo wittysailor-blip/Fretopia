@@ -26,8 +26,8 @@ function* guitarSet(audio,annotations,split){
         const midi=[...new Set(active.map(e=>Math.round(e.value)))];
         if(midi.length<2||midi.some(m=>m<38||m>84))continue;
         next=t+.45;
-        const {rd,evidence}=analyse(wav.x,Math.round(t*sr));
-        yield {player,midi,rd,evidence};
+        const {rd,evidence,before}=analyse(wav.x,Math.round(t*sr));
+        yield {player,midi,rd,evidence,before};
       }
     }
   }

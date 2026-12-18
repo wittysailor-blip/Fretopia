@@ -28,10 +28,11 @@ for(const {group,label,sample} of examples(dir,'test',esc)){
   const result=lab.ccRecognize(rd,null,evidence,before);
   assert.equal(result!==null,score>=lab.STRUM_THRESHOLD);
   const baseline=lab.ccJudge(rd,null,evidence,before).heard;
-  const previous=result&&lab.ccJudge(rd,null,evidence,before,false).heard;
-  const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0,phase2Correct:0,phase2Wrong:0};
-  if(previous){
-    if(label===previous)s.phase2Correct++;else s.phase2Wrong++;
+  const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0,
+    phase2Correct:0,phase2Wrong:0,phase3Correct:0,phase3Wrong:0};
+  if(result)for(const phase of [2,3]){
+    const name=lab.ccJudge(rd,null,evidence,before,phase).heard;
+    if(name)s['phase'+phase+(name===label?'Correct':'Wrong')]++;
   }
   s.clips++;
   if(result)s.passed++;
@@ -58,5 +59,10 @@ if(dir){
   const total=k=>scores.quiet[k]+scores.noisy[k];
   assert.ok(total('correct')>total('phase2Correct'),'learned chroma should improve chord recall');
   assert.ok(total('wrong')<=total('phase2Wrong'),'avoid increasing wrong names');
+  assert.ok(total('correct')>total('phase3Correct'),'hybrid should improve chord recall');
+  assert.ok(total('wrong')<=total('phase3Wrong'),'hybrid should avoid extra wrong names');
 }
-if(esc)assert.ok(scores.environment?.clips>0,'no environmental recordings found');
+if(esc){
+  assert.ok(scores.environment?.clips>0,'no environmental recordings found');
+  assert.equal(scores.environment.after,0,'environmental false chord names');
+}

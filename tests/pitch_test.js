@@ -20,7 +20,7 @@ assert.equal(lab.ccRecognize(rd,null,{...fit,late:null},[]).heard,'D');
 // entirely must suppress the name even if the network predicts the third.
 peaks[66-35]=.081;
 r[66-38]=.2;
-assert.equal(lab.ccJudge(rd,null,fit,[],false).heard,null);
+assert.equal(lab.ccJudge(rd,null,fit,[],2).heard,null);
 assert.equal(lab.ccRecognize(rd,null,fit,[]).heard,'D');
 peaks[66-35]=0;
 assert.equal(lab.ccRecognize(rd,null,fit,[]).heard,null);
