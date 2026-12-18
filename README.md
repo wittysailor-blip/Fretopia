@@ -51,7 +51,7 @@ In single-note exercises, when you pluck a neighbouring open string while the pr
 
 The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. These checks can make mistakes on real guitars.
 
-The Lab first runs a small [strum classifier](tests/strum.md) locally. It looks at how pitches and volume change during the strum. A rejected sound leaves the displayed chord and history alone. For accepted sounds, **Any** listens for at least one strong pitch class at the attack. A later string can supply the second, and three chord tones must sound together in three consecutive readings. Octave doubles count once. Selecting a target still uses the play-along rules for scoring.
+The Lab first runs a small [strum classifier](tests/strum.md) locally. It looks at how pitches and volume change during the strum. A rejected sound leaves the displayed chord and history alone. For accepted sounds, [two small neural networks](tests/pitch.md) estimate simultaneous notes and chord tones. The Lab combines these estimates with the microphone readings to rank chord names. It still requires at least one strong pitch class at the attack and three chord tones sounding together in three consecutive readings. Octave doubles count once. Selecting a target still uses the play-along rules for scoring.
 
 The Lab estimates the background at each pitch from 60–300 ms before the attack. It subtracts that estimate before normalising the result, then reduces the overtones of up to six candidate strings. This adapts [Klapuri's iterative cancellation](https://archives.ismir.net/ismir2006/paper/000125.pdf) to the existing semitone peaks. Following [Stark and Plumbley](https://adamstark.co.uk/pdf/papers/chord-recognition-ICMC-2009.pdf), the Lab penalises energy outside each chord and rejects names that leave over 35% unexplained. These thresholds are specific to Fretopia. Two fast strums less than 260 ms apart can be grouped if the strings keep ringing.
 
@@ -139,6 +139,7 @@ node tests/capture_timing_test.js    # capture clock and interruption handling
 node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
+node tests/pitch_test.js           # multipitch, learned chroma and quiet string checks
 node tests/lab_eval.js             # Lab DSP checks and 280 seeded noise and harmonic trials
 node tests/lab_eval.js "$CHORDS_DIR" test  # also evaluate 1,500 recorded guitar strums
 node tests/strum_test.js "$CHORDS_DIR"  # compare strum detection and final names with 500 generated negatives

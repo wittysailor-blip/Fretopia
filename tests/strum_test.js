@@ -28,7 +28,11 @@ for(const {group,label,sample} of examples(dir,'test',esc)){
   const result=lab.ccRecognize(rd,null,evidence,before);
   assert.equal(result!==null,score>=lab.STRUM_THRESHOLD);
   const baseline=lab.ccJudge(rd,null,evidence,before).heard;
-  const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0};
+  const previous=result&&lab.ccJudge(rd,null,evidence,before,false).heard;
+  const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0,phase2Correct:0,phase2Wrong:0};
+  if(previous){
+    if(label===previous)s.phase2Correct++;else s.phase2Wrong++;
+  }
   s.clips++;
   if(result)s.passed++;
   if(baseline)s.before++;
@@ -49,5 +53,10 @@ for(const [group,s] of Object.entries(scores)){
     assert.ok(s.passed/s.clips<=.10,group+' false strums');
     assert.equal(s.after,0,group+' false chord names');
   }
+}
+if(dir){
+  const total=k=>scores.quiet[k]+scores.noisy[k];
+  assert.ok(total('correct')>total('phase2Correct'),'learned chroma should improve chord recall');
+  assert.ok(total('wrong')<=total('phase2Wrong'),'avoid increasing wrong names');
 }
 if(esc)assert.ok(scores.environment?.clips>0,'no environmental recordings found');

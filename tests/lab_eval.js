@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {readWav,frames,NAMES}=require('./real_chords_eval');
 const read=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
 const lab=new Function(
-  ['engine','voicing','listen','hear','strum','chordcheck'].map(read).join('\n')+
-  '\nreturn {ccRecognize,STRUM_THRESHOLD,ccJudge,ccCancel,ccResidual,ccSpectrum,strumFeatures,strumScore,fit:GuitarFit(PCEngineModule(),Resampler)};')();
+  ['engine','voicing','listen','hear','strum','pitchweights','pitch','chordcheck'].map(read).join('\n')+
+  '\nreturn {pitchRows,chromaRows,pitchNet,learnedPitch,chordParse,ccRecognize,STRUM_THRESHOLD,ccJudge,ccCancel,ccResidual,ccSpectrum,strumFeatures,strumScore,fit:GuitarFit(PCEngineModule(),Resampler)};')();
 const {ccRecognize,ccCancel,ccResidual,ccSpectrum,fit}=lab;
 const sr=44100;
 function checkDSP(){
