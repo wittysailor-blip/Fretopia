@@ -191,10 +191,10 @@ function ccSupported(rd,name,strong,power,learned,hybrid){
   }
   return false;
 }
-/* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
+/* Score a span of the attack without seeing the selected target.
    The name combines the average reading with learned chroma. Plain major and minor chords win unless a 7th, sus or dim chord fits
    clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
-function ccJudge(rd,target,evidence,before=[],phase=4){
+function ccName(rd,evidence,before,phase){
   const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
   const strong=ccStrongClasses(evidence);
@@ -220,11 +220,29 @@ function ccJudge(rd,target,evidence,before=[],phase=4){
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.score-second.score>.03);
+  const polyphonic=sure&&top.residual<=.08&&ccPolyphonic(hybrid,hp.pcs);
+  return {heard,sure,polyphonic,rank,avg};
+}
+
+/* One decision per attack. Only reconsider an uncertain or unnamed strum.
+   The decoded span must independently pass all the naming checks, using
+   the original fit and room floor. Voice clearance and target grading
+   always use the full attack. Earlier phases are benchmark controls. */
+function ccJudge(rd,target,evidence,before=[],phase=5){
+  const n=rd.length,whole=ccName(rd,evidence,before,phase);
+  let decision=whole;
+  if(phase>=5&&!whole.sure&&whole.rank.length&&n>6){
+    const path=ccTemporal(rd,whole.rank),segment=ccSegment(rd,path);
+    if(segment&&segment.end-segment.start<n){
+      const part=ccName(rd.slice(segment.start,segment.end),evidence,before,phase);
+      if(part.sure&&part.heard===segment.name)decision=part;
+    }
+  }
+  const {heard,sure,rank}=decision;
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
-  const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  const polyphonic=sure&&top.residual<=.08&&ccPolyphonic(hybrid,hp.pcs);
-  return{heard,sure,polyphonic,rank:shown,avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  const shown=heard?[rank.find(x=>x.name===heard),...rank.filter(x=>x.name!==heard)].slice(0,4):[];
+  return{heard,sure,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}

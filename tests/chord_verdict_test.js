@@ -7,7 +7,7 @@ function cut(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert.ok(i>=
 const min=read('min'),lib=read('lib'),parts=read('parts');
 const src=cut(lib,'const CHORD_SHAPES','const CHORD_SONGS')+
   cut(parts,'Object.assign(CHORD_SHAPES','const PATTERNS')+
-  read('engine')+read('voicing')+read('hear')+read('listen')+read('strum')+read('pitchweights')+read('pitch')+read('chordcheck')+
+  read('engine')+read('voicing')+read('hear')+read('listen')+read('strum')+read('pitchweights')+read('pitch')+read('temporal')+read('chordcheck')+
   cut(min,'const FLAT_MAX','/* ================= orientation')+
   cut(min,'const Player={','function rr(')+cut(min,'Mic.read=function','function micWhy');
 const make=new Function('ctx','Mic','$','now','clamp','click','buzz',src+

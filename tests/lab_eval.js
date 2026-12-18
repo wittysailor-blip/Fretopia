@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {readWav,frames,NAMES}=require('./real_chords_eval');
 const read=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
 const lab=new Function(
-  ['engine','voicing','listen','hear','strum','pitchweights','pitch','chordcheck'].map(read).join('\n')+
-  '\nreturn {CHORD_VOCAB,ccHybrid,ccConsensus,ccPolyphonic,pitchRows,chromaRows,pitchNet,learnedPitch,chordParse,ccRecognize,STRUM_THRESHOLD,ccJudge,ccCancel,ccResidual,ccSpectrum,strumFeatures,strumScore,fit:GuitarFit(PCEngineModule(),Resampler)};')();
+  ['engine','voicing','listen','hear','strum','pitchweights','pitch','temporal','chordcheck'].map(read).join('\n')+
+  '\nreturn {ccTemporal,ccSegment,ccName,CHORD_VOCAB,ccHybrid,ccConsensus,ccPolyphonic,pitchRows,chromaRows,pitchNet,learnedPitch,chordParse,ccRecognize,STRUM_THRESHOLD,ccJudge,ccCancel,ccResidual,ccSpectrum,strumFeatures,strumScore,fit:GuitarFit(PCEngineModule(),Resampler)};')();
 const {ccRecognize,ccCancel,ccResidual,ccSpectrum,fit}=lab;
 const sr=44100;
 function checkDSP(){
@@ -53,7 +53,7 @@ function noise(seed,kind){
     return .6*lp2;
   });
 }
-function* recordings(dir,split){
+function* clips(dir,split){
   for(const [key,label] of Object.entries(NAMES)){
     const folder=path.join(dir,key);
     const files=fs.readdirSync(folder).filter(f=>/\.wav$/i.test(f)).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,'')));
@@ -66,8 +66,13 @@ function* recordings(dir,split){
       let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));
       const start=x.findIndex(v=>Math.abs(v)>.25*peak);
       assert.ok(start>=0,file);
-      yield {group:i<100?'quiet':'noisy',label,sample:analyse(x,start)};
+      yield {group:i<100?'quiet':'noisy',label,x,start};
     }
+  }
+}
+function* recordings(dir,split){
+  for(const {group,label,x,start} of clips(dir,split)){
+    yield {group,label,sample:analyse(x,start)};
   }
 }
 function run(dir,split='test'){
@@ -100,4 +105,4 @@ function run(dir,split='test'){
   }
 }
 if(require.main===module)run(process.argv[2],process.argv[3]);
-module.exports={lab,recordings,analyse,noise,sr};
+module.exports={lab,clips,recordings,analyse,noise,sr};
