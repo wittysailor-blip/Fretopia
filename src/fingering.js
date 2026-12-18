@@ -1,7 +1,7 @@
 /* A mono recording cannot distinguish every unison fingering. Search
    standard tuning from low E to high e without using the selected target
    or the example diagram. See tests/fingering.md. */
-function ccFingering(name,notes){
+function ccFingering(name,notes,probs=null){
   const chord=chordParse(name);
   if(!chord||notes?.length!==47||!notes.every(p=>Number.isFinite(p)&&p>=0&&p<=1))return null;
   const strong=[];
@@ -40,9 +40,20 @@ function ccFingering(name,notes){
   visit(0,0,21,0,0);
   if(!candidates.length)return null;
   candidates.sort((a,b)=>b.score-a.score);
-  const {shape:best,midis}=candidates[0];
-  const positions=candidates.filter(x=>x.midis.join()===midis.join()).slice(0,3).map(x=>x.shape);
-  return {shape:best,midis,positions};
+  // Preserve Phase 6's pitches and shortlist. Only reorder equivalent
+  // string assignments. Silence contributes at index zero on each string.
+  const {midis}=candidates[0];
+  const choices=candidates.filter(x=>x.midis.join()===midis.join()).slice(0,3);
+  if(probs&&choices.length>1){
+    for(const choice of choices){
+      for(const [s,f] of choice.shape.entries()){
+        choice.score+=.06*Math.log(Math.max(1e-6,probs[s][f+1]));
+      }
+    }
+    choices.sort((a,b)=>b.score-a.score);
+  }
+  const positions=choices.map(x=>x.shape);
+  return {shape:positions[0],midis,positions};
 }
 
 /* Reward matching pitches in the observed octave. Prefer compact shapes

@@ -44,6 +44,13 @@ async def check(playwright, url, wav, target):
         await page.wait_for_timeout(800)
         # Catch missing model inputs or weights silently falling back to DSP.
         await page.evaluate("""() => {
+            const inferTab = tabProbabilities;
+            window.tabEstimates = 0;
+            tabProbabilities = (...args) => {
+                const result = inferTab(...args);
+                if (result) window.tabEstimates++;
+                return result;
+            };
             const estimate = learnedPitch;
             window.pitchEstimates = 0;
             learnedPitch = (...args) => {
@@ -60,6 +67,7 @@ async def check(playwright, url, wav, target):
         assert await page.evaluate('CC.log.length === 0 && !CC.lastHeard && !CC.peak')
         assert await page.locator('#ccBig').inner_text() == '–'
         assert await page.locator('.cc-voicing').count() == 0
+        assert await page.locator('#ccTab').is_hidden()
         await page.wait_for_function('CC.rw >= 9.4 * CC.sr && CC.log.length >= 2', timeout=8000)
         log = await page.evaluate('CC.log.slice().reverse().map(r => [r.heard, r.counts])')
         assert not errors, errors
@@ -67,6 +75,13 @@ async def check(playwright, url, wav, target):
         estimates = await page.evaluate('window.pitchEstimates')
         print(target or 'Any', log, 'model estimates', estimates)
         assert estimates >= 2
+        assert await page.evaluate('window.tabEstimates') >= 2
+        staff = page.locator('#ccTab pre')
+        assert await staff.is_visible()
+        tab = await staff.text_content()
+        assert tab.splitlines()[0].split() == ['D', 'Am'], tab
+        assert [line[-6:] for line in tab.splitlines()[1:]] == [
+            '-0---|', '-1---|', '-2---|', '-2---|', '-0---|', '-----|'], tab
         # The microphone input ends on open Am. Alternate placements
         # change the string layout without changing the pitches or log.
         assert await page.locator('.cc-frets').inner_text() == '× 0 2 2 1 0'
@@ -77,6 +92,7 @@ async def check(playwright, url, wav, target):
         assert await page.locator('.cc-notes').inner_text() == notes
         assert await page.locator('.cc-board svg').get_attribute('aria-label') == (
             'Am chord diagram, low to high 5, 7, 7, 5, 5, mute')
+        assert await staff.text_content() == tab
         assert await page.evaluate('CC.log.length') == 2
         assert await page.locator('#ccLog .cc-tab').first.inner_text() == '× 0 2 2 1 0'
         assert not errors, errors
