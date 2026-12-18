@@ -62,7 +62,7 @@ function sequences(dir){
     for(let i=0;i<take.length;i++)take[i]*=.35/peak*Math.min(1,(step+fade-i)/fade);
     pool.push(take);
   }
-  const totals={4:{right:0,wrong:0,miss:0},5:{right:0,wrong:0,miss:0}};
+  const totals={4:{right:0,wrong:0,miss:0},5:{right:0,wrong:0,miss:0},9:{right:0,wrong:0,miss:0}};
   const frames={total:0,raw:0,smooth:0,rawChanges:0,smoothChanges:0};
   let seed=51050,noise=0;
   const rand=()=>2*(seed=seed*16807%2147483647)/2147483647-1;
@@ -79,8 +79,8 @@ function sequences(dir){
       order.forEach((label,k)=>{
         const {rd,before,evidence}=analyse(pcm,lead+step*k);
         const result=lab.ccRecognize(rd,null,evidence,before);
-        for(const phase of [4,5]){
-          const name=phase===5?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,4).heard;
+        for(const phase of [4,5,9]){
+          const name=phase===9?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,phase).heard;
           totals[phase][!name?'miss':name===label?'right':'wrong']++;
         }
         if(!result)return;

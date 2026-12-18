@@ -2,6 +2,17 @@
 const assert=require('node:assert/strict');
 const {api}=require('./transcription_samples');
 
+// The loudest nearby partial wins, even if a quieter one is closer.
+// A loud peak one semitone away must not mask the attack.
+const peak=(midi,a)=>({midi,a,score:.8,row:Array(29).fill(.2)});
+const attack=[peak(60,1),peak(61,8)];
+const history=[[peak(60,.1),peak(59.5,.5)],[],[],[],[],attack,attack,attack,attack];
+const row=api.onsetRow(history,60);
+assert.equal(row.length,49);
+assert.equal(row[29],1/3);
+assert.equal(row[34],.5);
+assert.equal(api.onsetRow([attack,attack],60),null);
+
 function track(x,sr,block=x.length){
   const notes=[],tracker=api.guitarTranscriber(sr,n=>notes.push(n));
   for(let i=0;i<x.length;i+=block)tracker.push(x.subarray(i,i+block));
@@ -101,4 +112,9 @@ if(process.argv[2]){
     counts.bends+=notes.filter(n=>Math.abs(n.bend)>=50).length;
   }
   console.log('Environmental clips',counts);
+  if(process.argv.includes('--esc-regression')){
+    // Fixed 100-clip subset from strum.md, compared with Phase 8.
+    assert.equal(counts.files,100);
+    assert.ok(counts.withNotes<=38&&counts.events<=148&&counts.bends<=51);
+  }
 }

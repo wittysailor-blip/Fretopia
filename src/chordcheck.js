@@ -156,9 +156,9 @@ function ccRank(c,power,learned,hybrid){
 }
 /* One strong class must come from the attack fit. A later string can
    supply the second if it carries at least 10% of the cleaned power. */
-function ccStrongClasses(fit){
+function ccStrongClasses(fit,minQuality=.55){
   const strong=new Set();
-  if(!fit||fit.error||!Number.isFinite(fit.quality)||fit.quality<.55||fit.r?.length!==47)return strong;
+  if(!fit||fit.error||!Number.isFinite(fit.quality)||fit.quality<minQuality||fit.r?.length!==47)return strong;
   const strength=guitarStrengths(fit);
   for(let i=0;i<strength.length;i++){
     if(strength[i]>=.48&&fit.direct?.[i]>=.08)strong.add((38+i)%12);
@@ -224,11 +224,59 @@ function ccName(rd,evidence,before,phase){
   return {heard,sure,polyphonic,rank,avg,estimate};
 }
 
+/* Second pass for a quiet string. Use only a gated attack with a
+   consistent triad across three consecutive non-mono frames. The result
+   remains tentative and cannot clear a voice flag or supply a fingering. */
+function ccRecover(rd,fit,before,whole){
+  if(rd.length<8||rd.some((v,i)=>i&&ccTimeGap(rd,i))||fit?.error||!(fit?.quality>=.45)||
+     strumScore(strumFeatures(rd,fit))<.90)return null;
+  const strong=ccStrongClasses(fit,.45);
+  if(!strong.size)return null;
+  const estimate=whole.estimate||learnedPitch(rd,fit);
+  if(!estimate)return null;
+  const h=ccHybrid(rd,estimate);
+  let rank=whole.rank;
+  if(!rank.length){
+    const power=ccSpectrum(rd,before);
+    if(!power)return null;
+    rank=ccRank(whole.avg,power,h.chroma,h);
+  }
+  const top=rank[0],chord=chordParse(top.name);
+  if(!['','m'].includes(chord.type)||top.sim<.68||top.residual>.35||
+     outsiderRatio(whole.avg,chord)>.95)return null;
+  const {pcs,root}=chord;
+  if(!pcs.some(pc=>strong.has(pc))||!pcs.includes(h.bass))return null;
+  const weak=Math.min(...pcs.map(pc=>h.chroma[pc]));
+  if(weak<.15||h.chroma.some((p,i)=>!pcs.includes(i)&&p>weak-.10))return null;
+  if(pcs.filter(pc=>h.chroma[pc]>.55&&h.stable[pc]>.35).length<2)return null;
+  // A weak fifth is less ambiguous than a weak third. A major third
+  // can be the root's fifth harmonic, so require sustained salience.
+  if(Math.round(h.stable[pcs[1]]*rd.length)<3)return null;
+  if(fit.quality<.55&&pcs.some(pc=>h.stable[pc]<.30))return null;
+  const other=(root+(chord.type==='m'?4:3))%12;
+  let run=0;
+  for(const v of rd){
+    if(v.mono||!v.peaks||!(v.rms>0)){run=0;continue;}
+    const direct=pc=>{
+      let best=0;
+      for(let i=0;i<v.peaks.length;i++){
+        if((i+v.m0)%12===pc)best=Math.max(best,v.peaks[i]);
+      }
+      return best;
+    };
+    const levels=pcs.map(direct);
+    if(Math.min(...levels)<.035||levels.filter(p=>p>=.08).length<2||
+       levels[1]<=direct(other)||!chordFit(v.c,chord).ok)run=0;
+    else if(++run===3)return {...whole,heard:top.name,rank,sure:false,polyphonic:false};
+  }
+  return null;
+}
+
 /* One decision per attack. Only reconsider an uncertain or unnamed strum.
    The decoded span must independently pass all the naming checks, using
    the original fit and room floor. Voice clearance and target grading
    always use the full attack. Earlier phases are benchmark controls. */
-function ccJudge(rd,target,evidence,before=[],phase=7){
+function ccJudge(rd,target,evidence,before=[],phase=9){
   const n=rd.length,whole=ccName(rd,evidence,before,phase);
   let decision=whole;
   if(phase>=5&&!whole.sure&&whole.rank.length&&n>6){
@@ -238,6 +286,7 @@ function ccJudge(rd,target,evidence,before=[],phase=7){
       if(part.sure&&part.heard===segment.name)decision=part;
     }
   }
+  if(phase>=9&&!decision.heard)decision=ccRecover(rd,evidence,before,whole)||decision;
   const {heard,sure,rank}=decision;
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
