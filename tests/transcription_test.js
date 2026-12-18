@@ -1,0 +1,104 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {api}=require('./transcription_samples');
+
+function track(x,sr,block=x.length){
+  const notes=[],tracker=api.guitarTranscriber(sr,n=>notes.push(n));
+  for(let i=0;i<x.length;i+=block)tracker.push(x.subarray(i,i+block));
+  tracker.flush();
+  assert.equal(tracker.time,x.length/sr);
+  assert.deepEqual(tracker.notes,[]);
+  return notes;
+}
+
+function pluck(x,sr,start,duration,midi,bend=0){
+  let phase=0;
+  for(let i=0;i<duration*sr;i++){
+    const t=i/sr,pitch=midi+bend*Math.min(1,Math.max(0,(t-.15)*3));
+    phase+=2*Math.PI*440/sr*2**((pitch-69)/12);
+    x[Math.round(start*sr)+i]+=.2*Math.exp(-2.7*t)*(Math.sin(phase)+
+      .45*Math.sin(phase*2)+.2*Math.sin(phase*3)+.12*Math.sin(phase*4));
+  }
+}
+
+for(const sr of [44100,48000]){
+  for(const [m,bend] of [[45,0],[60,2],[69,-2],[76,1]]){
+    const x=new Float32Array(sr);
+    pluck(x,sr,.10,.75,m,bend);
+    const notes=track(x,sr,256);
+    assert.deepEqual(notes,track(x,sr,997));
+    assert.equal(notes.length,1,'one uninterrupted note at '+m);
+    const n=notes[0];
+    assert.equal(n.midi,m);
+    assert.ok(Math.abs(n.start-.10)<.05&&Math.abs(n.end-.85)<.05);
+    assert.ok(Math.abs(n.bend-bend*100)<12,'bend in cents '+n.bend);
+  }
+  const x=new Float32Array(sr*2);
+  pluck(x,sr,.10,.60,57);
+  pluck(x,sr,.70,.50,57);
+  pluck(x,sr,1.35,.65,60);
+  pluck(x,sr,1.50,.50,64);
+  const events=track(x,sr).sort((a,b)=>a.start-b.start);
+  console.log(sr,events.map(n=>[n.midi,n.start,n.end]));
+  assert.deepEqual(events.map(e=>e.midi),[57,57,60,64]);
+  assert.ok(events[2].end>events[3].start);
+  assert.equal(track(new Float32Array(sr),sr).length,0);
+
+  let seed=805;
+  const random=()=>2*(seed=seed*16807%2147483647)/2147483647-1;
+  for(const alpha of [1,.25,.08,.03,.01,.003]){
+    let lp=0,lp2=0;
+    const noise=Float32Array.from({length:sr*10},(_,i)=>{
+      lp+=alpha*(random()-lp);
+      lp2+=alpha*(lp-lp2);
+      const gain=i<sr*5?1:Math.exp(-18*((i/sr)%.25));
+      return .65*lp2*gain;
+    });
+    const falseNotes=track(noise,sr,1024);
+    console.log('noise',sr,alpha,falseNotes.length);
+    assert.equal(falseNotes.length,0);
+  }
+}
+
+// A gap must close the old track, even when the same pitch returns.
+const segment=new Float32Array(24000);
+pluck(segment,48000,0,.5,60);
+const resumed=[],stream=api.guitarTranscriber(48000,n=>resumed.push(n),3);
+stream.push(segment);
+stream.flush();
+stream.push(segment);
+stream.flush();
+assert.equal(resumed.length,2);
+assert.ok(resumed[0].end<=3.5&&resumed[1].start>=3.5);
+assert.equal(stream.time,4);
+
+let seed=88113;
+const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let k=0;k<300;k++){
+  let lp=0,lp2=0;
+  const sr=k%2?48000:44100,alpha=10**(-2.6*rand()),gain=.03+.9*rand(),decay=25*rand();
+  const x=Float32Array.from({length:sr},(_,i)=>{
+    const w=2*rand()-1;
+    lp+=alpha*(w-lp);
+    lp2+=alpha*(lp-lp2);
+    return .001*w+(i<.2*sr?0:gain*lp2*Math.exp(-decay*(i/sr-.2)));
+  });
+  assert.equal(track(x,sr).length,0,'random burst '+k);
+}
+console.log('Transcription fixtures and 300 additional random bursts passed');
+
+if(process.argv[2]){
+  const fs=require('node:fs'),path=require('node:path');
+  const {readWav}=require('./real_chords_eval');
+  const counts={files:0,seconds:0,withNotes:0,events:0,bends:0};
+  for(const file of fs.readdirSync(process.argv[2]).filter(f=>f.endsWith('.wav'))){
+    const {x,sr}=readWav(path.join(process.argv[2],file));
+    const notes=track(x,sr);
+    counts.files++;
+    counts.seconds+=x.length/sr;
+    counts.withNotes+=notes.length>0;
+    counts.events+=notes.length;
+    counts.bends+=notes.filter(n=>Math.abs(n.bend)>=50).length;
+  }
+  console.log('Environmental clips',counts);
+}
