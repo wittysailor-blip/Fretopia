@@ -71,7 +71,8 @@ function evaluate(audio,annotations,tracks){
     const result=lab.ccRecognize(rd,null,evidence,before);
     const previous=result&&lab.ccJudge(rd,null,evidence,before,6);
     if(result?.heard)named++;
-    assert.equal(result?.heard,previous?.heard);
+    if(previous?.heard)assert.equal(result.heard,previous.heard);
+    else if(result?.heard)assert.ok(!result.sure&&!result.fingering);
     assert.equal(!!result?.fingering,!!previous?.fingering);
     if(result?.fingering){
       check(result.fingering,result.heard);

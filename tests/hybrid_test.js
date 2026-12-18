@@ -22,6 +22,22 @@ assert.equal(lab.ccPolyphonic({...h,played:[50,57,62,66,67]},[2,6,9]),false);
 assert.equal(lab.ccRecognize(rd,null,fit,[],true)?.heard,'D');
 assert.equal(lab.ccRecognize(rd,null,{...fit,quality:.79},[],true),null);
 assert.equal(lab.ccRecognize(rd,null,{...fit,late:null},[],true),null);
+// A weaker fit can only recover a tentative name on an unbroken attack.
+const soft={...fit,quality:.5};
+assert.equal(lab.ccJudge(rd,null,soft,[],8).heard,null);
+const recovered=lab.ccRecognize(rd,null,soft,[]);
+assert.equal(recovered.heard,'D');
+assert.equal(recovered.sure,false);
+assert.equal(recovered.fingering,null);
+assert.equal(recovered.polyphonic,false);
+assert.equal(lab.ccRecognize(rd,null,soft,[],true),null);
+assert.equal(lab.ccJudge(rd,null,{...fit,quality:.4}).heard,null);
+assert.equal(lab.ccJudge(rd.map(v=>({...v,mono:true})),null,soft).heard,null);
+assert.equal(lab.ccJudge(rd.slice(0,7),null,soft).heard,null);
+const gap=rd.map((v,i)=>({...v,t:.015*i+(i>=6 ? .1 : 0)}));
+assert.equal(lab.ccJudge(gap,null,soft).heard,null);
+const noThird=strum([50,57,62]);
+assert.equal(lab.ccJudge(noThird.rd,null,{...noThird.fit,quality:.5}).heard,null);
 for(const [midis,name] of [[[50,57,60,66],'D7'],[[48,52,55,59,64],'Cmaj7'],[[40,47,52,55,59,64],'Em']]){
   const s=strum(midis);
   assert.equal(lab.ccRecognize(s.rd,null,s.fit,[])?.heard,name);
@@ -84,7 +100,7 @@ const arg=process.argv.indexOf('--guitarset');
 if(arg!==-1){
   const {guitarSet}=require('./pitch_samples');
   const scores={};
-  for(const phase of [3,4,5])scores[phase]={exact:0,wrong:0,unnamed:0};
+  for(const phase of [3,4,5,9])scores[phase]={exact:0,wrong:0,unnamed:0};
   let total=0,eligible=0;
   for(const {midi,rd,before,evidence} of guitarSet(process.argv[arg+1],process.argv[arg+2],'test')){
     total++;
@@ -93,8 +109,8 @@ if(arg!==-1){
     if(!lab.CHORD_VOCAB.some(matches))continue;
     eligible++;
     const result=lab.ccRecognize(rd,null,evidence,before);
-    for(const phase of [3,4,5]){
-      const name=phase===5?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,phase).heard;
+    for(const phase of [3,4,5,9]){
+      const name=phase===9?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,phase).heard;
       if(!name)scores[phase].unnamed++;
       else if(matches(lab.chordParse(name)))scores[phase].exact++;
       else scores[phase].wrong++;

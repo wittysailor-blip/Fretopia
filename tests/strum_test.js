@@ -29,11 +29,21 @@ for(const {group,label,sample} of examples(dir,'test',esc)){
   assert.equal(result!==null,score>=lab.STRUM_THRESHOLD);
   const baseline=lab.ccJudge(rd,null,evidence,before).heard;
   const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0,
-    phase2Correct:0,phase2Wrong:0,phase3Correct:0,phase3Wrong:0,phase4Correct:0,phase4Wrong:0,gained:0,lost:0,shapes:0};
+    phase2Correct:0,phase2Wrong:0,phase3Correct:0,phase3Wrong:0,phase4Correct:0,phase4Wrong:0,gained:0,lost:0,shapes:0,phase8Correct:0,phase8Wrong:0,recovered:0};
   if(result){
     const previous=lab.ccJudge(rd,null,evidence,before,5);
-    assert.equal(previous.heard,result.heard,'adding a shape must preserve the name');
-    assert.equal(previous.sure,result.sure);
+    const phase8=lab.ccJudge(rd,null,evidence,before,8);
+    assert.equal(previous.heard,phase8.heard,'adding a shape must preserve the name');
+    assert.equal(previous.sure,phase8.sure);
+    if(phase8.heard){
+      s[phase8.heard===label?'phase8Correct':'phase8Wrong']++;
+      assert.equal(result.heard,phase8.heard,'never replace an accepted chord');
+    }else if(result.heard){
+      s.recovered++;
+      assert.ok(!result.sure&&!result.fingering&&!result.polyphonic);
+      assert.equal(lab.ccRecognize(rd,null,evidence,before,true),null);
+    }
+    assert.equal(result.sure,phase8.sure);
     if(result.fingering){
       assert.ok(result.heard&&result.sure);
       assert.ok(label,'no fingering for noise');
@@ -73,13 +83,15 @@ for(const [group,s] of Object.entries(scores)){
 }
 if(dir){
   const total=k=>scores.quiet[k]+scores.noisy[k];
+  assert.ok(total('correct')>total('phase8Correct'),'recover real chords');
+  assert.ok(total('wrong')<=total('phase8Wrong'),'avoid extra wrong names');
   assert.ok(total('shapes')>0,'no guitar shapes detected');
   assert.ok(total('correct')>total('phase2Correct'),'learned chroma should improve chord recall');
   assert.ok(total('wrong')<=total('phase2Wrong'),'avoid increasing wrong names');
   assert.ok(total('phase4Correct')>total('phase3Correct'),'hybrid should improve chord recall');
   assert.ok(total('phase4Wrong')<=total('phase3Wrong'),'hybrid should avoid extra wrong names');
-  assert.ok(total('correct')>total('phase4Correct'),'temporal chord recall');
-  assert.ok(total('wrong')<=total('phase4Wrong'),'temporal wrong names');
+  assert.ok(total('phase8Correct')>total('phase4Correct'),'temporal chord recall');
+  assert.ok(total('phase8Wrong')<=total('phase4Wrong'),'temporal wrong names');
 }
 if(esc){
   assert.ok(scores.environment?.clips>0,'no environmental recordings found');

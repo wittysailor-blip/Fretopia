@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path');
 const {readWav}=require('./real_chords_eval');
 const {api,recordings}=require('./transcription_samples');
 
-function evaluate(audio,annotations,players){
+function evaluate(audio,annotations,players,tracks){
   const stats={};
-  for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players)){
+  for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks)){
     const s=stats[kind]??={files:0,seconds:0,reference:0,predicted:0,onsets:0,offsets:0,
       onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
     const events=[],tracker=api.guitarTranscriber(sr,n=>events.push(n));
@@ -79,9 +79,20 @@ if(require.main===module){
   const [audio,jams,mode]=process.argv.slice(2);
   if(mode==='bends')bends(audio,jams);
   else{
-    const {solo,comp}=evaluate(audio,jams,mode==='dev'?['03']:['04','05']);
+    const tracks=mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
+    const {solo,comp}=evaluate(audio,jams,mode==='dev'?['03']:['04','05'],tracks);
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
+    if(!mode){
+      // Phase 8 counts on the fixed player 04 and 05 benchmark.
+      for(const [s,expected,predicted,onsets,offsets] of [
+        [solo,945,850,733,541],[comp,2799,1882,1248,634]
+      ]){
+        assert.equal(s.reference,expected);
+        assert.ok(s.onsetF1>2*onsets/(expected+predicted),'improve pitch and onset F1');
+        assert.ok(s.offsetF1>=2*offsets/(expected+predicted),'preserve onset and offset F1');
+      }
+    }
   }
 }
 module.exports={evaluate};

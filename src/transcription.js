@@ -57,7 +57,7 @@ function guitarSpectrum(sr,frame){
    attack across several frames and backdate it to the first observation.
    Brief dropouts do not extend the reported offset. */
 function guitarTranscriber(sr,onEnd,offset=0){
-  const active=[];
+  const active=[],history=[];
   let samples=0,base=offset;
   const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
   function finish(tr){
@@ -71,11 +71,20 @@ function guitarTranscriber(sr,onEnd,offset=0){
     tr.level=p.a;
     tr.hits++;
     const y=tr.pitch;
-    tr.confidence=Math.max(tr.confidence,p.score);
+    tr.support+=p.score;
+    tr.concentration+=p.row[3];
     if(tr.hits===3)tr.anchor=median(tr.first,tr.prev,y);
+    if(tr.hits===4){
+      const row=onsetRow(history,tr.anchor);
+      tr.attack=row?pitchNet(row,ONSET_NET):0;
+    }
     if(tr.hits===5){
       const m=tr.anchor;
-      if(tr.confidence<.65||Math.abs(m-Math.round(m))>.38||Math.abs(m-y)>.40){
+      // A clear attack can admit a less centered initial pitch. Require
+      // consistent spectral support even for the most confident starts.
+      const clear=tr.attack>=.85;
+      const stable=tr.support/5>=.52&&tr.concentration/5>=(clear ? .50 : .60);
+      if(!(tr.attack>=.20&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
         finish(tr);
         return;
       }
@@ -100,13 +109,10 @@ function guitarTranscriber(sr,onEnd,offset=0){
   }
   function frame(time,peaks){
     const t=base+time;
-    for(const p of peaks){
-      // High frets are scarce in GuitarSet. Limit the register penalty
-      // only for a dominant peak with a clear second harmonic.
-      if(p.midi>69&&p.row[1]>.75&&p.row[15]>.12)p.row[0]=29/44;
-      p.score=pitchNet(p.row,TRACK_NET);
-    }
-    const candidates=peaks.filter(p=>p.score>.35).sort((a,b)=>b.score-a.score);
+    trackScores(peaks);
+    history.push(peaks);
+    if(history.length>9)history.shift();
+    const candidates=peaks.filter(p=>p.score>.23).sort((a,b)=>b.score-a.score);
     for(const tr of active.slice()){
       let best=null,distance=.62;
       for(const p of candidates){
@@ -114,10 +120,10 @@ function guitarTranscriber(sr,onEnd,offset=0){
         if(!p.used&&d<distance){best=p;distance=d;}
       }
       if(!best){
-        if(t-tr.last>.05||!tr.note)finish(tr);
+        if(t-tr.last>.035||!tr.note)finish(tr);
         continue;
       }
-      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.8||best.a>tr.previousLevel*2.4)&&best.score>.65){
+      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.4||best.a>tr.previousLevel*1.8)&&best.score>.65){
         finish(tr);
         continue;
       }
@@ -126,7 +132,7 @@ function guitarTranscriber(sr,onEnd,offset=0){
     }
     for(const p of candidates){
       if(p.used||p.score<.40||p.row[3]<.50||active.length>=6)continue;
-      const tr={start:t,hits:0,first:p.midi,confidence:0};
+      const tr={start:t,hits:0,first:p.midi,support:0,concentration:0};
       active.push(tr);
       update(tr,p,t);
     }
@@ -135,6 +141,7 @@ function guitarTranscriber(sr,onEnd,offset=0){
   function flush(){
     feed(new Float32Array(Math.round(.036*sr)));
     for(const tr of active.slice())finish(tr);
+    history.length=0;
     base=offset+samples/sr;
     feed=guitarSpectrum(sr,frame);
   }
