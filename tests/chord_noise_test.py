@@ -59,6 +59,7 @@ async def check(playwright, url, wav, target):
         await page.wait_for_function('CC.rw >= 5.6 * CC.sr', timeout=12000)
         assert await page.evaluate('CC.log.length === 0 && !CC.lastHeard && !CC.peak')
         assert await page.locator('#ccBig').inner_text() == '–'
+        assert await page.locator('.cc-voicing').count() == 0
         await page.wait_for_function('CC.rw >= 9.4 * CC.sr && CC.log.length >= 2', timeout=8000)
         log = await page.evaluate('CC.log.slice().reverse().map(r => [r.heard, r.counts])')
         assert not errors, errors
@@ -66,6 +67,19 @@ async def check(playwright, url, wav, target):
         estimates = await page.evaluate('window.pitchEstimates')
         print(target or 'Any', log, 'model estimates', estimates)
         assert estimates >= 2
+        # The microphone input ends on open Am. Alternate placements
+        # change the string layout without changing the pitches or log.
+        assert await page.locator('.cc-frets').inner_text() == '× 0 2 2 1 0'
+        notes = await page.locator('.cc-notes').inner_text()
+        assert notes == 'A2 E3 A3 C4 E4'
+        await page.locator('.cc-position').click()
+        assert await page.locator('.cc-frets').inner_text() == '5 7 7 5 5 ×'
+        assert await page.locator('.cc-notes').inner_text() == notes
+        assert await page.locator('.cc-board svg').get_attribute('aria-label') == (
+            'Am chord diagram, low to high 5, 7, 7, 5, 5, mute')
+        assert await page.evaluate('CC.log.length') == 2
+        assert await page.locator('#ccLog .cc-tab').first.inner_text() == '× 0 2 2 1 0'
+        assert not errors, errors
     finally:
         await browser.close()
 
