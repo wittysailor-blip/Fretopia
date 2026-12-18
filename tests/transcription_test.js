@@ -25,6 +25,18 @@ assert.ok(ringing[61]>0);
 const scaled=withOctave.map(p=>({...p,a:p.a*.5}));
 assert.deepEqual(api.onsetRow(Array(9).fill(scaled),60),ringing);
 
+// One harmonic series must not admit a quieter note on its own.
+assert.equal(api.hasCompanion([peak(60,1),peak(72,.5),peak(79,.4)],60),false);
+assert.equal(api.hasCompanion([peak(48,.3),peak(60,1)],60),false);
+assert.equal(api.hasCompanion([peak(60,1),peak(64,.3)],60),true);
+assert.equal(api.hasCompanion([{...peak(64,.1),score:.1}],60),false);
+const a=Array(16).fill(.2),b=Array(16).fill(.8);
+assert.equal(api.speechRow([a,b,a]),null);
+const separated=api.speechRow([a,a,null,b,b]);
+assert.equal(separated.length,33);
+assert.equal(separated[16],0,'no flux across missing frames');
+assert.ok(api.speechRow([a,b,a,b])[16]>.5);
+
 function track(x,sr,block=x.length){
   const notes=[],tracker=api.guitarTranscriber(sr,n=>notes.push(n));
   for(let i=0;i<x.length;i+=block)tracker.push(x.subarray(i,i+block));
@@ -44,6 +56,29 @@ function pluck(x,sr,start,duration,midi,bend=0){
   }
 }
 
+// Force the speech decision while exercising the real spectrum and onset
+// tracker. A tentative note must not leak through the display or a flush.
+{
+  const output=api.SPEECH_NET.at(-1)[0],saved=output.slice();
+  const x=new Float32Array(48000);
+  pluck(x,48000,.10,.75,57);
+  const ended=[],tr=api.guitarTranscriber(48000,n=>ended.push(n));
+  const prefix=x.subarray(0,Math.round(.215*48000));
+  try{
+    output.fill(0);
+    output[output.length-1]=10;
+    tr.push(prefix);
+    assert.deepEqual(tr.notes,[]);
+    tr.flush();
+    assert.deepEqual(ended,[]);
+    tr.push(x);
+    tr.flush();
+    assert.equal(ended.length,1);
+    assert.equal(ended[0].midi,57);
+  }finally{
+    output.splice(0,output.length,...saved);
+  }
+}
 for(const sr of [44100,48000]){
   for(const [m,bend] of [[45,0],[60,2],[69,-2],[76,1]]){
     const x=new Float32Array(sr);
@@ -110,6 +145,23 @@ for(let k=0;k<300;k++){
 }
 console.log('Transcription fixtures and 300 additional random bursts passed');
 
+for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
+  const commandArg=process.argv.indexOf(flag);
+  if(commandArg<0)continue;
+  const {commands}=require('./speech_samples');
+  let files=0,events=0,withNotes=0;
+  for(const {x,sr} of commands(process.argv[commandArg+1],split)){
+    const notes=track(x,sr);
+    files++;
+    events+=notes.length;
+    withNotes+=notes.length>0;
+  }
+  console.log('Spoken words',{split,files,withNotes,events});
+  assert.equal(files,split==='test'?234:750);
+  const [beforeEvents,beforeClips]=split==='test'?[104,83]:[319,253];
+  assert.ok(events<beforeEvents&&withNotes<beforeClips,'reduce speech triggers relative to Phase 10');
+}
+
 if(process.argv.includes('--speech')){
   const {execFileSync}=require('node:child_process');
   const fs=require('node:fs'),path=require('node:path');
@@ -124,7 +176,7 @@ if(process.argv.includes('--speech')){
     withNotes+=notes.length>0;
   }
   console.log('Spoken prompts',{files:clips.length,withNotes,events});
-  assert.ok(clips.length>0&&events<=70,'speech regression');
+  assert.ok(clips.length===17&&events<63&&withNotes<16,'speech regression');
 }
 
 if(process.argv[2]&&!process.argv[2].startsWith('--')){
@@ -142,12 +194,12 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 9.
+    // Fixed 100-clip subset from strum.md, compared with Phase 10.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<37&&counts.events<120&&counts.bends<=41);
+    assert.ok(counts.withNotes<=14&&counts.events<=30&&counts.bends<=14);
   }
   if(process.argv.includes('--fold3')){
     assert.equal(counts.files,50);
-    assert.ok(counts.withNotes<20&&counts.events<72,'independent environmental regression');
+    assert.ok(counts.withNotes<=10&&counts.events<=20,'independent environmental regression');
   }
 }

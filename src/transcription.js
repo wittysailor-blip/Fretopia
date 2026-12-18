@@ -43,7 +43,7 @@ function guitarSpectrum(sr,frame){
       for(const d of [-45,-25,25,45])row.push(at(hz+d)/peak);
       peaks.push({midi,a,row});
     }
-    frame(t,peaks);
+    frame(t,peaks,speechFrame(peaks,mag,step));
   }
   return samples=>{
     for(const x of samples){
@@ -53,16 +53,29 @@ function guitarSpectrum(sr,frame){
   };
 }
 
+/* A stronger peak may be an octave or another partial of the candidate.
+   Count support only from pitches outside the same harmonic series. */
+function hasCompanion(peaks,midi){
+  return peaks.some(p=>{
+    if(p.score<=.55)return false;
+    const distance=Math.abs(p.midi-midi);
+    if(distance<=1.5)return false;
+    const ratio=2**(distance/12);
+    return Math.abs(ratio-Math.round(ratio))>.04*ratio;
+  });
+}
+
 /* Track the measured peaks, not their rounded note names. Confirm a new
    attack across several frames and backdate it to the first observation.
+   Voice-like candidates stay hidden until ten consecutive stable hits.
    Brief dropouts do not extend the reported offset. */
 function guitarTranscriber(sr,onEnd,offset=0){
-  const active=[],history=[];
+  const active=[],history=[],timbre=[];
   let samples=0,base=offset;
   const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
   function finish(tr){
     active.splice(active.indexOf(tr),1);
-    if(tr.note)onEnd(tr.note);
+    if(tr.note&&!tr.pending)onEnd(tr.note);
   }
   function update(tr,p,t){
     tr.last=t;
@@ -79,22 +92,36 @@ function guitarTranscriber(sr,onEnd,offset=0){
     if(tr.hits===4){
       const row=onsetRow(history,tr.anchor);
       tr.attack=row?pitchNet(row,ONSET_NET):0;
+      // Permit an earlier decision when a second, independent pitch
+      // supports the attack. Octave copies alone cannot establish this.
+      tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=3;
     }
-    if(tr.hits===5){
+    if(!tr.note&&(tr.hits===5||(tr.hits===4&&tr.overlap&&tr.attack>=.60))){
       const m=tr.anchor;
       // A clear attack can admit a less centered initial pitch. Require
       // consistent spectral support even for the most confident starts.
       const clear=tr.attack>=.85;
-      const stable=tr.support/5>=.42&&tr.concentration/5>=(clear ? .45 : .50);
+      const support=tr.support/tr.hits,concentration=tr.concentration/tr.hits;
+      const stable=support>=(tr.overlap ? .30 : .42)&&concentration>=(clear ? .45 : .50);
       // A dominant pitch can outlast its attack on a slow bend. Keep a
       // lower onset floor only with sustained, high frame confidence.
-      const dominant=tr.support/5>=.90&&tr.concentration/5>.62;
-      if(!(tr.attack>=(dominant ? .08 : .35)&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
+      const dominant=support>=.90&&concentration>.62;
+      const floor=dominant ? .08 : tr.overlap ? .30 : .35;
+      if(!(tr.attack>=floor&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
         finish(tr);
         return;
       }
+      const texture=speechRow(timbre);
+      tr.pending=!!texture&&pitchNet(texture,SPEECH_NET)>.90;
       tr.note={start:tr.start,end:t,midi:Math.round(m),bend:0,points:[[tr.start,m]]};
       tr.stride=1;
+    }
+    if(tr.pending){
+      if(Math.abs(y-tr.anchor)>.45){
+        finish(tr);
+        return;
+      }
+      if(tr.hits>=10)tr.pending=false;
     }
     if(tr.note){
       const note=tr.note;
@@ -112,7 +139,9 @@ function guitarTranscriber(sr,onEnd,offset=0){
     }
     tr.prev2=tr.prev;tr.prev=y;
   }
-  function frame(time,peaks){
+  function frame(time,peaks,feature){
+    timbre.push(feature);
+    if(timbre.length>12)timbre.shift();
     const t=base+time;
     trackScores(peaks);
     history.push(peaks);
@@ -125,10 +154,13 @@ function guitarTranscriber(sr,onEnd,offset=0){
         if(!p.used&&d<distance){best=p;distance=d;}
       }
       if(!best){
-        if(t-tr.last>.035||!tr.note)finish(tr);
+        if(t-tr.last>.035||!tr.note||tr.pending)finish(tr);
         continue;
       }
-      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.2||best.a>tr.previousLevel*1.55)&&best.score>.65){
+      // Another string can mask a re-pick. Keep the stricter threshold
+      // when the pitch is alone.
+      if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.2||best.a>tr.previousLevel*1.55)&&
+         (best.score>.65||(best.score>.40&&(tr.overlap||hasCompanion(peaks,best.midi))))){
         finish(tr);
         continue;
       }
@@ -147,12 +179,13 @@ function guitarTranscriber(sr,onEnd,offset=0){
     feed(new Float32Array(Math.round(.036*sr)));
     for(const tr of active.slice())finish(tr);
     history.length=0;
+    timbre.length=0;
     base=offset+samples/sr;
     feed=guitarSpectrum(sr,frame);
   }
   return {
     get time(){return offset+samples/sr;},
-    get notes(){return active.filter(tr=>tr.note).map(tr=>tr.note);},
+    get notes(){return active.filter(tr=>tr.note&&!tr.pending).map(tr=>tr.note);},
     push(data){feed(data);samples+=data.length;},
     flush
   };

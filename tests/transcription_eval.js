@@ -98,6 +98,13 @@ if(require.main===module){
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
     if(mode!=='dev'){
+      // Phase 10 accompaniment counts for standard, additional and noisy takes.
+      const [emitted,matched,overlapping,ends]={
+        standard:[1841,1456,1360,873],unseen:[1648,1338,1263,721],noise:[1789,1445,1349,858]
+      }[mode||'standard'];
+      assert.ok(comp.overlapMatched>overlapping,'recover additional overlapping pitches');
+      assert.ok(comp.onsetF1>2*matched/(comp.reference+emitted),'improve accompaniment onset F1');
+      assert.ok(comp.offsetF1>=2*ends/(comp.reference+emitted),'preserve accompaniment offset F1');
       // Phase 9 counts on the two player 04 and 05 benchmarks.
       const baseline={
         standard:[[solo,945,834,737,571,32],[comp,2799,1783,1340,775,1248]],
