@@ -42,17 +42,30 @@ async def check(playwright, url, wav, target):
         page.on('pageerror', lambda e: errors.append(str(e)))
         await page.goto(url)
         await page.wait_for_timeout(800)
-        await page.evaluate("() => {openHome('guitar');openChordCheck()}")
+        # Catch missing model inputs or weights silently falling back to DSP.
+        await page.evaluate("""() => {
+            const estimate = learnedPitch;
+            window.pitchEstimates = 0;
+            learnedPitch = (...args) => {
+                const result = estimate(...args);
+                if (result) window.pitchEstimates++;
+                return result;
+            };
+            openHome('guitar');
+            openChordCheck();
+        }""")
         if target:
             await page.locator('[data-t="D"]').click()
         await page.wait_for_function('CC.rw >= 5.6 * CC.sr', timeout=12000)
         assert await page.evaluate('CC.log.length === 0 && !CC.lastHeard && !CC.peak')
         assert await page.locator('#ccBig').inner_text() == '–'
-        await page.wait_for_function('CC.rw >= 9.4 * CC.sr', timeout=8000)
+        await page.wait_for_function('CC.rw >= 9.4 * CC.sr && CC.log.length >= 2', timeout=8000)
         log = await page.evaluate('CC.log.slice().reverse().map(r => [r.heard, r.counts])')
         assert not errors, errors
         assert log == [['D', True if target else None], ['Am', False if target else None]], log
-        print(target or 'Any', log)
+        estimates = await page.evaluate('window.pitchEstimates')
+        print(target or 'Any', log, 'model estimates', estimates)
+        assert estimates >= 2
     finally:
         await browser.close()
 

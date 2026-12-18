@@ -85,11 +85,12 @@ function ccResidual(power,pcs){
   for(const pc of pcs)out-=power[pc];
   return Math.max(0,out);
 }
-function ccRank(c,power){
+function ccRank(c,power,learned){
   const rank=[];
   for(const v of CHORD_VOCAB){
     const residual=ccResidual(power,v.pcs),sim=cosSim(c,v.tpl);
-    const score=sim-.10*residual-(v.pcs.length>3 ? .02 : 0);
+    const agreement=learned?(sim+cosSim(learned,v.tpl))/2:sim;
+    const score=agreement-.10*residual-(v.pcs.length>3 ? .02 : 0);
     rank.push({name:ccAscii(v),sim,residual,score});
   }
   return rank.sort((a,b)=>b.score-a.score);
@@ -105,11 +106,16 @@ function ccStrongClasses(fit){
   }
   return strong;
 }
-function ccSupported(rd,name,strong,power){
+function ccSupported(rd,name,strong,power,learned){
   const chord=chordParse(name);
   if(!chord.pcs.some(pc=>strong.has(pc)))return false;
-  if(chord.pcs.filter(pc=>strong.has(pc)||power[pc]>=.10).length<2)return false;
-  if(chord.pcs.filter(pc=>power[pc]>=.003||(strong.has(pc)&&power[pc]>0)).length<3)return false;
+  // A quiet string can fall below the relative power cutoffs. Accept that
+  // case only with agreement on every tone and the same three-frame check.
+  const complete=learned&&chord.pcs.every(pc=>learned[pc]>=.65&&power[pc]>0);
+  if(!complete){
+    if(chord.pcs.filter(pc=>strong.has(pc)||power[pc]>=.10).length<2)return false;
+    if(chord.pcs.filter(pc=>power[pc]>=.003||(strong.has(pc)&&power[pc]>0)).length<3)return false;
+  }
   let run=0;
   for(const v of rd){
     const peaks=v.peaks||v.act,classes=new Set();
@@ -125,13 +131,14 @@ function ccSupported(rd,name,strong,power){
   return false;
 }
 /* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
-   The name comes from the strum's average reading. Plain major and minor chords win unless a 7th, sus or dim chord fits
+   The name combines the average reading with learned chroma. Plain major and minor chords win unless a 7th, sus or dim chord fits
    clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
-function ccJudge(rd,target,evidence,before=[]){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
+function ccJudge(rd,target,evidence,before=[],useLearned=true){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
   const strong=ccStrongClasses(evidence);
   const power=n&&strong.size?ccSpectrum(rd,before):null;
-  const rank=power?ccRank(avg,power):[],tri=rank.find(x=>/^[A-G][b#]?m?$/.test(x.name));
+  const learned=power&&useLearned?learnedPitch(rd,evidence)?.chroma:null;
+  const rank=power?ccRank(avg,power,learned):[],tri=rank.find(x=>/^[A-G][b#]?m?$/.test(x.name));
   const pick=tri&&rank[0].score-tri.score<=.08?tri:rank[0];
   const matches=x=>x&&x.residual<=.35&&x.sim>.62&&outsiderRatio(avg,x.name)<=OUTSIDER_MAX;
   let heard=matches(pick)?pick.name:null;
@@ -140,7 +147,7 @@ function ccJudge(rd,target,evidence,before=[]){const avg=new Float32Array(12),pe
     const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);
     heard=matches(a)&&pick.score-a.score<.06?alt:null;
   }
-  if(heard&&!ccSupported(rd,heard,strong,power))heard=null;
+  if(heard&&!ccSupported(rd,heard,strong,power,learned))heard=null;
   const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
