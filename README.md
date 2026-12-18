@@ -55,6 +55,8 @@ The Lab first runs a small [strum classifier](tests/strum.md) locally. It looks 
 
 For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingering.md) with the notes, octaves and frets from low E to high e in standard tuning. A cross means no note was assigned to that string. **Next shape** cycles through positions that play exactly the same notes. The microphone alone cannot tell which fingers you used. When the evidence is weak, a library diagram is labelled **Example shape**.
 
+[Neural tablature](tests/tab.md) ranks the possible string positions using a small model trained on GuitarSet microphone recordings. **Estimated tab** shows up to 12 logged strums, oldest first, with the high e string on top. A number is the fret, 0 is open and a column of question marks means there was no reliable shape for that strum. The tab stays on the device.
+
 The Lab estimates the background at each pitch from 60–300 ms before the attack. It subtracts that estimate before normalising the result, then reduces the overtones of up to six candidate strings. This adapts [Klapuri's iterative cancellation](https://archives.ismir.net/ismir2006/paper/000125.pdf) to the existing semitone peaks. Following [Stark and Plumbley](https://adamstark.co.uk/pdf/papers/chord-recognition-ICMC-2009.pdf), the Lab penalises energy outside each chord and rejects names that leave over 35% unexplained. These thresholds are specific to Fretopia. Two fast strums less than 260 ms apart can be grouped if the strings keep ringing.
 
 For authored chords, the default grading is `CHORD`. Set `grading` to `EXACT` to require every distinct pitch. Optional `alternatives` are additional six-slot fret arrays from low to high, with `-1` for mute and `null` for omit. The player applies the chart tuning and capo, merges identical pitch sets and leaves close ties ungraded. For example, a Cadd9 chart can allow `[[-1,3,2,0,3,3]]` alongside the usual open high E. Use `alternatives: []` to restrict a chart to its primary shape.
@@ -142,7 +144,8 @@ node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
 node tests/pitch_test.js           # multipitch, learned chroma and quiet string checks
-node tests/fingering_test.js "$MIC_DIR" "$JAMS_DIR"  # omit both directories for fixtures only
+node tests/tab_test.js             # string scoring, constrained decoding and six-line tab
+node tests/fingering_test.js "$MIC_DIR" "$JAMS_DIR" --unseen  # omit arguments for fixtures only
 node tests/temporal_test.js "$CHORDS_DIR"  # smoothing, chord changes and overlapping recordings
 node tests/hybrid_test.js --speech # hybrid decisions, noise bursts and spoken prompts (requires ffmpeg)
 node tests/lab_eval.js             # Lab DSP checks and 280 seeded noise and harmonic trials

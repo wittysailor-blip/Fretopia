@@ -34,16 +34,20 @@ function pitchRows(rd,fit){
 }
 
 // Dense layers are stored output-major with one trailing bias per unit.
-function pitchNet(input,net){
+function pitchLogit(input,net){
   for(const layer of net){
     const x=input;
     input=layer.map(weights=>{
       let z=weights[x.length];
       for(let j=0;j<x.length;j++)z+=x[j]*weights[j];
-      return layer.length===1?1/(1+Math.exp(-z)):Math.max(0,z);
+      return layer.length===1?z:Math.max(0,z);
     });
   }
   return input[0];
+}
+
+function pitchNet(input,net){
+  return 1/(1+Math.exp(-pitchLogit(input,net)));
 }
 
 function chromaRows({rows,chroma},notes){
@@ -74,5 +78,5 @@ function learnedPitch(rd,fit){
   if(!features)return null;
   const notes=features.rows.map(x=>pitchNet(x,NOTE_NET));
   const chroma=chromaRows(features,notes).map(x=>pitchNet(x,CHROMA_NET));
-  return notes.every(Number.isFinite)&&chroma.every(Number.isFinite)?{notes,chroma}:null;
+  return notes.every(Number.isFinite)&&chroma.every(Number.isFinite)?{notes,chroma,rows:features.rows}:null;
 }

@@ -37,6 +37,8 @@ for(const {group,label,sample} of examples(dir,'test',esc)){
     if(result.fingering){
       assert.ok(result.heard&&result.sure);
       assert.ok(label,'no fingering for noise');
+      const phase6=lab.ccJudge(rd,null,evidence,before,6);
+      assert.deepEqual(result.fingering.midis,phase6.fingering.midis);
       s.shapes++;
     }
   }

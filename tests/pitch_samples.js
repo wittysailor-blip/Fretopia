@@ -4,8 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {readWav}=require('./real_chords_eval');
 const {analyse,sr,lab,recordings}=require('./lab_eval');
 
-function* guitarSet(audio,annotations,split){
-  const tracks=['BN1-129-Eb','Funk1-97-C','Jazz1-130-D','Rock1-90-C#','SS3-84-Bb','Rock2-142-D'];
+const pitchTracks=['BN1-129-Eb','Funk1-97-C','Jazz1-130-D','Rock1-90-C#','SS3-84-Bb','Rock2-142-D'];
+function* guitarSet(audio,annotations,split,tracks=pitchTracks){
   assert.ok(['dev','test'].includes(split));
   for(const player of split==='dev'?['00','01','02','03']:['04','05']){
     for(const track of tracks){
@@ -54,4 +54,4 @@ if(require.main===module){
     }
   }else training(...process.argv.slice(2));
 }
-module.exports={guitarSet};
+module.exports={guitarSet,pitchTracks};

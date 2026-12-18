@@ -221,14 +221,14 @@ function ccName(rd,evidence,before,phase){
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
   const sure=!!(heard&&top&&second&&top.score-second.score>.03);
   const polyphonic=sure&&top.residual<=.08&&ccPolyphonic(hybrid,hp.pcs);
-  return {heard,sure,polyphonic,rank,avg,notes:estimate?.notes};
+  return {heard,sure,polyphonic,rank,avg,estimate};
 }
 
 /* One decision per attack. Only reconsider an uncertain or unnamed strum.
    The decoded span must independently pass all the naming checks, using
    the original fit and room floor. Voice clearance and target grading
    always use the full attack. Earlier phases are benchmark controls. */
-function ccJudge(rd,target,evidence,before=[],phase=6){
+function ccJudge(rd,target,evidence,before=[],phase=7){
   const n=rd.length,whole=ccName(rd,evidence,before,phase);
   let decision=whole;
   if(phase>=5&&!whole.sure&&whole.rank.length&&n>6){
@@ -242,7 +242,11 @@ function ccJudge(rd,target,evidence,before=[],phase=6){
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[rank.find(x=>x.name===heard),...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  const fingering=phase>=6&&heard&&sure?ccFingering(heard,decision.notes):null;
+  let fingering=null;
+  if(phase>=6&&heard&&sure){
+    const probs=phase>=7?tabProbabilities(decision.estimate):null;
+    fingering=ccFingering(heard,decision.estimate?.notes,probs);
+  }
   return{heard,sure,fingering,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
@@ -267,6 +271,10 @@ function openChordCheck(){
 <p class="cc-hint" id="ccHint"></p>
       <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
+      <section id="ccTab" hidden><h3 class="sh">Estimated tab<span class="shn">oldest to newest</span></h3>
+        <pre tabindex="0" aria-label="Estimated guitar tablature, high e to low E"></pre>
+        <p class="fine">One column per strum. A dash skips a string. A question mark means the shape is unclear.</p>
+      </section>
       <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
       <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
     wireBack(el);
@@ -310,7 +318,13 @@ function openChordCheck(){
     if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
     paintShape(name||st.target,r.fingering,'Example shape');}
-  function paintLog(){$e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b>${r.fingering?`<span class="cc-tab" aria-label="Estimated frets">${fretText(r.fingering.shape)}</span>`:''}<small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+  function paintLog(){
+    const tab=$e('ccTab'),staff=tab.querySelector('pre');
+    tab.hidden=!st.log.some(r=>r.fingering);
+    staff.innerHTML=tab.hidden?'':tabText(st.log).split('\n').map(line=>
+      '<span>'+esc(line.slice(0,2))+'</span>'+esc(line.slice(2))).join('\n');
+    staff.scrollLeft=staff.scrollWidth;
+    $e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b>${r.fingering?`<span class="cc-tab" aria-label="Estimated frets">${fretText(r.fingering.shape)}</span>`:''}<small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
 
   /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
