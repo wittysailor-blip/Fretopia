@@ -4,9 +4,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {readWav,frames,NAMES}=require('./real_chords_eval');
 const read=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
-const {ccJudge,ccCancel,ccResidual,ccSpectrum,fit}=new Function(
-  ['engine','voicing','listen','hear','chordcheck'].map(read).join('\n')+
-  '\nreturn {ccJudge,ccCancel,ccResidual,ccSpectrum,fit:GuitarFit(PCEngineModule(),Resampler)};')();
+const lab=new Function(
+  ['engine','voicing','listen','hear','strum','chordcheck'].map(read).join('\n')+
+  '\nreturn {ccRecognize,STRUM_THRESHOLD,ccJudge,ccCancel,ccResidual,ccSpectrum,strumFeatures,strumScore,fit:GuitarFit(PCEngineModule(),Resampler)};')();
+const {ccRecognize,ccCancel,ccResidual,ccSpectrum,fit}=lab;
 const sr=44100;
 function checkDSP(){
   const peaks=new Float32Array(47);
@@ -52,20 +53,8 @@ function noise(seed,kind){
     return .6*lp2;
   });
 }
-function run(dir,split='test'){
-  checkDSP();
-  assert.ok(['dev','test','all'].includes(split));
-  const scores={};
-  function score(group,label,sample){
-    const {rd,before,evidence}=sample;
-    const name=ccJudge(rd,null,evidence,before).heard;
-    const s=scores[group]??={total:0,correct:0,wrong:0,abstained:0};
-    s.total++;
-    if(!name)s.abstained++;
-    else if(name===label)s.correct++;
-    else s.wrong++;
-  }
-  if(dir)for(const [key,label] of Object.entries(NAMES)){
+function* recordings(dir,split){
+  for(const [key,label] of Object.entries(NAMES)){
     const folder=path.join(dir,key);
     const files=fs.readdirSync(folder).filter(f=>/\.wav$/i.test(f)).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,'')));
     assert.equal(files.length,200,key);
@@ -77,9 +66,24 @@ function run(dir,split='test'){
       let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));
       const start=x.findIndex(v=>Math.abs(v)>.25*peak);
       assert.ok(start>=0,file);
-      score(i<100?'quiet':'noisy',label,analyse(x,start));
+      yield {group:i<100?'quiet':'noisy',label,sample:analyse(x,start)};
     }
   }
+}
+function run(dir,split='test'){
+  checkDSP();
+  assert.ok(['dev','test','all'].includes(split));
+  const scores={};
+  function score(group,label,sample){
+    const {rd,before,evidence}=sample;
+    const name=ccRecognize(rd,null,evidence,before)?.heard;
+    const s=scores[group]??={total:0,correct:0,wrong:0,abstained:0};
+    s.total++;
+    if(!name)s.abstained++;
+    else if(name===label)s.correct++;
+    else s.wrong++;
+  }
+  if(dir)for(const {group,label,sample} of recordings(dir,split))score(group,label,sample);
   for(const kind of ['white','filtered','steady','tap','hum','fan','harmonics']){
     for(let i=1;i<=40;i++){
       const x=noise(i+(split==='dev'?100:1000),kind);
@@ -96,3 +100,4 @@ function run(dir,split='test'){
   }
 }
 if(require.main===module)run(process.argv[2],process.argv[3]);
+module.exports={lab,recordings,analyse,noise,sr};
