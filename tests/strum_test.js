@@ -1,0 +1,53 @@
+// node tests/strum_test.js [Guitar_Only [directory of 44.1 kHz environmental WAVs]]
+'use strict';
+const assert=require('node:assert/strict');
+const {lab}=require('./lab_eval');
+const {examples}=require('./strum_samples');
+const [dir,esc]=process.argv.slice(2);
+const scores={};
+assert.equal(lab.ccRecognize([],null,null,[]),null);
+assert.equal(lab.ccRecognize(Array(4).fill({}), 'G',{error:'GAP'},[]),null);
+assert.equal(lab.strumScore({fit:NaN}),0);
+// Verify a positive decision even on machines without the recordings.
+// The same pitches and attack fit must not bypass a failed signal check.
+const peaks=new Float32Array(54),chroma=new Float32Array(12),r=new Float32Array(47);
+for(const midi of [50,57,62,66])peaks[midi-35]=chroma[midi%12]=r[midi-38]=1;
+const fit={r,direct:r,quality:.85};
+const chord=[1,.9,.8,.7,.6].map(rms=>({rms,m0:35,act:peaks,peaks,c:chroma,pe:chroma}));
+for(const gain of [1,.001]){
+  const rd=chord.map(v=>({...v,rms:v.rms*gain}));
+  assert.equal(lab.ccRecognize(rd,null,fit,[])?.heard,'D');
+}
+const invalid=chord.map(v=>({...v,rms:NaN}));
+assert.equal(lab.ccJudge(invalid,null,fit,[]).heard,'D');
+assert.equal(lab.ccRecognize(invalid,null,fit,[]),null);
+for(const {group,label,sample} of examples(dir,'test',esc)){
+  const {rd,evidence,before}=sample;
+  const score=lab.strumScore(lab.strumFeatures(rd,evidence));
+  assert.ok(score>=0&&score<=1);
+  const result=lab.ccRecognize(rd,null,evidence,before);
+  assert.equal(result!==null,score>=lab.STRUM_THRESHOLD);
+  const baseline=lab.ccJudge(rd,null,evidence,before).heard;
+  const s=scores[group]??={clips:0,passed:0,before:0,after:0,correct:0,wrong:0};
+  s.clips++;
+  if(result)s.passed++;
+  if(baseline)s.before++;
+  if(result?.heard){
+    assert.equal(result.heard,baseline,'classifier must not rename chords');
+    s.after++;
+    if(label===result.heard)s.correct++;else s.wrong++;
+  }
+  if(!result)assert.equal(lab.ccRecognize(rd,'D',evidence,before),null);
+}
+console.table(scores);
+for(const [group,s] of Object.entries(scores)){
+  if(group==='quiet'||group==='noisy'){
+    assert.ok(s.passed/s.clips>=.97,group+' strum recall');
+    assert.ok(s.correct/s.clips>=.78,group+' chord recall');
+    assert.ok(s.wrong/s.clips<=.04,group+' wrong names');
+  }else if(group!=='environment'){
+    assert.ok(s.passed/s.clips<=.10,group+' false strums');
+    assert.equal(s.after,0,group+' false chord names');
+  }
+}
+if(esc)assert.ok(scores.environment?.clips>0,'no environmental recordings found');

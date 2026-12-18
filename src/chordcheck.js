@@ -153,6 +153,14 @@ function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
 
+/* Reject non-strums before naming or testing a target. A rejected
+   attack must not set the level used to filter subsequent strums. */
+function ccRecognize(rd,target,evidence,before){
+  const score=strumScore(strumFeatures(rd,evidence));
+  if(score<STRUM_THRESHOLD)return null;
+  return ccJudge(rd,target,evidence,before);
+}
+
 function openChordCheck(){
   const st={target:null,log:[],live:null,seq:-1,pend:null,lastOn:null,status:'start',ring:null,rw:0,sr:48000,timer:0,lastHeard:null};
   window.CC=st;
@@ -192,8 +200,8 @@ function openChordCheck(){
       return;
     }
     const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;
-    const r=ccJudge(p.rd,p.target,p.fit||a.fit,p.before);
-    if(!r.heard&&!r.counts)return;
+    const r=ccRecognize(p.rd,p.target,p.fit||a.fit,p.before);
+    if(!r||(!r.heard&&!r.counts))return;
     if(r.verdict?.status==='UNSCORABLE'){
       st.lastHeard=null;$e('ccBig').textContent='-';$e('ccDia').innerHTML='';
       $e('ccSub').className='cc-sub';$e('ccSub').textContent='Unclear notes. Strum again.';
