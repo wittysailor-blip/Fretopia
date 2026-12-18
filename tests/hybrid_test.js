@@ -81,7 +81,8 @@ if(process.argv.includes('--speech')){
 const arg=process.argv.indexOf('--guitarset');
 if(arg!==-1){
   const {guitarSet}=require('./pitch_samples');
-  const scores={3:{exact:0,wrong:0,unnamed:0},4:{exact:0,wrong:0,unnamed:0}};
+  const scores={};
+  for(const phase of [3,4,5])scores[phase]={exact:0,wrong:0,unnamed:0};
   let total=0,eligible=0;
   for(const {midi,rd,before,evidence} of guitarSet(process.argv[arg+1],process.argv[arg+2],'test')){
     total++;
@@ -90,8 +91,8 @@ if(arg!==-1){
     if(!lab.CHORD_VOCAB.some(matches))continue;
     eligible++;
     const result=lab.ccRecognize(rd,null,evidence,before);
-    for(const phase of [3,4]){
-      const name=phase===4?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,3).heard;
+    for(const phase of [3,4,5]){
+      const name=phase===5?result?.heard:result&&lab.ccJudge(rd,null,evidence,before,phase).heard;
       if(!name)scores[phase].unnamed++;
       else if(matches(lab.chordParse(name)))scores[phase].exact++;
       else scores[phase].wrong++;
