@@ -85,12 +85,71 @@ function ccResidual(power,pcs){
   for(const pc of pcs)out-=power[pc];
   return Math.max(0,out);
 }
-function ccRank(c,power,learned){
+/* Combine pitch, chord and time evidence from this attack only. A stable
+   class needs a peak and salience at the same MIDI bin. Count octave
+   doubles once per frame, but retain distinct notes for the voice check. */
+function ccHybrid(rd,estimate){
+  const notes=new Float32Array(12),stable=new Float32Array(12),played=[];
+  for(let i=0;i<estimate.notes.length;i++){
+    const midi=38+i,pc=midi%12,p=estimate.notes[i];
+    notes[pc]=Math.max(notes[pc],p);
+    if(p>=.50)played.push(midi);
+  }
+  for(const v of rd){
+    if(v.mono)continue;
+    let mask=0;
+    for(let m=38;m<=84;m++){
+      const i=m-v.m0;
+      if(v.peaks[i]>=.08&&v.act[i]>=.12)mask|=1<<(m%12);
+    }
+    for(let pc=0;pc<12;pc++)if(mask&(1<<pc))stable[pc]++;
+  }
+  for(let pc=0;pc<12;pc++)stable[pc]/=rd.length;
+  const bass=played.length?played[0]%12:null;
+  return {notes,stable,bass,played,chroma:estimate.chroma};
+}
+
+/* Require separation from competing tones before using model evidence
+   to resolve a weak string or a conflict about the third. */
+function ccConsensus(h,pcs){
+  if(!h)return false;
+  const weakest=Math.min(...pcs.map(pc=>h.chroma[pc]));
+  if(weakest<.5||h.chroma.some((p,i)=>!pcs.includes(i)&&p>weakest-.25))return false;
+  return pcs.every(pc=>h.notes[pc]>=.40||h.stable[pc]>=.35);
+}
+
+/* To overrule the measured major/minor balance require the actual third
+   to win in both the neural note estimates and sustained direct peaks. */
+function ccThirdConfirmed(h,name){
+  const chord=chordParse(name);
+  if(!ccConsensus(h,chord.pcs))return false;
+  const third=chord.pcs[1],other=(chord.root+(chord.type==='m'?4:3))%12;
+  return h.notes[third]>=.50&&h.notes[third]>h.notes[other]&&
+    h.stable[third]>=.35&&h.stable[third]>h.stable[other];
+}
+
+/* Guitar strings sometimes trigger the speech glide detector. A flagged
+   attack must still pass normal naming and have at least four matching
+   pitches across multiple classes, with very little unexplained energy. */
+function ccPolyphonic(h,pcs){
+  if(!h||h.played.length<4||h.played.length>6)return false;
+  if(h.played.some(m=>!pcs.includes(m%12)))return false;
+  return pcs.filter(pc=>h.chroma[pc]>=.85&&h.notes[pc]>=.5&&h.stable[pc]>=.35).length>=2;
+}
+
+function ccRank(c,power,learned,hybrid){
   const rank=[];
   for(const v of CHORD_VOCAB){
     const residual=ccResidual(power,v.pcs),sim=cosSim(c,v.tpl);
     const agreement=learned?(sim+cosSim(learned,v.tpl))/2:sim;
-    const score=agreement-.10*residual-(v.pcs.length>3 ? .02 : 0);
+    let fused=agreement;
+    if(hybrid){
+      const notes=cosSim(hybrid.notes,v.tpl),stable=cosSim(hybrid.stable,v.tpl);
+      const weight=ccConsensus(hybrid,v.pcs) ? .15 : .04;
+      fused=(1-2*weight)*agreement+weight*(notes+stable);
+      if(hybrid.bass===v.root)fused+=.012;
+    }
+    const score=fused-.10*residual-(v.pcs.length>3 ? .02 : 0);
     rank.push({name:ccAscii(v),sim,residual,score});
   }
   return rank.sort((a,b)=>b.score-a.score);
@@ -106,12 +165,14 @@ function ccStrongClasses(fit){
   }
   return strong;
 }
-function ccSupported(rd,name,strong,power,learned){
+function ccSupported(rd,name,strong,power,learned,hybrid){
   const chord=chordParse(name);
   if(!chord.pcs.some(pc=>strong.has(pc)))return false;
   // A quiet string can fall below the relative power cutoffs. Accept that
   // case only with agreement on every tone and the same three-frame check.
-  const complete=learned&&chord.pcs.every(pc=>learned[pc]>=.65&&power[pc]>0);
+  const consensus=ccConsensus(hybrid,chord.pcs);
+  const complete=learned&&chord.pcs.every(pc=>power[pc]>0)&&
+    (chord.pcs.every(pc=>learned[pc]>=.65)||consensus);
   if(!complete){
     if(chord.pcs.filter(pc=>strong.has(pc)||power[pc]>=.10).length<2)return false;
     if(chord.pcs.filter(pc=>power[pc]>=.003||(strong.has(pc)&&power[pc]>0)).length<3)return false;
@@ -133,21 +194,28 @@ function ccSupported(rd,name,strong,power,learned){
 /* one strum's readings → what was heard, how sure, and (with a target) whether play-along would have counted it.
    The name combines the average reading with learned chroma. Plain major and minor chords win unless a 7th, sus or dim chord fits
    clearly better: a ringing open string easily adds a 7th, and a player testing G wants to hear "G", not "Gmaj7". */
-function ccJudge(rd,target,evidence,before=[],useLearned=true){const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
+function ccJudge(rd,target,evidence,before=[],phase=4){
+  const avg=new Float32Array(12),pe=new Float32Array(12);let n=0;
   for(const v of rd){for(let i=0;i<12;i++){avg[i]+=v.c[i];pe[i]+=v.pe?v.pe[i]:0;}n++;}
   const strong=ccStrongClasses(evidence);
   const power=n&&strong.size?ccSpectrum(rd,before):null;
-  const learned=power&&useLearned?learnedPitch(rd,evidence)?.chroma:null;
-  const rank=power?ccRank(avg,power,learned):[],tri=rank.find(x=>/^[A-G][b#]?m?$/.test(x.name));
-  const pick=tri&&rank[0].score-tri.score<=.08?tri:rank[0];
-  const matches=x=>x&&x.residual<=.35&&x.sim>.62&&outsiderRatio(avg,x.name)<=OUTSIDER_MAX;
+  const estimate=power&&phase>=3?learnedPitch(rd,evidence):null;
+  const learned=estimate?.chroma,hybrid=estimate&&phase>=4?ccHybrid(rd,estimate):null;
+  const rank=power?ccRank(avg,power,learned,hybrid):[],tri=rank.find(x=>/^[A-G][b#]?m?$/.test(x.name));
+  const pick=tri&&rank[0].score-tri.score<=(hybrid ? .09 : .08)?tri:rank[0];
+  const matches=x=>{
+    if(!x||!(x.residual<=.35&&x.sim>.62))return false;
+    const ratio=outsiderRatio(avg,x.name);
+    return ratio<=OUTSIDER_MAX||(ratio<=1.10&&ccConsensus(hybrid,chordParse(x.name).pcs)&&
+      outsiderRatio(hybrid.stable,x.name)<.5);
+  };
   let heard=matches(pick)?pick.name:null;
   /* the third decides major or minor; if it disagrees, the other one is the better guess when it fits nearly as well */
-  if(heard&&pick===tri&&!thirdOK(pe,heard)){
+  if(heard&&pick===tri&&!thirdOK(pe,heard)&&!ccThirdConfirmed(hybrid,heard)){
     const alt=heard.endsWith('m')?heard.slice(0,-1):heard+'m',a=rank.find(x=>x.name===alt);
     heard=matches(a)&&pick.score-a.score<.06?alt:null;
   }
-  if(heard&&!ccSupported(rd,heard,strong,power,learned))heard=null;
+  if(heard&&!ccSupported(rd,heard,strong,power,learned,hybrid))heard=null;
   const top=rank.find(x=>x.name===heard),hp=heard&&chordParse(heard);
   /* sure: nothing with another root comes close (a richer chord on the same root, like Gmaj7 for G, doesn't count against it) */
   const second=rank.find(x=>x.name!==heard&&!(hp&&chordParse(x.name).root===hp.root));
@@ -155,17 +223,20 @@ function ccJudge(rd,target,evidence,before=[],useLearned=true){const avg=new Flo
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[top,...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  return{heard,sure,rank:shown,avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  const polyphonic=sure&&top.residual<=.08&&ccPolyphonic(hybrid,hp.pcs);
+  return{heard,sure,polyphonic,rank:shown,avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
 
 /* Reject non-strums before naming or testing a target. A rejected
    attack must not set the level used to filter subsequent strums. */
-function ccRecognize(rd,target,evidence,before){
+function ccRecognize(rd,target,evidence,before,voice=false){
   const score=strumScore(strumFeatures(rd,evidence));
   if(score<STRUM_THRESHOLD)return null;
-  return ccJudge(rd,target,evidence,before);
+  if(voice&&(score<.98||evidence.quality<.80))return null;
+  const result=ccJudge(rd,target,evidence,before);
+  return voice&&!result.polyphonic?null:result;
 }
 
 function openChordCheck(){
@@ -194,20 +265,23 @@ function openChordCheck(){
 
   /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
   /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
-  /* talking or singing is not a strum: an attack the listener marks as voice, or readings mostly inside a voice glide, show nothing */
-  function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;if(p.on&&p.on.vs==='voice')return;if(p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2)return;let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
+  /* A voice or glide flag requires the stricter multi-string check in ccRecognize. */
+  function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;
+    const voice=p.on.vs==='voice'||p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2;
+    let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
     const a=p.on.attack,stream=Ear.attacks;
     if(!a||a.epoch!==stream?.epoch||a.checked)return;
     a.checked=true;
     const quality=stream.quality(a.start);
     if(a.overlap||quality!=='OK'){
+      if(voice)return;
       st.lastHeard=null;$e('ccBig').textContent='—';$e('ccDia').innerHTML='';
       $e('ccSub').className='cc-sub';
       $e('ccSub').textContent=quality==='CLIPPED'?'Mic overloaded. Play softer or move back.':'Unclear input. Strum again.';
       return;
     }
     const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;
-    const r=ccRecognize(p.rd,p.target,p.fit||a.fit,p.before);
+    const r=ccRecognize(p.rd,p.target,p.fit||a.fit,p.before,voice);
     if(!r||(!r.heard&&!r.counts))return;
     if(r.verdict?.status==='UNSCORABLE'){
       st.lastHeard=null;$e('ccBig').textContent='-';$e('ccDia').innerHTML='';
