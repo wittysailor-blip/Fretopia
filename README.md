@@ -57,6 +57,8 @@ For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingerin
 
 For continuous playing, open **Guitar transcription** in the guitar Lab. The [note tracker](tests/transcription.md) follows up to six overlapping pitches, displays start and end times and traces pitch movement in cents. Pause to finish ringing notes and save the last 200 ended notes and pitch curves as JSON. Audio stays on the device. The tracker works best on solo lines in a quiet room. Other pitched sounds can register as notes.
 
+[Phase 12](tests/precision.md) checks each proposed note against nearby pitches and overtones and estimates when the string was plucked. In the Lab's Guitar transcription view, the corrected time appears in both the live trace and the exported notes.
+
 [Phase 11](tests/overlap.md) helps Guitar transcription pick out quieter notes when strings overlap. A separate on-device classifier checks for speech. When the audio sounds like speech, a note needs to hold a stable pitch for longer before it appears.
 
 [Phase 10 measurements and training instructions](tests/guitar_notes.md) cover solo and overlapping notes in Guitar transcription. The tracker compares changes in overtones and background level and learns from separate environmental recordings. Speech and other pitched sounds can still produce false notes.

@@ -65,17 +65,21 @@ function hasCompanion(peaks,midi){
   });
 }
 
-/* Track the measured peaks, not their rounded note names. Confirm a new
-   attack across several frames and backdate it to the first observation.
+/* Track measured peaks on the original clock. Only the published
+   timestamp can move. Rejected tracks still claim their peaks so a
+   rejected overtone cannot repeatedly restart on the same sound.
    Voice-like candidates stay hidden until ten consecutive stable hits.
    Brief dropouts do not extend the reported offset. */
-function guitarTranscriber(sr,onEnd,offset=0){
-  const active=[],history=[],timbre=[];
+function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
+  const active=[],history=[],timbre=[],lastEnd=new Map();
   let samples=0,base=offset;
   const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
   function finish(tr){
     active.splice(active.indexOf(tr),1);
-    if(tr.note&&!tr.pending)onEnd(tr.note);
+    if(tr.note&&!tr.pending&&!tr.rejected){
+      lastEnd.set(tr.note.midi,tr.note.end);
+      onEnd(tr.note);
+    }
   }
   function update(tr,p,t){
     tr.last=t;
@@ -95,6 +99,7 @@ function guitarTranscriber(sr,onEnd,offset=0){
       // Permit an earlier decision when a second, independent pitch
       // supports the attack. Octave copies alone cannot establish this.
       tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=3;
+      if(row)tr.features=reviewRow(tr,history,row);
     }
     if(!tr.note&&(tr.hits===5||(tr.hits===4&&tr.overlap&&tr.attack>=.60))){
       const m=tr.anchor;
@@ -114,6 +119,13 @@ function guitarTranscriber(sr,onEnd,offset=0){
       const texture=speechRow(timbre);
       tr.pending=!!texture&&pitchNet(texture,SPEECH_NET)>.90;
       tr.note={start:tr.start,end:t,midi:Math.round(m),bend:0,points:[[tr.start,m]]};
+      const lead=review(tr.features,tr.note);
+      tr.rejected=!Number.isFinite(lead);
+      if(!tr.rejected&&lead>0){
+        const bound=lastEnd.get(tr.note.midi)??base;
+        tr.note.start=Math.min(tr.start,Math.max(bound,tr.start-lead));
+        tr.note.points[0][0]=tr.note.start;
+      }
       tr.stride=1;
     }
     if(tr.pending){
@@ -180,12 +192,13 @@ function guitarTranscriber(sr,onEnd,offset=0){
     for(const tr of active.slice())finish(tr);
     history.length=0;
     timbre.length=0;
+    lastEnd.clear();
     base=offset+samples/sr;
     feed=guitarSpectrum(sr,frame);
   }
   return {
     get time(){return offset+samples/sr;},
-    get notes(){return active.filter(tr=>tr.note&&!tr.pending).map(tr=>tr.note);},
+    get notes(){return active.filter(tr=>tr.note&&!tr.pending&&!tr.rejected).map(tr=>tr.note);},
     push(data){feed(data);samples+=data.length;},
     flush
   };

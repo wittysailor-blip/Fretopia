@@ -5,7 +5,7 @@ const {readWav}=require('./real_chords_eval');
 const {pitchTracks}=require('./pitch_samples');
 const src=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const fft=src('listen').split('/* chord vocabulary */')[0];
-const api=new Function([fft,src('pitch'),src('transcriptionweights'),src('onset'),src('onsetweights'),src('guitarspeech'),src('speechweights'),src('transcription')].join('\n')+'\nreturn {onsetRow,speechRow,hasCompanion,trackScores,guitarSpectrum,guitarTranscriber,SPEECH_NET};')();
+const api=new Function([fft,src('pitch'),src('transcriptionweights'),src('onset'),src('onsetweights'),src('guitarspeech'),src('speechweights'),src('reviewweights'),src('notereview'),src('transcription')].join('\n')+'\nreturn {reviewNote,onsetRow,speechRow,hasCompanion,trackScores,guitarSpectrum,guitarTranscriber,SPEECH_NET};')();
 
 function* recordings(audio,annotations,players,tracks=pitchTracks,kinds=['solo','comp']){
   for(const player of players)for(const kind of kinds)for(const track of tracks){
