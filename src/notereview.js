@@ -134,6 +134,34 @@ function harmonicBands(midi,spectra){
   return features;
 }
 
+/* Normalize each partial against its own moving background. Read
+   the existing spectral history, including silent frames, so the
+   reference decays even if a quiet string disappears for a moment. */
+function normalizedAttack(midi,spectra){
+  const hz=440*2**((Math.round(midi)-69)/12),out=[];
+  for(let h=1;h<=6;h++){
+    let mean=0,last=0,rise=0;
+    for(let age=19;age>=0;age--){
+      const frame=spectra[spectra.length-1-age];
+      let level=0;
+      if(frame){
+        const {bins,step}=frame,k=Math.round(hz*h/step);
+        level=Math.max(bins[k-1]||0,bins[k]||0,bins[k+1]||0);
+      }
+      mean+=.1*(level-mean);
+      if(age>4)continue;
+      const value=Math.sqrt(1+level/(mean+1e-5))-1;
+      if(age<4){
+        out.push(value);
+        rise=Math.max(rise,value-last);
+      }
+      last=value;
+    }
+    out.push(rise);
+  }
+  return out;
+}
+
 /* Evidence for a new note rather than a partial or the continuation of
    an earlier attack. All measurements come from the existing onset window. */
 function reviewRow(tr,history,onset,spectra){
@@ -169,7 +197,8 @@ function reviewRow(tr,history,onset,spectra){
   return [...onset,tr.attack,+tr.overlap,tr.support/4,tr.concentration/4,
     Math.abs(tr.anchor-Math.round(tr.anchor)),Math.abs(tr.pitch-tr.anchor),
     octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20,...means,...minima,...harmonicRise(tr.anchor,spectra.slice(-9)),
-    ...intervalContext(tr.anchor,frames),...partialEnvelope(tr.anchor,spectra),...harmonicBands(tr.anchor,spectra)];
+    ...intervalContext(tr.anchor,frames),...partialEnvelope(tr.anchor,spectra),...harmonicBands(tr.anchor,spectra),
+    ...normalizedAttack(tr.anchor,spectra)];
 }
 
 /* The first estimate is a decision score. The second measures how
@@ -179,8 +208,9 @@ function reviewRow(tr,history,onset,spectra){
    linear verifier for isolated notes, including slow bends. For
    overlaps, the frozen model takes the original 106 acoustic inputs
    and final speech score. The second model includes twelve intervals.
-   The third includes attack history. The newest verifier also sees
-   the harmonic bands, stored just before the nine spacing inputs. */
+   The third includes attack history. The fourth adds harmonic bands.
+   Preserve the final nine spacing inputs and speech score for both.
+   Only the newest model takes the normalized attack features. */
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
@@ -192,8 +222,13 @@ function reviewNote(row,note,cautious=false){
     const attack=[...row.slice(0,136),...row.slice(-10)];
     const prior=(pitchNet(inputs,model.quality)+pitchNet(context,CONTEXT_NET)+
       pitchNet(attack,ATTACK_REVIEW_NET))/3;
-    score=.5*(prior+pitchNet(row,BAND_NET));
-    threshold=speech>.90 ? .80 : cautious||row[1]>=.65 ? .60 : .50;
+    const bands=[...row.slice(0,184),...row.slice(-10)];
+    const previous=.5*(prior+pitchNet(bands,BAND_NET));
+    score=.5*(previous+pitchNet(row,NORMALIZED_NET));
+    const ringing=row[70]<.10&&row[72]>.60;
+    if(speech>.75)threshold=.90;
+    else if(ringing)threshold=.75;
+    else threshold=cautious||row[1]>=.65 ? .60 : .57;
   }else{
     score=pitchNet(inputs,[[model.quality]]);
     threshold=cautious ? .60 : .50;

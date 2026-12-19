@@ -15,11 +15,12 @@ function addNoise(x,seed){
   return x.map(v=>v+gain*(2*(seed=seed*16807%2147483647)/2147483647-1));
 }
 
-function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review,quietDir){
+function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review,quietDir,bySong){
   const stats={};
   for(const {name,kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks,kinds)){
     const s=stats[kind]??={files:0,seconds:0,reference:0,predicted:0,onsets:0,offsets:0,
       overlap:0,overlapMatched:0,onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
+    const before=bySong?{...s}:null;
     // The pickup channel labels are used only for scoring. The tracker
     // gets the same microphone signal in both quiet and ordinary tests.
     const quiet=new Set();
@@ -69,6 +70,12 @@ function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review,quie
       }
     }
     assert.equal(quiet.size,0,'unmatched quiet reference labels');
+    if(bySong){
+      const song=name.slice(3,-5); // PP_<song>_comp
+      const totals=bySong.get(song)??{files:0,quiet:0,quietMatched:0,predicted:0,onsets:0};
+      for(const k of Object.keys(totals))totals[k]+=s[k]-(before[k]??0);
+      bySong.set(song,totals);
+    }
   }
   for(const [kind,s] of Object.entries(stats)){
     if(s.quiet)s.quietRecall=s.quietMatched/s.quiet;
@@ -129,20 +136,52 @@ function checkPhase13(comp,mode='standard'){
   }
 }
 
+// Pool the same three players within each composition. Give every
+// song equal weight in the macro averages, regardless of note count.
+function compareSongs(bySong){
+  const baseline=require('./phase17_songs.json');
+  assert.equal(bySong.size,Object.keys(baseline).length);
+  const rows=[];
+  for(const [song,s] of bySong){
+    const [quiet,matched,predicted,onsets]=baseline[song];
+    assert.equal(s.files,3);
+    assert.equal(s.quiet,quiet);
+    rows.push({song,quietGain:s.quietMatched-matched,
+      before:matched/quiet,after:s.quietMatched/quiet,
+      precisionBefore:onsets/predicted,precisionAfter:s.onsets/s.predicted});
+  }
+  console.table(rows);
+  function report(label,group){
+    const mean=k=>group.reduce((sum,r)=>sum+r[k],0)/group.length;
+    const summary={songs:group.length,up:group.filter(r=>r.quietGain>0).length,
+      down:group.filter(r=>r.quietGain<0).length,
+      precisionUp:group.filter(r=>r.precisionAfter>r.precisionBefore).length,
+      before:mean('before'),after:mean('after'),
+      precisionBefore:mean('precisionBefore'),precisionAfter:mean('precisionAfter')};
+    console.log(label,summary);
+    return summary;
+  }
+  const overall=report('All songs',rows);
+  report('Songs outside fitting',rows.filter(r=>unseenTracks.includes(r.song)));
+  assert.ok(overall.after>overall.before,'increase average quiet recall per song');
+  assert.ok(overall.up>overall.down,'more songs gain quiet notes than lose them');
+  assert.ok(overall.precisionAfter>=overall.precisionBefore,'preserve average precision per song');
+}
+
 // Compare all three guitarists on exactly the same songs. Weights
-// were fitted on players 00-02. Baselines are from Phase 16 (ec05eaf).
+// were fitted on players 00-02. Baselines are from Phase 17 (4ec2d62).
 function comparePlayers(audio,jams,quietDir){
   const tracks=trainTracks.concat(unseenTracks,novel,reserve);
   assert.equal(new Set(tracks).size,30);
   const baseline=[
-    ['03',6722,2039,633,3520,4049],
-    ['04',7669,2201,627,3636,4302],
-    ['05',6536,2845,1663,4029,4685]
+    ['03',6722,2039,667,3614,4106],
+    ['04',7669,2201,667,3735,4393],
+    ['05',6536,2845,1702,4116,4743]
   ];
-  const results=[];
+  const results=[],bySong=new Map();
   for(const [player,reference,quiet,matched,onsets,predicted] of baseline){
     console.log('Player',player);
-    const {comp}=evaluate(audio,jams,[player],tracks,false,['comp'],undefined,quietDir);
+    const {comp}=evaluate(audio,jams,[player],tracks,false,['comp'],undefined,quietDir,bySong);
     assert.equal(comp.files,30);
     assert.equal(comp.reference,reference);
     assert.equal(comp.quiet,quiet);
@@ -150,6 +189,7 @@ function comparePlayers(audio,jams,quietDir){
       recallChange:comp.quietRecall-matched/quiet,precisionChange:comp.precision-onsets/predicted});
   }
   console.table(results);
+  compareSongs(bySong);
   for(const result of results){
     assert.ok(result.quietGain>0,'recover quiet notes for player '+result.player);
     assert.ok(result.precisionChange>=0,'preserve precision for player '+result.player);

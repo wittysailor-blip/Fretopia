@@ -57,6 +57,8 @@ For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingerin
 
 For continuous playing, open **Guitar transcription** in the guitar Lab. The [note tracker](tests/transcription.md) follows up to six overlapping pitches, displays start and end times and traces pitch movement in cents. Pause to finish ringing notes and save the last 200 ended notes and pitch curves as JSON. Audio stays on the device. The tracker works best on solo lines in a quiet room. Other pitched sounds can register as notes.
 
+[Phase 18](tests/song_recall.md) follows quiet attacks through a brief gap and checks each harmonic against its recent background. On 90 GuitarSet performances, quiet recall rose from 42.85% to 44.29% and precision rose from 86.58% to 87.00%. Quiet recall improved on 23 of 30 songs.
+
 [Phase 17](tests/soft_onsets.md) checks changes at the expected frequencies of a quiet note and its harmonics. Across 90 GuitarSet performances, the lowest player recall for quiet notes rose from 28.49% to 30.30%. Precision improved for each of the three players.
 
 [Phase 16](tests/quiet_attacks.md) measures how each harmonic changes relative to its recent level. The Lab uses that evidence and the timing of nearby attacks to recover quieter notes under ringing strings. On 90 GuitarSet performances, quiet-note recall rose from 40.58% to 41.26% and precision rose from 85.45% to 85.80%.
