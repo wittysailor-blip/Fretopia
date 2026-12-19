@@ -39,6 +39,22 @@ assert.deepEqual(api.harmonicContrast(110,1,()=>1),Array(6).fill(0));
 const isolated=api.harmonicContrast(110,1,f=>f%110===0?1:.1);
 assert.ok(isolated.every(v=>v>.7));
 assert.deepEqual(isolated,api.harmonicContrast(110,.5,f=>f%110===0 ? .5 : .05));
+// A drifting partial one bin away in the prior spectrum is not a
+// new attack. A separate upper partial can still rise from silence.
+const band=(k,a)=>{
+  const bins=new Float32Array(90);
+  bins[k]=a;
+  return {bins,step:10};
+};
+const attackFrames=Array.from({length:4},()=>band(11,1));
+for(const frame of attackFrames)frame.bins[22]=.5;
+const flux=api.harmonicRise(45,[band(12,1),...attackFrames]);
+assert.equal(flux.length,12);
+assert.equal(flux[0],0);
+assert.ok(flux[2]>.8);
+assert.equal(flux[3],0);
+assert.deepEqual(api.harmonicRise(45,[null,null]),Array(12).fill(0));
+assert.ok(api.harmonicRise(45,attackFrames)[0]>.9);
 const a=Array(16).fill(.2),b=Array(16).fill(.8);
 assert.equal(api.speechRow([a,b,a]),null);
 const separated=api.speechRow([a,a,null,b,b]);
@@ -125,7 +141,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,94);
+    assert.equal(row.length,107);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
@@ -198,8 +214,8 @@ for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
   }
   console.log('Spoken words',{split,files,withNotes,events});
   assert.equal(files,split==='test'?234:750);
-  const [beforeEvents,beforeClips]=split==='test'?[39,29]:[81,64];
-  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 11 speech rejection');
+  const [beforeEvents,beforeClips]=split==='test'?[32,22]:[75,61];
+  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 13 speech rejection');
 }
 
 if(process.argv.includes('--speech')){
@@ -234,12 +250,12 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 11.
+    // Fixed 100-clip subset from strum.md, compared with Phase 13.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<=9&&counts.events<=19&&counts.bends<=10);
+    assert.ok(counts.withNotes<=9&&counts.events<=13&&counts.bends<=6);
   }
   if(process.argv.includes('--fold3')){
     assert.equal(counts.files,50);
-    assert.ok(counts.withNotes<=6&&counts.events<=13,'independent environmental regression');
+    assert.ok(counts.withNotes<=4&&counts.events<=8,'independent environmental regression');
   }
 }
