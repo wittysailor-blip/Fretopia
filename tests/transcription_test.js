@@ -55,6 +55,38 @@ assert.ok(flux[2]>.8);
 assert.equal(flux[3],0);
 assert.deepEqual(api.harmonicRise(45,[null,null]),Array(12).fill(0));
 assert.ok(api.harmonicRise(45,attackFrames)[0]>.9);
+// A soft harmonic can rise while the fundamental is decaying. The
+// reference follows each band separately and resets after a pause.
+const sustainFrames=Array.from({length:16},()=>band(11,2));
+const envelope=api.partialEnvelope(45,[...sustainFrames,...attackFrames]);
+assert.equal(envelope.length,18);
+assert.equal(envelope[0],-.5);
+assert.equal(envelope[3],1);
+assert.equal(envelope[5],0);
+const halfVolume=[...sustainFrames,...attackFrames].map(({step,bins})=>({step,bins:bins.map(v=>v*.5)}));
+assert.deepEqual(api.partialEnvelope(45,halfVolume),envelope);
+assert.deepEqual(api.partialEnvelope(45,Array(20).fill(null)),Array(18).fill(0));
+assert.ok(api.partialEnvelope(45,[band(11,2),null,...attackFrames])[0]>envelope[0]);
+// Nominal harmonic bands preserve the before/after order even when
+// the measured pitch drifts. A subharmonic uses its own band.
+const bands=api.harmonicBands(45.3,attackFrames);
+assert.equal(bands.length,48);
+assert.deepEqual(bands,api.harmonicBands(44.8,attackFrames));
+assert.deepEqual(bands.slice(6,8),[0,0]);
+assert.ok(bands[8]>.99&&bands[9]>.8);
+assert.ok(bands[20]>.99&&bands[21]>.8&&bands[21]<bands[9]);
+assert.equal(bands[3],0);
+assert.ok(api.harmonicBands(45,[band(6,1)])[5]>.99);
+assert.deepEqual(api.harmonicBands(45,[null]),Array(48).fill(0));
+assert.ok(api.harmonicBands(45,[band(14,1)])[10]<0);
+// Nearby proposed attacks are separate from same-pitch repeats.
+const previous=[{midi:55,t:.9,score:1},{midi:62,t:.96,score:.5}];
+const spacing=api.attackContext(previous,55,1);
+assert.ok(spacing[0]>0&&spacing[0]<spacing[3]);
+assert.equal(spacing[7],spacing[3]*.5);
+assert.equal(spacing[8],.2);
+assert.deepEqual(api.attackContext(previous,55,1.5),Array(9).fill(0));
+assert.deepEqual(api.attackContext([{midi:67,t:1,score:1}],55,1),[0,0,1,0,0,0,1,0,0]);
 // A transposed voicing should supply the same relative evidence.
 // Duplicate peaks in another octave must not inflate a pitch class.
 const intervals=(m,others)=>api.intervalContext(m,[others.map(p=>peak(p,.2))]);
@@ -154,7 +186,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,119);
+    assert.equal(row.length,194);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
@@ -227,8 +259,8 @@ for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
   }
   console.log('Spoken words',{split,files,withNotes,events});
   assert.equal(files,split==='test'?234:750);
-  const [beforeEvents,beforeClips]=split==='test'?[32,22]:[75,61];
-  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 13 speech rejection');
+  const [beforeEvents,beforeClips]=split==='test'?[24,19]:[56,52];
+  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 16 speech rejection');
 }
 
 if(process.argv.includes('--speech')){
@@ -263,9 +295,9 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 13.
+    // Fixed 100-clip subset from strum.md, compared with Phase 15 for notes.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<=9&&counts.events<=13&&counts.bends<=6);
+    assert.ok(counts.withNotes<=8&&counts.events<=11&&counts.bends<=6);
   }
   if(process.argv.includes('--fold3')){
     assert.equal(counts.files,50);

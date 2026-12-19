@@ -78,7 +78,7 @@ function hasCompanion(peaks,midi){
    Voice-like candidates stay hidden until ten consecutive stable hits.
    Brief dropouts do not extend the reported offset. */
 function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
-  const active=[],history=[],spectra=[],timbre=[],lastEnd=new Map();
+  const active=[],recent=[],history=[],spectra=[],timbre=[],lastEnd=new Map();
   let samples=0,base=offset;
   const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
   function finish(tr){
@@ -105,31 +105,37 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
       tr.attack=row?pitchNet(row,ONSET_NET):0;
       // Permit an earlier decision when a second, independent pitch
       // supports the attack. Octave copies alone cannot establish this.
-      tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=3;
+      tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=2;
       if(row)tr.features=reviewRow(tr,history,row,spectra);
     }
-    if(!tr.note&&(tr.hits===5||(tr.hits===4&&tr.overlap&&tr.attack>=.60))){
+    const masked=tr.overlap&&tr.features?.[1]<.65;
+    const early=tr.hits===4&&tr.overlap&&tr.attack>=(masked ? .15 : .60);
+    if(!tr.note&&(tr.hits===5||early)){
       const m=tr.anchor;
       // A clear attack can admit a less centered initial pitch. Require
       // consistent spectral support even for the most confident starts.
       const clear=tr.attack>=.85;
       const support=tr.support/tr.hits,concentration=tr.concentration/tr.hits;
-      const masked=tr.overlap&&tr.features?.[1]<.65;
-      const stable=support>=(masked ? .12 : tr.overlap ? .30 : .42)&&
+      const stable=support>=(masked ? .08 : tr.overlap ? .30 : .42)&&
         concentration>=(masked||clear ? .45 : .50);
       // A dominant pitch can outlast its attack on a slow bend. Keep a
       // lower onset floor only with sustained, high frame confidence.
       const dominant=support>=.90&&concentration>.62;
-      const floor=dominant ? .08 : masked ? .05 : tr.overlap ? .30 : .35;
-      if(!tr.features||!(tr.attack>=floor&&stable)||Math.abs(m-Math.round(m))>(clear ? .42 : .30)||Math.abs(m-y)>.40){
+      const floor=dominant ? .08 : masked ? .008 : tr.overlap ? .30 : .35;
+      const tuning=clear||masked ? .42 : .30;
+      const drift=masked ? .50 : .40;
+      if(!tr.features||!(tr.attack>=floor&&stable)||Math.abs(m-Math.round(m))>tuning||Math.abs(m-y)>drift){
         finish(tr);
         return;
       }
       const texture=speechRow(timbre);
       const speech=texture?pitchNet(texture,SPEECH_NET):0;
       tr.pending=speech>.90;
-      tr.features.push(speech);
-      tr.note={start:tr.start,end:t,midi:Math.round(m),bend:0,points:[[tr.start,m]]};
+      const midi=Math.round(m);
+      while(recent.length&&t-recent[0].t>.30)recent.shift();
+      tr.features.push(...attackContext(recent,midi,t),speech);
+      recent.push({midi,t,score:tr.attack});
+      tr.note={start:tr.start,end:t,midi,bend:0,points:[[tr.start,m]]};
       const cautious=tr.pending||tr.attack<.30;
       const lead=review(tr.features,tr.note,cautious);
       tr.rejected=!Number.isFinite(lead);
@@ -163,10 +169,10 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
     }
     tr.prev2=tr.prev;tr.prev=y;
   }
-  /* Retain five prior frames and four attack frames. Copy the part
+  /* Retain sixteen prior frames and four attack frames. Copy the part
      of the FFT covering the six partials before its buffer is reused. */
   function frame(time,peaks,feature,mag,step){
-    const recycled=spectra.length===9?spectra.shift():null;
+    const recycled=spectra.length===20?spectra.shift():null;
     if(mag){
       const bins=recycled?.bins??new Float32Array(mag.length);
       bins.set(mag);
@@ -192,7 +198,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
       // Another string can mask a re-pick. Keep the stricter threshold
       // when the pitch is alone.
       if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.2||best.a>tr.previousLevel*1.55)&&
-         (best.score>.65||(best.score>.40&&(tr.overlap||hasCompanion(peaks,best.midi))))){
+         (best.score>.65||(best.score>.25&&(tr.overlap||hasCompanion(peaks,best.midi))))){
         finish(tr);
         continue;
       }
@@ -201,7 +207,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
     }
     for(const p of candidates){
       if(p.used||active.length>=6)continue;
-      if((p.score<.32||p.row[3]<.45)&&!(p.score>=.07&&quietPeak(p,peaks)))continue;
+      if((p.score<.32||p.row[3]<.45)&&!(p.score>=.04&&quietPeak(p,peaks)))continue;
       const tr={start:t,hits:0,first:p.midi,support:0,concentration:0};
       active.push(tr);
       update(tr,p,t);
@@ -212,6 +218,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
     feed(new Float32Array(Math.round(.036*sr)));
     for(const tr of active.slice())finish(tr);
     history.length=0;
+    recent.length=0;
     spectra.length=0;
     timbre.length=0;
     lastEnd.clear();
