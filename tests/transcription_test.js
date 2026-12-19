@@ -79,6 +79,16 @@ assert.equal(bands[3],0);
 assert.ok(api.harmonicBands(45,[band(6,1)])[5]>.99);
 assert.deepEqual(api.harmonicBands(45,[null]),Array(48).fill(0));
 assert.ok(api.harmonicBands(45,[band(14,1)])[10]<0);
+// Background normalization suppresses sustain but preserves a new
+// harmonic even when the fundamental has been ringing for 16 frames.
+const fresh=api.normalizedAttack(45,attackFrames);
+const prior=api.normalizedAttack(45,[...sustainFrames,...attackFrames]);
+assert.equal(fresh.length,30);
+assert.ok(fresh[0]>prior[0]&&fresh[4]>prior[4]);
+assert.deepEqual(fresh.slice(5,10),prior.slice(5,10));
+assert.deepEqual(api.normalizedAttack(45,Array(20).fill(null)),Array(30).fill(0));
+assert.ok(api.normalizedAttack(45,[...sustainFrames,null,...attackFrames])[0]>prior[0]);
+assert.deepEqual(prior,api.normalizedAttack(45,[band(11,50),...sustainFrames,...attackFrames]));
 // Nearby proposed attacks are separate from same-pitch repeats.
 const previous=[{midi:55,t:.9,score:1},{midi:62,t:.96,score:.5}];
 const spacing=api.attackContext(previous,55,1);
@@ -171,6 +181,27 @@ for(const sr of [44100,48000]){
   assert.ok(pair[0].end>pair[1].start&&Math.abs(pair[1].start-.13)<.05);
   assert.deepEqual(pair,track(dyad,sr,997).sort((a,b)=>a.start-b.start));
 
+  // Remove a single measured B peak, then two. The onset clock must
+  // span one dropout but restart after two, without inventing a peak.
+  if(sr===44100)for(const missing of [1,2]){
+    const sparse=(rate,frame)=>api.guitarSpectrum(rate,(t,peaks,...rest)=>{
+      if(t>=.15&&t<.15+missing*.015)peaks=peaks.filter(p=>Math.abs(p.midi-59)>.65);
+      frame(t,peaks,...rest);
+    });
+    const starts=[];
+    const stream=api.guitarTranscriber(sr,()=>{},0,(row,note,cautious)=>{
+      if(note.midi===59){
+        starts.push(note.start);
+        assert.equal(row[44]===0,missing===1);
+      }
+      return api.reviewNote(row,note,cautious);
+    },sparse);
+    stream.push(dyad);
+    stream.flush();
+    assert.equal(starts.length,1);
+    assert.ok(Math.abs(starts[0]-(missing===1?.135:.180))<.001);
+  }
+
   const x=new Float32Array(sr*2);
   pluck(x,sr,.10,.60,57);
   pluck(x,sr,.70,.50,57);
@@ -186,7 +217,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,194);
+    assert.equal(row.length,224);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
@@ -246,6 +277,7 @@ for(let k=0;k<300;k++){
 }
 console.log('Transcription fixtures and 300 additional random bursts passed');
 
+let speechEvents=0;
 for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
   const commandArg=process.argv.indexOf(flag);
   if(commandArg<0)continue;
@@ -257,10 +289,11 @@ for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
     events+=notes.length;
     withNotes+=notes.length>0;
   }
+  speechEvents+=events;
   console.log('Spoken words',{split,files,withNotes,events});
   assert.equal(files,split==='test'?234:750);
-  const [beforeEvents,beforeClips]=split==='test'?[24,19]:[56,52];
-  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 16 speech rejection');
+  const [beforeEvents,beforeClips]=split==='test'?[20,19]:[56,50];
+  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve speech rejection on each split');
 }
 
 if(process.argv.includes('--speech')){
@@ -276,8 +309,13 @@ if(process.argv.includes('--speech')){
     events+=notes.length;
     withNotes+=notes.length>0;
   }
+  speechEvents+=events;
   console.log('Spoken prompts',{files:clips.length,withNotes,events});
   assert.ok(clips.length===17&&events<=7&&withNotes<=5,'speech regression');
+}
+
+if(['--commands','--reserve','--speech'].every(flag=>process.argv.includes(flag))){
+  assert.ok(speechEvents<=79,'preserve Phase 17 speech rejection overall');
 }
 
 if(process.argv[2]&&!process.argv[2].startsWith('--')){
@@ -295,9 +333,9 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
   }
   console.log('Environmental clips',counts);
   if(process.argv.includes('--esc-regression')){
-    // Fixed 100-clip subset from strum.md, compared with Phase 15 for notes.
+    // Fixed 100-clip subset from strum.md, compared with Phase 17.
     assert.equal(counts.files,100);
-    assert.ok(counts.withNotes<=8&&counts.events<=11&&counts.bends<=6);
+    assert.ok(counts.withNotes<=6&&counts.events<=9&&counts.bends<=4);
   }
   if(process.argv.includes('--fold3')){
     assert.equal(counts.files,50);

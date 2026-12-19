@@ -5,7 +5,7 @@ const {readWav}=require('./real_chords_eval');
 const {pitchTracks}=require('./pitch_samples');
 const src=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const fft=src('listen').split('/* chord vocabulary */')[0];
-const api=new Function([fft,src('pitch'),src('transcriptionweights'),src('onset'),src('onsetweights'),src('guitarspeech'),src('speechweights'),src('reviewweights'),src('overlapweights'),src('contextweights'),src('attackweights'),src('bandweights'),src('notereview'),src('transcription')].join('\n')+'\nreturn {harmonicBands,attackContext,partialEnvelope,intervalContext,harmonicRise,quietPeak,harmonicContrast,reviewNote,onsetRow,speechRow,hasCompanion,trackScores,guitarSpectrum,guitarTranscriber,SPEECH_NET};')();
+const api=new Function([fft,src('pitch'),src('transcriptionweights'),src('onset'),src('onsetweights'),src('guitarspeech'),src('speechweights'),src('reviewweights'),src('overlapweights'),src('contextweights'),src('attackweights'),src('bandweights'),src('normalizedweights'),src('notereview'),src('transcription')].join('\n')+'\nreturn {normalizedAttack,harmonicBands,attackContext,partialEnvelope,intervalContext,harmonicRise,quietPeak,harmonicContrast,reviewNote,onsetRow,speechRow,hasCompanion,trackScores,guitarSpectrum,guitarTranscriber,SPEECH_NET};')();
 
 const reserve=["BN1-147-Gb","Funk2-108-Eb","Jazz1-200-B","Jazz2-187-F#","Rock1-130-A","SS2-107-Ab"];
 const novel=["BN3-154-E","Funk1-114-Ab","Funk3-112-C#","Jazz3-150-C","Rock3-117-Bb","SS3-98-C"];
