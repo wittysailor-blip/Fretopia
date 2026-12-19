@@ -142,6 +142,17 @@ for(const rate of [44100,48000]){
   strum.raw(new Float32Array(rate),1);
   strum.propose(.6,0,'rise');strum.propose(.68,0,'rise');assert.equal(strum.list.length,1);
   strum.propose(.73,0,'rise');assert.equal(strum.list.length,2);assert.ok(strum.list[0].overlap);
+  // A later string in an uninterrupted strum must not truncate the
+  // evidence or move the timestamp. A release reopens the detector.
+  const sweep=new GuitarAttacks(rate,3);
+  sweep.raw(new Float32Array(rate),1);
+  sweep.propose(.2,0,'rise');sweep.list[0].sweep=.35;
+  sweep.propose(.36,0,'rise');sweep.propose(.45,0,'flux');
+  assert.equal(sweep.list.length,1);assert.equal(sweep.list[0].until,Infinity);
+  sweep.list[0].released=true;sweep.propose(.5,0,'rise');
+  assert.equal(sweep.list.length,2);assert.equal(sweep.list[0].until,.5);
+  sweep.list[1].sweep=.15;sweep.propose(.66,0,'rise');
+  assert.equal(sweep.list.length,3);
   Object.assign(p,{t:0,lastAudio:2,bpm:120,speed:1,wait:false,notes:[{start:0},{start:1}]});
   assert.equal(p.owner({t:2.25}),p.notes[0]);p.notes[0].judged=true;
   assert.equal(p.owner({t:2.25}),null);

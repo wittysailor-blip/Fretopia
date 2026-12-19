@@ -3,9 +3,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
-const {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint}=new Function(
+const {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans}=new Function(
   read('voicing')+read('listen')+read('hear')+require('./lesson_dsp')+
-  'return {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint};')();
+  'return {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans};')();
 Ear.want={voice:'notes'};
 Ear.viv=[];
 const sr=44100;
@@ -69,4 +69,52 @@ assert.equal(check().reason,'EXTRA');
 result.sure=true;
 chord[0].mode='EXACT';
 assert.equal(check().reason,'EXTRA');
+// A named triad may omit doubles, but a suggestion from the
+// recognizer cannot supply a missing third or a different bass class.
+const chart={shape:[-1,-1,0,2,3,2],grading:'SYMBOL'};
+const [triad]=guitarChordPlans(chart);
+assert.equal(triad.mode,'SYMBOL');
+assert.equal(guitarChordPlans({...chart,grading:'EXACT'})[0].mode,'EXACT');
+assert.equal(guitarChordPlans({...chart,grading:undefined})[0].mode,'CHORD');
+assert.equal(guitarChordPlans({...chart,alternatives:[]})[0].mode,'CHORD');
+assert.equal(guitarChordPlans({...chart,shape:[-1,-1,0,2,1,2]})[0].mode,'CHORD');
+const reject=guitarDecision({...chordFit,r:new Float32Array(47)},[triad]);
+const makeFrame=(i,ms)=>{
+  const c=new Float32Array(12),peaks=new Float32Array(47);
+  for(const m of ms){c[m%12]=1;peaks[m-38]=1;}
+  return {c,pe:c.slice(),act:peaks,peaks,m0:38,t:i*.023};
+};
+const seq=ms=>Array.from({length:7},(_,i)=>makeFrame(i,ms));
+const d={heard:'D',sure:true};
+const ok=live.symbol(reject,d,seq([50,57,66]));
+assert.equal(ok.status,'PASS');
+assert.deepEqual(ok.matched,[50,57,66]);
+// Upper partials favor Dadd9 in chroma. Only a clear direct D
+// voicing may resolve that extension to the requested triad.
+const extension=seq([50,57,62,66]);
+for(const v of extension){v.c[4]=1.2;v.c[0]=.9;v.c[7]=.9;}
+assert.equal(live.symbol(reject,d,extension)?.status,'PASS');
+for(const v of extension)v.peaks[66-v.m0]=0;
+assert.equal(live.symbol(reject,d,extension),null);
+const highFifth=seq([50,62,66,69]);
+assert.deepEqual(live.symbol(reject,d,highFifth).matched.slice().sort(),[50,62,66,69]);
+assert.equal(live.symbol(reject,{...d,sure:false},highFifth),null);
+assert.equal(live.symbol(reject,d,seq([50,57,62])),null);
+assert.equal(live.symbol(reject,d,seq([50,57,65])),null);
+assert.equal(live.symbol(reject,d,seq([50,57,54])),null);
+const disputed=seq([50,57,66]);
+for(const v of disputed){v.pe[5]=.9;v.peaks[65-v.m0]=.6;}
+assert.equal(live.symbol(reject,d,disputed),null,'ambiguous third energy');
+for(const v of disputed){v.pe[5]=.99;v.peaks[65-v.m0]=.1;}
+assert.equal(live.symbol(reject,d,disputed),null,'a direct peak cannot break a near tie');
+for(const v of disputed){v.pe[5]=.1;v.peaks[65-v.m0]=.8;}
+assert.equal(live.symbol(reject,d,disputed),null,'ambiguous direct third');
+assert.equal(live.symbol(reject,d,seq([50,57,66,60,63,68])),null,'outside tones');
+assert.equal(live.symbol(reject,{heard:'Dm',sure:true},seq([50,57,66])),null);
+const interrupted=seq([]);
+interrupted[1]=makeFrame(1,triad.notes);
+interrupted[3]=makeFrame(3,triad.notes);
+assert.equal(live.symbol(reject,d,interrupted).status,'PASS');
+interrupted[3].t+=.04;
+assert.equal(live.symbol(reject,d,interrupted),null);
 console.log('Live overlap, direct peaks, stale evidence, grouped tabs and empty strum checks passed');

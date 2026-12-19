@@ -83,7 +83,7 @@ $('#hscroll').addEventListener('click',e=>{const b=e.target.closest('[data-song]
 function parseSong(song){if(song.part)return Parts.notes(song.part);let t=0;const out=[];
   if(song.kind==='bols'){let seq=[],dur=1;if(song.bols)seq=song.bols.split(/\s+/);else{const T=TAALS[song.taal];for(let r=0;r<song.cycles*(song.dugun?2:1);r++)seq.push(...T.bols);dur=song.dugun?.5:1;}
     seq.forEach(b=>{out.push({bol:b,rest:b==='_',start:t,beats:dur,lanes:bolLanes(b)});t+=dur;});return{notes:out,total:t};}
-  if(song.kind==='chords'){for(const tok of song.chords.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1,shape=CHORD_SHAPES[nm]||[];out.push({chord:nm,shape,midis:shape.map((f,i)=>f<0?null:OPEN[i]+f).filter(x=>x!=null),start:t,beats});t+=beats;}return{notes:out,total:t};}
+  if(song.kind==='chords'){for(const tok of song.chords.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1,shape=CHORD_SHAPES[nm]||[];out.push({chord:nm,grading:'SYMBOL',shape,midis:shape.map((f,i)=>f<0?null:OPEN[i]+f).filter(x=>x!=null),start:t,beats});t+=beats;}return{notes:out,total:t};}
   if(song.kind==='sargam'||song.lib){const p=libParse(song.notes);if(song.kind==='tab')p.notes.forEach(n=>{if(n.rest)return;const m=song.base+n.semi;Object.assign(n,{midi:m},song.strings?tabOn(m,song.strings):tabPos(m));});return p;}
   for(const tok of song.notes.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1;if(nm==='_'){out.push({rest:true,start:t,beats});t+=beats;continue;}const midi=nameMidi(nm);out.push({midi,...(song.strings?tabOn(midi,song.strings):tabPos(midi)),start:t,beats});t+=beats;}
   return{notes:out,total:t};}
@@ -370,11 +370,17 @@ const Player={
     }
     if(this.kind==='tab')return !Ear.inGlide(a.t+.08);
     const acc={};
+    let last=-Infinity;
     for(const v of this.guitarViews){
       const ch=v.chroma;
       if(!ch||ch.t<a.t+.035||ch.t>=end||ch.t+.047>=a.until)continue;
       if(Ear.voiceAt(ch.t)!=='clear'||!this.chordLevel(v.rms,ch)||
-          !guitarFrameOK(ch,n.verdict,acc)){hits=0;continue;}
+          !guitarFrameOK(ch,n.verdict,acc)){
+        if(!n.verdict.symbol)hits=0;
+        continue;
+      }
+      if(n.verdict.symbol&&ch.t-last>=.055)hits=0;
+      last=ch.t;
       if(++hits>=2){
         this.chordHeard=n.verdict.recognition?.heard??chordFit(ch.c,n.target||n.snd||n.chord).best;
         this.noteMissing(ch,n);return true;
@@ -413,6 +419,11 @@ const Player={
       const n=this.owner(a,waiting);
       if(!n||!n.plans?.length||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
       if(pending.length>=8){this.noCredit(n,'GAP');continue;}
+      if(n.plans[0].mode==='SYMBOL'){
+        const next=this.notes[n.eventId+1];
+        const spacing=next?(next.start-n.start)/this.bps():Infinity;
+        a.sweep=Math.min(.35,spacing/2);
+      }
       pending.push({a,n,pass:this.credits});
     }
     const blocked=new Set();
