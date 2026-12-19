@@ -1,0 +1,229 @@
+12-19 13:51:30.019  6079  6101 I TestRunner: started: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-19 13:51:30.021  1733  2273 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-19 13:51:30.030   530  2402 W InputManager-JNI: Input channel object 'bbceff8 com.fretopia.app/com.fretopia.app.FretopiaActivity (client)' was disposed without first being removed with the input manager!
+12-19 13:51:30.049  6079  6137 D AAudio  : AAudioStream_requestStop(s#1) called
+12-19 13:51:30.049  6079  6137 D AAudioStream: setState(s#1) from 4 to 9
+12-19 13:51:30.049  6079  6137 D AudioTrack: stop(25): called with 1225920 frames delivered
+12-19 13:51:30.050  6079  6137 D AAudioStream: setState(s#1) from 9 to 10
+12-19 13:51:30.052   338  6383 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-19 13:51:30.053   338  6384 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-19 13:51:30.054   404   577 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=6363
+12-19 13:51:30.054   404   577 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (164 us)
+12-19 13:51:30.054   404   577 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10197 pid=6363
+12-19 13:51:30.054   404   577 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10197 => denied (361 us)
+12-19 13:51:30.054   404   577 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10197 pid=6363
+12-19 13:51:30.054   404   577 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10197 => denied (131 us)
+12-19 13:51:30.057   338  6384 I resolv  : res_nsend: used send_dg 118 terrno: 0
+12-19 13:51:30.058   338  6384 I resolv  : doQuery: rcode=0, ancount=0, return value=118
+12-19 13:51:30.058   404   629 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=0
+12-19 13:51:30.058   404   629 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (5404 us)
+12-19 13:51:30.059   338  6385 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-19 13:51:30.060   840   840 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-19 13:51:30.068   338  6385 I resolv  : res_nsend: used send_dg 69 terrno: 0
+12-19 13:51:30.069   338  6385 I resolv  : doQuery: rcode=0, ancount=2, return value=69
+12-19 13:51:30.070  6079  6101 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-19 13:51:30.071  1733  2274 W LocationOracle: No location returned by GMS core getLastLocation()
+12-19 13:51:30.072  6363  6380 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-19 13:51:30.073  1733  2894 I NetworkRecognitionRnr: Using pair HTTP connection
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: Exception in upload method
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 13:51:30.073  1733  2291 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-19 13:51:30.074  1733  1733 E A       : onError
+12-19 13:51:30.074  1733  1733 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-19 13:51:30.074  1733  1733 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-19 13:51:30.074  1733  1733 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-19 13:51:30.074  1733  1733 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 13:51:30.074  1733  1733 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 13:51:30.074  1733  1733 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-19 13:51:30.074  1733  1733 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-19 13:51:30.074  1733  1733 E A       : 	... 15 more
+12-19 13:51:30.074  1733  1733 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-19 13:51:30.074  1733  1733 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-19 13:51:30.074  1733  1733 E A       : 	... 12 more
+12-19 13:51:30.075  1733  2627 I A       : [Upload] Connected
+12-19 13:51:30.077   404   404 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-19 13:51:30.077  1733  1733 W A       : Failed to sync device settings.
+12-19 13:51:30.077  1733  1733 I A       : Retrying to sync device settings.
+12-19 13:51:30.089  1733  2623 W SearchServiceCore: Abort, client detached.
+12-19 13:51:30.089  1733  2623 W SearchServiceCore: Abort, client detached.
+12-19 13:51:30.091   530   559 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 6119 in 0ms
+12-19 13:51:30.108   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 13:51:30.108  6363  6380 I Gralloc4: mapper 4.x is not supported
+12-19 13:51:30.180   990   990 I Zygote  : Process 6119 exited cleanly (0)
+12-19 13:51:30.212   338  6392 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-19 13:51:30.213   338  6393 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-19 13:51:30.213   338  6394 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-19 13:51:30.219   338  6394 I resolv  : res_nsend: used send_dg 108 terrno: 0
+12-19 13:51:30.220   338  6394 I resolv  : doQuery: rcode=0, ancount=4, return value=108
+12-19 13:51:30.224   338  6393 I resolv  : res_nsend: used send_dg 156 terrno: 0
+12-19 13:51:30.224   338  6393 I resolv  : doQuery: rcode=0, ancount=4, return value=156
+12-19 13:51:30.225  6079  6101 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-19 13:51:30.226   400   509 D audioserver: FGS Logger Transaction failed
+12-19 13:51:30.226   400   509 D audioserver: -129
+12-19 13:51:30.230   530  2402 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=0
+12-19 13:51:30.230   530  2402 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (51 us)
+12-19 13:51:30.230   530  2402 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10197 pid=0
+12-19 13:51:30.230   530  2402 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10197 => denied (48 us)
+12-19 13:51:30.230   530  2402 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10197 pid=0
+12-19 13:51:30.230   530  2402 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10197 => denied (10 us)
+12-19 13:51:30.237   530  1698 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-19 13:51:30.237  1027  1359 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-19 13:51:30.237  1027  1359 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-19 13:51:30.238  1099  2144 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@93ea394
+12-19 13:51:30.252  1594  1925 I AiAiEcho: Predicting[0]:
+12-19 13:51:30.252  1594  1925 I AiAiEcho: EchoTargets:
+12-19 13:51:30.252  1594  1925 I AiAiEcho: Filtered by AiAi flag check:
+12-19 13:51:30.252  1594  1925 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-19 13:51:30.254  1594  1925 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-19 13:51:30.275  1733  1733 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-19 13:51:30.280  1733  2291 I A       : group apa_head_suggest not present without account in *
+12-19 13:51:30.281  1733  2291 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.002S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M13.696S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M50.797S (ONE_TO_FIVE_MINUTES))
+12-19 13:51:30.281  1733  2291 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-19 13:51:30.285  1733  2623 I A       : Using proto config with mendel
+12-19 13:51:30.291  1733  2623 I A       : Using proto config with mendel
+12-19 13:51:30.301   530  2476 I ImeTracker: com.google.android.apps.nexuslauncher:b4a6522d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-19 13:51:30.302   530  2476 I ImeTracker: com.google.android.apps.nexuslauncher:b4a6522d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 13:51:30.303  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-19 13:51:30.306  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-19 13:51:30.306  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-19 13:51:30.307  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-19 13:51:30.307   840   916 D EGL_emulation: app_time_stats: avg=1234.05ms min=20.78ms max=2447.32ms count=2
+12-19 13:51:30.322  1497  1497 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil:  query= size=15
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAcCAMAAAAQssz4AAAA/FBMVEX///+qAAAAAACpAACuAAB+AAClAAChpqaWlpbc3Nz29vbExMTR0dG8pmW6oWKQkJDo6OhUX1/w8PAkJCR5AAByAACQAAA5OTlVVVVHAACKAADI0dGtra2JiYmnoqKsNyG3vLwrAAAwAACzkllrAAB1ZjUKEBgYHCJdXmAkIwRjWjOFeEicgE6sfUy0eUq3dEZDREZBPCGxRSq1ZT1KRCWsl1yuKxp4EhKDPz94GxutGA5vZT0ZJCRdUzNsbGwWAAAkAACXh1IeGhCdfn5WFBRGJSV0fX1ePz+tUzI2LhxOPT05R0dEVlYqMzNhAABUAABvQEC6jFU1KgBVSR5MEQqjAAACpElEQVQ4jX1Ua1faQBDNzi55kGSDIJFHxPBoq0QCGiMWFQutNrbVFv3//6WzuwmKcrwfck4m987cmZ2spm1BuWIhKuVt395Sba/xGdb4cmjaH7ArnT2Ao2F0PIrHiHh0HA2PACZGdSvdngCcRP3x6YxJEIKPg2QUnQE0nPf0GsAwHZ8TRvzd6cXF13rLr0+nPiOzJL0E2NuUlBsAZ+kYk+rTjqVi1TY+rrAQIUl6DTB/xbewv6h/TgnzTXw1r26+TfZlypoUELpaIKVS8B18SUfyiyfKga/rul9vhmsBoeN0uVZUBH9FMcxaKmS12207+P4Des1cIBRIUyeD7UZchf32RmtOqeDnriYiGuA03VMVZdNNRXXwopi52LmtCiz6NI+y3ds7I7QF5LDu9DyOJUZoqoFJ0BofF2nmZou26nPT87z9Gjo25x2Jn5gxc7FvOaJ7nhRGQ82qU2LI7AYO9sEpl0WnO1jpwD0Tg0LBCc9eBNjURbf7y3I8PBLvpgndZi/MBddCgENdri2hoComazk2pnd+91jLajBWl4KM3wtLmjiFomlqa3e927kZhKE5h16LlTrIZaX2H53QmONKiUUAuFyP9fahyxj1S00jsKwwsKvK/uMjJTMeAQSaKsGLEnKtiTCBjnC2FSXAKB3xJdTUZuOm8rg4CaUTgsbjYPDXlgI0m4iW80U28FdwNxRSsCPqqX4JzdxLdc5avh3X7kov2ITudjAaDoS/Zk9kijf48oe4T3kmi+A/EaqtrAb/qLR/2k9PoFbRXsPDIilPdGS0jMBQCMQ0SdbnmL6jvUF5HyULd5Wds9ILZlnM0yGA+ZYuER4CPC9SvorHSZYlSbzifIHs+Qd3k+PhdfD0PPwk8PwEcGi+v2HembOcMEDYjrXl63/FgEN+izHPywAAAABJRU5ErkJggg==,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=san francisco 49ers football,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=San Francisco 49ers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0c01d059-069b-4341-b8be-291e708e14f8
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=melissa mccarthy ben falcone daughters,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=melissa mccarthy ben falcone daughters searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5ea7c624-4e66-4b2f-a265-9a2691a0e143
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=luigi mangione sentenced,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=luigi mangione sentenced searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a0aa978a-37f3-4a24-91e7-dd4d7d826afd
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ai tokens sam altman,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=ai tokens sam altman searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 63512222-5ddf-4478-9745-f7d61d65665c
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=xbox game pass,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=xbox game pass searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b686f480-c149-465a-ae65-948dfab934ad
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=sydney sweeney gundam reboot continuity,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=sydney sweeney gundam reboot continuity searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7ae03041-8ded-4430-aa89-8d4a9894734a
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=us navy super hornet emergency,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=us navy super hornet emergency searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 62fd468e-723d-4dbe-a49d-5c2cf9ae6832
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=college football bowl games,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=college football bowl games searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 81f6fe31-353b-4b10-b8c7-32e6b7c1632a
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=openai chatgpt ui compiler,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=openai chatgpt ui compiler searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d553e67b-d0de-4306-838e-5f536f9ba4d8
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=snow storm christmas week,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=snow storm christmas week searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 773afdaf-9841-41b1-add1-3ad2e1926284
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=frisco king cast,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=frisco king cast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1d1d9001-874d-47d1-871f-67234e9f5511
+12-19 13:51:30.333  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=travis kelce eric bieniemy chiefs,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=travis kelce eric bieniemy chiefs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9d734ca6-de5c-4601-baa3-ff41e6513d5b
+12-19 13:51:30.334  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=roblox shinobi origins codes,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=roblox shinobi origins codes searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 78074739-1216-4df3-bcf4-07eca7f3fcd3
+12-19 13:51:30.334  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=student loans,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=student loans searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7f368570-1677-4cfb-abf2-a506f81b2b7f
+12-19 13:51:30.334  1099  1099 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=anthropic rattle programming language,group_id=web116390,response_id=ba5968fd-612e-4414-aa46-60ca8a6ddd83,support_query_builder=false,} searchAction=anthropic rattle programming language searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 82adc9d5-7de8-4294-9abe-fac9cec744e1
+12-19 13:51:30.335   840   912 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6942821
+12-19 13:51:30.338   530   828 W InputManager-JNI: Input channel object 'ca510ef Splash Screen com.fretopia.app.test (client)' was disposed without first being removed with the input manager!
+12-19 13:51:30.372  6079  6087 W om.fretopia.app: Cleared Reference was only reachable from finalizer (only reported once)
+12-19 13:51:30.465  6079  6101 E TestRunner: assumption failed: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-19 13:51:30.467  6079  6101 E TestRunner: ----- begin exception -----
+12-19 13:51:30.467  6079  6101 E TestRunner: org.junit.AssumptionViolatedException: this build is newer than the live site (Skipped(reason=older than this copy))
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at com.fretopia.app.WebUpdaterTest.downloadsChangedFilesVerifiesThemAndServesThem(WebUpdaterTest.kt:41)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-19 13:51:30.467  6079  6101 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-19 13:51:30.467  6079  6101 E TestRunner: ----- end exception -----
+12-19 13:51:30.469  6079  6101 I TestRunner: finished: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)

@@ -1,0 +1,596 @@
+12-19 13:50:34.326  5374  5396 I TestRunner: started: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
+12-19 13:50:34.330  5374  5396 I UiAutomation: Initialized for user 0 on display 0
+12-19 13:50:34.357  1594  4497 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-19 13:50:34.357  5374  5414 V UiAutomation: Init UiAutomation@cce640b[id=1, displayId=0, flags=0]
+12-19 13:50:34.358  1594  1925 I AiAiEcho: Predicting[0]:
+12-19 13:50:34.358  1594  1925 I AiAiEcho: EchoTargets:
+12-19 13:50:34.358  1594  1925 I AiAiEcho: Filtered by AiAi flag check:
+12-19 13:50:34.359  5374  5396 I UiAutomationPermGranter: Attempting to grant android.permission.RECORD_AUDIO to com.playchord.inputcheck
+12-19 13:50:34.361  1594  1925 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-19 13:50:34.361  1594  1925 I AiAiEcho: Predicting[0]:
+12-19 13:50:34.361  1594  1925 I AiAiEcho: EchoTargets:
+12-19 13:50:34.361  1594  1925 I AiAiEcho: Filtered by AiAi flag check:
+12-19 13:50:34.362  1594  1925 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-19 13:50:34.363  1594  1925 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-19 13:50:34.363  1594  1925 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-19 13:50:34.368  1733  2268 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-19 13:50:34.368  1733  2268 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-19 13:50:34.370   840   840 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-19 13:50:34.371  1652  1668 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-19 13:50:34.371  1652  1668 I A       : [Memory] eligibility: StashEligibility{4}
+12-19 13:50:34.371  1652  2408 I A       : Unsubscribed to apa or classic variant change.
+12-19 13:50:34.404   400   416 W ServiceManagerCppClient: Permission failure: android.permission.CALL_AUDIO_INTERCEPTION from uid=10192 pid=5374
+12-19 13:50:34.404   400   416 D PermissionCache: checking android.permission.CALL_AUDIO_INTERCEPTION for uid=10192 => denied (193 us)
+12-19 13:50:34.419   400  5417 I AudioFlinger: AudioFlinger's thread 0x70c663b58bb0 tid=5417 ready to run
+12-19 13:50:34.430   400  5417 D audioserver: FGS Logger Transaction failed
+12-19 13:50:34.430   400  5417 D audioserver: -129
+12-19 13:50:34.430   400  5417 D audioserver: FGS Logger Transaction failed
+12-19 13:50:34.431   400  5417 D audioserver: -129
+12-19 13:50:34.431   344   344 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-19 13:50:34.432   400   416 D audioserver: FGS Logger Transaction failed
+12-19 13:50:34.432   400   416 D audioserver: -129
+12-19 13:50:34.470   344  5419 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:34.552   840   916 D EGL_emulation: app_time_stats: avg=13156.29ms min=13156.29ms max=13156.29ms count=1
+12-19 13:50:34.639   344  5419 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:34.646   344  5419 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:35.671   530  1001 D WifiNl80211Manager: Scan result ready event
+12-19 13:50:35.672   530  1001 D WifiNative: Scan result ready event
+12-19 13:50:36.219   339   339 W Zygote  : forkRepeatedly terminated due to non-simple command
+12-19 13:50:36.220   339   339 D Zygote  : mbuffer starts with 1 , nice name is , mEnd = 35, mNext = 35, mLinesLeft = 0, mFd = 6
+12-19 13:50:36.228  4983  5049 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-19 13:50:36.230  4983  5049 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-19 13:50:36.232  4983  5049 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.cast [CONTEXT service_id=231 ]
+12-19 13:50:36.232  4983  5049 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.mobile_data_plan [CONTEXT service_id=231 ]
+12-19 13:50:36.234  4983  5049 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-19 13:50:36.236  4934  5116 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-19 13:50:36.236  4983  5048 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PackageUpdateIntentOperation for action android.intent.action.PACKAGE_CHANGED (5042) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 3.601s
+12-19 13:50:36.238  4983  5042 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-19 13:50:36.238  4983  5042 I Auth    : [SupervisedAccountIntentOperation] This operation is disabled
+12-19 13:50:36.242  4983  5041 I BlockstoreStorage: Clearing Blockstore Data for package androidx.test.services [CONTEXT service_id=258 ]
+12-19 13:50:36.242  4983  5051 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:1, deviceWccOverride:false [CONTEXT service_id=289 ]
+12-19 13:50:36.242  4983  5051 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+12-19 13:50:36.242  4983  5051 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-19 13:50:36.243  4983  5041 I BlockstoreStorage: Keyless data not found or its IsLastInstallationData = false. [CONTEXT service_id=258 ]
+12-19 13:50:36.252  4983  4983 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.253  4983  4983 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.256  4934  5116 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-19 13:50:36.257  4934  5116 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-19 13:50:36.257  4934  5116 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-19 13:50:36.257  4934  5116 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-19 13:50:36.258  4934  5116 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-19 13:50:36.258  4934  5116 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-19 13:50:36.258  4934  5116 I NamespaceManager: Package 1 name not found! Using module version.
+12-19 13:50:36.260  4934  5116 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-19 13:50:36.262  4934  5116 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-19 13:50:36.263  4934  5116 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-19 13:50:36.263  4934  5116 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-19 13:50:36.264  4934  5116 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-19 13:50:36.264  4934  5116 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-19 13:50:36.265  4934  5116 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-19 13:50:36.265  4934  5116 I NamespaceManager: Package 1 name not found! Using module version.
+12-19 13:50:36.309  4983  4983 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.311  4983  5436 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-19 13:50:36.312  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.312  4983  5436 I Auth    : [SupervisedAccountIntentOperation] This operation is disabled
+12-19 13:50:36.312  4983  4983 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.313  4983  4983 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.314  4983  5441 I BlockstoreStorage: Clearing Blockstore Data for package com.playchord.inputcheck.test [CONTEXT service_id=258 ]
+12-19 13:50:36.315  4983  5441 I BlockstoreStorage: Keyless data not found or its IsLastInstallationData = false. [CONTEXT service_id=258 ]
+12-19 13:50:36.316  4983  5441 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:1, deviceWccOverride:false [CONTEXT service_id=289 ]
+12-19 13:50:36.318  4983  5441 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+12-19 13:50:36.318  4983  5441 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-19 13:50:36.332  4983  4983 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-19 13:50:36.340  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.342  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.361  4983  4983 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-19 13:50:36.362  4983  4983 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-19 13:50:36.363  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.380  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.385  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.392  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.397  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.399  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.411  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.412  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.414  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.424  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.426  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.427  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.438  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.440  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.441  4934  5015 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.449  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.450  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.451  4934  4968 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.457  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.459  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.460  4934  5016 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-19 13:50:36.677  4934  5016 I NearbySharing: FastInitiation warming period has ended [CONTEXT service_id=194 ]
+12-19 13:50:36.769  2473  5453 W DiskBasedLogger: Disk-based log buffer doesn't exist, so there's nothing to clean up.
+12-19 13:50:36.773  1733  1733 I BgTaskExecutorImpl: Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
+12-19 13:50:36.777  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task ACTIVITY_LEVEL_TASK.
+12-19 13:50:36.779  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task AWARE_TIP_WORKER_PROCESS_TIPS.
+12-19 13:50:36.784  1733  2623 E TipSharedPrefManager: invalid tip 40070019: tip does not need conditions checked only once
+12-19 13:50:36.785  1733  2623 E TipSharedPrefManager: invalid tip 40070055: tip does not need conditions checked only once
+12-19 13:50:36.786  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.786  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.787  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.788  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.788  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.788  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.788  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.789  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.789  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.790  1733  2623 E TipSharedPrefManager: invalid tip 40070197: tip does not need conditions checked only once
+12-19 13:50:36.790  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.791  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.791  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.792  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.792  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.792  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.793  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.793  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.793  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.794  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.794  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.794  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.795  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.795  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.795  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.796  4934  5106 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+12-19 13:50:36.796  4934  5106 D BluetoothAdapter: isLeEnabled(): ON
+12-19 13:50:36.797  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.798  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.798  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.799  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.799  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.800  1027  1466 D BtGatt.GattService: stopScan() - queue size =2
+12-19 13:50:36.800  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.801  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.801  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.801  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.802  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.802  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.802  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.803  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task CHROME_EXPERIMENT_SYNC.
+12-19 13:50:36.804  1733  2623 E TipSharedPrefManager: invalid tip 40070251: tip does not need conditions checked only once
+12-19 13:50:36.804  1027  1466 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-19 13:50:36.805  1027  1466 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-19 13:50:36.805  1027  1359 D BtGatt.ScanManager: handling stopping scan  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10131]]
+12-19 13:50:36.805  1027  1359 D BtGatt.ScanManager: stop gattClientScanNative
+12-19 13:50:36.806  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-19 13:50:36.806  1027  1194 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+12-19 13:50:36.806  1027  1194 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+12-19 13:50:36.808  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-19 13:50:36.809  1027  1249 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-19 13:50:36.809  1027  1249 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-19 13:50:36.810  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-19 13:50:36.810  1027  1249 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-19 13:50:36.811  1027  1249 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-19 13:50:36.812  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-19 13:50:36.813  1027  1249 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-19 13:50:36.813  1027  1249 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-19 13:50:36.813  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-19 13:50:36.814  1027  1249 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-19 13:50:36.814  1027  1249 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-19 13:50:36.816  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.817  1027  1359 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-19 13:50:36.817  1027  1249 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-19 13:50:36.817  1027  1249 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-19 13:50:36.817  1027  1359 D BtGatt.ScanManager: configureRegularScanParams() - queue=1
+12-19 13:50:36.817  1027  1359 D BtGatt.ScanManager: configureRegularScanParams() - queue empty, scan stopped
+12-19 13:50:36.819  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.820  1027  1466 D BtGatt.GattService: unregisterScanner() - scannerId=2
+12-19 13:50:36.820  1027  1466 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:2
+12-19 13:50:36.821  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.821  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.821  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.822  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task CLEAR_DATA_DETECTOR.
+12-19 13:50:36.823  4934  5106 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= OPPORTUNISTIC, filters size = 5 [CONTEXT service_id=49 ]
+12-19 13:50:36.823  4934  5106 D BluetoothAdapter: isLeEnabled(): ON
+12-19 13:50:36.825  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.825  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.825  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.825  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.828  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.828  1027  1466 D BtGatt.GattService: registerScanner() - UUID=1ff235a0-fbd3-4d30-b0f0-eb679c03e766
+12-19 13:50:36.829  1027  1466 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-19 13:50:36.829  1027  1249 D BtGatt.GattService: onScannerRegistered() - UUID=1ff235a0-fbd3-4d30-b0f0-eb679c03e766, scannerId=2, status=0
+12-19 13:50:36.829  4934  5173 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+12-19 13:50:36.831  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.831  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.832  1027  1466 D BtGatt.GattService: start scan with filters
+12-19 13:50:36.832  1027  1466 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-19 13:50:36.833  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.833  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.834  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.834  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.834  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.834  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.835  1027  1466 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10131]]
+12-19 13:50:36.835  1027  1466 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-19 13:50:36.835  1027  1466 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-19 13:50:36.835  1027  1359 D BtGatt.ScanManager: handling starting scan
+12-19 13:50:36.836  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.836  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.836  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.838  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.838  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.838  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.838  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.839  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.839  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.839  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.840  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.840  1733  3333 I FirstRunClassifier: First run of com.google.android.googlequicksearchbox on this device detected
+12-19 13:50:36.840  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:36.841  1733  2623 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:36.841  1733  2623 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.841  1733  2623 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:36.841  1733  2623 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:36.841  1733  2623 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:36.841  1733  2623 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:36.846  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task CONTACT_AFFINITY_MODEL_CONTACTS_CHANGE_REFRESH.
+12-19 13:50:36.849  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task CONTACT_AFFINITY_MODEL_PERIODIC_REFRESH.
+12-19 13:50:36.852  1733  2686 W CAMPeriodicRefresh: Refreshing not complete, unable to upload top contacts.
+12-19 13:50:36.863  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task DOODLE_SCHEDULE_SYNC_TASK.
+12-19 13:50:36.867  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task FETCH_ADVERTISING_INFO.
+12-19 13:50:36.874  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task FETCH_SCHEDULED_BUBBLES.
+12-19 13:50:36.878  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_ASSISTANT_ACTION_HISTORY_SYNC_TASK.
+12-19 13:50:36.882  1733  2198 I A       : Attempting to cache the data for corpora [14].
+12-19 13:50:36.888  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_CORE_REFRESH_TASK.
+12-19 13:50:36.889  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_CORE_RELAXED_REFRESH_TASK.
+12-19 13:50:36.890  1733  2852 I A       : Attempting to cache the data for corpora [21].
+12-19 13:50:36.890  1733  2198 I A       : Attempting to cache the data for corpora [21].
+12-19 13:50:36.898  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_OPA_REFRESH_TASK.
+12-19 13:50:36.900  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_PKG_ENTITIES_REFRESH_TASK.
+12-19 13:50:36.903  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_PKG_REFRESH_TASK.
+12-19 13:50:36.904  1733  3333 I A       : Attempting to cache the data for corpora [].
+12-19 13:50:36.906  1733  3339 I A       : Attempting to cache the data for corpora [81, 22, 55, 49, 33, 32, 12].
+12-19 13:50:36.913  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task GELLER_REFRESH_TASK.
+12-19 13:50:36.914  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task LEGACY_NOW_SYNC.
+12-19 13:50:36.916  1733  3334 I A       : No accounts found for [PKG_ENTITIES], not syncing anything.
+12-19 13:50:36.919  1733  2689 I A       : #fetchAndUpdateConfigurationInternal
+12-19 13:50:36.924  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_MAINTENANCE_TASK.
+12-19 13:50:36.928  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
+12-19 13:50:36.933  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task NGA_PRIORITY_DOWNLOAD_TASK.
+12-19 13:50:36.937  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task NGA_READ_ONLY_LOGS_BASED_TOP_CONTACTS_NGA_PUSH.
+12-19 13:50:36.942  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task PCP_V1_BACKGROUND_REFRESH.
+12-19 13:50:36.948  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_CELLULAR_CHARGING_TASK.
+12-19 13:50:36.957  1733  5457 E PCP.BackgroundTask: Missing PCP TNG entry point binding, or zero state response to PCP is not enabled.
+12-19 13:50:36.965  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_NOW_CONFIGURATION.
+12-19 13:50:36.971  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_SEARCH_HISTORY.
+12-19 13:50:36.975  1733  3335 W LocationOracle: getBestLocation(): no location is available
+12-19 13:50:37.008  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task UPLOAD_HOTWORD_SETTINGS.
+12-19 13:50:37.018  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LAUNCHER_SHORTCUT.
+12-19 13:50:37.031  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_CHARGING_TASK.
+12-19 13:50:37.036  1733  2687 E SingleDataFileGroupPop: Failed to add file group
+12-19 13:50:37.036  1733  2683 E SingleDataFileGroupPop: Failed to add file group
+12-19 13:50:37.036  1733  5462 E SingleDataFileGroupPop: Failed to add file group
+12-19 13:50:37.055  1733  2291 I A       : NGA Sync: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done.
+12-19 13:50:37.055  1733  2291 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-19 13:50:37.055  1733  2273 I A       : Refresh account policy.
+12-19 13:50:37.058  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_AUTH_TOKENS.
+12-19 13:50:37.062  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task RESTORE_SPEAKER_MODEL.
+12-19 13:50:37.065  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:37.065  1733  2623 I A       : Using proto config with mendel
+12-19 13:50:37.065  1733  5455 I A       : Canceling restore - user account is null
+12-19 13:50:37.067  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.067  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.068  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.068  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.070  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.071  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.071  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.071  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.072  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.072  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.072  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.073  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.073  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.073  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.074  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.074  1733  3335 E A       : unrecognized content type: text/html; charset=UTF-8
+12-19 13:50:37.080  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task SYNC_TAPAS_ZERO_PREFIX_CACHE.
+12-19 13:50:37.080  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task TNG_DISCOVER_CLEANUP.
+12-19 13:50:37.082  1733  2623 I TngDiscoverClean: Trying to cleanup TNG:Discover flag change
+12-19 13:50:37.083  1733  2623 I TngDiscoverClean: Starting FeedSync in TNG:Discover
+12-19 13:50:37.084  1733  5462 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@3ca8ebf} with executor MoreExecutors.directExecutor()
+12-19 13:50:37.084  1733  5462 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.mdi.download.gs.g(PG:4)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.apps.gsa.staticplugins.bw.a.a(PG:1)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.gsa.k.a.i.apply(PG:2)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-19 13:50:37.084  1733  5462 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 13:50:37.084  1733  5462 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-19 13:50:37.084  1733  5462 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-19 13:50:37.084  1733  5462 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 13:50:37.088  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.090  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task TNG_MINUS_ONE_SYNC.
+12-19 13:50:37.091  1733  2687 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@48dc419} with executor MoreExecutors.directExecutor()
+12-19 13:50:37.091  1733  2687 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.mdi.download.gs.s(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.mdi.download.gs.g(PG:3)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.apps.gsa.staticplugins.bw.a.a(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.gsa.k.a.i.apply(PG:2)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-19 13:50:37.091  1733  2687 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 13:50:37.091  1733  2687 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-19 13:50:37.091  1733  2687 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-19 13:50:37.091  1733  2687 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 13:50:37.091  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.093  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task TNG_VOICE_SEARCH_SYNC.
+12-19 13:50:37.094  1733  2623 I TngMinusOneSync: Syncing TNG:-1
+12-19 13:50:37.094  1733  2623 W TngMinusOneSync: TNG state changed: FIRST_ENROLLED
+12-19 13:50:37.097  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_GSERVICES_CONFIG.
+12-19 13:50:37.097  1733  2623 I TngVoiceSearchSync: Syncing TNG:VoiceSearch
+12-19 13:50:37.100  1733  2853 I A       : Updating Gservices keys
+12-19 13:50:37.101  1733  1733 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LANGUAGE_PACKS.
+12-19 13:50:37.102  1733  2685 I A       : Skip LanguagePack auto-update because controller is uninitialized.
+12-19 13:50:37.102  1733  2683 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@20b5f63} with executor MoreExecutors.directExecutor()
+12-19 13:50:37.102  1733  2683 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.mdi.download.gs.s(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.mdi.download.gs.g(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.apps.gsa.staticplugins.bw.a.a(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.gsa.k.a.i.apply(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-19 13:50:37.102  1733  2683 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 13:50:37.102  1733  2683 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-19 13:50:37.102  1733  2683 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-19 13:50:37.102  1733  2683 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 13:50:37.102  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.103  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.103  1733  2683 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.103  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.104  1733  2687 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.104  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.104  1733  5462 E PhFileGroupPop: Failed to add file group
+12-19 13:50:37.105  1733  5457 I A       : Starting new batch; batchId=1 corpus=1008
+12-19 13:50:37.105  1733  3337 I A       : Joining existing batch; batchId=1 corpus=1014
+12-19 13:50:37.106  1733  2685 I A       : Joining existing batch; batchId=1 corpus=1004
+12-19 13:50:37.107  1733  2689 I A       : Joining existing batch; batchId=1 corpus=1015
+12-19 13:50:37.107  1733  2656 I A       : Joining existing batch; batchId=1 corpus=1015
+12-19 13:50:37.107  1733  5457 I A       : Joining existing batch; batchId=1 corpus=1014
+12-19 13:50:37.108  1733  3337 I A       : Joining existing batch; batchId=1 corpus=1008
+12-19 13:50:37.108  1733  2685 I A       : Joining existing batch; batchId=1 corpus=1004
+12-19 13:50:37.109  1733  2656 I A       : Joining existing batch; batchId=1 corpus=1015
+12-19 13:50:37.109  1733  5457 I A       : Joining existing batch; batchId=1 corpus=1014
+12-19 13:50:37.109  1733  2685 I A       : Joining existing batch; batchId=1 corpus=1004
+12-19 13:50:37.109  1733  3337 I A       : Joining existing batch; batchId=1 corpus=1008
+12-19 13:50:37.121  1733  2683 I A       : Download file group for language pack: en-US
+12-19 13:50:37.121  1733  2687 I A       : Download file group for language pack: en-US
+12-19 13:50:37.121  1733  2687 W A       : Locale en-US is not compatible, please check manifest exists
+12-19 13:50:37.121  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.121  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.121  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.121  1733  2687 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.122  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.122  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.122  1733  2687 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.122  1733  2687 I A       : Using proto config with mendel
+12-19 13:50:37.122  1733  2687 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.122  1733  2687 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.122  1733  2687 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.123  1733  2274 I LanguagePackUpdateContr: Queuing language pack download for: en-US
+12-19 13:50:37.124  1733  2888 I LanguagePackUpdateContr: Proceeding with download, not active: soda-en-US-v1001
+12-19 13:50:37.124  1733  5462 I A       : Download file group for language pack: en-US
+12-19 13:50:37.124  1733  5462 W A       : Locale en-US is not compatible, please check manifest exists
+12-19 13:50:37.126  1733  2683 W A       : Locale en-US is not compatible, please check manifest exists
+12-19 13:50:37.127  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.127  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.127  1733  1733 I LanguagePackUpdateContr: #finishInitRunnable run
+12-19 13:50:37.128  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.130  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.131  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.132  1733  5462 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.132  1733  5462 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.133  1733  5462 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.133  1733  5462 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.133  1733  5462 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.133  1733  5462 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.133  1733  5462 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.133  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.134  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.134  1733  5462 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.134  1733  5462 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.134  1733  5462 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.134  1733  5462 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.135  1733  5462 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.135  1733  5462 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.136  1733  5462 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.137  1733  5462 I A       : Using proto config with mendel
+12-19 13:50:37.137  1733  5462 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.137  1733  5462 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.138  1733  5462 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.138  1733  5462 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.138  1733  5462 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.138  1733  5462 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.138  1733  5462 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.139  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.139  1733  2683 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.139  1733  2683 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.140  1733  2683 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.140  1733  2683 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.140  1733  2683 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.140  1733  2683 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.141  1733  2683 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.141  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.141  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.142  1733  2683 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.142  1733  2683 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.143  1733  2683 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.143  1733  2683 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.144  1733  2683 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.144  1733  2683 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.145  1733  2683 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.145  1733  2683 I A       : Using proto config with mendel
+12-19 13:50:37.148  1733  2683 I A       : Merging legacy hotword config map with new proto.
+12-19 13:50:37.148  1733  2683 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.149  1733  2683 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-19 13:50:37.151  1733  2683 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-19 13:50:37.151  1733  2683 I A       : Skipping. Expected model: 2 Found: 1
+12-19 13:50:37.151  1733  2683 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-19 13:50:37.151  1733  2683 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-19 13:50:37.151  1733  3333 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-19 13:50:37.154  2033  5464 D DownloadManager: [13] Starting
+12-19 13:50:37.155  1733  3333 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-19 13:50:37.155  1733  3333 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-19 13:50:37.155  1733  3333 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-19 13:50:37.155  1733  3333 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-19 13:50:37.156  1733  3333 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-19 13:50:37.164  1733  3333 D PhFileGroupPop: Added file groups tapas_cortex
+12-19 13:50:37.164  1733  3333 D PhFileGroupPop: Added file groups tapas_cortex
+12-19 13:50:37.164  1733  3333 D PhFileGroupPop: Added file groups tapas_cortex
+12-19 13:50:37.168  1733  2273 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.168  1733  2274 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.169  1733  2276 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.169  1733  2268 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.170  1733  2273 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.172  1733  2273 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.173  1733  2268 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.173  1733  2274 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.173  1733  2274 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.173  1733  2268 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.174  1733  2276 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.174  1733  2276 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.175  1733  2273 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.176  1733  2273 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688179597]
+12-19 13:50:37.177  1733  2274 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.177  1733  2276 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.177  1733  2268 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.177  1733  2273 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-19 13:50:37.178   338  5465 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 10087 0}
+12-19 13:50:37.181   338  5467 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-19 13:50:37.181   338  5467 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7224385b3490
+12-19 13:50:37.181   338  5467 I resolv  : doQuery: rcode=0, ancount=8, return value=159
+12-19 13:50:37.181   338  5466 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-19 13:50:37.182   338  5466 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7223785b7b50
+12-19 13:50:37.182   338  5466 I resolv  : doQuery: rcode=0, ancount=8, return value=255
+12-19 13:50:37.183  2033  5464 D TrafficStats: tagSocket(76) with statsTag=0xffffff01, statsUid=10132
+12-19 13:50:37.318  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.323  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.345  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.346  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.349  4983  5038 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-19 13:50:37.352  4983  5038 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-19 13:50:37.353  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.354  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.356  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.357  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.364  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.365  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.369  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.370  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.372  4983  5038 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-19 13:50:37.372  4983  5038 I Icing   : Indexing done com.google.android.gms-apps
+12-19 13:50:37.376  4983  5038 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-19 13:50:37.377  4983  5038 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-19 13:50:37.500   400  5417 D audioserver: FGS Logger Transaction failed
+12-19 13:50:37.501   400  5417 D audioserver: -129
+12-19 13:50:37.501   344   344 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-19 13:50:37.511   400  1910 D audioserver: FGS Logger Transaction failed
+12-19 13:50:37.512   400  1910 D audioserver: -129
+12-19 13:50:37.751   338   370 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.05ms>
+12-19 13:50:37.752   338   370 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.03ms>
+12-19 13:50:37.752   338   370 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.03ms>
+12-19 13:50:37.752   338   370 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-19 13:50:37.816   400  5472 I AudioFlinger: AudioFlinger's thread 0x70c663b58bb0 tid=5472 ready to run
+12-19 13:50:37.817   400  5472 D audioserver: FGS Logger Transaction failed
+12-19 13:50:37.817   400  5472 D audioserver: -129
+12-19 13:50:37.818   400  5472 D audioserver: FGS Logger Transaction failed
+12-19 13:50:37.818   400  5472 D audioserver: -129
+12-19 13:50:37.818   344   344 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-19 13:50:37.819   400   400 D audioserver: FGS Logger Transaction failed
+12-19 13:50:37.819   400   400 D audioserver: -129
+12-19 13:50:37.851   841  5308 I PermissionControllerServiceImpl: Updating user sensitive for uid 10132
+12-19 13:50:37.856   530   633 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-19 13:50:37.859   344  5474 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:37.861  1051  1051 D CarrierSvcBindHelper: onPackageModified: com.google.android.googlequicksearchbox
+12-19 13:50:37.861  1051  1051 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 13:50:37.865  1027  1027 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-19 13:50:37.866  1027  1027 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-19 13:50:37.867   840   915 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-19 13:50:37.868   840   840 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-19 13:50:37.871  1051  1364 D ImsResolver: maybeAddedImsService, packageName: com.google.android.googlequicksearchbox
+12-19 13:50:37.873   840   915 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-19 13:50:37.873   840   915 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-19 13:50:37.873   840   915 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-19 13:50:37.874   840   915 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-19 13:50:37.874   840   915 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-19 13:50:37.874   840   915 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-19 13:50:37.875   840   915 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-19 13:50:37.875   344  5474 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:37.876   840   915 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-19 13:50:37.877   840   915 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-19 13:50:37.877   530   620 I RoleService: Granting default roles...
+12-19 13:50:37.878   840   915 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-19 13:50:37.888   841  4666 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-19 13:50:37.891   841  4666 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-19 13:50:37.891   841  4666 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-19 13:50:37.891   344  5474 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:37.893   841  4666 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-19 13:50:37.976  1594  1594 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.googlequicksearchbox.
+12-19 13:50:37.977  1594  2682 I AiAiEcho: AppIndexer Package:[com.google.android.googlequicksearchbox] UserProfile:[0] Enabled:[true].
+12-19 13:50:37.978  1594  2682 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-19 13:50:38.004   344  5474 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-19 13:50:38.079   840   916 D EGL_emulation: app_time_stats: avg=285.29ms min=0.79ms max=3048.42ms count=12
+12-19 13:50:38.111  1733  3333 I A       : Scheduled one-off task for batch; batchId=1 taskId=-1000006 corpora=[1004,1008,1014,1015]
+12-19 13:50:38.111  1733  3333 I A       : Pending callbacks: 1
+12-19 13:50:38.350  4215  4372 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@4da629c
+12-19 13:50:38.383   400  5472 D audioserver: FGS Logger Transaction failed
+12-19 13:50:38.383   400  5472 D audioserver: -129
+12-19 13:50:38.384   344   344 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-19 13:50:38.412  4983  5436 I Vision  : Supported ABIS: [x86_64, arm64-v8a]
+12-19 13:50:38.467  5374  5396 I TestRunner: finished: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
