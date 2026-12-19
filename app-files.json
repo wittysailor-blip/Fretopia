@@ -37,7 +37,7 @@
   "img/lesson1/lesson1_10_how_tab_writes_it.jpg": "f2612d2b5c33c8686c47749060bb9103729cf89c1d7dfa7683fcd232b98e91f2",
   "img/lesson1/lesson1_10_how_tab_writes_it.mp4": "56771ce90957cb5bf67a00b66f9a5d6d656ffcefaeb2546c5836554d17220973",
   "img/tuner/headstock.webp": "3bfe310192ca3de903c8709df2ad5df146b34dc2253381cf643d429fc12e9117",
-  "index.html": "aac665d94d0a118054d0dba66fde9fac4f5ff0c9984e0fa79d1be2f485a60cb2",
+  "index.html": "d1cbc75b29ca76130dca4da3a6fff3d4c707f0e1e39fd8b2c93f0adeb09c079c",
   "manifest.webmanifest": "0ec8eed81c455c69502a2e52a486ffb48f82d4c0737b342b6806db2f744b4c2a",
   "sounds/guitar/A2.mp3": "2c0e9f9b1a3abb50178481dc262e12e9cadccb7b99857003e876612b9d64bb4f",
   "sounds/guitar/A3.mp3": "bd868954c695b9e7e02d26b2627bc57caed85c05d39fa265b3899cc2bf0a80c0",
@@ -79,7 +79,7 @@
   "sounds/voice/tune_s2.mp3": "745bb61a5aafbdcd14657ae2ba300cdd73561d8c6c3ddcc3f27137624ac341ff",
   "sounds/voice/tune_s3.mp3": "7350e996c038a9d3e9a08d9f34411e9bcfaf4951d748572b0b54e2f60db4262d",
   "sounds/voice/tune_s6.mp3": "2bc00a5542047dc265a094797eea78549ae298caf4ebfcf8a554702305956dc9",
-  "version.json": "b49c97f1dd2fefae551f3133b07c1970c0dade9a1809aa1c43fc76c3895a6011"
+  "version.json": "b70ab615fd06ca112f6f47540fcf6cd739e2adff999035658ad6c9307e876d93"
  },
- "v": "75"
+ "v": "76"
 }

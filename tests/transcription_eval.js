@@ -130,14 +130,14 @@ function checkPhase13(comp,mode='standard'){
 }
 
 // Compare all three guitarists on exactly the same songs. Weights
-// were fitted on players 00-02. Baselines are from Phase 15 (24ebba8).
+// were fitted on players 00-02. Baselines are from Phase 16 (ec05eaf).
 function comparePlayers(audio,jams,quietDir){
   const tracks=trainTracks.concat(unseenTracks,novel,reserve);
   assert.equal(new Set(tracks).size,30);
   const baseline=[
-    ['03',6722,2039,621,3490,4031],
-    ['04',7669,2201,616,3626,4319],
-    ['05',6536,2845,1638,3987,4644]
+    ['03',6722,2039,633,3520,4049],
+    ['04',7669,2201,627,3636,4302],
+    ['05',6536,2845,1663,4029,4685]
   ];
   const results=[];
   for(const [player,reference,quiet,matched,onsets,predicted] of baseline){

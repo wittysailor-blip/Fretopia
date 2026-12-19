@@ -107,6 +107,33 @@ function attackContext(recent,midi,t){
   return [...age,...strength,Math.min(1,together/5)];
 }
 
+/* Follow the equal-tempered pitch and its partials even when the
+   measured fundamental drifts toward a louder neighbor. Compare two
+   frames at a time, including one pair before the attack. */
+function harmonicBands(midi,spectra){
+  const hz=440*2**((Math.round(midi)-69)/12),features=[];
+  for(const ratio of [.5,1,1.5,2,3,4,5,6]){
+    const f=hz*ratio,side=Math.max(30,f*.04);
+    for(let age=5;age>0;age-=2){
+      let center=0,background=0;
+      for(let i=0;i<2;i++){
+        const frame=spectra[spectra.length-1-age+i];
+        if(!frame)continue;
+        const {bins,step}=frame;
+        const sample=x=>bins[Math.round(x/step)]||0;
+        center+=sample(f);
+        background+=.5*(sample(f-side)+sample(f+side));
+      }
+      features.push((center-background)/(center+background+1e-6));
+      features.push(center);
+    }
+  }
+  let peak=1e-6;
+  for(let i=1;i<features.length;i+=2)peak=Math.max(peak,features[i]);
+  for(let i=1;i<features.length;i+=2)features[i]=Math.log1p(99*features[i]/peak)/Math.log(100);
+  return features;
+}
+
 /* Evidence for a new note rather than a partial or the continuation of
    an earlier attack. All measurements come from the existing onset window. */
 function reviewRow(tr,history,onset,spectra){
@@ -142,7 +169,7 @@ function reviewRow(tr,history,onset,spectra){
   return [...onset,tr.attack,+tr.overlap,tr.support/4,tr.concentration/4,
     Math.abs(tr.anchor-Math.round(tr.anchor)),Math.abs(tr.pitch-tr.anchor),
     octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20,...means,...minima,...harmonicRise(tr.anchor,spectra.slice(-9)),
-    ...intervalContext(tr.anchor,frames),...partialEnvelope(tr.anchor,spectra)];
+    ...intervalContext(tr.anchor,frames),...partialEnvelope(tr.anchor,spectra),...harmonicBands(tr.anchor,spectra)];
 }
 
 /* The first estimate is a decision score. The second measures how
@@ -152,7 +179,8 @@ function reviewRow(tr,history,onset,spectra){
    linear verifier for isolated notes, including slow bends. For
    overlaps, the frozen model takes the original 106 acoustic inputs
    and final speech score. The second model includes twelve intervals.
-   Only the third network takes the full envelope and attack history. */
+   The third includes attack history. The newest verifier also sees
+   the harmonic bands, stored just before the nine spacing inputs. */
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
@@ -161,9 +189,11 @@ function reviewNote(row,note,cautious=false){
   if(overlap){
     const speech=row.at(-1);
     const context=[...row.slice(0,118),speech];
-    score=(pitchNet(inputs,model.quality)+pitchNet(context,CONTEXT_NET)+
-      pitchNet(row,ATTACK_REVIEW_NET))/3;
-    threshold=speech>.90 ? .70 : cautious ? .60 : row[1]<.65 ? .46 : .55;
+    const attack=[...row.slice(0,136),...row.slice(-10)];
+    const prior=(pitchNet(inputs,model.quality)+pitchNet(context,CONTEXT_NET)+
+      pitchNet(attack,ATTACK_REVIEW_NET))/3;
+    score=.5*(prior+pitchNet(row,BAND_NET));
+    threshold=speech>.90 ? .80 : cautious||row[1]>=.65 ? .60 : .50;
   }else{
     score=pitchNet(inputs,[[model.quality]]);
     threshold=cautious ? .60 : .50;

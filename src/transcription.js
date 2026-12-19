@@ -105,24 +105,24 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
       tr.attack=row?pitchNet(row,ONSET_NET):0;
       // Permit an earlier decision when a second, independent pitch
       // supports the attack. Octave copies alone cannot establish this.
-      tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=3;
+      tr.overlap=history.slice(-4).filter(frame=>hasCompanion(frame,tr.anchor)).length>=2;
       if(row)tr.features=reviewRow(tr,history,row,spectra);
     }
     const masked=tr.overlap&&tr.features?.[1]<.65;
-    const early=tr.hits===4&&tr.overlap&&tr.attack>=(masked ? .30 : .60);
+    const early=tr.hits===4&&tr.overlap&&tr.attack>=(masked ? .15 : .60);
     if(!tr.note&&(tr.hits===5||early)){
       const m=tr.anchor;
       // A clear attack can admit a less centered initial pitch. Require
       // consistent spectral support even for the most confident starts.
       const clear=tr.attack>=.85;
       const support=tr.support/tr.hits,concentration=tr.concentration/tr.hits;
-      const stable=support>=(masked ? .12 : tr.overlap ? .30 : .42)&&
+      const stable=support>=(masked ? .08 : tr.overlap ? .30 : .42)&&
         concentration>=(masked||clear ? .45 : .50);
       // A dominant pitch can outlast its attack on a slow bend. Keep a
       // lower onset floor only with sustained, high frame confidence.
       const dominant=support>=.90&&concentration>.62;
-      const floor=dominant ? .08 : masked ? .02 : tr.overlap ? .30 : .35;
-      const tuning=clear ? .42 : masked ? .38 : .30;
+      const floor=dominant ? .08 : masked ? .008 : tr.overlap ? .30 : .35;
+      const tuning=clear||masked ? .42 : .30;
       const drift=masked ? .50 : .40;
       if(!tr.features||!(tr.attack>=floor&&stable)||Math.abs(m-Math.round(m))>tuning||Math.abs(m-y)>drift){
         finish(tr);
@@ -198,7 +198,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
       // Another string can mask a re-pick. Keep the stricter threshold
       // when the pitch is alone.
       if(tr.note&&t-tr.start>.10&&(best.a>tr.level*1.2||best.a>tr.previousLevel*1.55)&&
-         (best.score>.65||(best.score>.40&&(tr.overlap||hasCompanion(peaks,best.midi))))){
+         (best.score>.65||(best.score>.25&&(tr.overlap||hasCompanion(peaks,best.midi))))){
         finish(tr);
         continue;
       }
@@ -207,7 +207,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote){
     }
     for(const p of candidates){
       if(p.used||active.length>=6)continue;
-      if((p.score<.32||p.row[3]<.45)&&!(p.score>=.07&&quietPeak(p,peaks)))continue;
+      if((p.score<.32||p.row[3]<.45)&&!(p.score>=.04&&quietPeak(p,peaks)))continue;
       const tr={start:t,hits:0,first:p.midi,support:0,concentration:0};
       active.push(tr);
       update(tr,p,t);

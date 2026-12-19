@@ -67,6 +67,18 @@ const halfVolume=[...sustainFrames,...attackFrames].map(({step,bins})=>({step,bi
 assert.deepEqual(api.partialEnvelope(45,halfVolume),envelope);
 assert.deepEqual(api.partialEnvelope(45,Array(20).fill(null)),Array(18).fill(0));
 assert.ok(api.partialEnvelope(45,[band(11,2),null,...attackFrames])[0]>envelope[0]);
+// Nominal harmonic bands preserve the before/after order even when
+// the measured pitch drifts. A subharmonic uses its own band.
+const bands=api.harmonicBands(45.3,attackFrames);
+assert.equal(bands.length,48);
+assert.deepEqual(bands,api.harmonicBands(44.8,attackFrames));
+assert.deepEqual(bands.slice(6,8),[0,0]);
+assert.ok(bands[8]>.99&&bands[9]>.8);
+assert.ok(bands[20]>.99&&bands[21]>.8&&bands[21]<bands[9]);
+assert.equal(bands[3],0);
+assert.ok(api.harmonicBands(45,[band(6,1)])[5]>.99);
+assert.deepEqual(api.harmonicBands(45,[null]),Array(48).fill(0));
+assert.ok(api.harmonicBands(45,[band(14,1)])[10]<0);
 // Nearby proposed attacks are separate from same-pitch repeats.
 const previous=[{midi:55,t:.9,score:1},{midi:62,t:.96,score:.5}];
 const spacing=api.attackContext(previous,55,1);
@@ -174,7 +186,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,146);
+    assert.equal(row.length,194);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
@@ -247,8 +259,8 @@ for(const [flag,split] of [['--commands','test'],['--reserve','reserve']]){
   }
   console.log('Spoken words',{split,files,withNotes,events});
   assert.equal(files,split==='test'?234:750);
-  const [beforeEvents,beforeClips]=split==='test'?[25,20]:[57,53];
-  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 15 speech rejection');
+  const [beforeEvents,beforeClips]=split==='test'?[24,19]:[56,52];
+  assert.ok(events<=beforeEvents&&withNotes<=beforeClips,'preserve Phase 16 speech rejection');
 }
 
 if(process.argv.includes('--speech')){
