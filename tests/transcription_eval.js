@@ -3,7 +3,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {readWav}=require('./real_chords_eval');
-const {api,recordings}=require('./transcription_samples');
+const {api,recordings,reserve,novel}=require('./transcription_samples');
+
+const {trainTracks,unseenTracks}=require('./tab_samples');
 
 // Mix seeded white noise at 15 dB SNR over each complete performance.
 function addNoise(x,seed){
@@ -127,6 +129,33 @@ function checkPhase13(comp,mode='standard'){
   }
 }
 
+// Compare all three guitarists on exactly the same songs. Weights
+// were fitted on players 00-02. Baselines are from Phase 14 (21e61ea).
+function comparePlayers(audio,jams,quietDir){
+  const tracks=trainTracks.concat(unseenTracks,novel,reserve);
+  assert.equal(new Set(tracks).size,30);
+  const baseline=[
+    ['03',6722,2039,592,3441,3991],
+    ['04',7669,2201,592,3586,4295],
+    ['05',6536,2845,1632,3943,4615]
+  ];
+  const results=[];
+  for(const [player,reference,quiet,matched,onsets,predicted] of baseline){
+    console.log('Player',player);
+    const {comp}=evaluate(audio,jams,[player],tracks,false,['comp'],undefined,quietDir);
+    assert.equal(comp.files,30);
+    assert.equal(comp.reference,reference);
+    assert.equal(comp.quiet,quiet);
+    results.push({player,quietGain:comp.quietMatched-matched,
+      recallChange:comp.quietRecall-matched/quiet,precisionChange:comp.precision-onsets/predicted});
+  }
+  console.table(results);
+  for(const result of results){
+    assert.ok(result.quietGain>0,'recover quiet notes for player '+result.player);
+    assert.ok(result.precisionChange>=0,'preserve precision for player '+result.player);
+  }
+}
+
 if(require.main===module){
   const [audio,jams,mode]=process.argv.slice(2);
   const flag=process.argv.indexOf('--quiet');
@@ -134,9 +163,11 @@ if(require.main===module){
   if(flag>=0)assert.ok(quietDir,'provide the directory containing quiet labels');
   if(mode==='bends')bends(audio,jams);
   else{
-    const reserve=["BN1-147-Gb","Funk2-108-Eb","Jazz1-200-B","Jazz2-187-F#","Rock1-130-A","SS2-107-Ab"];
-    const novel=["BN3-154-E","Funk1-114-Ab","Funk3-112-C#","Jazz3-150-C","Rock3-117-Bb","SS3-98-C"];
-    const {trainTracks,unseenTracks}=require('./tab_samples');
+    if(mode==='players'){
+      assert.ok(quietDir,'the player comparison requires --quiet DIR');
+      comparePlayers(audio,jams,quietDir);
+      return;
+    }
     if(mode==='validation'||mode==='validation-reserve'){
       const list=mode==='validation'?unseenTracks.concat(novel):reserve;
       const {comp}=evaluate(audio,jams,['03'],list,false,['comp'],undefined,quietDir);

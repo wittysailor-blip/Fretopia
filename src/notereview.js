@@ -40,6 +40,27 @@ function harmonicRise(midi,spectra){
   return rise;
 }
 
+/* Relative intervals keep the same meaning across keys. The maximum
+   per pitch class limits the influence of repeated octave partials.
+   A shifted tuning reference moves the candidate and its neighbors
+   together. These scores provide context, never a required chord. */
+function intervalContext(midi,frames){
+  const context=Array(12).fill(0);
+  for(const peaks of frames){
+    const strongest=Array(12).fill(0);
+    for(const p of peaks){
+      const delta=p.midi-midi;
+      if(Math.abs(delta)<.65)continue;
+      const nearest=Math.round(delta);
+      const bin=(nearest%12+12)%12;
+      const weight=p.score*(1-2*Math.abs(delta-nearest));
+      strongest[bin]=Math.max(strongest[bin],weight);
+    }
+    for(let i=0;i<12;i++)context[i]+=strongest[i]/frames.length;
+  }
+  return context;
+}
+
 /* Evidence for a new note rather than a partial or the continuation of
    an earlier attack. All measurements come from the existing onset window. */
 function reviewRow(tr,history,onset,spectra){
@@ -74,20 +95,25 @@ function reviewRow(tr,history,onset,spectra){
   }
   return [...onset,tr.attack,+tr.overlap,tr.support/4,tr.concentration/4,
     Math.abs(tr.anchor-Math.round(tr.anchor)),Math.abs(tr.pitch-tr.anchor),
-    octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20,...means,...minima,...harmonicRise(tr.anchor,spectra)];
+    octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20,...means,...minima,...harmonicRise(tr.anchor,spectra),
+    ...intervalContext(tr.anchor,frames)];
 }
 
 /* The first estimate is a decision score. The second measures how
    late the first tracked frame is, in seconds. Limit backdating to the
    observed half-window of the FFT. The overlap flag follows the 70
    onset features and attack score. Keep the original 94 inputs and
-   linear verifier for isolated notes, including slow bends. */
+   linear verifier for isolated notes, including slow bends. For
+   overlaps, the frozen model takes the original 106 acoustic inputs
+   and final speech score. Only the second model sees the intervals. */
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
-  const inputs=overlap?row:row.slice(0,94);
-  const threshold=overlap ? (cautious ? .63 : .53) : (cautious ? .60 : .50);
-  const score=pitchNet(inputs,overlap?model.quality:[[model.quality]]);
+  const inputs=overlap ? [...row.slice(0,106),row.at(-1)] : row.slice(0,94);
+  const threshold=overlap ? (cautious ? .56 : .51) : (cautious ? .60 : .50);
+  const score=overlap
+    ? .5*(pitchNet(inputs,model.quality)+pitchNet(row,CONTEXT_NET))
+    : pitchNet(inputs,[[model.quality]]);
   if(!(score>=threshold))return null;
   const lead=pitchLogit(inputs,[[model.timing]]);
   return Math.max(0,Math.min(.036,lead));
