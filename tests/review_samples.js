@@ -2,7 +2,8 @@
 const {api,recordings}=require('./transcription_samples');
 const {trainTracks}=require('./tab_samples');
 
-const [audio,jams]=process.argv.slice(2);
+const [audio,jams,words]=process.argv.slice(2);
+if(!words)throw Error('Provide the microphone, annotation and training word directories');
 for(const kind of ['solo','comp']){
   const tracks=kind==='comp'?trainTracks:undefined;
   for(const {x,sr,notes} of recordings(audio,jams,['00','01','02'],tracks,[kind])){
@@ -34,4 +35,14 @@ for(const kind of ['solo','comp']){
       console.log([+matched.has(e),matched.get(e)||0,...row].map(v=>v.toFixed(6)).join(' '));
     }
   }
+}
+
+// Include speech proposals even if the stability gate later drops them.
+for(const {x,sr} of require('./speech_samples').commands(words,'train')){
+  const tracker=api.guitarTranscriber(sr,()=>{},0,row=>{
+    console.log([0,0,...row].map(v=>v.toFixed(6)).join(' '));
+    return 0;
+  });
+  tracker.push(x);
+  tracker.flush();
 }

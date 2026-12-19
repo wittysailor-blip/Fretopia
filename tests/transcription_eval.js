@@ -105,21 +105,22 @@ function bends(audio,annotations){
   assert.equal(detected,9);
   assert.ok(count<=12);
 }
-// Quiet proposals change the unfiltered pool. Compare the shipped result
-// with the shipped Phase 12 tracker (066d64a) on identical performances.
-function checkPhase12(comp,mode='standard'){
+// Frozen Phase 13 counts (6611535). The same reference labels and
+// one-to-one matching apply to all models and to the noisy replay.
+function checkPhase13(comp,mode='standard'){
   const [reference,onsets,predicted,overlap,quiet,matched]={
-    standard:[2799,1588,1878,1488,1088,493],
-    unseen:[2511,1432,1677,1356,945,446],
-    reserve:[2539,1249,1476,1198],
-    novel:[3149,1547,1853,1497,1153,451],
-    noise:[2799,1560,1828,1463,1088,489]
+    standard:[2799,1596,1884,1495,1088,516],
+    unseen:[2511,1479,1722,1405,945,476],
+    reserve:[2539,1274,1497,1227],
+    novel:[3149,1577,1876,1528,1153,459],
+    noise:[2799,1559,1795,1462,1088,494],
+    additional:[3207,1535,1919,1492,986,383]
   }[mode];
   assert.equal(comp.files,12);
   assert.equal(comp.reference,reference);
   assert.ok(comp.precision>=onsets/predicted,'preserve polyphonic precision');
   assert.ok(comp.onsetF1>=2*onsets/(reference+predicted),'preserve accompaniment F1');
-  if(mode!=='noise')assert.ok(comp.overlapMatched>=overlap,'preserve clean overlap recall');
+  assert.ok(comp.overlapMatched>=overlap,'preserve overlap recall');
   if(quiet!==undefined&&comp.quiet!==undefined){
     assert.equal(comp.quiet,quiet);
     assert.ok(comp.quietMatched>matched,'recover more quiet notes');
@@ -135,12 +136,21 @@ if(require.main===module){
   else{
     const reserve=["BN1-147-Gb","Funk2-108-Eb","Jazz1-200-B","Jazz2-187-F#","Rock1-130-A","SS2-107-Ab"];
     const novel=["BN3-154-E","Funk1-114-Ab","Funk3-112-C#","Jazz3-150-C","Rock3-117-Bb","SS3-98-C"];
-    if(mode==='novel'){
-      const {comp}=evaluate(audio,jams,['04','05'],novel,false,['comp'],undefined,quietDir);
-      checkPhase12(comp,mode);
+    const {trainTracks,unseenTracks}=require('./tab_samples');
+    if(mode==='validation'||mode==='validation-reserve'){
+      const list=mode==='validation'?unseenTracks.concat(novel):reserve;
+      const {comp}=evaluate(audio,jams,['03'],list,false,['comp'],undefined,quietDir);
+      assert.equal(comp.files,list.length);
       return;
     }
-    const tracks=mode==='reserve'?reserve:mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
+    const additional=trainTracks.slice(require('./pitch_samples').pitchTracks.length);
+    if(mode==='novel'||mode==='additional'){
+      const list=mode==='novel'?novel:additional;
+      const {comp}=evaluate(audio,jams,['04','05'],list,false,['comp'],undefined,quietDir);
+      checkPhase13(comp,mode);
+      return;
+    }
+    const tracks=mode==='reserve'?reserve:mode==='unseen'?unseenTracks:undefined;
     const players=mode==='dev'?['03']:['04','05'];
     const run=(kinds,review)=>evaluate(audio,jams,players,tracks,mode==='noise',kinds,review,quietDir).comp;
     if(mode==='reserve'||process.argv.includes('--compare')){
@@ -153,7 +163,7 @@ if(require.main===module){
       assert.equal(corrected.predicted,filtered.predicted);
       assert.ok(corrected.precision>baseline.precision);
       assert.ok(corrected.overlapMatched>=filtered.overlapMatched);
-      if(mode!=='dev')checkPhase12(corrected,mode);
+      if(mode!=='dev')checkPhase13(corrected,mode);
       assert.ok(corrected.onsetMs<baseline.onsetMs);
       return;
     }
@@ -161,7 +171,7 @@ if(require.main===module){
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
     if(mode!=='dev'){
-      checkPhase12(comp,mode);
+      checkPhase13(comp,mode);
       // Frozen Phase 11 counts on the same players and takes.
       const baseline={
         standard:[[solo,945,837,746,583,34],[comp,2799,2025,1551,953,1455]],
