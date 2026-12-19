@@ -57,6 +57,8 @@ For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingerin
 
 For continuous playing, open **Guitar transcription** in the guitar Lab. The [note tracker](tests/transcription.md) follows up to six overlapping pitches, displays start and end times and traces pitch movement in cents. Pause to finish ringing notes and save the last 200 ended notes and pitch curves as JSON. Audio stays on the device. The tracker works best on solo lines in a quiet room. Other pitched sounds can register as notes.
 
+[Phase 19](tests/unseen_songs.md) checks the next 60 ms of audio to verify overlapping notes. On six GuitarSet songs excluded from training, quiet recall rose from 48.06% to 48.27% and polyphonic precision from 89.19% to 89.26%. These songs informed development checks. Across all 90 accompaniment takes the engine found 43 more quiet notes and produced 41 fewer unmatched notes.
+
 [Phase 18](tests/song_recall.md) follows quiet attacks through a brief gap and checks each harmonic against its recent background. On 90 GuitarSet performances, quiet recall rose from 42.85% to 44.29% and precision rose from 86.58% to 87.00%. Quiet recall improved on 23 of 30 songs.
 
 [Phase 17](tests/soft_onsets.md) checks changes at the expected frequencies of a quiet note and its harmonics. Across 90 GuitarSet performances, the lowest player recall for quiet notes rose from 28.49% to 30.30%. Precision improved for each of the three players.

@@ -39,6 +39,23 @@ assert.deepEqual(api.harmonicContrast(110,1,()=>1),Array(6).fill(0));
 const isolated=api.harmonicContrast(110,1,f=>f%110===0?1:.1);
 assert.ok(isolated.every(v=>v>.7));
 assert.deepEqual(isolated,api.harmonicContrast(110,.5,f=>f%110===0 ? .5 : .05));
+// A nearer quiet peak supplies the tracked pitch. Compare each
+// harmonic with its immediate neighbors even if no peak was picked.
+const bins=new Float32Array(256);
+bins[44]=.25;
+bins[41]=bins[47]=.125;
+const sustain=api.sustainFrame(69,[peak(69.4,1),peak(69,.25),peak(73,1)],{bins,step:10},.25);
+assert.equal(sustain.length,16);
+assert.equal(sustain[3],0);
+assert.equal(sustain[5],1);
+assert.ok(Math.abs(sustain[2]-.5)<1e-6);
+assert.ok(Math.abs(sustain[6]-.5)<1e-6);
+assert.ok(Math.abs(sustain[7]-1/3)<1e-6);
+const missing=api.sustainFrame(69,[],null,0);
+assert.equal(missing[0],0);
+assert.equal(missing[3],.65);
+assert.deepEqual(missing.slice(6),Array(10).fill(0));
+
 // A drifting partial one bin away in the prior spectrum is not a
 // new attack. A separate upper partial can still rise from silence.
 const band=(k,a)=>{
@@ -181,6 +198,28 @@ for(const sr of [44100,48000]){
   assert.ok(pair[0].end>pair[1].start&&Math.abs(pair[1].start-.13)<.05);
   assert.deepEqual(pair,track(dyad,sr,997).sort((a,b)=>a.start-b.start));
 
+  // The first G can be displayed immediately. The B is still hidden
+  // during confirmation. Flushing early must review it just once and
+  // must not carry partial evidence over to the next segment.
+  const rows=[],ended=[];
+  const checked=api.guitarTranscriber(sr,n=>ended.push(n),0,(row,note)=>{
+    if(note.midi===59)rows.push(row.slice(214,278));
+    return 0;
+  });
+  const cut=Math.round(.222*sr);
+  checked.push(dyad.subarray(0,cut));
+  assert.deepEqual(checked.notes.map(n=>n.midi),[55]);
+  assert.equal(rows.length,0);
+  checked.flush();
+  assert.equal(rows.length,1);
+  assert.deepEqual(rows[0].slice(-16),Array(16).fill(0));
+  checked.push(dyad);
+  assert.equal(rows.length,2);
+  assert.ok(rows[1].slice(-16).some(v=>v>0));
+  checked.flush();
+  assert.equal(ended.filter(n=>n.midi===59).length,2);
+  assert.equal(rows.length,2);
+
   // Remove a single measured B peak, then two. The onset clock must
   // span one dropout but restart after two, without inventing a peak.
   if(sr===44100)for(const missing of [1,2]){
@@ -217,7 +256,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,224);
+    assert.equal(row.length,288);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
@@ -315,7 +354,7 @@ if(process.argv.includes('--speech')){
 }
 
 if(['--commands','--reserve','--speech'].every(flag=>process.argv.includes(flag))){
-  assert.ok(speechEvents<=79,'preserve Phase 17 speech rejection overall');
+  assert.ok(speechEvents<=78,'preserve Phase 18 speech rejection overall');
 }
 
 if(process.argv[2]&&!process.argv[2].startsWith('--')){
