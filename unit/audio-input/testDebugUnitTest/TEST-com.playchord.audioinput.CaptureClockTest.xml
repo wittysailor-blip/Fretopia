@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.playchord.audioinput.CaptureClockTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T13:46:44.001Z" hostname="runnervmee2he" time="0.012">
+  <properties/>
+  <testcase name="repeatedOrUnavailableTimestampsExpireAndRelock" classname="com.playchord.audioinput.CaptureClockTest" time="0.001"/>
+  <testcase name="rejectsWrongOriginBadRateAndClockJumps" classname="com.playchord.audioinput.CaptureClockTest" time="0.005"/>
+  <testcase name="tracksCaptureDespiteDelayedReadsAtBothRates" classname="com.playchord.audioinput.CaptureClockTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
