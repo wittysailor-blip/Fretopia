@@ -183,7 +183,7 @@ class GuitarAttacks {
     return clips*100>=this.span?'CLIPPED':'OK';
   }
   propose(raw,lat,source){
-    const start=this.position(raw),last=this.list.at(-1);
+    const start=this.position(raw),last=this.list[this.list.length-1];
     if(start<0||last&&start-last.start<.1*this.rate)return;
     // A strum can trigger another rise as the pick reaches the
     // upper strings. Keep its first timestamp and one evidence window.
@@ -214,7 +214,7 @@ class GuitarAttacks {
       this.energy=0;this.boundary=Math.round((n+2)*256*this.rate/44100);
       const L=this.levels,S=this.sorted,raw=end-(d.length-i-1+this.samples-left)/this.rate;
       if(n>=8){
-        if(n%8===0&&(!this.list.length||raw-this.list.at(-1).raw>.6)){
+        if(n%8===0&&(!this.list.length||raw-this.list[this.list.length-1].raw>.6)){
           const count=Math.min(88,n);
           S.set(L.subarray(0,count));S.subarray(0,count).sort();
           this.floor=Math.max(-90,Math.min(-45,(S[(count-1)>>1]+S[count>>1])/2));
@@ -227,7 +227,7 @@ class GuitarAttacks {
         const rearmed=!this.list.length||this.quiet>=3||rise>=8;
         if(rearmed&&db>=threshold&&rise>=5)this.pending={raw,min:threshold};
         this.quiet=db<this.floor+5?this.quiet+1:0;
-        if(this.quiet>=3&&this.list.length)this.list.at(-1).released=true;
+        if(this.quiet>=3&&this.list.length)this.list[this.list.length-1].released=true;
       }
       L[n%88]=db;
     }
@@ -281,7 +281,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       const stream=this.attacks;
       d=stream.raw(d,t);
       if(this.want.lesson||(typeof Player!=='undefined'&&Player.running&&Player.guitarMic?.()&&!Player.previewReason())){
-        stream.live??=new LiveGuitar(this.sr,stream.total-d.length);
+        if(stream.live==null)stream.live=new LiveGuitar(this.sr,stream.total-d.length);
         stream.live.push(d);
       }else stream.live=null;
     }
@@ -329,7 +329,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(this.attacks&&flat<=.08)this.attacks.propose(t,this.lat,'flux');
     const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat,quietChord};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
     if(this.attacks){
-      const a=this.attacks.list.at(-1);
+      const a=this.attacks.list[this.attacks.list.length-1];
       if(a&&Math.abs(a.raw-t)<.1)o.attack=a;
     }
     if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
@@ -454,7 +454,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const stream=this.attacks,c=stream.change,age=this.timeOf(end)-c.raw;
     if(age<.06)return;
     const limit=c.confirmed==null ? .16 : .45;
-    if(age>limit||stream.list.at(-1)?.raw>c.raw+.05){
+    if(age>limit||stream.list[stream.list.length-1]?.raw>c.raw+.05){
       stream.change=null;return;
     }
     const power=age<=.16?this.periodDifference(end,c.delay,c.step,c.cycles):this.periodDifference(end,c.period);
@@ -486,7 +486,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     }
     if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
       stream.propose(c.raw,this.lat,'flux');
-      const a=stream.list.at(-1);
+      const a=stream.list[stream.list.length-1];
       if(!a||Math.abs(a.raw-c.raw)>.05){stream.change=null;return;}
       a.changeHz=p.f;c.confirmed=p.f;
     }

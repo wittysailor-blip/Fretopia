@@ -72,7 +72,11 @@ function fixture(){
   mic.native=true;assert.equal(p.previewReason(),'CLOCK');
   p.wait=true;assert.equal(p.previewReason(),null);
   p.wait=false;mic.native=false;p.part={yt:true,song:false};
-  assert.equal(p.previewReason(),'OUTPUT');
+  // A YouTube part is scored on the video's own clock (v81). Only the app's own
+  // guide sound stays unscored on the speaker: it plays the target itself.
+  assert.equal(p.previewReason(),null);
+  p.part=null;p.guide=true;assert.equal(p.previewReason(),'PLAYBACK');
+  p.guide=false;
   assert.equal(Practice.worker,null);
 }
 {

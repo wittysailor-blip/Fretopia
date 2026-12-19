@@ -36,6 +36,53 @@ class LiveGuitar {
   // The gate and chord name never award credit. Supplement the
   // attack fit with sustained pitches, then regrade the same plans.
   recover(a,base,plans,result,rd){
+    const strict=this.recoverShape(a,base,plans,result,rd);
+    if(strict.status!=='RETRY'||!result||!rd)return strict;
+    return this.consensus(a,base,plans,result,rd)||strict;
+  }
+  // Two independent detectors agree: the chord recogniser (pitch-class level, as chord
+  // estimation is evaluated: Harte 2010; Pauwels & Peeters, ICASSP 2013) names the
+  // charted chord with confidence, and the attack fit hears most of the chord's tones.
+  // Combining them (Kittler et al., IEEE TPAMI 1998) accepts a correct chord whose exact
+  // octave layout the fit could not resolve (Humphrey & Bello, ICASSP 2014: voicing from
+  // audio is ambiguous). A wrong string is still caught: a fresh pluck of a pitch class
+  // outside the chord, or a recogniser that names another chord, keeps the retry.
+  consensus(a,base,plans,result,rd){
+    if(plans.some(p=>p.mode==='EXACT')||!['EXTRA','MISSING','SINGLE'].includes(base.reason))return null;
+    const target=new Set(base.notes.map(m=>m%12));
+    const named=result.sure&&chordParse(result.heard);
+    let parsed=named;
+    if(named&&(named.pcs.length!==target.size||!named.pcs.every(pc=>target.has(pc))))return null;
+    if(!named){
+      // Without a confident name, the chroma frame check (two consecutive frames that match
+      // the chord, the play-along rule before v53) stands in for the recogniser, and only
+      // for strings the fit could not resolve: never for an extra string.
+      if(result.sure||base.reason!=='MISSING')return null;
+      parsed=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
+      if(!parsed)return null;
+      const pass={...base,status:'PASS',symbol:false,matched:base.notes},acc={};
+      let run=0,ok=false;
+      for(const v of rd){if(guitarFrameOK(v,pass,acc)){if(++run>=2){ok=true;break;}}else run=0;}
+      if(!ok)return null;
+    }
+    const {pcs,root,type}=parsed;
+    const heardPcs=new Set(base.heard.filter(m=>base.notes.some(t=>(t-m)%12===0)).map(m=>m%12));
+    if(!heardPcs.has(root)||heardPcs.size<Math.min(2,target.size))return null;
+    if(type===''||type==='m'){
+      const energy=pc=>rd.reduce((sum,v)=>sum+(v.pe?.[pc]||0),0);
+      const third=pcs[1],rival=(root+(type==='m'?4:3))%12;
+      if(energy(third)<=(heardPcs.has(third)?1.0:1.2)*energy(rival))return null;
+    }
+    const fresh=this.notes().filter(n=>this.fresh(a,n)).map(n=>n.midi);
+    for(const m of base.extra){
+      if(target.has(m%12))continue;
+      if(fresh.includes(m)&&a.fit.direct[m-38]>=.20)return null;
+      if((result.pitches?.[m-38]||0)>=.50)return null;
+    }
+    const matched=base.notes.filter(m=>heardPcs.has(m%12));
+    return {...base,status:'PASS',reason:null,matched,missing:base.notes.filter(m=>!matched.includes(m)),consensus:true};
+  }
+  recoverShape(a,base,plans,result,rd){
     if(base.status!=='RETRY')return base;
     const fresh=this.notes().filter(n=>this.fresh(a,n)).map(n=>n.midi);
     const confirmed=[],partials=[];
@@ -130,15 +177,34 @@ class LiveGuitar {
     }
     // Keep frames whose entire window precedes the next pluck. Give
     // the temporal decoder seven views when the attack lasts that long.
-    if(open&&a.awaitSustain&&age<.50)return null;
+    // Sequential decision (Wald 1945; Ebihara et al., ICLR 2021): look again at every new view and
+    // stop as soon as the evidence passes, instead of freezing until a fixed 0.5 s horizon.
     const before=[],rd=[];
+    // The frames before a strum estimate the room's background. When the previous strum is
+    // still inside that window, those frames are music, not noise: a repeated chord would be
+    // subtracted from itself. Keep only frames older than the previous attack, as a noise
+    // tracker keeps to non-speech minima (Martin, IEEE TSAP 2001).
+    let prev=-Infinity;
+    for(const x of Ear.attacks?.list||[])if(x!==a&&x.t<a.t-.03&&x.t>prev)prev=x.t;
     for(const {chroma:v} of views){
       if(!v||!(v.max>0))continue;
       const dt=v.t-a.t;
-      if(dt>=-.30&&dt<-.06)before.push(v);
+      if(dt>=-.30&&dt<-.06&&v.t<prev-.01||dt>=-.30&&dt<-.06&&prev<a.t-.36)before.push(v);
       if(dt>=.035&&dt<.45&&v.t+.047<a.until)rd.push(v);
     }
-    if(open&&age<.50&&rd.length<7)return null;
+    if(open&&age<.50&&rd.length<7){
+      // Early stop (SPRT): when the attack fit already passes on its own and the recogniser,
+      // on the first four views, names the charted chord with confidence, the two agree and
+      // more views cannot change the decision.
+      if(rd.length<4||base.status!=='PASS')return null;
+      const early=ccRecognize(rd,null,a.fit,before,false);
+      const p=early?.sure&&chordParse(early.heard),target=new Set(base.notes.map(m=>m%12));
+      if(!p||p.pcs.length!==target.size||!p.pcs.every(pc=>target.has(pc)))return null;
+      if(rd.some(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice'))return null;
+      return {...base,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
+    }
+    if(open&&a.awaitSustain&&age<.50&&rd.length===a.lastViews)return null;
+    a.lastViews=rd.length;
     const voice=rd.filter(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice').length>rd.length/2;
     let result=ccRecognize(rd,null,a.fit,before,voice);
     // Persistent hum can dominate every raw peak. Retry the gate on
@@ -162,7 +228,18 @@ class LiveGuitar {
       // section on its own. Never use this to clear a voice flag.
       result=ccRecognize(rd.slice(4),null,a.fit,before);
     }
-    const verdict=result&&(symbol?this.symbol(base,result,rd)||base:this.recover(a,base,plans,result,rd));
+    let verdict=result&&(symbol?this.symbol(base,result,rd)||base:this.recover(a,base,plans,result,rd));
+    const key=[...new Set(base.notes.map(m=>m%12))].sort().join();
+    // Chord continuity (temporal smoothing, as HMM/CRF chord decoders do: Mauch & Dixon 2010;
+    // Korzeniowski & Widmer 2016): a repeat of a chord verified on the previous strum, with the
+    // recogniser again naming it, may lack a string in a short strum. Never for an extra string.
+    if(symbol&&verdict?.status==='RETRY'&&verdict.reason==='MISSING'&&result?.sure&&
+       this.lastPass&&this.lastPass.key===key&&a.t-this.lastPass.t<1.5){
+      const p=chordParse(result.heard),target=new Set(base.notes.map(m=>m%12));
+      if(p&&p.pcs.length===target.size&&p.pcs.every(pc=>target.has(pc))&&verdict.matched.length>=2)
+        verdict={...verdict,status:'PASS',reason:null,repeat:true};
+    }
+    if(verdict?.status==='PASS')this.lastPass={t:a.t,key};
     if(verdict?.status!=='PASS'&&open&&age<.50){
       a.awaitSustain=true;
       return null;

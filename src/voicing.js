@@ -204,9 +204,18 @@ class GuitarClock {
     const s=segments[i];
     return s.song+evenRound((ns-s.at)*s.speed);
   }
+  // Follow an external song clock (a YouTube player) without restarting the ledger: a new segment
+  // starts at the reported position. Only recent segments matter for attack times.
+  rebase(t,beat,bpm){
+    const at=evenRound(t*1e9),last=this.segments[this.segments.length-1];
+    if(at<=last.at)return false;
+    this.segments.push({at,song:evenRound(beat*60e9/bpm),speed:last.speed});
+    if(this.segments.length>48)this.segments.splice(0,this.segments.length-48);
+    return true;
+  }
   change(t,speed){
     const at=evenRound(t*1e9),song=GuitarClock.at(this.segments,t);
-    if(at===this.segments.at(-1).at)this.segments.pop();
+    if(at===this.segments[this.segments.length-1].at)this.segments.pop();
     this.segments.push({at,song,speed});
   }
 }

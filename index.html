@@ -1544,9 +1544,17 @@ class GuitarClock {
     const s=segments[i];
     return s.song+evenRound((ns-s.at)*s.speed);
   }
+
+  rebase(t,beat,bpm){
+    const at=evenRound(t*1e9),last=this.segments[this.segments.length-1];
+    if(at<=last.at)return false;
+    this.segments.push({at,song:evenRound(beat*60e9/bpm),speed:last.speed});
+    if(this.segments.length>48)this.segments.splice(0,this.segments.length-48);
+    return true;
+  }
   change(t,speed){
     const at=evenRound(t*1e9),song=GuitarClock.at(this.segments,t);
-    if(at===this.segments.at(-1).at)this.segments.pop();
+    if(at===this.segments[this.segments.length-1].at)this.segments.pop();
     this.segments.push({at,song,speed});
   }
 }
@@ -2374,7 +2382,7 @@ class GuitarAttacks {
     return clips*100>=this.span?'CLIPPED':'OK';
   }
   propose(raw,lat,source){
-    const start=this.position(raw),last=this.list.at(-1);
+    const start=this.position(raw),last=this.list[this.list.length-1];
     if(start<0||last&&start-last.start<.1*this.rate)return;
 
     if(last?.sweep&&!last.released&&start-last.start<last.sweep*this.rate&&
@@ -2402,7 +2410,7 @@ class GuitarAttacks {
       this.energy=0;this.boundary=Math.round((n+2)*256*this.rate/44100);
       const L=this.levels,S=this.sorted,raw=end-(d.length-i-1+this.samples-left)/this.rate;
       if(n>=8){
-        if(n%8===0&&(!this.list.length||raw-this.list.at(-1).raw>.6)){
+        if(n%8===0&&(!this.list.length||raw-this.list[this.list.length-1].raw>.6)){
           const count=Math.min(88,n);
           S.set(L.subarray(0,count));S.subarray(0,count).sort();
           this.floor=Math.max(-90,Math.min(-45,(S[(count-1)>>1]+S[count>>1])/2));
@@ -2415,7 +2423,7 @@ class GuitarAttacks {
         const rearmed=!this.list.length||this.quiet>=3||rise>=8;
         if(rearmed&&db>=threshold&&rise>=5)this.pending={raw,min:threshold};
         this.quiet=db<this.floor+5?this.quiet+1:0;
-        if(this.quiet>=3&&this.list.length)this.list.at(-1).released=true;
+        if(this.quiet>=3&&this.list.length)this.list[this.list.length-1].released=true;
       }
       L[n%88]=db;
     }
@@ -2469,7 +2477,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       const stream=this.attacks;
       d=stream.raw(d,t);
       if(this.want.lesson||(typeof Player!=='undefined'&&Player.running&&Player.guitarMic?.()&&!Player.previewReason())){
-        stream.live??=new LiveGuitar(this.sr,stream.total-d.length);
+        if(stream.live==null)stream.live=new LiveGuitar(this.sr,stream.total-d.length);
         stream.live.push(d);
       }else stream.live=null;
     }
@@ -2514,7 +2522,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     if(this.attacks&&flat<=.08)this.attacks.propose(t,this.lat,'flux');
     const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat,quietChord};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
     if(this.attacks){
-      const a=this.attacks.list.at(-1);
+      const a=this.attacks.list[this.attacks.list.length-1];
       if(a&&Math.abs(a.raw-t)<.1)o.attack=a;
     }
     if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
@@ -2611,7 +2619,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     const stream=this.attacks,c=stream.change,age=this.timeOf(end)-c.raw;
     if(age<.06)return;
     const limit=c.confirmed==null ? .16 : .45;
-    if(age>limit||stream.list.at(-1)?.raw>c.raw+.05){
+    if(age>limit||stream.list[stream.list.length-1]?.raw>c.raw+.05){
       stream.change=null;return;
     }
     const power=age<=.16?this.periodDifference(end,c.delay,c.step,c.cycles):this.periodDifference(end,c.period);
@@ -2641,7 +2649,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     }
     if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
       stream.propose(c.raw,this.lat,'flux');
-      const a=stream.list.at(-1);
+      const a=stream.list[stream.list.length-1];
       if(!a||Math.abs(a.raw-c.raw)>.05){stream.change=null;return;}
       a.changeHz=p.f;c.confirmed=p.f;
     }
@@ -2969,7 +2977,12 @@ function runGuitarLesson(){
       if(Ear.rms!=null&&!p.clicks.some(t=>end>=t-.02&&end<t+.18)&&floor.length<4096)floor.push(Ear.rms);
     }else if(!calibrated){
       calibrated=true;
-      if(floor.length>=5){
+      if(floor.length>=5&&p.backing){
+
+        floor.sort((a,b)=>a-b);
+        const med=floor[floor.length>>1];
+        Mic.gate=Math.min(.06,Math.max(.006,2.5*med));p.bleed=med>.006;Ear.want.backing=true;
+      }else if(floor.length>=5){
         floor.sort((a,b)=>a-b);
         const level=floor[Math.floor(floor.length*.1)];
         Mic.gate=Math.min(.02,Math.max(.004,3*level));
@@ -2991,7 +3004,7 @@ function runGuitarLesson(){
       Object.assign(p,m.init);
       Ear.setup();
       Object.assign(Ear,{active:true,sr:m.sr,attackEpoch:epoch-2,
-        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
+        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes',backing:!!p.backing}});
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
@@ -3068,7 +3081,8 @@ const Practice={
     this.warming=t>=-.25;
     if(this.warming){p.clock=null;p.waitTarget=null;}
     this.started=end;
-    const init={runId,passId,bpm,kind,wait,speed,hasPoly,t,notes:notes.map(n=>{
+    const backing=!!(p.echoWanted()&&p.backingOn());
+    const init={runId,passId,bpm,kind,wait,speed,hasPoly,t,backing,notes:notes.map(n=>{
       const {eventId,rest,judged,start,plans,midi,chord,snd,target,captureGap,reason}=n;
       return {eventId,rest,judged,start,plans,midi,chord,snd,target,captureGap,reason,toleranceMs:p.tolerance(n)*1000};
     })};
@@ -3099,7 +3113,7 @@ const Practice={
     }
     try{
       if(!this.worker)this.start(p,start);
-      const target=p.waitTarget,segment=p.clock?.segments.at(-1);
+      const target=p.waitTarget,segment=(p.clock?p.clock.segments[p.clock.segments.length-1]:undefined);
       const clock=segment!==this.clockSent?p.clock:null;
       this.clockSent=segment;this.lastEnd=end;
       const pcm=d.slice();
@@ -3537,7 +3551,7 @@ const Player={
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
   armClock(){
-    this.clock=this.running&&this.guitarMic()&&!this.wait&&!this.part?.yt?
+    this.clock=this.running&&this.guitarMic()&&!this.wait?
       new GuitarClock(this.lastAudio,this.t,this.bpm,this.speed):null;
   },
   setSpeed(speed){
@@ -3566,12 +3580,13 @@ const Player={
     return this.mode==='mic'&&!this.listen&&(this.kind==='tab'||this.kind==='chords')&&
       (this.key==='guitar'||(!this.key&&Hear.profile==='guitar'));
   },
-  speakerPreview(){return this.guitarMic()&&this.echoWanted();},
+
+  speakerPreview(){return this.guitarMic()&&!!this.guide&&S.out!=='phones';},
   previewReason(){
     if(!this.guitarMic())return null;
     if(this.speakerPreview())return 'PLAYBACK';
     if(this.wait)return null;
-    if(this.part?.yt||this.backingOn()||this.guide)return 'OUTPUT';
+    if(this.guide)return 'OUTPUT';
     if(Mic.native&&!Ear.hardwareTiming)return 'CLOCK';
     return null;
   },
@@ -3715,7 +3730,8 @@ const Player={
         const evidence=stream.evidence(a);
         if(!evidence&&age<.75)return hold();
         if(!a.verdict){
-          const base=a.baseVerdict??=guitarDecision(evidence,n.plans);
+          if(a.baseVerdict==null)a.baseVerdict=guitarDecision(evidence,n.plans);
+          const base=a.baseVerdict;
           a.verdict=stream.live?stream.live.review(a,base,n.plans,this.kind,this.guitarViews,age):base;
           if(!a.verdict)return hold();
         }
@@ -3759,8 +3775,8 @@ const Player={
         n,end:evenRound(n.start*60e9/this.bpm)+evenRound(this.tolerance(n)*1e9)
       })).sort((a,b)=>b.end-a.end);
     }
-    while(this.deadlines.length&&this.deadlines.at(-1).end<through){
-      const {n}=this.deadlines.at(-1);
+    while(this.deadlines.length&&this.deadlines[this.deadlines.length-1].end<through){
+      const {n}=this.deadlines[this.deadlines.length-1];
       if(!n.judged&&this.guitarPending.some(p=>p.n===n))break;
       this.deadlines.pop();
       if(!n.judged)this.missMic(n);
@@ -3827,16 +3843,17 @@ const Player={
       if(pend){if(this.mode==='mic'&&!guitar){
           if(this.matches(pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
-    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
+    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt){this.t=Parts.ytBeat(this);
+
+      if(this.clock&&Math.abs(GuitarClock.at(this.clock.segments,now_)*this.bpm/60e9-this.t)*60/this.bpm>.015)this.clock.rebase(now_,this.t,this.bpm);}
+    else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
       if(this.backingOn()&&this.echoWanted()&&this.mode==='mic'){
 
         const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
-        if(this.bleed&&this.key==='guitar'&&!preview){
-          this.muteBleed('Song reaching the mic.');
-          this.pause();this.reset();return;
-        }}
+        if(this.bleed&&this.key==='guitar'&&!preview)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');
+        }
       else{if(this.floor.length>=5){const levels=[...this.floor].sort((a,b)=>a-b);
         Mic.gate=clamp(levels[Math.floor(levels.length*.1)]*3,.004,.02);
         if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.echoWanted()){
@@ -4184,7 +4201,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='80';let lastCheck=0;
+const APP_V='81';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -5876,6 +5893,45 @@ class LiveGuitar {
   }
 
   recover(a,base,plans,result,rd){
+    const strict=this.recoverShape(a,base,plans,result,rd);
+    if(strict.status!=='RETRY'||!result||!rd)return strict;
+    return this.consensus(a,base,plans,result,rd)||strict;
+  }
+
+  consensus(a,base,plans,result,rd){
+    if(plans.some(p=>p.mode==='EXACT')||!['EXTRA','MISSING','SINGLE'].includes(base.reason))return null;
+    const target=new Set(base.notes.map(m=>m%12));
+    const named=result.sure&&chordParse(result.heard);
+    let parsed=named;
+    if(named&&(named.pcs.length!==target.size||!named.pcs.every(pc=>target.has(pc))))return null;
+    if(!named){
+
+      if(result.sure||base.reason!=='MISSING')return null;
+      parsed=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
+      if(!parsed)return null;
+      const pass={...base,status:'PASS',symbol:false,matched:base.notes},acc={};
+      let run=0,ok=false;
+      for(const v of rd){if(guitarFrameOK(v,pass,acc)){if(++run>=2){ok=true;break;}}else run=0;}
+      if(!ok)return null;
+    }
+    const {pcs,root,type}=parsed;
+    const heardPcs=new Set(base.heard.filter(m=>base.notes.some(t=>(t-m)%12===0)).map(m=>m%12));
+    if(!heardPcs.has(root)||heardPcs.size<Math.min(2,target.size))return null;
+    if(type===''||type==='m'){
+      const energy=pc=>rd.reduce((sum,v)=>sum+(v.pe?.[pc]||0),0);
+      const third=pcs[1],rival=(root+(type==='m'?4:3))%12;
+      if(energy(third)<=(heardPcs.has(third)?1.0:1.2)*energy(rival))return null;
+    }
+    const fresh=this.notes().filter(n=>this.fresh(a,n)).map(n=>n.midi);
+    for(const m of base.extra){
+      if(target.has(m%12))continue;
+      if(fresh.includes(m)&&a.fit.direct[m-38]>=.20)return null;
+      if((result.pitches?.[m-38]||0)>=.50)return null;
+    }
+    const matched=base.notes.filter(m=>heardPcs.has(m%12));
+    return {...base,status:'PASS',reason:null,matched,missing:base.notes.filter(m=>!matched.includes(m)),consensus:true};
+  }
+  recoverShape(a,base,plans,result,rd){
     if(base.status!=='RETRY')return base;
     const fresh=this.notes().filter(n=>this.fresh(a,n)).map(n=>n.midi);
     const confirmed=[],partials=[];
@@ -5961,15 +6017,27 @@ class LiveGuitar {
       return this.recover(a,base,plans,null);
     }
 
-    if(open&&a.awaitSustain&&age<.50)return null;
     const before=[],rd=[];
+
+    let prev=-Infinity;
+    for(const x of Ear.attacks?.list||[])if(x!==a&&x.t<a.t-.03&&x.t>prev)prev=x.t;
     for(const {chroma:v} of views){
       if(!v||!(v.max>0))continue;
       const dt=v.t-a.t;
-      if(dt>=-.30&&dt<-.06)before.push(v);
+      if(dt>=-.30&&dt<-.06&&v.t<prev-.01||dt>=-.30&&dt<-.06&&prev<a.t-.36)before.push(v);
       if(dt>=.035&&dt<.45&&v.t+.047<a.until)rd.push(v);
     }
-    if(open&&age<.50&&rd.length<7)return null;
+    if(open&&age<.50&&rd.length<7){
+
+      if(rd.length<4||base.status!=='PASS')return null;
+      const early=ccRecognize(rd,null,a.fit,before,false);
+      const p=early?.sure&&chordParse(early.heard),target=new Set(base.notes.map(m=>m%12));
+      if(!p||p.pcs.length!==target.size||!p.pcs.every(pc=>target.has(pc)))return null;
+      if(rd.some(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice'))return null;
+      return {...base,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
+    }
+    if(open&&a.awaitSustain&&age<.50&&rd.length===a.lastViews)return null;
+    a.lastViews=rd.length;
     const voice=rd.filter(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice').length>rd.length/2;
     let result=ccRecognize(rd,null,a.fit,before,voice);
 
@@ -5990,7 +6058,16 @@ class LiveGuitar {
 
       result=ccRecognize(rd.slice(4),null,a.fit,before);
     }
-    const verdict=result&&(symbol?this.symbol(base,result,rd)||base:this.recover(a,base,plans,result,rd));
+    let verdict=result&&(symbol?this.symbol(base,result,rd)||base:this.recover(a,base,plans,result,rd));
+    const key=[...new Set(base.notes.map(m=>m%12))].sort().join();
+
+    if(symbol&&verdict?.status==='RETRY'&&verdict.reason==='MISSING'&&result?.sure&&
+       this.lastPass&&this.lastPass.key===key&&a.t-this.lastPass.t<1.5){
+      const p=chordParse(result.heard),target=new Set(base.notes.map(m=>m%12));
+      if(p&&p.pcs.length===target.size&&p.pcs.every(pc=>target.has(pc))&&verdict.matched.length>=2)
+        verdict={...verdict,status:'PASS',reason:null,repeat:true};
+    }
+    if(verdict?.status==='PASS')this.lastPass={t:a.t,key};
     if(verdict?.status!=='PASS'&&open&&age<.50){
       a.awaitSustain=true;
       return null;
@@ -6951,10 +7028,10 @@ function sustainFrame(midi,peaks,frame,level){
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
-  const inputs=overlap ? [...row.slice(0,106),row.at(-1)] : row.slice(0,94);
+  const inputs=overlap ? [...row.slice(0,106),row[row.length-1]] : row.slice(0,94);
   let score,threshold;
   if(overlap){
-    const speech=row.at(-1);
+    const speech=row[row.length-1];
     const context=[...row.slice(0,118),speech];
     const attack=[...row.slice(0,136),...row.slice(-10)];
     const prior=(pitchNet(inputs,model.quality)+pitchNet(context,CONTEXT_NET)+
@@ -7169,7 +7246,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
     const candidates=peaks.filter(p=>p.score>.23||quietPeak(p,peaks)).sort((a,b)=>b.score-a.score);
     for(const tr of active.slice()){
       if(tr.tail){
-        tr.tail.push(...sustainFrame(tr.note.midi,peaks,spectra.at(-1),tr.attackLevel));
+        tr.tail.push(...sustainFrame(tr.note.midi,peaks,spectra[spectra.length-1],tr.attackLevel));
         if(tr.tail.length===64)verify(tr);
       }
       let best=null,distance=.62;
