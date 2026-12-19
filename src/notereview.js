@@ -1,13 +1,31 @@
+/* Compare the first six partials with their local spectral background.
+   Scale by the candidate amplitude so a loud bass string cannot set the
+   reference level for every other string. */
+function harmonicContrast(hz,a,at){
+  const contrast=[];
+  for(let h=1;h<=6;h++){
+    const f=h*hz,side=Math.max(40,.018*f);
+    const center=at(f)||0;
+    const floor=((at(f-side)||0)+(at(f+side)||0))*.5;
+    contrast.push((center-floor)/(center+floor+.1*a));
+  }
+  return contrast;
+}
+
 /* Evidence for a new note rather than a partial or the continuation of
    an earlier attack. All measurements come from the existing onset window. */
 function reviewRow(tr,history,onset){
   const frames=history.slice(-4);
+  const means=Array(6).fill(0),minima=Array(6).fill(1);
   let octave=0,lower=0,upper=0,nearby=0,coincident=0,voiced=0;
   for(const frame of frames){
-    let parent=0,higher=0,n=0;
+    let parent=0,higher=0,n=0,closest=null;
     for(const p of frame){
       const distance=tr.anchor-p.midi;
-      if(Math.abs(distance)<.65)continue;
+      if(Math.abs(distance)<.65){
+        if(!closest||Math.abs(distance)<Math.abs(tr.anchor-closest.midi))closest=p;
+        continue;
+      }
       if(p.score>.5)n++;
       if(Math.abs(distance-12)<.5)octave+=p.score;
       if(Math.abs(distance)<2.5)nearby+=p.score;
@@ -16,6 +34,11 @@ function reviewRow(tr,history,onset){
       if(distance>0)parent=Math.max(parent,p.score);
       else higher=Math.max(higher,p.score);
     }
+    for(let i=0;i<6;i++){
+      const v=closest?.contrast[i]??0;
+      means[i]+=v/4;
+      minima[i]=Math.min(minima[i],v);
+    }
     lower+=parent;
     upper+=higher;
     voiced+=Math.min(5,n);
@@ -23,15 +46,16 @@ function reviewRow(tr,history,onset){
   }
   return [...onset,tr.attack,+tr.overlap,tr.support/4,tr.concentration/4,
     Math.abs(tr.anchor-Math.round(tr.anchor)),Math.abs(tr.pitch-tr.anchor),
-    octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20];
+    octave/4,lower/4,upper/4,nearby/4,coincident/4,voiced/20,...means,...minima];
 }
 
 /* The first estimate is a decision score. The second measures how
    late the first tracked frame is, in seconds. Limit backdating to the
    observed half-window of the FFT. */
-function reviewNote(row){
+function reviewNote(row,note,cautious=false){
+  const threshold=cautious ? .60 : .50;
   const score=pitchNet(row,[[REVIEW.quality]]);
-  if(!(score>=.40))return null;
+  if(!(score>=threshold))return null;
   const lead=pitchLogit(row,[[REVIEW.timing]]);
   return Math.max(0,Math.min(.036,lead));
 }

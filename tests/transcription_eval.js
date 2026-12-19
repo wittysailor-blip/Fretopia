@@ -13,11 +13,20 @@ function addNoise(x,seed){
   return x.map(v=>v+gain*(2*(seed=seed*16807%2147483647)/2147483647-1));
 }
 
-function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review){
+function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review,quietDir){
   const stats={};
-  for(const {kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks,kinds)){
+  for(const {name,kind,x,sr,notes,contours} of recordings(audio,annotations,players,tracks,kinds)){
     const s=stats[kind]??={files:0,seconds:0,reference:0,predicted:0,onsets:0,offsets:0,
       overlap:0,overlapMatched:0,onsetError:0,offsetError:0,points:0,within50:0,moving:0,movingWithin50:0};
+    // The pickup channel labels are used only for scoring. The tracker
+    // gets the same microphone signal in both quiet and ordinary tests.
+    const quiet=new Set();
+    if(quietDir&&kind==='comp'){
+      const labels=JSON.parse(fs.readFileSync(path.join(quietDir,name+'.json'),'utf8'));
+      for(const [start,string] of labels)quiet.add(start+'-'+string);
+      s.quiet=(s.quiet||0)+quiet.size;
+      s.quietMatched??=0;
+    }
     const events=[],tracker=api.guitarTranscriber(sr,n=>events.push(n),0,review);
     tracker.push(noisy?addNoise(x,(kind==='solo'?7100:8100)+s.files):x);
     tracker.flush();
@@ -32,11 +41,14 @@ function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review){
       const t0=n.start+.05;
       const overlap=n.end>t0&&notes.some(o=>o.start<=t0&&o.end>t0&&Math.round(o.midi)!==Math.round(n.midi));
       if(overlap)s.overlap++;
+      const soft=quiet.delete(n.start+'-'+n.string);
+      if(soft)assert.ok(overlap,'quiet label must overlap a different pitch');
       const found=events.filter(e=>!e.used&&Math.abs(e.start-n.start)<=.05&&Math.abs(e.midi-n.midi)<=.5)
         .sort((a,b)=>Math.abs(a.start-n.start)-Math.abs(b.start-n.start))[0];
       if(!found)continue;
       found.used=true;
       if(overlap)s.overlapMatched++;
+      if(soft)s.quietMatched++;
       s.onsets++;
       s.onsetError+=Math.abs(found.start-n.start);
       s.offsetError+=Math.abs(found.end-n.end);
@@ -54,8 +66,10 @@ function evaluate(audio,annotations,players,tracks,noisy=false,kinds,review){
         if(Math.abs(truth-n.midi)>.5){s.moving++;s.movingWithin50+=close;}
       }
     }
+    assert.equal(quiet.size,0,'unmatched quiet reference labels');
   }
   for(const [kind,s] of Object.entries(stats)){
+    if(s.quiet)s.quietRecall=s.quietMatched/s.quiet;
     s.precision=s.onsets/s.predicted;
     s.overlapRecall=s.overlapMatched/s.overlap;
     s.onsetF1=2*s.onsets/(s.reference+s.predicted);
@@ -91,31 +105,63 @@ function bends(audio,annotations){
   assert.equal(detected,9);
   assert.ok(count<=12);
 }
+// Quiet proposals change the unfiltered pool. Compare the shipped result
+// with the shipped Phase 12 tracker (066d64a) on identical performances.
+function checkPhase12(comp,mode='standard'){
+  const [reference,onsets,predicted,overlap,quiet,matched]={
+    standard:[2799,1588,1878,1488,1088,493],
+    unseen:[2511,1432,1677,1356,945,446],
+    reserve:[2539,1249,1476,1198],
+    novel:[3149,1547,1853,1497,1153,451],
+    noise:[2799,1560,1828,1463,1088,489]
+  }[mode];
+  assert.equal(comp.files,12);
+  assert.equal(comp.reference,reference);
+  assert.ok(comp.precision>=onsets/predicted,'preserve polyphonic precision');
+  assert.ok(comp.onsetF1>=2*onsets/(reference+predicted),'preserve accompaniment F1');
+  if(mode!=='noise')assert.ok(comp.overlapMatched>=overlap,'preserve clean overlap recall');
+  if(quiet!==undefined&&comp.quiet!==undefined){
+    assert.equal(comp.quiet,quiet);
+    assert.ok(comp.quietMatched>matched,'recover more quiet notes');
+  }
+}
+
 if(require.main===module){
   const [audio,jams,mode]=process.argv.slice(2);
+  const flag=process.argv.indexOf('--quiet');
+  const quietDir=flag<0?undefined:process.argv[flag+1];
+  if(flag>=0)assert.ok(quietDir,'provide the directory containing quiet labels');
   if(mode==='bends')bends(audio,jams);
   else{
     const reserve=["BN1-147-Gb","Funk2-108-Eb","Jazz1-200-B","Jazz2-187-F#","Rock1-130-A","SS2-107-Ab"];
+    const novel=["BN3-154-E","Funk1-114-Ab","Funk3-112-C#","Jazz3-150-C","Rock3-117-Bb","SS3-98-C"];
+    if(mode==='novel'){
+      const {comp}=evaluate(audio,jams,['04','05'],novel,false,['comp'],undefined,quietDir);
+      checkPhase12(comp,mode);
+      return;
+    }
     const tracks=mode==='reserve'?reserve:mode==='unseen'?require('./tab_samples').unseenTracks:undefined;
     const players=mode==='dev'?['03']:['04','05'];
-    const run=(kinds,review)=>evaluate(audio,jams,players,tracks,mode==='noise',kinds,review).comp;
+    const run=(kinds,review)=>evaluate(audio,jams,players,tracks,mode==='noise',kinds,review,quietDir).comp;
     if(mode==='reserve'||process.argv.includes('--compare')){
-      console.log('Phase 11 proposals');
+      console.log('Unverified proposals');
       const baseline=run(['comp'],()=>0);
       console.log('Verification only');
-      const filtered=run(['comp'],row=>api.reviewNote(row)===null?null:0);
+      const filtered=run(['comp'],(...args)=>api.reviewNote(...args)===null?null:0);
       console.log('Verification and onset timing');
       const corrected=run(['comp']);
       assert.equal(corrected.predicted,filtered.predicted);
       assert.ok(corrected.precision>baseline.precision);
-      assert.ok(corrected.overlapMatched>=baseline.overlapMatched);
+      assert.ok(corrected.overlapMatched>=filtered.overlapMatched);
+      if(mode!=='dev')checkPhase12(corrected,mode);
       assert.ok(corrected.onsetMs<baseline.onsetMs);
       return;
     }
-    const {solo,comp}=evaluate(audio,jams,players,tracks,mode==='noise');
+    const {solo,comp}=evaluate(audio,jams,players,tracks,mode==='noise',undefined,undefined,quietDir);
     assert.ok(solo.onsetF1>.70&&solo.offsetF1>.45);
     assert.ok(comp.onsetF1>.35&&comp.offsetF1>.18);
     if(mode!=='dev'){
+      checkPhase12(comp,mode);
       // Frozen Phase 11 counts on the same players and takes.
       const baseline={
         standard:[[solo,945,837,746,583,34],[comp,2799,2025,1551,953,1455]],
