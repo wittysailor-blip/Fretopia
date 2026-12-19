@@ -81,7 +81,23 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
   const active=[],recent=[],history=[],spectra=[],timbre=[],lastEnd=new Map();
   let samples=0,base=offset;
   const median=(a,b,c)=>a+b+c-Math.min(a,b,c)-Math.max(a,b,c);
+  // Overlaps can wait up to four more frames. Short tracks and flush
+  // use the evidence already available and pad the remaining slots.
+  // The attack context and speech score stay on the proposal clock.
+  function verify(tr){
+    const tail=tr.tail;
+    const row=[...tr.features,...tail,...Array(64-tail.length).fill(0),...tr.context];
+    tr.tail=null;
+    const lead=review(row,tr.note,tr.pending||tr.attack<.30);
+    tr.rejected=!Number.isFinite(lead);
+    if(!tr.rejected&&lead>0){
+      const bound=lastEnd.get(tr.note.midi)??base;
+      tr.note.start=Math.min(tr.start,Math.max(bound,tr.start-lead));
+      tr.note.points[0][0]=tr.note.start;
+    }
+  }
   function finish(tr){
+    if(tr.tail)verify(tr);
     active.splice(active.indexOf(tr),1);
     if(tr.note&&!tr.pending&&!tr.rejected){
       lastEnd.set(tr.note.midi,tr.note.end);
@@ -135,17 +151,12 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
       tr.pending=speech>.90;
       const midi=Math.round(m);
       while(recent.length&&t-recent[0].t>.30)recent.shift();
-      tr.features.push(...attackContext(recent,midi,t),speech);
+      tr.context=[...attackContext(recent,midi,t),speech];
       recent.push({midi,t,score:tr.attack});
       tr.note={start:tr.start,end:t,midi,bend:0,points:[[tr.start,m]]};
-      const cautious=tr.pending||tr.attack<.30;
-      const lead=review(tr.features,tr.note,cautious);
-      tr.rejected=!Number.isFinite(lead);
-      if(!tr.rejected&&lead>0){
-        const bound=lastEnd.get(tr.note.midi)??base;
-        tr.note.start=Math.min(tr.start,Math.max(bound,tr.start-lead));
-        tr.note.points[0][0]=tr.note.start;
-      }
+      tr.tail=[];
+      tr.attackLevel=p.a;
+      if(!tr.overlap)verify(tr);
       tr.stride=1;
     }
     if(tr.pending){
@@ -190,6 +201,10 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
     if(history.length>9)history.shift();
     const candidates=peaks.filter(p=>p.score>.23||quietPeak(p,peaks)).sort((a,b)=>b.score-a.score);
     for(const tr of active.slice()){
+      if(tr.tail){
+        tr.tail.push(...sustainFrame(tr.note.midi,peaks,spectra.at(-1),tr.attackLevel));
+        if(tr.tail.length===64)verify(tr);
+      }
       let best=null,distance=.62;
       for(const p of candidates){
         const d=Math.abs(tr.pitch-p.midi);
@@ -237,7 +252,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
   }
   return {
     get time(){return offset+samples/sr;},
-    get notes(){return active.filter(tr=>tr.note&&!tr.pending&&!tr.rejected).map(tr=>tr.note);},
+    get notes(){return active.filter(tr=>tr.note&&!tr.tail&&!tr.pending&&!tr.rejected).map(tr=>tr.note);},
     push(data){feed(data);samples+=data.length;},
     flush
   };

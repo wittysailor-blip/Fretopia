@@ -1,9 +1,12 @@
 'use strict';
 const {api,recordings,reserve,novel}=require('./transcription_samples');
-const {trainTracks}=require('./tab_samples');
+const {trainTracks,unseenTracks}=require('./tab_samples');
 
 // Only training players contribute performances from these song lists.
 const accompaniment=trainTracks.concat(reserve,novel);
+if(accompaniment.some(song=>unseenTracks.includes(song))){
+  throw Error('A song reserved for evaluation is in the training set');
+}
 const [audio,jams,words]=process.argv.slice(2);
 if(!words)throw Error('Provide the microphone, annotation and training word directories');
 let take=0;

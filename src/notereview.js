@@ -201,6 +201,34 @@ function reviewRow(tr,history,onset,spectra){
     ...normalizedAttack(tr.anchor,spectra)];
 }
 
+/* Measure what follows a tentative attack. Count elapsed frames,
+   including dropouts. A nearby pitch can supply context without
+   becoming a point on the candidate's bend contour. */
+function sustainFrame(midi,peaks,frame,level){
+  let best=null,distance=.65,other=0;
+  for(const p of peaks){
+    const d=Math.abs(p.midi-midi);
+    if(d<distance){best=p;distance=d;}
+    if(d>1.5)other=Math.max(other,p.score);
+  }
+  const a=best?.a||0;
+  const row=[best?.score||0,best?.row[1]||0,a/(a+level+1e-8),
+    distance,other,+hasCompanion(peaks,midi)];
+  const hz=440*2**((midi-69)/12);
+  for(let h=1;h<=5;h++){
+    const f=h*hz;
+    let center=0,side=0;
+    if(frame){
+      const {step,bins}=frame;
+      const k=Math.round(f/step),width=Math.max(3,Math.round(.04*k));
+      center=Math.max(bins[k-1]||0,bins[k]||0,bins[k+1]||0);
+      side=.5*((bins[k-width]||0)+(bins[k+width]||0));
+    }
+    row.push(center/(center+level+1e-8),(center-side)/(center+side+1e-8));
+  }
+  return row;
+}
+
 /* The first estimate is a decision score. The second measures how
    late the first tracked frame is, in seconds. Limit backdating to the
    observed half-window of the FFT. The overlap flag follows the 70
@@ -210,7 +238,8 @@ function reviewRow(tr,history,onset,spectra){
    and final speech score. The second model includes twelve intervals.
    The third includes attack history. The fourth adds harmonic bands.
    Preserve the final nine spacing inputs and speech score for both.
-   Only the newest model takes the normalized attack features. */
+   The fifth adds normalized attacks. The last model checks the
+   following four frames and a second network refines the onset. */
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
@@ -224,16 +253,26 @@ function reviewNote(row,note,cautious=false){
       pitchNet(attack,ATTACK_REVIEW_NET))/3;
     const bands=[...row.slice(0,184),...row.slice(-10)];
     const previous=.5*(prior+pitchNet(bands,BAND_NET));
-    score=.5*(previous+pitchNet(row,NORMALIZED_NET));
+    const normalized=[...row.slice(0,214),...row.slice(-10)];
+    const onsetScore=.5*(previous+pitchNet(normalized,NORMALIZED_NET));
     const ringing=row[70]<.10&&row[72]>.60;
-    if(speech>.75)threshold=.90;
-    else if(ringing)threshold=.75;
-    else threshold=cautious||row[1]>=.65 ? .60 : .57;
+    if(row[1]<.65&&!ringing&&speech<=.75){
+      // Score a weak attack mainly on the onset. The first feature
+      // in each following frame measures support for that pitch.
+      const sustain=pitchNet(row,SUSTAIN_REVIEW.quality);
+      score=.75*onsetScore+.25*sustain;
+      const support=(row[214]+row[230]+row[246]+row[262])/4;
+      threshold=cautious||support>.90||sustain>.85 ? .56 : .60;
+    }else{
+      score=onsetScore;
+      threshold=speech>.75 ? .90 : ringing ? .75 : .60;
+    }
   }else{
     score=pitchNet(inputs,[[model.quality]]);
     threshold=cautious ? .60 : .50;
   }
   if(!(score>=threshold))return null;
-  const lead=pitchLogit(inputs,[[model.timing]]);
+  const lead=overlap ? pitchLogit(row,SUSTAIN_REVIEW.timing)/100
+    : pitchLogit(inputs,[[model.timing]]);
   return Math.max(0,Math.min(.036,lead));
 }
