@@ -1,12 +1,14 @@
 'use strict';
-const {api,recordings}=require('./transcription_samples');
+const {api,recordings,reserve,novel}=require('./transcription_samples');
 const {trainTracks}=require('./tab_samples');
 
+// Only training players contribute performances from these song lists.
+const accompaniment=trainTracks.concat(reserve,novel);
 const [audio,jams,words]=process.argv.slice(2);
 if(!words)throw Error('Provide the microphone, annotation and training word directories');
 for(const kind of ['solo','comp']){
-  const tracks=kind==='comp'?trainTracks:undefined;
-  for(const {x,sr,notes} of recordings(audio,jams,['00','01','02'],tracks,[kind])){
+  const tracks=kind==='comp'?accompaniment:undefined;
+  for(const {x,sr,notes,name} of recordings(audio,jams,['00','01','02'],tracks,[kind])){
     const features=new Map(),events=[];
     const tracker=api.guitarTranscriber(sr,e=>events.push(e),0,(row,note)=>{
       features.set(note,row);
@@ -32,7 +34,7 @@ for(const kind of ['solo','comp']){
     }
     for(const e of events){
       const row=features.get(e);
-      console.log([+matched.has(e),matched.get(e)||0,...row].map(v=>v.toFixed(6)).join(' '));
+      console.log([Number(name.slice(0,2)),+matched.has(e),matched.get(e)||0,...row].map(v=>v.toFixed(6)).join(' '));
     }
   }
 }
@@ -40,7 +42,7 @@ for(const kind of ['solo','comp']){
 // Include speech proposals even if the stability gate later drops them.
 for(const {x,sr} of require('./speech_samples').commands(words,'train')){
   const tracker=api.guitarTranscriber(sr,()=>{},0,row=>{
-    console.log([0,0,...row].map(v=>v.toFixed(6)).join(' '));
+    console.log([-1,0,0,...row].map(v=>v.toFixed(6)).join(' '));
     return 0;
   });
   tracker.push(x);

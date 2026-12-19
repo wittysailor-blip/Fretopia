@@ -55,6 +55,19 @@ assert.ok(flux[2]>.8);
 assert.equal(flux[3],0);
 assert.deepEqual(api.harmonicRise(45,[null,null]),Array(12).fill(0));
 assert.ok(api.harmonicRise(45,attackFrames)[0]>.9);
+// A transposed voicing should supply the same relative evidence.
+// Duplicate peaks in another octave must not inflate a pitch class.
+const intervals=(m,others)=>api.intervalContext(m,[others.map(p=>peak(p,.2))]);
+const triad=intervals(55,[55,59,62]);
+assert.deepEqual(triad,intervals(57,[57,61,64]));
+assert.deepEqual(triad,intervals(55,[59,62,71]));
+assert.equal(triad[0],0);
+assert.equal(triad[4],.8);
+assert.equal(triad[7],.8);
+assert.equal(intervals(59,[55])[8],.8);
+assert.equal(intervals(55,[59.5])[5],0);
+assert.deepEqual(api.intervalContext(55,[[],[]]),Array(12).fill(0));
+
 const a=Array(16).fill(.2),b=Array(16).fill(.8);
 assert.equal(api.speechRow([a,b,a]),null);
 const separated=api.speechRow([a,a,null,b,b]);
@@ -141,7 +154,7 @@ for(const sr of [44100,48000]){
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
   const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
-    assert.equal(row.length,107);
+    assert.equal(row.length,119);
     assert.ok(row.every(Number.isFinite));
     const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
