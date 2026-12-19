@@ -263,7 +263,12 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(disc||this.attacks?.rate!==this.sr){
         this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch,this.want.voice==='chords'||(typeof Player!=='undefined'&&Player.hasPoly));
       }
-      d=this.attacks.raw(d,t);
+      const stream=this.attacks;
+      d=stream.raw(d,t);
+      if(this.want.lesson||(typeof Player!=='undefined'&&Player.running&&Player.guitarMic?.()&&!Player.previewReason())){
+        stream.live??=new LiveGuitar(this.sr,stream.total-d.length);
+        stream.live.push(d);
+      }else stream.live=null;
     }
     if(this.filter&&!this.want.tuner){this.filter.push(d,t,disc,this,this.learnRoom);return;}
     this.feed(d,t,disc);

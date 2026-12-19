@@ -62,7 +62,7 @@ function runGuitarLesson(){
       Object.assign(p,m.init);
       Ear.setup();
       Object.assign(Ear,{active:true,sr:m.sr,attackEpoch:epoch-2,
-        want:{pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
+        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
@@ -106,8 +106,12 @@ const Practice={
     const methods=['bps','songNs','beatAt','tolerance','owner','matches','pitchError',
       'chordLevel','guitarEvidence','guitarTick','expireGuitar'];
     return "'use strict';\nconst Mic={},now=()=>performance.now();\n"+
-      'const {Ear,Hear,GuitarClock,evenRound,guitarPoints,guitarFrameOK,guitarDecision,guitarHint,chordFit}=('+
-      createPracticeAudio.toString()+')();\nconst Player={'+methods.map(k=>Player[k].toString()).join(',\n')+
+      createNoteTracker.toString()+'\n'+
+      'const {Ear,Hear,GuitarClock,evenRound,guitarPoints,guitarFrameOK,guitarDecision,guitarHint,chordFit,'+
+      'makeFFT,hann,STANDARD_GUITAR,guitarShape,guitarStrengths,CHORD_VOCAB,chordParse,cosSim,'+
+      'OUTSIDER_MAX,outsiderRatio,thirdOK}=('+
+      createPracticeAudio.toString()+')();\nconst {LiveGuitar}=('+createGuitarDSP.toString()+')();\n'+
+      'const Player={'+methods.map(k=>Player[k].toString()).join(',\n')+
       '};\n('+runGuitarLesson.toString()+')();';
   },
   stop(){

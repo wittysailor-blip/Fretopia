@@ -263,6 +263,10 @@ function guitarEvents(notes,kind,bpm){
    The displayed chord name has no role in this comparison. */
 function guitarHint(v){
   if(!v||v.status!=='RETRY')return 'Missed';
+  const heard=v.recognition?.heard;
+  if(heard&&v.recognition.sure&&chordParse(heard).pcs.some(pc=>!v.notes.some(m=>m%12===pc))){
+    return 'Heard '+heard;
+  }
   return {SINGLE:'Play the notes together',EXTRA:'Extra note',MISSING:'Missing note',OCTAVE:'Wrong octave'}[v.reason]||'Try again';
 }
 /* The median fit can miss the last string of a downstroke. Require
@@ -282,7 +286,7 @@ function guitarStrengths(e){
   }
   return out;
 }
-function guitarDecision(e,plans){
+function guitarDecision(e,plans,{confirmed=[],partials=[]}={}){
   if(!plans?.length)return {status:'UNSCORABLE',reason:'TARGET'};
   if(!e||e.error)return {status:'UNSCORABLE',reason:e?.error||'GAP'};
   const {quality}=e;
@@ -290,8 +294,10 @@ function guitarDecision(e,plans){
   const r=guitarStrengths(e);
   const heard=[],strong=[];
   for(let i=0;i<47;i++){
-    if(r[i]>=.30)heard.push(38+i);
-    if(r[i]>=.48)strong.push(38+i);
+    if(partials.includes(38+i))continue;
+    const verified=confirmed.includes(38+i);
+    if(r[i]>=.30||verified)heard.push(38+i);
+    if(r[i]>=.48||verified)strong.push(38+i);
   }
   function grade(p){
     const T=p.notes,matched=T.filter(m=>heard.includes(m)),missing=T.filter(m=>!heard.includes(m));

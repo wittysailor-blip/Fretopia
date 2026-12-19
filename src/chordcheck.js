@@ -291,12 +291,13 @@ function ccJudge(rd,target,evidence,before=[],phase=9){
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[rank.find(x=>x.name===heard),...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  let fingering=null;
+  let fingering=null,tabEstimated=false;
   if(phase>=6&&heard&&sure){
     const probs=phase>=7?tabProbabilities(decision.estimate):null;
+    tabEstimated=!!probs;
     fingering=ccFingering(heard,decision.estimate?.notes,probs);
   }
-  return{heard,sure,fingering,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  return{heard,sure,fingering,tabEstimated,pitches:decision.estimate?.notes,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
@@ -315,10 +316,10 @@ function openChordCheck(){
   const st={target:null,log:[],live:null,seq:-1,pend:null,lastOn:null,status:'start',ring:null,rw:0,sr:48000,timer:0,lastHeard:null};
   window.CC=st;
   const el=pushScreen(el=>{if(el.built)return;el.built=true;
-    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. This is the same listening play-along uses.</p></header>
+    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. Play-along also checks the timing of each strum.</p></header>
       <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div><div class="cc-dia" id="ccDia"></div></div>
 <p class="cc-hint" id="ccHint"></p>
-      <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
+      <h3 class="sh">Test a chord<span class="shn">does the voicing match?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <section id="ccTab" hidden><h3 class="sh">Estimated tab<span class="shn">oldest to newest</span></h3>
         <pre tabindex="0" aria-label="Estimated guitar tablature, high e to low E"></pre>
@@ -364,7 +365,7 @@ function openChordCheck(){
   function paintBig(){const r=st.lastHeard;if(!r){return;}
     const name=r.heard||(r.counts?r.target:null);$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
     let sub=r.heard?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):'';
-    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
+    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Matches ${ccPretty(r.target)}`:`Doesn’t match ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
     paintShape(name||st.target,r.fingering,'Example shape');}
   function paintLog(){

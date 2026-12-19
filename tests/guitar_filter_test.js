@@ -5,7 +5,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'
 const min=read('min');
 function section(a,b){const i=min.indexOf(a),j=min.indexOf(b,i+1);assert.ok(i>=0&&j>i);return min.slice(i,j);}
 const init=new Function('ctx','Mic','S','$','now','clamp','click','buzz',
-  "const CHORD_SHAPES={D:[-1,-1,0,2,3,2],E:[0,2,2,1,0,0]};"+read('engine')+read('voicing')+read('guitarfilter')+read('hear')+read('listen')+
+  "const CHORD_SHAPES={D:[-1,-1,0,2,3,2],E:[0,2,2,1,0,0]};"+read('engine')+read('voicing')+read('guitarfilter')+read('hear')+read('listen')+require('./lesson_dsp')+
   section('const FLAT_MAX','/* ================= orientation')+
   section('const Player={','function rr(')+section('Mic.read=function','function micWhy')+
   'return {Ear,Hear,Player,GuitarInput,SpeakerReference};');

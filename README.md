@@ -14,7 +14,7 @@ A phone app for learning Indian music and guitar: pick an instrument, play along
    - **Guitar:** a tab view with fret numbers on six strings.
    - **Sitar, harmonium, bansuri, vocals:** sargam rows.
    - **Tabla:** bayan and dayan lanes.
-   - **Mic mode:** pitch detection (YIN) scores each note.
+   - **Mic mode:** the player listens for the notes or chords on the chart.
    - **Tap mode:** for when there's no instrument nearby.
    - **Options:** *Wait for me* pauses until you hit the note. You can also slow it to 50% or 75%, turn on the melody guide, or tap *Hear it first*.
    - **After a song:** stars, accuracy, best streak and a note-by-note chart.
@@ -43,15 +43,15 @@ Popular rock, pop and Bollywood songs are copyrighted. The app ships no recordin
 - Tabla: low-band versus mid-band energy at each onset (bayan, dayan or both).
 - Latency: measured from the count-in clicks.
 
-### Guitar scoring in version 56
+### Guitar scoring in version 79
 
-Tabs on different strings at the same beat keep their individual fret cues and earn one score. Play all the written pitches together. The player checks distinct sounding pitches, so a unison cannot tell us which physical string you played. A single tab pitch keeps the fast monophonic path.
+Tabs on different strings at the same beat keep their individual fret cues and earn one score. Play all the written pitches together. The player checks distinct sounding pitches, so a unison cannot tell us which physical string you played. Single notes still use YIN first. A new pluck under a ringing string can also score when the continuous tracker and two direct peak readings agree.
 
 In single-note exercises, when you pluck a neighbouring open string while the previous note rings, the player checks for a new pitch after subtracting a copy of the sound delayed by one period of the previous note. Two stable readings and a rise above the earlier residual are required. The tuner checks for a new fundamental and an independent overtone over two windows when the overall volume barely changes. These checks help with A to D and D to G. Muting unused strings still helps when several notes are ringing.
 
 The player and target chord checker use the same pitch verifier. It fits 47 pitches from D2 to C6 over four overlapping frames per attack. The fit uses the first half second of available room sound to estimate noise. A second check uses spectral peaks to help distinguish a late string from a ringing harmonic. A chord needs at least two strong pitches, two thirds of its distinct pitches and every written pitch class. A strong extra pitch, even at another octave, can cause a retry. These checks can make mistakes on real guitars.
 
-The Lab first runs a small [strum classifier](tests/strum.md) locally. It looks at how pitches and volume change during the strum. A rejected sound leaves the displayed chord and history alone. For accepted sounds, [two small neural networks](tests/pitch.md) estimate simultaneous notes and chord tones. The [hybrid chord scorer](tests/hybrid.md) combines these estimates with the measured chroma, the bass note and how long each pitch stays audible. When a strum is ambiguous, [temporal smoothing](tests/temporal.md) finds its most stable stretch and checks that stretch again. Each new attack starts fresh. A strum flagged as speech requires additional evidence from four to six matching notes. It still requires at least one strong pitch class at the attack and three chord tones sounding together in three consecutive readings. Octave doubles count once. Selecting a target still uses the play-along rules for scoring.
+The Lab and guitar play-along share a small [strum classifier](tests/strum.md) locally. It looks at how pitches and volume change during the strum. A rejected sound leaves the displayed chord and history alone. For accepted sounds, [two small neural networks](tests/pitch.md) estimate simultaneous notes and chord tones. The [hybrid chord scorer](tests/hybrid.md) combines these estimates with the measured chroma, the bass note and how long each pitch stays audible. When a strum is ambiguous, [temporal smoothing](tests/temporal.md) finds its most stable stretch and checks that stretch again. Each new attack starts fresh. A strum flagged as speech requires additional evidence from four to six matching notes. It still requires at least one strong pitch class at the attack and three chord tones sounding together in three consecutive readings. Octave doubles count once. Selecting a target checks its voicing. [Play-along](tests/live_guitar.md) also checks the timing, fresh attack and chart rules. It can use the estimated fingering and continuous transcription to confirm weak notes.
 
 For a clear chord, the Lab can show an [estimated guitar voicing](tests/fingering.md) with the notes, octaves and frets from low E to high e in standard tuning. A cross means no note was assigned to that string. **Next shape** cycles through positions that play exactly the same notes. The microphone alone cannot tell which fingers you used. When the evidence is weak, a library diagram is labelled **Example shape**.
 
