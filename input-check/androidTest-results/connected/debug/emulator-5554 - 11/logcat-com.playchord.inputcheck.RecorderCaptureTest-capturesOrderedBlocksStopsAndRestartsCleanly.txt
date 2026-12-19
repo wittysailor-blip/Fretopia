@@ -1,0 +1,55 @@
+12-19 13:50:05.871  5511  5531 I TestRunner: started: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
+12-19 13:50:05.887  5511  5549 V UiAutomation: Init UiAutomation@acc7dae[id=1, flags=0]
+12-19 13:50:05.887  5511  5531 I UiAutomationPermGranter: Attempting to grant android.permission.RECORD_AUDIO to com.playchord.inputcheck
+12-19 13:50:05.895   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:05.895   494  3811 I chatty  : uid=1000(system) Binder:494_1D identical 2 lines
+12-19 13:50:05.895   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:05.951   887  1864 E FrameEvents: updateAcquireFence: Did not find frame.
+12-19 13:50:05.956   374  5508 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_OUTPUT from uid=10167 pid=5511
+12-19 13:50:05.956   374  5508 D PermissionCache: checking android.permission.CAPTURE_AUDIO_OUTPUT for uid=10167 => denied (52 us)
+12-19 13:50:05.957   374  5508 W ServiceManager: Permission failure: android.permission.CAPTURE_AUDIO_HOTWORD from uid=10167 pid=5511
+12-19 13:50:05.957   374  5508 D PermissionCache: checking android.permission.CAPTURE_AUDIO_HOTWORD for uid=10167 => denied (33 us)
+12-19 13:50:05.966   374  5553 I AudioFlinger: AudioFlinger's thread 0x725cfd694040 tid=5553 ready to run
+12-19 13:50:05.966   494  2597 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:05.972   494  2597 I chatty  : uid=1000(system) Binder:494_1A identical 3 lines
+12-19 13:50:05.972   494  2597 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:05.973   494  2597 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](true)
+12-19 13:50:05.974   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-19 13:50:05.974   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-19 13:50:05.976   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:05.977   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:05.979   374  5553 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:05.979   374  5553 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:06.002   288  5555 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:08.877   288  5555 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 162 lines
+12-19 13:50:08.893   288  5555 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:08.897   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:08.897   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:08.908   288  5555 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:09.015   288  5555 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 6 lines
+12-19 13:50:09.030   288  5555 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:09.033   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.034   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.034   494   809 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:09.037   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.037   494  3811 I chatty  : uid=1000(system) Binder:494_1D identical 1 line
+12-19 13:50:09.037   494  3811 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.037   494   810 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:09.348   374  5559 I AudioFlinger: AudioFlinger's thread 0x725cfd694040 tid=5559 ready to run
+12-19 13:50:09.350   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.351   494   809 I chatty  : uid=1000(system) Binder:494_7 identical 3 lines
+12-19 13:50:09.351   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.351   494   809 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](true)
+12-19 13:50:09.351   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-19 13:50:09.351   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-19 13:50:09.352   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:09.352   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:09.353   374  5559 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:09.353   374  5559 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:09.371   288  5561 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:09.874   288  5561 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 29 lines
+12-19 13:50:09.904   288  5561 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:09.905   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.907   494   810 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.907   494   810 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:09.908  5511  5531 I TestRunner: finished: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)

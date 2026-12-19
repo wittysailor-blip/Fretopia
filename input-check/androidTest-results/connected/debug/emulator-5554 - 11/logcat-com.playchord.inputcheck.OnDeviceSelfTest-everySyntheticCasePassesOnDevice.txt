@@ -1,0 +1,2 @@
+12-19 13:50:05.690  5511  5531 I TestRunner: started: everySyntheticCasePassesOnDevice(com.playchord.inputcheck.OnDeviceSelfTest)
+12-19 13:50:05.870  5511  5531 I TestRunner: finished: everySyntheticCasePassesOnDevice(com.playchord.inputcheck.OnDeviceSelfTest)

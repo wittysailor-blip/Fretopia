@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.fretopia.app.FretopiaAppTest" tests="3" failures="1" errors="0" skipped="1" time="18.813" timestamp="2026-12-19T13:50:50" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 11" />
+    <property name="flavor" value="" />
+    <property name="project" value=":fretopia" />
+  </properties>
+  <testcase name="theWholeAppWorksOnTheNativeMicrophone" classname="com.fretopia.app.FretopiaAppTest" time="15.94">
+    <failure>java.lang.AssertionError: web app did not load
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.fretopia.app.FretopiaAppTest.theWholeAppWorksOnTheNativeMicrophone(FretopiaAppTest.kt:108)
+</failure>
+  </testcase>
+  <testcase name="downloadsChangedFilesVerifiesThemAndServesThem" classname="com.fretopia.app.WebUpdaterTest" time="1.42">
+    <skipped />
+  </testcase>
+  <testcase name="theLatestGithubReleaseCanBeRead" classname="com.fretopia.app.WebUpdaterTest" time="0.731" />
+</testsuite>

@@ -1,0 +1,988 @@
+12-19 13:50:09.909  5511  5531 I TestRunner: started: walkThroughTheScreen(com.playchord.inputcheck.ScreenWalkthroughTest)
+12-19 13:50:09.910   494  3811 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:09.910   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.910   494   809 I chatty  : uid=1000(system) Binder:494_7 identical 1 line
+12-19 13:50:09.910   494   809 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:09.912  5511  5531 I UiDevice: Creating a new instance, old instance exists: false
+12-19 13:50:09.913  5511  5531 D UiDevice: Setting accessibility service flags: 65618
+12-19 13:50:09.918  5511  5531 I UiAutomationPermGranter: Permission: android.permission.RECORD_AUDIO is already granted!
+12-19 13:50:09.920  5511  5531 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-19 13:50:09.924   494   528 D EventSequenceValidator: Transition from INIT to INTENT_STARTED
+12-19 13:50:09.939   417   417 I perfetto: ing_service_impl.cc:758 Configured tracing session 4, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-19 13:50:09.941   494   528 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-19 13:50:09.943   412   412 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=4)
+12-19 13:50:09.964   412   412 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-19 13:50:09.991  5511  5571 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:50:09.993  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: PRE_ON_CREATE
+12-19 13:50:09.994  5511  5571 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:50:09.994  5511  5511 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-19 13:50:10.004  5511  5571 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:50:10.025  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: CREATED
+12-19 13:50:10.025  5511  5511 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.playchord.inputcheck.InputCheckActivity@cdcff28
+12-19 13:50:10.028  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: STARTED
+12-19 13:50:10.028  5511  5511 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.playchord.inputcheck.InputCheckActivity@cdcff28
+12-19 13:50:10.045  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: RESUMED
+12-19 13:50:10.045  5511  5511 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.playchord.inputcheck.InputCheckActivity@cdcff28
+12-19 13:50:10.060  3091  3110 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: cvg
+12-19 13:50:10.061  3091  3110 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-19 13:50:10.163  5511  5511 W hord.inputchec: Class androidx.compose.runtime.snapshots.SnapshotStateList failed lock verification and will run slower.
+12-19 13:50:10.163  5511  5511 W hord.inputchec: Common causes for lock verification issues are non-optimized dex code
+12-19 13:50:10.163  5511  5511 W hord.inputchec: and incorrect proguard optimizations.
+12-19 13:50:10.246  5511  5569 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bfe92d0, tid 5569
+12-19 13:50:10.251  5511  5569 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:10.252   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-19 13:50:10.253  5511  5569 D EGL_emulation: eglCreateContext: 0x7eb16c0072b0: maj 3 min 0 rcv 3
+12-19 13:50:10.254  5511  5569 D EGL_emulation: eglMakeCurrent: 0x7eb16c0072b0: ver 3 0 (tinfo 0x7eb10c035660) (first time)
+12-19 13:50:10.261   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-19 13:50:10.261  5511  5569 I Gralloc4: mapper 4.x is not supported
+12-19 13:50:10.262  5511  5569 D HostConnection: createUnique: call
+12-19 13:50:10.264  5511  5569 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bfe8790, tid 5569
+12-19 13:50:10.272  5511  5569 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:10.632   494   528 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-19 13:50:10.636  5511  5511 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-19 13:50:10.638   354   378 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10167 pid=5511
+12-19 13:50:10.638   354   378 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10167 => denied (266 us)
+12-19 13:50:10.644   494   533 D ArtManagerInternalImpl: /data/misc/iorapd/com.playchord.inputcheck/1/com.playchord.inputcheck.InputCheckActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-19 13:50:10.650  5511  5531 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QReady\E']].
+12-19 13:50:10.650  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QReady\E'].
+12-19 13:50:10.651   494   533 I ActivityTaskManager: Displayed com.playchord.inputcheck/.InputCheckActivity: +708ms
+12-19 13:50:10.662  1897  2384 I PBSessionCacheImpl: Deleted sessionId[8344891919696827] from persistence.
+12-19 13:50:10.676  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:10.678  1897  2333 I MicroDetectionState: Should stop hotword detection immediately - false
+12-19 13:50:11.328   285   285 I Zygote  : Process 4790 exited due to signal 9 (Killed)
+12-19 13:50:11.373   494   536 I libprocessgroup: Successfully killed process cgroup uid 10112 pid 4790 in 44ms
+12-19 13:50:11.377   354   378 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=2000 => granted (168 us)
+12-19 13:50:11.518   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-19 13:50:11.518  5445  5510 I Gralloc4: mapper 4.x is not supported
+12-19 13:50:11.526  5445  5510 D HostConnection: createUnique: call
+12-19 13:50:11.527  5445  5510 D HostConnection: HostConnection::get() New Host Connection established 0x7ad98cc5b410, tid 5510
+12-19 13:50:11.537  5445  5510 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:11.543  5445  5574 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:50:11.544  5445  5574 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:50:11.545  5445  5574 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:50:11.552  5445  5574 D HostConnection: HostConnection::get() New Host Connection established 0x7ad98cc593d0, tid 5574
+12-19 13:50:11.554  5445  5574 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:11.555   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-19 13:50:11.555  5445  5574 D EGL_emulation: eglCreateContext: 0x7ad97cc6b7c0: maj 3 min 0 rcv 3
+12-19 13:50:11.556  5445  5574 D EGL_emulation: eglMakeCurrent: 0x7ad97cc6b7c0: ver 3 0 (tinfo 0x7ad91cc86190) (first time)
+12-19 13:50:11.578  5511  5575 D ProfileInstaller: Installing profile for com.playchord.inputcheck
+12-19 13:50:11.619   285   285 D Zygote  : Forked child process 5576
+12-19 13:50:11.622  5576  5576 I x.test.service: Late-enabling -Xcheck:jni
+12-19 13:50:11.632  5576  5576 I x.test.service: Unquickening 12 vdex files!
+12-19 13:50:11.633  5576  5576 W x.test.service: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:50:11.638   398   405 I adbd    : jdwp connection from 5576
+12-19 13:50:11.670  5576  5576 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:11.670  5576  5576 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:11.671  5576  5576 I MultiDex: VM with version 2.1.0 has multidex support
+12-19 13:50:11.671  5576  5576 I MultiDex: Installing application
+12-19 13:50:11.671  5576  5576 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+12-19 13:50:11.679  5576  5593 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/01-ready.png': found
+12-19 13:50:11.689  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QStart mic\E'].
+12-19 13:50:11.702  5511  5531 W hord.inputchec: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (blacklist,test-api, reflection, allowed)
+12-19 13:50:11.704  5511  5531 D UiObject2: Clicking on (160, 272).
+12-19 13:50:11.704  5511  5531 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@85b7; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(126, 260 - 195, 284); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Start mic; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-19 13:50:11.791   374  5597 I AudioFlinger: AudioFlinger's thread 0x725cfd694040 tid=5597 ready to run
+12-19 13:50:11.791   494  1885 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:11.792   494  1885 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:11.792   494  1885 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](true)
+12-19 13:50:11.793   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneDirection:454 failure: Result::NOT_SUPPORTED
+12-19 13:50:11.793   288   466 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/stream_in.cpp:setMicrophoneFieldDimension:459 failure: Result::NOT_SUPPORTED
+12-19 13:50:11.793   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:11.793   288   466 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:11.802   374  5597 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:11.802   374  5597 E FMQ     : grantorIdx must be less than 3
+12-19 13:50:11.806  5511  5531 W GestureController: Gestures took longer than expected (102ms >> 16ms), device might be in a busy state.
+12-19 13:50:11.806  5511  5531 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QListening\E']].
+12-19 13:50:11.806  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QListening\E'].
+12-19 13:50:11.821   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:12.217   288  5600 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 23 lines
+12-19 13:50:12.232   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at rex.b(PG:18)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at uqp.f(PG:65)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at uqp.g(PG:134)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at uqp.b(PG:99)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at pqt.run(PG:13)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at zsp.a(PG:135)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at zsp.get(PG:91)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at rex.b(PG:17)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	... 11 more
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at rdu.b(PG:106)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at pyo.a(PG:61)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	... 4 more
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: Caused by: bjj
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-19 13:50:12.257  5124  5286 W YouTubeMusic: 	... 4 more
+12-19 13:50:12.265   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:12.430   288  5600 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 10 lines
+12-19 13:50:12.445   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:12.456   285   285 I Zygote  : Process 4819 exited due to signal 9 (Killed)
+12-19 13:50:12.476   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:12.483   494   536 I libprocessgroup: Successfully killed process cgroup uid 10122 pid 4819 in 34ms
+12-19 13:50:12.491   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.899   288  5600 I chatty  : uid=1041(audioserver) HwBinder:288_3 identical 135 lines
+12-19 13:50:14.914   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.918  5576  5593 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/02-listening.png': found
+12-19 13:50:14.925  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QStop mic\E'].
+12-19 13:50:14.929   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.934  5511  5531 D UiObject2: Clicking on (160, 272).
+12-19 13:50:14.934  5511  5531 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@8e12; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(127, 260 - 193, 284); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Stop mic; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-19 13:50:14.944   412   412 I perfetto: probes_producer.cc:329  Producer stop (id=4)
+12-19 13:50:14.944   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.945   417   417 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-19 13:50:14.946   412   412 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-19 13:50:14.948   417   417 I perfetto: ng_service_impl.cc:1948 Tracing session 4 ended, total sessions:0
+12-19 13:50:14.960   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.971  5511  5531 W GestureController: Gestures took longer than expected (37ms >> 16ms), device might be in a busy state.
+12-19 13:50:14.971  5511  5531 D UiDevice: Waiting 10000ms for SearchCondition[hasObject=BySelector [TEXT='\QStopped\E']].
+12-19 13:50:14.971  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QStopped\E'].
+12-19 13:50:14.975   288  5600 W android.hardware.audio.service.ranchu: TinyalsaSource::read:147 pcm_read was late delivering frames, inserting 15238 us of silence
+12-19 13:50:14.975   494  1633 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:14.980   494  1885 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:14.980   494  1633 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:14.989   494  1633 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:14.989   494  1633 I chatty  : uid=1000(system) Binder:494_10 identical 1 line
+12-19 13:50:14.989   494  1633 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-19 13:50:14.989   494  1764 I SoundTriggerMiddlewareLogging: setCaptureState[this=com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl@47a2d99, caller=1041/374](false)
+12-19 13:50:15.087  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QStopped\E'].
+12-19 13:50:15.104  5576  5593 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/03-stopped.png': found
+12-19 13:50:15.183  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-19 13:50:15.192  5511  5531 D UiDevice: Node not found with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-19 13:50:15.192  5511  5531 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-19 13:50:15.442   285   285 D Zygote  : Forked child process 5606
+12-19 13:50:15.446  5606  5606 W .apps.wallpape: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:50:15.449  1897  1897 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task DOODLE_SCHEDULE_SYNC_TASK.
+12-19 13:50:15.449  1897  1897 I BgTaskExecutorImpl: Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
+12-19 13:50:15.460  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.461  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task ACTIVITY_LEVEL_TASK.
+12-19 13:50:15.466  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task AWARE_TIP_WORKER_PROCESS_TIPS.
+12-19 13:50:15.476  1897  2172 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/growthtracking/shared/GrowthTrackingData.pb.tmp
+12-19 13:50:15.477   398   405 I adbd    : jdwp connection from 5606
+12-19 13:50:15.484  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task BACKGROUNDRETRY_CACHE_SWEEP.
+12-19 13:50:15.500  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.503  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 4 lines
+12-19 13:50:15.518  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.525  5606  5606 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-19 13:50:15.526  5606  5606 I .apps.wallpape: The ClassLoaderContext is a special shared library.
+12-19 13:50:15.527  5606  5606 I .apps.wallpape: The ClassLoaderContext is a special shared library.
+12-19 13:50:15.533  5606  5606 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:15.533  5606  5606 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:15.540  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task CHROME_EXPERIMENT_SYNC.
+12-19 13:50:15.546  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task CLEAR_DATA_DETECTOR.
+12-19 13:50:15.548  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task CONTACT_AFFINITY_MODEL_CONTACTS_CHANGE_REFRESH.
+12-19 13:50:15.550  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.556  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 3 lines
+12-19 13:50:15.556  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.567  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task CONTACT_AFFINITY_MODEL_PERIODIC_REFRESH.
+12-19 13:50:15.571  1897  5632 I FirstRunClassifier: First run of com.google.android.googlequicksearchbox on this device detected
+12-19 13:50:15.586  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task DOODLE_SCHEDULE_SYNC_TASK.
+12-19 13:50:15.588  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.591  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 3 lines
+12-19 13:50:15.591  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.593  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task FETCH_ADVERTISING_INFO.
+12-19 13:50:15.603  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task FETCH_SCHEDULED_BUBBLES.
+12-19 13:50:15.610  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.610  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.610  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.618  5606  5639 W DiskBasedLogger: Disk-based log buffer doesn't exist, so there's nothing to clean up.
+12-19 13:50:15.622  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.622  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.637  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task LOG_ATTEMPTED_SEARCHES_TO_KANSAS.
+12-19 13:50:15.640  1335  5641 I Vision  : Requesting optional module download of ocr.
+12-19 13:50:15.640  1335  5641 I Vision  : Checking for download completion for 116966 -- ocr
+12-19 13:50:15.641  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.641  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.652  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_CELLULAR_CHARGING_TASK.
+12-19 13:50:15.653  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_CHARGING_TASK.
+12-19 13:50:15.695  1358  1448 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-19 13:50:15.695  1358  1448 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-19 13:50:15.726  1335  1366 W System  : A resource failed to call end.
+12-19 13:50:15.727  1335  1366 W System  : A resource failed to call close.
+12-19 13:50:15.727  1335  1366 I chatty  : uid=10121(com.google.android.gms) FinalizerDaemon identical 1 line
+12-19 13:50:15.728  1335  1366 W System  : A resource failed to call close.
+12-19 13:50:15.732  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-19 13:50:15.742  5511  5531 D UiDevice: Node not found with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-19 13:50:15.742  5511  5531 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-19 13:50:15.747  1897  5631 I LogsBasedTopContactLook: We received a null logged in account name.
+12-19 13:50:15.748  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.748  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.748  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.761  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_MAINTENANCE_TASK.
+12-19 13:50:15.777  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.777  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.777  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.794  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
+12-19 13:50:15.805  1897  5630 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.806  1897  5630 I chatty  : uid=10123(com.google.android.googlequicksearchbox) Blocking Thread identical 3 lines
+12-19 13:50:15.806  1897  5630 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.806  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.806  1897  5630 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.806  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.806  1897  5630 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.807  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.807  1897  2713 I chatty  : uid=10123(com.google.android.googlequicksearchbox) Blocking Thread identical 3 lines
+12-19 13:50:15.807  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.808  1897  5636 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.808  1897  5636 I chatty  : uid=10123(com.google.android.googlequicksearchbox) Blocking Thread identical 5 lines
+12-19 13:50:15.809  1897  5636 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@332c711} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:92)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.811  1897  5630 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@58273aa} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:91)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.811  1897  5636 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.811  1897  5630 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.811  1897  5636 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@8cf964c} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:93)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.811  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.811  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@a31f677} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:91)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.817  1897  5636 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@571ce02} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:91)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.818  1897  5636 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@6bac950} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:92)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@832c84e} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:92)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.819  1897  5630 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@a8b2a7c} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:93)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.819  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@8f71b5a} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:93)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@c29681} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:93)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.820  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@a9e7268} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:91)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.821  1897  5636 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@41c4d14} with executor MoreExecutors.directExecutor()
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:120)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.b(SourceFile:92)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.staticplugins.cb.c.a(SourceFile:1)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.c.a(SourceFile:20)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.apps.gsa.tasks.b.a.a(Unknown Source:4)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.android.libraries.gsa.l.a.n.a(Unknown Source:2)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.dm.b(SourceFile:7)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.cg.run(SourceFile:11)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.common.v.a.do.run(SourceFile:8)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:15.821  1897  5630 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:15.833  1897  5624 E MDD     : MDDManager Failed to init shared file metadata.
+12-19 13:50:15.855  1897  2173 I PolicyConfigSyncManager: Refresh account policy.
+12-19 13:50:15.856  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.856  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.856  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.860  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDH_FORCED_SYNC.
+12-19 13:50:15.869  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.869  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.869  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.869  1897  2175 I PolicyConfigSyncManager: Refresh account policy.
+12-19 13:50:15.874  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task MDH_WIPEOUT.
+12-19 13:50:15.905  1897  5624 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:1311
+12-19 13:50:15.905  1897  5624 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 1311
+12-19 13:50:15.905  1897  5624 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-19 13:50:15.905  1897  5636 I MDH     : [Storage] Creating database v2
+12-19 13:50:15.905  1897  5636 I MDH     : Creating MDH subscription table.
+12-19 13:50:15.905  1897  5636 I MDH     : Creating MDH wipeout table.
+12-19 13:50:15.906  1897  5624 I DynamiteLoaderV2: [70] Cronetdynamite
+12-19 13:50:15.906  1897  5624 W earchbox:searc: Unsupported class loader
+12-19 13:50:15.907  1897  5636 V MDH     : Opening MDH wipeout table.
+12-19 13:50:15.908  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.908  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 3 lines
+12-19 13:50:15.908  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.915  1897  5624 W earchbox:searc: Unsupported class loader
+12-19 13:50:15.916   494  3674 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
+12-19 13:50:15.916  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_AUTH_TOKENS.
+12-19 13:50:15.917  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_NOW_CONFIGURATION.
+12-19 13:50:15.918  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.919  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 3 lines
+12-19 13:50:15.919  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.923  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task REFRESH_SEARCH_HISTORY.
+12-19 13:50:15.924  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task RESTORE_SPEAKER_MODEL.
+12-19 13:50:15.925  1897  2713 I RestoreSpeakerModelTask: Canceling restore - user account is null
+12-19 13:50:15.926  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.926  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.926  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.935  1897  2713 W LocationOracle: getBestLocation(): no location is available
+12-19 13:50:15.936  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_GSERVICES_CONFIG.
+12-19 13:50:15.938  1897  5636 I GservicesUpdateTask: Updating Gservices keys
+12-19 13:50:15.943  1897  5630 D t       : Starting download: https://www.gstatic.com/android-search/hotword/x_google/7db96c566dbd33b2218d5799ec330d22/hotword.data
+12-19 13:50:15.943  1897  5630 V t       : Is http uri, downloading (uri: https://www.gstatic.com/android-search/hotword/x_google/7db96c566dbd33b2218d5799ec330d22/hotword.data)
+12-19 13:50:15.945  1897  2713 W LocationOracle: getBestLocation(): no location is available
+12-19 13:50:15.946  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.946  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.946  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.956  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LANGUAGE_PACKS.
+12-19 13:50:15.963  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.963  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:15.963  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:15.971  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LAUNCHER_SHORTCUT.
+12-19 13:50:16.000  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.000  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:16.000  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.007  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task UPLOAD_AUDIO_LOGS.
+12-19 13:50:16.009  1897  5629 I S3UtteranceSender: send account: %s, audioType: %d[null, OK_HEY_GOOGLE]
+12-19 13:50:16.017  1897  5629 I S3UtteranceSender: No utterances found. Returning!
+12-19 13:50:16.017  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.017  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:16.017  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.024  1897  1897 I BgTaskExecutorImpl: Starting PERIODIC background task UPLOAD_HOTWORD_SETTINGS.
+12-19 13:50:16.026  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.026  1897  2333 I chatty  : uid=10123(com.google.android.googlequicksearchbox) EventBus0 identical 1 line
+12-19 13:50:16.026  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.043   494   539 E libprocessgroup: AddTidToCgroup failed to write '5661'; fd=67: Invalid argument
+12-19 13:50:16.043   494   539 E libprocessgroup: Failed to add task into cgroup
+12-19 13:50:16.043   494   539 W libprocessgroup: ExecuteForTask failed for aggregate profile: Invalid argument
+12-19 13:50:16.053  1897  2713 E SuggestionOnlyFetcher: unrecognized content type: text/html; charset=UTF-8
+12-19 13:50:16.053  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.053  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.059  1819  5661 D DownloadManager: [5] Starting
+12-19 13:50:16.072  1897  5630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688215864
+12-19 13:50:16.072  1897  5630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797688215864
+12-19 13:50:16.075  1819  5661 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-19 13:50:16.075  1819  5661 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-19 13:50:16.161  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.161  1897  2713 I chatty  : uid=10123(com.google.android.googlequicksearchbox) Blocking Thread identical 5 lines
+12-19 13:50:16.161  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@6a118af} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.162  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@1867c45} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.162  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@87090cb} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@79797c1} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.165  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.167  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.167  1897  2713 I chatty  : uid=10123(com.google.android.googlequicksearchbox) Blocking Thread identical 5 lines
+12-19 13:50:16.167  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@c756ea7} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.167  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.167  1897  2713 D PhFileGroupPop: Failed to add file group
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@844eefd} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@6004e43} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@5767df9} with executor MoreExecutors.directExecutor()
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.ax.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.i.az.a(SourceFile:29)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.dy.a(SourceFile:128)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.android.libraries.mdi.download.cu.a(Unknown Source:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.common.v.a.dc.run(SourceFile:5)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.168  1897  2713 E com.google.common.v.a.d: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.171  1897  2173 I PolicyConfigSyncManager: Refresh account policy.
+12-19 13:50:16.172  1897  2333 W SearchServiceCore: Abort, client detached.
+12-19 13:50:16.174  1897  2172 I PolicyConfigSyncManager: Refresh account policy.
+12-19 13:50:16.315  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QConsumer continuity\E'].
+12-19 13:50:16.337  5576  5593 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/04-stopped-diagnostics.png': found
+12-19 13:50:16.423  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-19 13:50:16.451  5511  5531 D UiDevice: Node not found with selector: BySelector [TEXT='\QRun self-test\E'].
+12-19 13:50:16.451  5511  5531 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-19 13:50:16.622   688   688 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-19 13:50:16.622   688   688 D AvrcpMediaPlayerList: Name of package changed: com.google.android.googlequicksearchbox
+12-19 13:50:16.624   494   588 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS |
+12-19 13:50:16.642  1897  2333 I EngineIdGenerator: Refusing EXCLUSIVE task 43, it is already pending. Try again in 7441 seconds.
+12-19 13:50:16.643   887  2001 W QsbUiManager: Doodle is not valid.
+12-19 13:50:16.643   887  2001 W QsbUiManager: Doodle bitmap is not valid.
+12-19 13:50:16.650  1897  2333 W CPDataMediator: Failed to get primary cards from work profile
+12-19 13:50:16.650  1897  2333 W CPDataMediator: com.google.android.enterprise.profileaware.b.c: No profile available
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.g(SourceFile:63)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.e(SourceFile:53)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.c(SourceFile:12)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.a(SourceFile:26)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.aa.a(SourceFile:6)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.f.a(SourceFile:26)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.m.c(SourceFile:17)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.ae.b(SourceFile:4)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.smartspace.ab.a(SourceFile:984)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.smartspace.ab.a(SourceFile:289)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.aq.dp.a.b.a(SourceFile:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.a(SourceFile:64)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.a(SourceFile:39)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.g.run(Unknown Source:1)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.a(SourceFile:26)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.h.a(SourceFile:20)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.common.v.a.bq.run(SourceFile:7)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.common.v.a.aw.execute(SourceFile:3)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.common.v.a.d.b(SourceFile:73)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.common.v.a.d.a(SourceFile:25)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.common.v.a.bu.a(SourceFile:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.e.run(Unknown Source:12)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.a(SourceFile:26)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.b(SourceFile:32)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.f.a.j.a(SourceFile:23)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.aq.dp.a.k.a(SourceFile:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.x.b.b.a(SourceFile:19)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.q.a(SourceFile:126)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.q.c(SourceFile:95)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.search.core.service.b.run(Unknown Source:1)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.libraries.gsa.l.a.k.run(Unknown Source:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.bx.a(SourceFile:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.ca.run(SourceFile:1)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.aa.run(Unknown Source:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.aj.a(SourceFile:3)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.ag.run(Unknown Source:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(Unknown Source:2)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.650  1897  2333 W CPDataMediator: 	at com.google.android.apps.gsa.shared.util.c.a.g.run(SourceFile:8)
+12-19 13:50:16.660  1024  1024 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 13:50:16.674  1897  2333 I NetworkRecognitionRnr: Using pair HTTP connection
+12-19 13:50:16.675  1897  2728 I PairHttpConnection: [Upload] Connected
+12-19 13:50:16.696  1130  5666 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.googlequicksearchbox flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-19 13:50:16.722  1897  2131 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-19 13:50:16.733  1130  5666 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-19 13:50:16.737  1130  2746 W GCoreFlp: No location to return for getLastLocation()
+12-19 13:50:16.741  1897  2171 D StrictMode: StrictMode policy violation: android.os.strictmode.DiskReadViolation
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1596)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1197)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:998)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:838)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:153)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:140)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.CursorToBulkCursorAdaptor.getBulkCursorDescriptor(CursorToBulkCursorAdaptor.java:161)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:116)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-19 13:50:16.741  1897  2171 D StrictMode: # via Binder call with stack:
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.os.StrictMode.readAndHandleBinderCallViolations(StrictMode.java:2358)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:2318)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.content.ContentProviderProxy.query(ContentProviderNative.java:472)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.content.ContentResolver.query(ContentResolver.java:1183)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.content.ContentResolver.query(ContentResolver.java:1115)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at android.content.ContentResolver.query(ContentResolver.java:1071)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.h.b.a(SourceFile:1)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.az.a(SourceFile:6)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.az.d(SourceFile:2)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.bj.a(SourceFile:6)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.cb.a(SourceFile:215)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.cb.a(SourceFile:199)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.search.core.google.cb.c(SourceFile:192)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.staticplugins.i.e.a(SourceFile:23)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.apps.gsa.staticplugins.i.b.b.a(Unknown Source:1)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.android.libraries.gsa.l.a.m.call(Unknown Source:2)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.741  1897  2171 D StrictMode: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.750   730   762 I PermissionControllerServiceImpl: Updating user sensitive for uid 10123
+12-19 13:50:16.754  1897  2171 W LocationOracle: getBestLocation(): no location is available
+12-19 13:50:16.756  1897  2131 W LocationOracle: No location history returned by ContextManager
+12-19 13:50:16.757  1897  2131 W LocationOracle: No location returned by GMS core getLastLocation()
+12-19 13:50:16.757  1897  2131 W LocationOracle: No location history returned by ContextManager
+12-19 13:50:16.761   887  2046 E NewCardInfo: retrieving bitmap uri=https://www.gstatic.com/weather/conditions/v4/png/mostly_cloudy_day_light_192dp.png gsaRes=
+12-19 13:50:16.761   887  2046 D skia    : --- Failed to create image decoder with message 'unimplemented'
+12-19 13:50:16.761   887  2046 D ProtoStore: no cached data
+12-19 13:50:16.824  1897  2172 W CPDataMediator: Failed to get primary cards from work profile
+12-19 13:50:16.824  1897  2172 W CPDataMediator: com.google.android.enterprise.profileaware.b.c: No profile available
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.g(SourceFile:63)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.e(SourceFile:53)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.c(SourceFile:12)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.a(SourceFile:26)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.aa.a(SourceFile:6)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.f.a(SourceFile:26)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.m.a(SourceFile:26)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.ae.c(SourceFile:6)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.p.a(SourceFile:5)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.k.n.a(Unknown Source:1)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.android.libraries.gsa.l.a.p.a(Unknown Source:2)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.824  1897  2172 W CPDataMediator: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.828  1819  1847 I d.process.medi: Background young concurrent copying GC freed 4562(367KB) AllocSpace objects, 0(0B) LOS objects, 44% free, 2148KB/3846KB, paused 12us total 151.695ms
+12-19 13:50:16.832   706   706 E NewCardInfo: retrieving bitmap uri=https://www.gstatic.com/weather/conditions/v4/png/mostly_cloudy_day_light_192dp.png gsaRes=
+12-19 13:50:16.832   706   706 D skia    : --- Failed to create image decoder with message 'unimplemented'
+12-19 13:50:16.855   887  2046 D ProtoStore: deleting smartspace_current
+12-19 13:50:16.856   887  2046 D skia    : --- Failed to create image decoder with message 'unimplemented'
+12-19 13:50:16.856   887  2046 D ProtoStore: no cached data
+12-19 13:50:16.891  1897  2384 I PairHttpConnection: [Download] starting read
+12-19 13:50:16.901  1335  2296 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36 [CONTEXT service_id=21 ]
+12-19 13:50:16.908  1335  1479 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-19 13:50:16.936  1335  2065 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
+12-19 13:50:16.938  1897  2173 W CPDataMediator: Failed to get primary cards from work profile
+12-19 13:50:16.938  1897  2173 W CPDataMediator: com.google.android.enterprise.profileaware.b.c: No profile available
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.g(SourceFile:63)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.e(SourceFile:53)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.c(SourceFile:12)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.enterprise.profileaware.l.a(SourceFile:26)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.aa.a(SourceFile:6)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.f.a(SourceFile:26)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.crossprofile.m.a(SourceFile:11)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.apps.gsa.staticplugins.opa.smartspace.k.k.a(Unknown Source:1)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.android.libraries.gsa.l.a.p.a(Unknown Source:2)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.common.v.a.f.a(SourceFile:3)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.common.v.a.h.run(SourceFile:21)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.common.v.a.co.run(SourceFile:1)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-19 13:50:16.938  1897  2173 W CPDataMediator: 	at java.lang.Thread.run(Thread.java:923)
+12-19 13:50:16.961  1335  1479 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-19 13:50:16.971  1335  1479 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-19 13:50:16.976  1335  1479 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-19 13:50:16.993   887  2046 D ProtoStore: no cached data
+12-19 13:50:17.031  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-19 13:50:17.067  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QRun self-test\E'].
+12-19 13:50:17.116  5511  5531 D UiObject2: Clicking on (160, 572).
+12-19 13:50:17.117  5511  5531 W UiObject2: Clicking on non-clickable object: android.view.accessibility.AccessibilityNodeInfo@8db5; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(113, 560 - 208, 584); packageName: com.playchord.inputcheck; className: android.widget.TextView; text: Run self-test; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]
+12-19 13:50:17.154  5511  5531 W GestureController: Gestures took longer than expected (38ms >> 16ms), device might be in a busy state.
+12-19 13:50:17.155  5511  5531 D UiDevice: Waiting 20000ms for SearchCondition[hasObject=BySelector [TEXT='\QPassed: 9 of 9\E']].
+12-19 13:50:17.155  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QPassed: 9 of 9\E'].
+12-19 13:50:17.385  5511  5531 D UiDevice: Searching for node with selector: BySelector [TEXT='\QPassed: 9 of 9\E'].
+12-19 13:50:17.417  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-19 13:50:17.434  5511  5531 D UiDevice: Node not found with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-19 13:50:17.434  5511  5531 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-19 13:50:17.475   284  2516 W resolv  : SSL_connect ssl error =5, mark 0xf0065: Connection refused
+12-19 13:50:17.477   284  2516 W resolv  : Validation failed
+12-19 13:50:17.966  1335  1479 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-19 13:50:18.026  1335  1479 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms [CONTEXT service_id=21 ]
+12-19 13:50:18.037  1335  1479 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-19 13:50:18.042  1335  1479 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication [CONTEXT service_id=21 ]
+12-19 13:50:18.133  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-19 13:50:18.142  5511  5531 D UiDevice: Node not found with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-19 13:50:18.142  5511  5531 D UiDevice: Swiping from (160, 480) to (160, 160) in 30 steps.
+12-19 13:50:18.699  5511  5531 D UiDevice: Retrieving node with selector: BySelector [TEXT='\QUnsupported format is reported\E'].
+12-19 13:50:18.771  5576  5592 I AbstractFileContentProvider: file '/storage/emulated/0/googletest/test_outputfiles/05-self-test.png': found
+12-19 13:50:19.337   494   528 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-19 13:50:19.340   417   417 I perfetto: ing_service_impl.cc:758 Configured tracing session 5, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-19 13:50:19.341   412   412 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=5)
+12-19 13:50:19.350   494   528 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-19 13:50:19.351  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: PAUSED
+12-19 13:50:19.351  5511  5511 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.playchord.inputcheck.InputCheckActivity@cdcff28
+12-19 13:50:19.368   285   285 D Zygote  : Forked child process 5705
+12-19 13:50:19.374   412   412 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-19 13:50:19.384  5705  5705 I inputcheck.tes: Late-enabling -Xcheck:jni
+12-19 13:50:19.396  5705  5705 I inputcheck.tes: Unquickening 12 vdex files!
+12-19 13:50:19.397  5705  5705 W inputcheck.tes: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:50:19.411   398   405 I adbd    : jdwp connection from 5705
+12-19 13:50:19.415   354   379 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (29 us)
+12-19 13:50:19.424  5705  5705 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-19 13:50:19.424  5705  5705 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-19 13:50:19.425  5705  5705 I inputcheck.tes: The ClassLoaderContext is a special shared library.
+12-19 13:50:19.425  5705  5705 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-19 13:50:19.425  5705  5705 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-19 13:50:19.426  5705  5705 I inputcheck.tes: The ClassLoaderContext is a special shared library.
+12-19 13:50:19.441  5705  5705 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:19.441  5705  5705 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:50:19.536  5705  5727 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:50:19.538  5705  5727 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:50:19.568  5705  5727 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:50:19.572  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: STOPPED
+12-19 13:50:19.572  5511  5511 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.playchord.inputcheck.InputCheckActivity@cdcff28
+12-19 13:50:19.593  5511  5511 D LifecycleMonitor: Lifecycle status change: com.playchord.inputcheck.InputCheckActivity@cdcff28 in: DESTROYED
+12-19 13:50:19.593  5511  5511 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-19 13:50:19.599  5705  5726 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bfe8d90, tid 5726
+12-19 13:50:19.601  5705  5726 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:19.602   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-19 13:50:19.603  5705  5726 D EGL_emulation: eglCreateContext: 0x7eb16c036010: maj 3 min 0 rcv 3
+12-19 13:50:19.603  5705  5726 D EGL_emulation: eglMakeCurrent: 0x7eb16c036010: ver 3 0 (tinfo 0x7eb10c032930) (first time)
+12-19 13:50:19.605  5511  5531 I TestRunner: finished: walkThroughTheScreen(com.playchord.inputcheck.ScreenWalkthroughTest)

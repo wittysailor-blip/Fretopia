@@ -1,0 +1,69 @@
+12-19 13:50:47.075  6139  6159 I TestRunner: started: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-19 13:50:47.092   285   285 I Zygote  : Process 4103 exited due to signal 9 (Killed)
+12-19 13:50:47.094   494   536 I libprocessgroup: Successfully killed process cgroup uid 10133 pid 4103 in 57ms
+12-19 13:50:47.095   494   536 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 6185 in 0ms
+12-19 13:50:47.228   354   379 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10172 pid=6263
+12-19 13:50:47.228   354   379 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10172 => denied (97 us)
+12-19 13:50:47.275  1897  2333 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-19 13:50:47.286  1897  2172 W LocationOracle: No location history returned by ContextManager
+12-19 13:50:47.290   494  5733 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bff2b10, tid 5733
+12-19 13:50:47.292   494  5733 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:47.293   494  5733 D EGL_emulation: eglCreateContext: 0x7eb16c0b5aa0: maj 3 min 0 rcv 3
+12-19 13:50:47.294   494  5733 D EGL_emulation: eglMakeCurrent: 0x7eb16c0b5aa0: ver 3 0 (tinfo 0x7eb10c0d45a0) (first time)
+12-19 13:50:47.295   354   354 E Layer   : [Surface(name=Task=1)/@0x79270a5 - animation-leash#0] No local sync point found
+12-19 13:50:47.295   354   354 E Layer   : [Surface(name=Task=1)/@0x79270a5 - animation-leash#0] No local sync point found
+12-19 13:50:47.295   354   354 E Layer   : [Surface(name=Task=12)/@0x927fa92 - animation-leash#0] No local sync point found
+12-19 13:50:47.295   354   354 E Layer   : [Surface(name=Task=12)/@0x927fa92 - animation-leash#0] No local sync point found
+12-19 13:50:47.326  1897  2173 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-19 13:50:47.401  1897  1897 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-19 13:50:47.403  1897  2333 I TngMinusOneSync: Syncing TNG:-1
+12-19 13:50:47.404   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-19 13:50:47.406   494  1888 W Gralloc4: allocator 3.x is not supported
+12-19 13:50:47.412   494  6292 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bfeed90, tid 6292
+12-19 13:50:47.415  1130  2746 W GCoreFlp: No location to return for getLastLocation()
+12-19 13:50:47.416   494  6292 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:47.417   494  6292 D EGL_emulation: eglCreateContext: 0x7eb16c09da50: maj 3 min 0 rcv 3
+12-19 13:50:47.418   494  6292 D EGL_emulation: eglMakeCurrent: 0x7eb16c09da50: ver 3 0 (tinfo 0x7eb10c036200) (first time)
+12-19 13:50:47.418  1130  2746 W GCoreFlp: No location to return for getLastLocation()
+12-19 13:50:47.421   494  1888 D HostConnection: HostConnection::get() New Host Connection established 0x7eb17bff1d90, tid 1888
+12-19 13:50:47.423   494  1888 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-19 13:50:48.504  6139  6159 E TestRunner: assumption failed: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-19 13:50:48.504  6139  6159 E TestRunner: ----- begin exception -----
+12-19 13:50:48.504  6139  6159 E TestRunner: org.junit.AssumptionViolatedException: this build is newer than the live site (Skipped(reason=older than this copy))
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at com.fretopia.app.WebUpdaterTest.downloadsChangedFilesVerifiesThemAndServesThem(WebUpdaterTest.kt:41)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-19 13:50:48.504  6139  6159 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2205)
+12-19 13:50:48.504  6139  6159 E TestRunner: ----- end exception -----
+12-19 13:50:48.505  6139  6159 I TestRunner: finished: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
