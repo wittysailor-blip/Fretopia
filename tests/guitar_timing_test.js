@@ -9,6 +9,8 @@ function section(from,to){
   return page.slice(i,j);
 }
 const load=new Function('ctx','Mic','S','now','buzz','Worker','URL','Blob',
+  section('function createNoteTracker(', 'function openTranscription(')+
+  section('function createGuitarDSP()', 'const guitarDSP=')+
   section('function createPracticeAudio()', 'const Practice={')+
   section('const Practice={','\n};')+'\n};\n'+section('\nconst Player={','function rr(')+
   'return {GuitarClock,guitarPoints,evenRound,Player,Practice,Ear};');
@@ -145,6 +147,10 @@ function replay(sr,midi,packets,delay,options={}){
     assert.equal(p.streak,1);assert.equal(credit.points,n.score*100);
     p.captureGap(2);assert.equal(p.credits.get(0),credit);
   }
+  if(options.chord&&n.state==='hit'){
+    assert.ok(n.verdict.recognition,'live strum check must reach the score ledger');
+    assert.equal(n.verdict.status,'PASS');
+  }
   return {state:n.state,points:credit?.points,ns:credit?.signedErrorNs};
 }
 for(const sr of [44100,48000]){
@@ -163,5 +169,9 @@ for(const sr of [44100,48000]){
   replay(sr,50,[512],true,{cancel:true});
   const chord=replay(sr,40,[480],false,{chord:true,tones:[40,47,52,56,59,64]});
   assert.equal(chord.state,'hit');
+  const repeat=replay(sr,40,[1024,381,512],true,{chord:true,tones:[40,47,52,56,59,64]});
+  assert.deepEqual(repeat,chord);
+  const minor=replay(sr,40,[480],false,{chord:true,tones:[40,47,52,55,59,64]});
+  assert.notEqual(minor.state,'hit');
   console.log(sr+' Hz packaged worker, D/G, chords, delayed replies, tail, WAIT and cancellation passed');
 }

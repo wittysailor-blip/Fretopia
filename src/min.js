@@ -366,7 +366,7 @@ const Player={
         }
         prior={t:p.t,m};
       }
-      return false;
+      return Ear.attacks.live?.overlap(a,n.midi,this.guitarViews)??false;
     }
     if(this.kind==='tab')return !Ear.inGlide(a.t+.08);
     const acc={};
@@ -376,7 +376,7 @@ const Player={
       if(Ear.voiceAt(ch.t)!=='clear'||!this.chordLevel(v.rms,ch)||
           !guitarFrameOK(ch,n.verdict,acc)){hits=0;continue;}
       if(++hits>=2){
-        this.chordHeard=chordFit(ch.c,n.target||n.snd||n.chord).best;
+        this.chordHeard=n.verdict.recognition?.heard??chordFit(ch.c,n.target||n.snd||n.chord).best;
         this.noteMissing(ch,n);return true;
       }
     }
@@ -397,7 +397,7 @@ const Player={
   guitarTick(waiting){
     const stream=Ear.attacks;
     if(!stream)return;
-    if(this.kind==='chords'){
+    if(this.kind==='chords'||stream.live){
       const frames=Hear.take();
       this.guitarViews.push(...frames);
       if(this.guitarViews.length>64)this.guitarViews.splice(0,this.guitarViews.length-64);
@@ -434,7 +434,12 @@ const Player={
       if(this.kind==='chords'||n.plans?.[0]?.notes.length>1){
         const evidence=stream.evidence(a);
         if(!evidence&&age<.75)return hold();
-        const verdict=a.verdict||(a.verdict=guitarDecision(evidence,n.plans));
+        if(!a.verdict){
+          const base=a.baseVerdict??=guitarDecision(evidence,n.plans);
+          a.verdict=stream.live?stream.live.review(a,base,n.plans,this.kind,this.guitarViews,age):base;
+          if(!a.verdict)return hold();
+        }
+        const verdict=a.verdict;
 // A sub-floor fluctuation during silence is not a played attempt.
         if(verdict.reason==='UNCLEAR'&&a.rms<.0006)return false;
         n.verdict=verdict;

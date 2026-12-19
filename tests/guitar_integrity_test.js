@@ -12,7 +12,7 @@ function section(a,b){
 }
 const create=new Function('ctx','Mic','S','$','now','clamp','click','buzz',
   'const CHORD_SHAPES={E:[0,2,2,1,0,0]};'+read('engine')+read('voicing')+read('guitarfilter')+
-  read('hear')+read('listen')+section('const FLAT_MAX','/* ================= orientation')+
+  read('hear')+read('listen')+require('./lesson_dsp')+section('const FLAT_MAX','/* ================= orientation')+
   section('const Player={','function rr(')+section('Mic.read=function','function micWhy')+
   'return {Ear,Hear,Player,GuitarAttacks};');
 function setup(){

@@ -67,7 +67,25 @@ exports=','.join(('PCEngineModule GuitarFit STANDARD_GUITAR guitarShape guitarSe
     'TunerSpecModule TunerSpec tsClient GuitarAttacks Ear noteView PROFILE_OF Resampler Hear evenRound GuitarClock guitarPoints').split())
 lib=(S('lib.js')+'\nfunction createPracticeAudio(){\n'+audio+
     '\nreturn {'+exports+'};\n}\nconst {'+exports+'}=createPracticeAudio();\n'+S('practice.js')+S('game.js'))
-out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('tuner.js')+S('strum.js')+S('pitchweights.js')+S('pitch.js')+S('temporal.js')+S('tabweights.js')+S('tablature.js')+S('fingering.js')+S('chordcheck.js')+S('lab.js')+S('transcriptionweights.js')+S('onsetweights.js')+S('onset.js')+S('guitarspeech.js')+S('speechweights.js')+S('reviewweights.js')+S('overlapweights.js')+S('contextweights.js')+S('attackweights.js')+S('bandweights.js')+S('normalizedweights.js')+S('sustainweights.js')+S('notereview.js')+S('transcription.js')+S('transcriptionlab.js')+S('credits.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
+# Delay instantiation until the audio helpers are available. Serialize
+# the same factory into the lesson worker, without either Lab screen.
+checker=S('chordcheck.js')
+ui=checker.index('function openChordCheck()')
+dsp='\n'.join(S(f+'.js') for f in (
+    'strum','pitchweights','pitch','temporal','tabweights','tablature','fingering','liveguitar'))
+tracker='\n'.join(S(f+'.js') for f in (
+    'transcriptionweights','onsetweights','onset','guitarspeech','speechweights',
+    'reviewweights','overlapweights','contextweights','attackweights','bandweights',
+    'normalizedweights','sustainweights','notereview','transcription'))
+tracker=('function createNoteTracker(pitchNet,pitchLogit){\n'+tracker+
+         '\nreturn guitarTranscriber;\n}\n')
+dsp=('function createGuitarDSP(){\n'+dsp+'\n'+checker[:ui]+
+     'const guitarTranscriber=createNoteTracker(pitchNet,pitchLogit);\n'
+     'return {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber,ccRecognize};\n}\n'
+     'const guitarDSP=createGuitarDSP();\n'
+     'const {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber}=guitarDSP;\n'
+     'let {ccRecognize}=guitarDSP;\n')
+out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('tuner.js')+dsp+checker[ui:]+S('lab.js')+tracker+S('transcriptionlab.js')+S('credits.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
 # comments are for developers: strip them so notes, references and document names don't ship (tools/strip.py)
 import sys;sys.path.insert(0,os.path.join(ROOT,'tools'));from strip import strip_page
 if '--keep-comments' not in sys.argv:out=strip_page(out)

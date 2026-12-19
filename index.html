@@ -1602,6 +1602,10 @@ function guitarEvents(notes,kind,bpm){
 
 function guitarHint(v){
   if(!v||v.status!=='RETRY')return 'Missed';
+  const heard=v.recognition?.heard;
+  if(heard&&v.recognition.sure&&chordParse(heard).pcs.some(pc=>!v.notes.some(m=>m%12===pc))){
+    return 'Heard '+heard;
+  }
   return {SINGLE:'Play the notes together',EXTRA:'Extra note',MISSING:'Missing note',OCTAVE:'Wrong octave'}[v.reason]||'Try again';
 }
 
@@ -1620,7 +1624,7 @@ function guitarStrengths(e){
   }
   return out;
 }
-function guitarDecision(e,plans){
+function guitarDecision(e,plans,{confirmed=[],partials=[]}={}){
   if(!plans?.length)return {status:'UNSCORABLE',reason:'TARGET'};
   if(!e||e.error)return {status:'UNSCORABLE',reason:e?.error||'GAP'};
   const {quality}=e;
@@ -1628,8 +1632,10 @@ function guitarDecision(e,plans){
   const r=guitarStrengths(e);
   const heard=[],strong=[];
   for(let i=0;i<47;i++){
-    if(r[i]>=.30)heard.push(38+i);
-    if(r[i]>=.48)strong.push(38+i);
+    if(partials.includes(38+i))continue;
+    const verified=confirmed.includes(38+i);
+    if(r[i]>=.30||verified)heard.push(38+i);
+    if(r[i]>=.48||verified)strong.push(38+i);
   }
   function grade(p){
     const T=p.notes,matched=T.filter(m=>heard.includes(m)),missing=T.filter(m=>!heard.includes(m));
@@ -2443,7 +2449,12 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       if(disc||this.attacks?.rate!==this.sr){
         this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch,this.want.voice==='chords'||(typeof Player!=='undefined'&&Player.hasPoly));
       }
-      d=this.attacks.raw(d,t);
+      const stream=this.attacks;
+      d=stream.raw(d,t);
+      if(this.want.lesson||(typeof Player!=='undefined'&&Player.running&&Player.guitarMic?.()&&!Player.previewReason())){
+        stream.live??=new LiveGuitar(this.sr,stream.total-d.length);
+        stream.live.push(d);
+      }else stream.live=null;
     }
     if(this.filter&&!this.want.tuner){this.filter.push(d,t,disc,this,this.learnRoom);return;}
     this.feed(d,t,disc);
@@ -2963,7 +2974,7 @@ function runGuitarLesson(){
       Object.assign(p,m.init);
       Ear.setup();
       Object.assign(Ear,{active:true,sr:m.sr,attackEpoch:epoch-2,
-        want:{pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
+        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
@@ -3006,8 +3017,12 @@ const Practice={
     const methods=['bps','songNs','beatAt','tolerance','owner','matches','pitchError',
       'chordLevel','guitarEvidence','guitarTick','expireGuitar'];
     return "'use strict';\nconst Mic={},now=()=>performance.now();\n"+
-      'const {Ear,Hear,GuitarClock,evenRound,guitarPoints,guitarFrameOK,guitarDecision,guitarHint,chordFit}=('+
-      createPracticeAudio.toString()+')();\nconst Player={'+methods.map(k=>Player[k].toString()).join(',\n')+
+      createNoteTracker.toString()+'\n'+
+      'const {Ear,Hear,GuitarClock,evenRound,guitarPoints,guitarFrameOK,guitarDecision,guitarHint,chordFit,'+
+      'makeFFT,hann,STANDARD_GUITAR,guitarShape,guitarStrengths,CHORD_VOCAB,chordParse,cosSim,'+
+      'OUTSIDER_MAX,outsiderRatio,thirdOK}=('+
+      createPracticeAudio.toString()+')();\nconst {LiveGuitar}=('+createGuitarDSP.toString()+')();\n'+
+      'const Player={'+methods.map(k=>Player[k].toString()).join(',\n')+
       '};\n('+runGuitarLesson.toString()+')();';
   },
   stop(){
@@ -3604,7 +3619,7 @@ const Player={
         }
         prior={t:p.t,m};
       }
-      return false;
+      return Ear.attacks.live?.overlap(a,n.midi,this.guitarViews)??false;
     }
     if(this.kind==='tab')return !Ear.inGlide(a.t+.08);
     const acc={};
@@ -3614,7 +3629,7 @@ const Player={
       if(Ear.voiceAt(ch.t)!=='clear'||!this.chordLevel(v.rms,ch)||
           !guitarFrameOK(ch,n.verdict,acc)){hits=0;continue;}
       if(++hits>=2){
-        this.chordHeard=chordFit(ch.c,n.target||n.snd||n.chord).best;
+        this.chordHeard=n.verdict.recognition?.heard??chordFit(ch.c,n.target||n.snd||n.chord).best;
         this.noteMissing(ch,n);return true;
       }
     }
@@ -3635,7 +3650,7 @@ const Player={
   guitarTick(waiting){
     const stream=Ear.attacks;
     if(!stream)return;
-    if(this.kind==='chords'){
+    if(this.kind==='chords'||stream.live){
       const frames=Hear.take();
       this.guitarViews.push(...frames);
       if(this.guitarViews.length>64)this.guitarViews.splice(0,this.guitarViews.length-64);
@@ -3671,7 +3686,12 @@ const Player={
       if(this.kind==='chords'||n.plans?.[0]?.notes.length>1){
         const evidence=stream.evidence(a);
         if(!evidence&&age<.75)return hold();
-        const verdict=a.verdict||(a.verdict=guitarDecision(evidence,n.plans));
+        if(!a.verdict){
+          const base=a.baseVerdict??=guitarDecision(evidence,n.plans);
+          a.verdict=stream.live?stream.live.review(a,base,n.plans,this.kind,this.guitarViews,age):base;
+          if(!a.verdict)return hold();
+        }
+        const verdict=a.verdict;
 
         if(verdict.reason==='UNCLEAR'&&a.rms<.0006)return false;
         n.verdict=verdict;
@@ -4136,7 +4156,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='78';let lastCheck=0;
+const APP_V='79';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -5461,6 +5481,7 @@ function openTuner(strings,o={}){
     want0={...Ear.want,lean:!!Ear.want.lean};Ear.want.tuner=true;Ear.want.pitch=false;Ear.want.lean=true;Ear.tune=null;Ear.tuneF=null;raf=requestAnimationFrame(loop);})();
   return el;}
 const TN_TICK='<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function createGuitarDSP(){
 
 function strumFeatures(rd,fit){
   if(rd.length<4||!Number.isFinite(fit?.quality)||fit.error)return null;
@@ -5794,6 +5815,119 @@ function ccShapeScore(shape,midis,notes){
   return score-.6*skips-.1*fingers-.04*high-.13*(high?high-low:0);
 }
 
+class LiveGuitar {
+  constructor(rate,first){
+    this.rate=rate;
+    this.ended=[];
+    this.tracker=guitarTranscriber(rate,n=>{
+      this.ended.push({start:n.start,end:n.end,midi:n.midi});
+      if(this.ended.length>24)this.ended.shift();
+    },first/rate);
+  }
+  push(samples){this.tracker.push(samples);}
+  notes(){return this.ended.concat(this.tracker.notes);}
+  fresh(a,n){
+    const dt=n.start-a.start/this.rate;
+    return dt>=-.035&&dt<.10&&n.end-n.start>=.06&&
+      a.t+dt+.06<a.until&&!Ear.inGlide(a.t+dt+.045);
+  }
+
+  overlap(a,midi,views){
+    const notes=this.notes();
+    const note=notes.find(n=>n.midi===midi&&this.fresh(a,n));
+    if(!note||!notes.some(n=>n.start<note.start-.10&&n.end>=note.start+.03&&
+       (n.midi-midi)%12!==0))return false;
+    let count=0;
+    for(const {chroma:v} of views){
+      if(!v||v.t<a.t+.035||v.t>=a.t+.18||v.t+.047>=a.until)continue;
+      if(v.peaks?.[midi-v.m0]>=.12&&Ear.voiceAt(v.t)==='clear')count++;
+      else count=0;
+      if(count>=2)return true;
+    }
+    return false;
+  }
+
+  recover(a,base,plans,result,rd){
+    if(base.status!=='RETRY')return base;
+    const fresh=this.notes().filter(n=>this.fresh(a,n)).map(n=>n.midi);
+    const confirmed=[],partials=[];
+    if(result){
+      if(!result.sure||!result.pitches||plans.some(p=>p.mode==='EXACT'))return base;
+      const {pcs,root,type}=chordParse(result.heard);
+      const target=new Set(base.notes.map(m=>m%12));
+      if(pcs.length!==target.size||!pcs.every(pc=>target.has(pc)))return base;
+
+      if((type===''||type==='m')&&!base.matched.some(m=>m%12===pcs[1])){
+        const energy=pc=>rd.reduce((sum,v)=>sum+v.pe[pc],0);
+        if(energy(pcs[1])<=1.20*energy((root+(type==='m'?4:3))%12))return base;
+      }
+      for(const m of base.notes){
+        const count=rd.filter(v=>!v.mono&&v.peaks[m-v.m0]>=.08).length;
+        if(count<3)continue;
+        const measured=fresh.includes(m)||result.pitches[m-38]>=.50||result.fingering?.midis.includes(m);
+        if(measured||count>=.75*rd.length&&a.fit.direct[m-38]>=.12)confirmed.push(m);
+      }
+
+      for(const m of base.extra){
+        const k=m-38;
+        if(result.pitches[k]>=.15||fresh.includes(m)||a.fit.partial[k]>=.50||
+           !confirmed.some(low=>[12,19,24].includes(m-low)))return base;
+        partials.push(m);
+      }
+    }else{
+
+      if(base.reason!=='MISSING'||base.missing.length!==1)return base;
+      const [m]=base.missing,k=m-38;
+      if(fresh.includes(m)&&a.fit.direct[k]>=.10&&a.fit.r[k]>=.12)confirmed.push(m);
+    }
+    if(!confirmed.length)return base;
+    const revised=guitarDecision(a.fit,plans,{confirmed,partials});
+    if(revised.status!=='PASS'||revised.notes.join()!==base.notes.join())return base;
+    return {...revised,confirmed,partials};
+  }
+  review(a,base,plans,kind,views,age){
+    if(base.status==='UNSCORABLE')return base;
+    const open=a.until===Infinity;
+    if(kind==='tab'){
+      if(base.reason==='MISSING'&&open&&age<.24)return null;
+      return this.recover(a,base,plans,null);
+    }
+
+    if(open&&a.awaitSustain&&age<.50)return null;
+    const before=[],rd=[];
+    for(const {chroma:v} of views){
+      if(!v||!(v.max>0))continue;
+      const dt=v.t-a.t;
+      if(dt>=-.30&&dt<-.06)before.push(v);
+      if(dt>=.035&&dt<.45&&v.t+.047<a.until)rd.push(v);
+    }
+    if(open&&age<.50&&rd.length<7)return null;
+    const voice=rd.filter(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice').length>rd.length/2;
+    let result=ccRecognize(rd,null,a.fit,before,voice);
+
+    if(!result&&!voice&&base.status==='PASS'&&before.length>=4&&rd.length>=6){
+      const floor=ccBackground(before,rd[0].act.length);
+      const clean=rd.map(v=>{
+        const peaks=v.peaks.map((x,k)=>Math.max(0,x-1.5*floor[k]/v.rms));
+        const max=Math.max(.001,...peaks);
+        return {...v,peaks:peaks.map(x=>x/max)};
+      });
+      if(strumScore(strumFeatures(clean,a.fit))>=STRUM_THRESHOLD){
+        const check=ccJudge(rd,null,a.fit,before);
+        if(check.sure&&chordParse(check.heard).pcs.every(pc=>base.notes.some(m=>m%12===pc)))result=check;
+      }
+    }
+    const verdict=result&&this.recover(a,base,plans,result,rd);
+    if(verdict?.status!=='PASS'&&open&&age<.50){
+      a.awaitSustain=true;
+      return null;
+    }
+    if(!result)return {status:'UNSCORABLE',reason:'UNCLEAR'};
+    const {heard,sure,fingering}=result;
+    return {...verdict,recognition:{heard,sure,shape:fingering?.shape}};
+  }
+}
+
 const CC_ASCII=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const CC_TARGETS=['G','C','Cadd9','D','Em','Am','E','A','Dm','F','Bm'];
 const ccPretty=n=>String(n||'').replace('#','♯').replace(/^([A-G])b/,'$1♭');
@@ -6055,12 +6189,13 @@ function ccJudge(rd,target,evidence,before=[],phase=9){
   const verdict=target?guitarDecision(evidence,guitarChordPlans(target)):null;
   let counts=target?false:null;if(verdict?.status==='PASS'){let run=0;const acc={};for(const v of rd){if(guitarFrameOK(v,verdict,acc)){if(++run>=2){counts=true;break;}}else run=0;}}
   const shown=heard?[rank.find(x=>x.name===heard),...rank.filter(x=>x.name!==heard)].slice(0,4):[];
-  let fingering=null;
+  let fingering=null,tabEstimated=false;
   if(phase>=6&&heard&&sure){
     const probs=phase>=7?tabProbabilities(decision.estimate):null;
+    tabEstimated=!!probs;
     fingering=ccFingering(heard,decision.estimate?.notes,probs);
   }
-  return{heard,sure,fingering,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
+  return{heard,sure,fingering,tabEstimated,pitches:decision.estimate?.notes,polyphonic:whole.polyphonic,rank:shown,avg:whole.avg,n,counts,verdict,target,at:Date.now(),bass:rd.find(v=>v.bass!=null)?.bass};}
 function wavOf(x,sr){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');d.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);
   w(36,'data');d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'});}
@@ -6073,14 +6208,20 @@ function ccRecognize(rd,target,evidence,before,voice=false){
   return voice&&!result.polyphonic?null:result;
 }
 
+const guitarTranscriber=createNoteTracker(pitchNet,pitchLogit);
+return {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber,ccRecognize};
+}
+const guitarDSP=createGuitarDSP();
+const {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber}=guitarDSP;
+let {ccRecognize}=guitarDSP;
 function openChordCheck(){
   const st={target:null,log:[],live:null,seq:-1,pend:null,lastOn:null,status:'start',ring:null,rw:0,sr:48000,timer:0,lastHeard:null};
   window.CC=st;
   const el=pushScreen(el=>{if(el.built)return;el.built=true;
-    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. This is the same listening play-along uses.</p></header>
+    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. Play-along also checks the timing of each strum.</p></header>
       <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div><div class="cc-dia" id="ccDia"></div></div>
 <p class="cc-hint" id="ccHint"></p>
-      <h3 class="sh">Test a chord<span class="shn">would play-along count it?</span></h3>
+      <h3 class="sh">Test a chord<span class="shn">does the voicing match?</span></h3>
       <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
       <section id="ccTab" hidden><h3 class="sh">Estimated tab<span class="shn">oldest to newest</span></h3>
         <pre tabindex="0" aria-label="Estimated guitar tablature, high e to low E"></pre>
@@ -6126,7 +6267,7 @@ function openChordCheck(){
   function paintBig(){const r=st.lastHeard;if(!r){return;}
     const name=r.heard||(r.counts?r.target:null);$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
     let sub=r.heard?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):'';
-    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Counts as ${ccPretty(r.target)} in play-along`:`Wouldn’t count as ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
+    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Matches ${ccPretty(r.target)}`:`Doesn’t match ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
     $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
     paintShape(name||st.target,r.fingering,'Example shape');}
   function paintLog(){
@@ -6393,6 +6534,7 @@ function labStrum(){const S=[],seen=new Set(),log=[];let built=false;
       const L=log.slice(0,10);const sig=L.map(o=>o.vs).join()+Math.floor(t);if(sig!==el.sig){el.sig=sig;
         el.querySelector('#sl').innerHTML=L.length?L.map(o=>`<div class="row"><span class="t"><b style="color:${o.vs==='voice'?LAB_C.voice:o.vs==='pending'?'var(--ink-3)':LAB_C.strum}">${o.vs==='voice'?'Voice · not counted':o.vs==='pending'?'Checking…':'Attack'}</b><small>strength ${o.str.toFixed(0)} · ${o.lo>o.hi?'bass-heavy':'bright'}</small></span><span class="r">${(Ear.endT-o.raw).toFixed(1)} s ago</span></div>`).join(''):'<p class="empty">Nothing yet. Strum or pluck.</p>';}
       labStats(el,'ss',[['Attacks',log.filter(o=>o.vs!=='voice').length,LAB_C.strum],['Voices',log.filter(o=>o.vs==='voice').length,LAB_C.voice],['Level',labDbS(Ear.rms)],['Attack gate',labDbS((Mic.gate||.012)*1.2)]]);};});}
+function createNoteTracker(pitchNet,pitchLogit){
 
 const TRACK_NET=[[[0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.337586],[0.578,0.467114,-0.081213,-0.02323,0.621702,0.310317,0.014053,0.397173,0.504269,0.44178,0.648646,0.146611,0.107135,-0.379903,-0.567544,-0.397224,0.202738,-0.150167,0.108636,0.259486,-0.139664,0.131332,-0.072657,-0.330798,0.174325,0.260277,-0.040772,-0.410794,-0.573742,0.307393],[1.940906,-0.473954,0.594795,-0.254796,0.08735,-0.044952,-0.111621,-0.031186,0.088872,0.074571,-0.044125,0.388891,-0.452651,0.326696,-0.12349,0.025585,0.312793,-0.163307,0.008197,-0.35115,0.318695,0.113107,-0.164372,0.000837,-0.01931,-0.001717,-0.297331,-0.139141,-0.030514,-0.85942],[1.041038,-0.100314,0.025271,0.214381,-0.576272,-0.124916,-0.078266,0.178404,-0.058794,0.120601,-0.120254,0.181946,-0.218156,0.128632,0.054706,0.135728,0.078321,0.351176,-0.340551,-0.757294,-0.273405,0.417305,-0.283358,-1.325606,-2.8796,0.061446,-0.023195,-0.002328,0.096361,-0.459711],[0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.299624],[-0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.061389],[0.289758,-0.076991,0.461088,0.284052,-0.318371,-0.404514,-0.578305,-0.209201,-0.206367,-0.123006,-0.483415,0.002726,0.078222,-0.207692,-0.415648,0.713298,0.438419,0.196338,0.379216,0.133679,0.220188,0.190551,0.448837,-0.102607,0.304164,0.146557,0.105594,-0.230575,-0.037102,0.227564],[0.044147,0.068825,0.181598,0.398672,-0.172482,-0.194579,-1.064855,-1.246502,-0.50613,0.091957,-1.160424,0.209688,0.361458,0.364436,-0.32133,-0.3104,0.156029,-0.020506,-0.23379,0.184036,0.414533,0.221217,0.579082,-0.079934,0.319087,0.477324,0.337724,-0.524287,-0.007352,-0.051009],[-0.69063,-0.040796,-0.59892,-0.018031,0.20328,0.455296,0.009472,0.246166,0.001183,-0.135141,-0.027683,-0.092431,0.170419,-0.988449,-0.113738,-0.297503,0.177462,-0.202269,0.787217,0.289348,-0.603576,-0.03788,0.560851,-1.113921,-0.190435,-0.516404,0.194922,-0.018467,-0.350491,0.56133],[0.016989,0.346206,-0.239422,-0.066824,0.248173,0.221907,0.808216,0.092422,0.06541,-0.220219,-0.105316,-0.152441,-0.075052,0.392177,0.535631,-0.588847,-0.8667,0.281794,0.056087,0.021662,-0.524994,-0.081576,0.181232,-0.609586,-0.519982,-0.242295,0.035978,0.429501,-0.14309,0.666786],[0.501808,-0.615708,-0.421742,-0.063733,-0.129055,0.209778,-0.004643,-0.220206,0.399741,-0.069736,0.007391,0.142485,0.387503,-0.426773,-0.141386,0.006035,-0.343388,-1.562267,-1.274757,0.253803,0.112341,-0.142735,0.182707,0.70409,0.594391,0.278006,0.435229,0.531513,0.604173,0.180387],[0.452108,0.022952,-0.377552,0.024657,-0.240695,0.093078,0.261353,-0.278137,0.387016,0.52875,0.462549,-0.20913,-0.235101,0.476578,-0.120124,-0.002293,0.257807,-0.177132,0.167762,-0.02371,-0.239017,-0.371331,-0.14507,-0.255516,-0.026177,-0.321815,-0.734804,-0.098929,0.137627,0.438186],[-0.369671,0.138642,-1.168512,-0.508377,-0.075624,-0.202872,-0.0214,-0.271415,-0.207731,-0.37843,0.350693,-0.114907,-0.018383,0.021306,-0.147138,0.106773,-0.175925,0.005327,-0.162866,-0.037105,0.154451,0.08852,-0.184657,-0.071944,0.59948,-0.182291,0.030394,-2.6e-05,0.336347,0.994848],[-0.387518,0.062043,-0.549267,-0.271632,0.140623,-0.37769,-0.072965,0.314435,-0.12591,0.161159,0.242855,0.368763,0.374612,-0.138614,0.395243,0.308697,0.367095,-0.106996,-0.224686,0.209383,0.380101,0.154251,0.770284,-0.199877,-0.175521,-0.015986,0.185694,0.150277,-0.699768,0.145017],[-0.647906,0.162035,-0.209391,0.239305,-0.00726,0.020417,0.182916,0.448449,-0.586988,0.03669,0.322615,-0.209119,-0.468091,-0.464823,0.388503,0.021706,0.237625,-0.486698,-1.377732,0.748486,0.770632,-0.174703,0.077044,-0.590695,-0.264329,-0.254051,0.15241,-0.109274,-0.262019,0.112546],[-0.438606,0.186759,-0.075859,0.155618,0.030594,-0.405955,0.11867,-0.259427,-0.184751,0.160319,0.416862,-0.218016,-0.25808,0.089156,0.689286,0.028297,-0.548918,0.285043,0.11824,0.01529,-0.248607,0.098067,0.189466,0.581593,0.294297,0.459541,0.4482,0.708608,-0.017459,0.309034],[-0.186436,-0.145706,0.229997,0.171084,-0.189137,-0.779323,-1.26599,0.069032,0.337208,-0.022029,0.135106,0.001185,0.118706,-0.080141,-0.019392,-0.033141,0.152668,0.076656,-0.225375,0.331244,0.286523,0.042578,0.252633,0.074763,0.317567,0.19514,-1.669512,0.930681,0.578552,-0.243596],[0.530873,-0.150469,0.406794,0.223077,-0.8233,0.081928,-0.238198,-0.204775,-0.165483,-0.059328,-0.055026,-0.061132,-0.287183,0.445826,-0.36422,0.176081,0.582763,0.490922,0.133755,0.074144,0.005487,0.318349,0.781662,0.078979,0.521535,-0.130499,-0.789516,-0.461402,-0.330652,0.157777],[-1.489678,0.239887,0.062846,0.07382,-0.003021,0.473897,-0.124089,0.363157,-0.394635,-0.445117,0.389544,0.28127,-0.118766,-0.46711,0.103406,0.035721,0.744742,-0.129332,-0.091959,-0.024503,-0.395545,-0.142683,-0.322448,-0.590356,0.135278,-0.26336,-0.046162,-0.088694,0.03521,0.623294],[0.297365,0.103804,-0.280592,0.128035,-0.197906,0.348768,0.40047,-0.312219,0.086969,-0.425722,0.109655,-0.746767,-0.226298,-0.588679,-0.562913,0.345384,0.175381,-0.070085,-0.100135,0.087335,-0.261714,-0.154894,-0.199257,-0.796668,-0.117716,-1.298225,-0.304619,0.052285,-0.135494,0.697537]],[[-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.329957],[-0.0,-0.148001,1.607919,1.37332,0.0,-0.0,-0.123037,-0.319624,0.9989,0.754423,0.288472,0.41356,1.094598,0.291556,0.86497,0.585298,-0.633816,0.037065,0.886488,0.268942,-0.199857],[-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.344083],[0.0,-0.893071,-0.155422,-0.200003,-0.0,-0.0,0.423144,0.767772,-0.230134,0.339206,0.203765,-0.625101,-0.141661,-0.34436,0.357227,0.002271,-0.304002,0.276524,0.424464,-0.640624,-0.291594],[0.0,-0.89533,0.637575,0.47322,0.0,-0.0,0.440075,0.724177,-0.069318,-0.197747,0.517712,-0.713275,-0.061227,-1.044253,-0.252059,-0.195371,-0.1754,0.140336,0.297035,0.073907,-0.055752],[0.0,-0.492502,-0.445589,-0.97782,-0.0,0.0,0.106397,0.486777,-0.554989,0.112409,-0.139728,0.4445,-0.140218,-0.926124,0.076282,0.205564,0.777272,0.282011,0.371374,-0.539983,-0.068837],[0.0,0.376908,-0.904444,-0.715199,0.0,0.0,0.257934,-0.070238,-0.321903,0.189772,-0.708727,0.274745,-0.846324,0.185623,-0.271758,-0.569476,0.629742,0.189345,-0.523438,-0.17487,0.207968],[0.0,0.348779,-1.557848,-1.101096,-0.0,-0.0,0.538147,0.342297,-0.753614,-0.077138,-0.71193,0.343735,-0.613272,-0.014639,-0.389548,-0.501989,0.676266,0.237224,-1.023586,0.352713,0.316891],[-0.0,0.183973,1.996893,1.222945,-0.0,0.0,-0.169177,-0.58121,0.807773,0.661485,0.660978,0.239146,0.514238,0.122292,0.698466,0.352865,-0.683039,-0.314437,0.773768,0.404393,-0.218366],[-0.0,-0.112539,-1.713671,-0.94983,0.0,0.0,0.034606,0.472507,-0.800437,0.460011,-0.989128,0.515479,-1.235403,-0.275264,-0.659575,-0.942461,0.119266,0.782874,-0.79526,0.822731,0.011125]],[[-0.0,-1.191852,-0.0,1.165735,1.255377,1.002497,0.623324,1.389365,-1.436299,1.723835,-0.396516]]];
 
@@ -7006,6 +7148,9 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
     push(data){feed(data);samples+=data.length;},
     flush
   };
+}
+
+return guitarTranscriber;
 }
 
 function openTranscription(){

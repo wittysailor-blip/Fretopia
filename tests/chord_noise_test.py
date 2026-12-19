@@ -42,22 +42,7 @@ async def check(playwright, url, wav, target):
         page.on('pageerror', lambda e: errors.append(str(e)))
         await page.goto(url)
         await page.wait_for_timeout(800)
-        # Catch missing model inputs or weights silently falling back to DSP.
         await page.evaluate("""() => {
-            const inferTab = tabProbabilities;
-            window.tabEstimates = 0;
-            tabProbabilities = (...args) => {
-                const result = inferTab(...args);
-                if (result) window.tabEstimates++;
-                return result;
-            };
-            const estimate = learnedPitch;
-            window.pitchEstimates = 0;
-            learnedPitch = (...args) => {
-                const result = estimate(...args);
-                if (result) window.pitchEstimates++;
-                return result;
-            };
             openHome('guitar');
             openChordCheck();
         }""")
@@ -72,10 +57,12 @@ async def check(playwright, url, wav, target):
         log = await page.evaluate('CC.log.slice().reverse().map(r => [r.heard, r.counts])')
         assert not errors, errors
         assert log == [['D', True if target else None], ['Am', False if target else None]], log
-        estimates = await page.evaluate('window.pitchEstimates')
+        # Check the actual two strums. The DSP factory keeps the
+        # model functions private inside the worker and the Lab.
+        estimates = await page.evaluate('CC.log.filter(r => r.pitches?.length === 47).length')
         print(target or 'Any', log, 'model estimates', estimates)
         assert estimates >= 2
-        assert await page.evaluate('window.tabEstimates') >= 2
+        assert await page.evaluate('CC.log.filter(r => r.tabEstimated).length') >= 2
         staff = page.locator('#ccTab pre')
         assert await staff.is_visible()
         tab = await staff.text_content()
