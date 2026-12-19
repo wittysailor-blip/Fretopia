@@ -77,6 +77,50 @@ class LiveGuitar {
     if(revised.status!=='PASS'||revised.notes.join()!==base.notes.join())return base;
     return {...revised,confirmed,partials};
   }
+  // An ordinary chord symbol specifies tones, not octave doublings.
+  // Require the written tones at actual string pitches on two nearby
+  // frames. A brief dropout may separate them during a pick sweep.
+  symbol(base,result,rd){
+    const target=new Set(base.notes.map(m=>m%12));
+    const chord=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
+    if(!chord||rd.length<6)return null;
+    if(result.sure&&!chordParse(result.heard).pcs.every(pc=>target.has(pc)))return null;
+    if(chord.type===''||chord.type==='m'){
+      // Both the third's total energy and its direct peak at the
+      // charted octave must beat the competing major/minor third.
+      const third=chord.pcs[1],step=chord.type==='m'?1:-1;
+      const strings=base.notes.filter(m=>m%12===third);
+      const energy=pc=>rd.reduce((s,v)=>s+v.pe[pc],0);
+      const peak=d=>rd.reduce((s,v)=>s+Math.max(...strings.map(m=>v.peaks[m+d-v.m0]||0)),0);
+      const direct=peak(0),rival=peak(step);
+      const margin=direct>2*rival?1.1:1.2;
+      if(energy(third)<=margin*energy((third+step+12)%12)||direct<=1.3*rival)return null;
+    }
+    // For an independently identified triad, a higher fifth can
+    // replace an absent fifth. Never substitute the defining third.
+    const notes=base.notes.slice();
+    const fifth=(chord.root+7)%12;
+    if(result.sure&&target.has(fifth)){
+      const i=notes.findIndex(m=>m%12===fifth),m=notes[i];
+      if(m+12<=76&&!notes.includes(m+12)&&rd.every(v=>v.peaks[m-v.m0]<.08)&&
+         rd.filter(v=>v.peaks[m+12-v.m0]>=.15).length>=3)notes[i]+=12;
+    }
+    const candidate={...base,notes,status:'PASS',reason:null,symbol:true};
+    const acc={};
+    let previous=null;
+    for(const v of rd){
+      if(!guitarFrameOK(v,candidate,acc))continue;
+      if(previous&&v.t>previous.t&&v.t-previous.t<.055){
+        const matched=notes.filter(m=>[previous,v].some(f=>f.peaks[m-f.m0]>=.08));
+        if(new Set(matched.map(m=>m%12)).size===target.size){
+          return {...candidate,matched,missing:notes.filter(m=>!matched.includes(m)),
+            heard:[...new Set([...base.heard,...matched])]};
+        }
+      }
+      previous=v;
+    }
+    return null;
+  }
   review(a,base,plans,kind,views,age){
     if(base.status==='UNSCORABLE')return base;
     const open=a.until===Infinity;
@@ -112,7 +156,13 @@ class LiveGuitar {
         if(check.sure&&chordParse(check.heard).pcs.every(pc=>base.notes.some(m=>m%12===pc)))result=check;
       }
     }
-    const verdict=result&&this.recover(a,base,plans,result,rd);
+    const symbol=plans.length===1&&plans[0].mode==='SYMBOL';
+    if(symbol&&!voice&&!result&&rd.length>=11){
+      // Exclude the initial string sweep and gate the sustained
+      // section on its own. Never use this to clear a voice flag.
+      result=ccRecognize(rd.slice(4),null,a.fit,before);
+    }
+    const verdict=result&&(symbol?this.symbol(base,result,rd)||base:this.recover(a,base,plans,result,rd));
     if(verdict?.status!=='PASS'&&open&&age<.50){
       a.awaitSustain=true;
       return null;

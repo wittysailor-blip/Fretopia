@@ -171,6 +171,9 @@ function guitarChordPlans(n){
   let main=guitarShape(shape,tuning,capo,mode);
   if(!shape&&n.midis)main=guitarSet(n.midis,[],mode);
   if(!main)return [];
+  // In a chord-symbol chart the diagram suggests a way to play the
+  // chord. Explicit voicings and alternate shapes retain their rules.
+  if(n.grading==='SYMBOL'&&!n.alternatives&&new Set(main.notes.map(m=>m%12)).size===3)main.mode='SYMBOL';
   if(n.stringMidis&&(!Array.isArray(n.stringMidis)||n.stringMidis.length!==6||n.stringMidis.some((m,i)=>m!==(Number.isInteger(main.slots[i])?main.slots[i]:null))))return [];
   if(n.midis&&guitarSet(n.midis)?.notes.join()!==main.notes.join())return [];
 // Both standard Cadd9 shapes occur in the existing lesson material.
@@ -208,7 +211,9 @@ class GuitarClock {
   }
 }
 function guitarPoints(verdict,errorNs,windowNs,wait){
-  const coverage=verdict?verdict.matched.length/verdict.notes.length:1;
+  const classes=ms=>new Set(ms.map(m=>m%12)).size;
+  const coverage=!verdict?1:verdict.symbol?classes(verdict.matched)/classes(verdict.notes):
+    verdict.matched.length/verdict.notes.length;
   if(wait)return evenRound(100*coverage);
   const error=Math.abs(errorNs);
   if(error>windowNs)return 0;

@@ -91,6 +91,19 @@ function guitarFrameOK(ch,verdict,acc){
   if(!ch||ch.mono||verdict?.status!=='PASS')return false;
   const midis=verdict.notes,pcs=[...new Set(midis.map(m=>m%12))];
   const type=CHORD_VOCAB.find(c=>c.pcs.length===pcs.length&&pcs.every(p=>c.pcs.includes(p)));
+  if(type&&verdict.symbol){
+    // A noisy upper partial can make the best template an extension
+    // of this triad. Verify the three tones in the guitar register.
+    const best=chordParse(chordFit(ch.c,type).best);
+    if(best?.root===type.root&&best.pcs.length>3&&pcs.every(pc=>best.pcs.includes(pc))){
+      const direct=new Float32Array(12);
+      for(let m=40,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
+      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type},acc,1))return true;
+    }
+    // A broad cluster can tie several templates. The requested
+    // tones must carry more energy than all other classes combined.
+    if(!(ch.c.reduce((s,x,i)=>s+(pcs.includes(i)?1:-1)*x*x,0)>0))return false;
+  }
   if(type)return chordFrameOK(ch,{midis,target:type},acc,1);
   const peaks=ch.peaks||ch.act;
   if(!peaks)return false;
@@ -172,8 +185,10 @@ class GuitarAttacks {
   propose(raw,lat,source){
     const start=this.position(raw),last=this.list.at(-1);
     if(start<0||last&&start-last.start<.1*this.rate)return;
-    // A flux peak on the last string of a single sweep is not a second
-    // attack. Inside the evidence window require a fresh two-block rise.
+    // A strum can trigger another rise as the pick reaches the
+    // upper strings. Keep its first timestamp and one evidence window.
+    if(last?.sweep&&!last.released&&start-last.start<last.sweep*this.rate&&
+       (!last.quality||last.quality==='OK')&&!(last.fit?.quality<.55))return;
     if(last&&source==='flux'){
       if(start-last.start<this.span)return;
       // The nonlinear tail of an overloaded strum can look like another

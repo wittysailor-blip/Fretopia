@@ -40,6 +40,11 @@ function fixture(){
   const four={notes:[1,2,3,4,5],matched:[1,2,3,4]};
   assert.equal(guitarPoints(four,-2086000,150000000,false),85);
   assert.equal(guitarPoints(four,null,0,true),80);
+  const triad={notes:[50,57,62,66],matched:[50,57,66],symbol:true};
+  assert.equal(guitarPoints(triad,0,150000000,false),100);
+  assert.equal(guitarPoints(triad,75000000,150000000,false),88);
+  assert.equal(guitarPoints(triad,150000001,150000000,false),0);
+  assert.equal(guitarPoints({...triad,symbol:false},0,150000000,false),81);
   assert.equal(guitarPoints(null,0,0,false),100);
   assert.equal(guitarPoints(null,1,0,false),0);
   assert.equal(guitarPoints(null,50000000,100000000,false),88);

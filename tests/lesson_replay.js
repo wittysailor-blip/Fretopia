@@ -19,11 +19,13 @@ const source=new Function(
   'return Practice.source();')();
 const run=new Function('self','postMessage',source);
 const sr=44100,step=1.25;
+// Exercise both the original shape rules and the named-chart path.
+const mode=process.env.SYMBOLS?'SYMBOL':'CHORD';
 const shape=name=>CHORD_SHAPES[name].map((f,i)=>f<0?'MUTE':[40,45,50,55,59,64][i]+f);
 function replay(clips,targets){
   const worker={},results=[],notes=targets.map((chord,eventId)=>{
     const slots=shape(chord),notes=slots.filter(Number.isInteger);
-    return {start:step*eventId,eventId,chord,plans:[{mode:'CHORD',notes,slots}],toleranceMs:300};
+    return {start:step*eventId,eventId,chord,plans:[{mode,notes,slots}],toleranceMs:300};
   });
   run(worker,m=>results.push(...m.results));
   const send=data=>worker.onmessage({data:{epoch:1,...data}});
@@ -67,7 +69,8 @@ function score(label,clips,targets){
   const named=results.filter(r=>r.verdict?.recognition?.heard===names[r.eventId]).length;
   if(!build&&label==='correct')assert.ok(named>0,'expected hybrid recognition');
   const shapes=results.filter(r=>r.verdict?.recognition?.shape).length;
-  console.log(label,{clips:clips.length,hits,named,shapes});
+  const score=results.reduce((sum,r)=>sum+(r.points||0),0)/clips.length;
+  console.log(mode,label,{clips:clips.length,hits,named,shapes,score});
   if(!build&&label==='correct')assert.ok(shapes>0,'expected fingering estimates');
   if(process.env.DETAIL)for(const {state,verdict:v,eventId:i,reason} of results)
     console.log(i,names[i],targets[i],state,v?.reason||reason,v?.recognition?.heard,v?.recognition?.sure,v?.matched?.join(),v?.extra?.join(),v?.recognition?.shape?.join());
@@ -76,6 +79,7 @@ function score(label,clips,targets){
 const correct=score('correct',tones,names);
 assert.equal(score('wrong',tones,wrong),0);
 if(!build)assert.ok(correct>(process.env.SECOND_SET?12:4),'improve on Phase 19');
+if(!build&&mode==='SYMBOL')assert.ok(correct>=.80*tones.length,'named chord hit rate');
 let seed=719;
 const bursts=names.map((_,i)=>{
   let lp=0;
