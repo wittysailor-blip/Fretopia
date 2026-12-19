@@ -30,6 +30,15 @@ assert.equal(api.hasCompanion([peak(60,1),peak(72,.5),peak(79,.4)],60),false);
 assert.equal(api.hasCompanion([peak(48,.3),peak(60,1)],60),false);
 assert.equal(api.hasCompanion([peak(60,1),peak(64,.3)],60),true);
 assert.equal(api.hasCompanion([{...peak(64,.1),score:.1}],60),false);
+const weak={...peak(64,.2),score:.18};
+assert.equal(api.quietPeak(weak,[weak]),false);
+assert.equal(api.quietPeak(weak,[weak,peak(52,1)]),false);
+assert.equal(api.quietPeak(weak,[weak,peak(60,1)]),true);
+assert.equal(api.quietPeak({...weak,score:.02},[peak(60,1)]),false);
+assert.deepEqual(api.harmonicContrast(110,1,()=>1),Array(6).fill(0));
+const isolated=api.harmonicContrast(110,1,f=>f%110===0?1:.1);
+assert.ok(isolated.every(v=>v>.7));
+assert.deepEqual(isolated,api.harmonicContrast(110,.5,f=>f%110===0 ? .5 : .05));
 const a=Array(16).fill(.2),b=Array(16).fill(.8);
 assert.equal(api.speechRow([a,b,a]),null);
 const separated=api.speechRow([a,a,null,b,b]);
@@ -91,6 +100,16 @@ for(const sr of [44100,48000]){
     assert.ok(Math.abs(n.start-.10)<.05&&Math.abs(n.end-.85)<.05);
     assert.ok(Math.abs(n.bend-bend*100)<12,'bend in cents '+n.bend);
   }
+  // A ringing G with a much quieter B plucked 80 ms later.
+  const dyad=new Float32Array(sr*.65),soft=new Float32Array(dyad.length);
+  pluck(dyad,sr,.05,.55,55);
+  pluck(soft,sr,.13,.47,59);
+  for(let i=0;i<dyad.length;i++)dyad[i]+=.12*soft[i];
+  const pair=track(dyad,sr,256).sort((a,b)=>a.start-b.start);
+  assert.deepEqual(pair.map(e=>e.midi),[55,59]);
+  assert.ok(pair[0].end>pair[1].start&&Math.abs(pair[1].start-.13)<.05);
+  assert.deepEqual(pair,track(dyad,sr,997).sort((a,b)=>a.start-b.start));
+
   const x=new Float32Array(sr*2);
   pluck(x,sr,.10,.60,57);
   pluck(x,sr,.70,.50,57);
@@ -105,10 +124,10 @@ for(const sr of [44100,48000]){
   // Review affects publication only. Rejecting a sustained peak must not
   // create new attacks, surface in live notes or escape during flush.
   const visible=[],proposals=[];
-  const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note)=>{
-    assert.equal(row.length,82);
+  const blocked=api.guitarTranscriber(sr,n=>visible.push(n),0,(row,note,cautious)=>{
+    assert.equal(row.length,94);
     assert.ok(row.every(Number.isFinite));
-    const lead=api.reviewNote(row);
+    const lead=api.reviewNote(row,note,cautious);
     assert.ok(lead===null||(lead>=0&&lead<=.036));
     proposals.push(note.midi);
     return null;
