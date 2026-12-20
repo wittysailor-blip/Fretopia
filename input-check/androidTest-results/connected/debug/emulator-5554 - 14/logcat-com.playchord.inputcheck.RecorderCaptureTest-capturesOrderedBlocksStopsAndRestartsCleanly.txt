@@ -1,0 +1,852 @@
+12-20 05:36:05.168  5774  5795 I TestRunner: started: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)
+12-20 05:36:05.171  5774  5795 I UiAutomation: Initialized for user 0 on display 0
+12-20 05:36:05.182  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906691
+12-20 05:36:05.186  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906692
+12-20 05:36:05.194  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json
+12-20 05:36:05.194  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json)
+12-20 05:36:05.203  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json
+12-20 05:36:05.203  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json)
+12-20 05:36:05.222  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906693
+12-20 05:36:05.228  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json
+12-20 05:36:05.228  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json)
+12-20 05:36:05.232  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906694
+12-20 05:36:05.246  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json
+12-20 05:36:05.246  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json)
+12-20 05:36:05.255  1599  2462 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-20 05:36:05.257  5774  5795 I UiAutomationPermGranter: Attempting to grant android.permission.RECORD_AUDIO to com.playchord.inputcheck
+12-20 05:36:05.261  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906695
+12-20 05:36:05.272  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906696
+12-20 05:36:05.272  5774  5813 V UiAutomation: Init UiAutomation@9ce9844[id=1, displayId=0, flags=0]
+12-20 05:36:05.274  1599  1944 I AiAiEcho: Predicting[0]:
+12-20 05:36:05.277  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json
+12-20 05:36:05.277  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json)
+12-20 05:36:05.280  1668  2146 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-20 05:36:05.284  1668  2146 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-20 05:36:05.286  1599  1944 I AiAiEcho: EchoTargets:
+12-20 05:36:05.286  1599  1944 I AiAiEcho: Filtered by AiAi flag check:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: Predicting[0]:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: EchoTargets:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: Filtered by AiAi flag check:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-20 05:36:05.287  1599  1944 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-20 05:36:05.288  1599  1944 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-20 05:36:05.289  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json
+12-20 05:36:05.289  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json)
+12-20 05:36:05.293  1605  1685 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-20 05:36:05.293  1605  1685 I A       : [Memory] eligibility: StashEligibility{4}
+12-20 05:36:05.294  1605  2148 I A       : Unsubscribed to apa or classic variant change.
+12-20 05:36:05.302  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906697
+12-20 05:36:05.309   829   829 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-20 05:36:05.316  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906698
+12-20 05:36:05.322  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json
+12-20 05:36:05.322  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json)
+12-20 05:36:05.331  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json
+12-20 05:36:05.331  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json)
+12-20 05:36:05.357  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906699
+12-20 05:36:05.361  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906700
+12-20 05:36:05.375  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json
+12-20 05:36:05.375  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json)
+12-20 05:36:05.384  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json
+12-20 05:36:05.384  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json)
+12-20 05:36:05.400  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906701
+12-20 05:36:05.407  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906702
+12-20 05:36:05.408  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json
+12-20 05:36:05.408  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json)
+12-20 05:36:05.419  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json
+12-20 05:36:05.419  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json)
+12-20 05:36:05.434  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906703
+12-20 05:36:05.438  1046  1046 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-20 05:36:05.439  1022  1022 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 05:36:05.439  1022  1022 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 05:36:05.439   829   829 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 05:36:05.441  1046  1046 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 05:36:05.442  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906704
+12-20 05:36:05.446   830   957 I PermissionControllerServiceImpl: Updating user sensitive for uid 10155
+12-20 05:36:05.446  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json
+12-20 05:36:05.446  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json)
+12-20 05:36:05.457  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json
+12-20 05:36:05.457  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json)
+12-20 05:36:05.469  1046  1343 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-20 05:36:05.472  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906705
+12-20 05:36:05.475  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json
+12-20 05:36:05.475  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json)
+12-20 05:36:05.478   519   547 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-20 05:36:05.478   519   547 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-20 05:36:05.481  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906706
+12-20 05:36:05.489  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json
+12-20 05:36:05.489  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json)
+12-20 05:36:05.507   397  1223 W ServiceManagerCppClient: Permission failure: android.permission.CALL_AUDIO_INTERCEPTION from uid=10192 pid=5774
+12-20 05:36:05.507   397  1223 D PermissionCache: checking android.permission.CALL_AUDIO_INTERCEPTION for uid=10192 => denied (105 us)
+12-20 05:36:05.512  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906707
+12-20 05:36:05.513  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906708
+12-20 05:36:05.518  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json
+12-20 05:36:05.518  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json)
+12-20 05:36:05.524  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json
+12-20 05:36:05.524  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json)
+12-20 05:36:05.549  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906709
+12-20 05:36:05.550  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906710
+12-20 05:36:05.552  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json
+12-20 05:36:05.553  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json)
+12-20 05:36:05.563  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json
+12-20 05:36:05.563  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json)
+12-20 05:36:05.578  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906711
+12-20 05:36:05.580   519   619 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 05:36:05.585  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json
+12-20 05:36:05.585  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json)
+12-20 05:36:05.586  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906712
+12-20 05:36:05.587   829   894 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 05:36:05.587   829   894 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 05:36:05.587   829   894 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 05:36:05.587   829   894 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 05:36:05.588   829   894 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 05:36:05.588   829   894 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 05:36:05.588   829   894 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 05:36:05.589   829   894 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 05:36:05.589   829   894 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 05:36:05.596   829   894 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 05:36:05.596   829   894 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 05:36:05.598  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json
+12-20 05:36:05.598  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json)
+12-20 05:36:05.617  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906713
+12-20 05:36:05.622  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906714
+12-20 05:36:05.628  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json
+12-20 05:36:05.628  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json)
+12-20 05:36:05.648  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json
+12-20 05:36:05.648  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json)
+12-20 05:36:05.654  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906715
+12-20 05:36:05.658   397  5817 I AudioFlinger: AudioFlinger's thread 0x78c67b5bcbb0 tid=5817 ready to run
+12-20 05:36:05.672  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906716
+12-20 05:36:05.679  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json
+12-20 05:36:05.679  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json)
+12-20 05:36:05.686  1599  1599 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-20 05:36:05.689   397  5817 D audioserver: FGS Logger Transaction failed
+12-20 05:36:05.689   397  5817 D audioserver: -129
+12-20 05:36:05.689   397  5817 D audioserver: FGS Logger Transaction failed
+12-20 05:36:05.689   397  5817 D audioserver: -129
+12-20 05:36:05.690  1599  2912 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-20 05:36:05.691   341   508 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-20 05:36:05.692  1599  2912 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-20 05:36:05.694   397   397 D audioserver: FGS Logger Transaction failed
+12-20 05:36:05.695   397   397 D audioserver: -129
+12-20 05:36:05.705  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906717
+12-20 05:36:05.712  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json
+12-20 05:36:05.712  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json)
+12-20 05:36:05.721  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json
+12-20 05:36:05.721  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json)
+12-20 05:36:05.733  1084  1717 D EGL_emulation: app_time_stats: avg=2316.11ms min=451.27ms max=4180.95ms count=2
+12-20 05:36:05.737  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906718
+12-20 05:36:05.741  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json
+12-20 05:36:05.741  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json)
+12-20 05:36:05.747  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906719
+12-20 05:36:05.756  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json
+12-20 05:36:05.756  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json)
+12-20 05:36:05.770  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906720
+12-20 05:36:05.774  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json
+12-20 05:36:05.774  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json)
+12-20 05:36:05.776   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:05.779  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906721
+12-20 05:36:05.785  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json
+12-20 05:36:05.785  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json)
+12-20 05:36:05.800  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906722
+12-20 05:36:05.807  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json
+12-20 05:36:05.807  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json)
+12-20 05:36:05.808  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906723
+12-20 05:36:05.831  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json
+12-20 05:36:05.831  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json)
+12-20 05:36:05.833  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906724
+12-20 05:36:05.854  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906725
+12-20 05:36:05.855  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json
+12-20 05:36:05.855  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json)
+12-20 05:36:05.860   829   895 D EGL_emulation: app_time_stats: avg=5784.34ms min=5784.34ms max=5784.34ms count=1
+12-20 05:36:05.862  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json
+12-20 05:36:05.862  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json)
+12-20 05:36:05.888  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906726
+12-20 05:36:05.888  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906727
+12-20 05:36:05.897   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:05.977  4162  4291 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@4af3ef1
+12-20 05:36:05.982  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json
+12-20 05:36:05.982  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json)
+12-20 05:36:05.993   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:05.993  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json
+12-20 05:36:05.993  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json)
+12-20 05:36:06.007   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:06.012   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:06.016   341  5818 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:06.017  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906729
+12-20 05:36:06.020  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906728
+12-20 05:36:06.029  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json
+12-20 05:36:06.029  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json)
+12-20 05:36:06.035  5134  5593 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-20 05:36:06.037  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json
+12-20 05:36:06.037  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json)
+12-20 05:36:06.057  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906730
+12-20 05:36:06.065  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906731
+12-20 05:36:06.080  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json
+12-20 05:36:06.080  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json)
+12-20 05:36:06.084  5134  5593 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-20 05:36:06.103  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906732
+12-20 05:36:06.122  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json
+12-20 05:36:06.123  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json)
+12-20 05:36:06.145  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json
+12-20 05:36:06.145  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json)
+12-20 05:36:06.152  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906733
+12-20 05:36:06.161  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json
+12-20 05:36:06.161  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json)
+12-20 05:36:06.180  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906734
+12-20 05:36:06.186  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906735
+12-20 05:36:06.189  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json
+12-20 05:36:06.189  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json)
+12-20 05:36:06.200  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json
+12-20 05:36:06.200  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json)
+12-20 05:36:06.213  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906736
+12-20 05:36:06.218  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json
+12-20 05:36:06.218  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json)
+12-20 05:36:06.224  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906737
+12-20 05:36:06.233  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json
+12-20 05:36:06.233  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json)
+12-20 05:36:06.240  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906738
+12-20 05:36:06.247  5193  5193 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-20 05:36:06.252  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json
+12-20 05:36:06.253  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json)
+12-20 05:36:06.263  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906739
+12-20 05:36:06.267  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json
+12-20 05:36:06.267  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json)
+12-20 05:36:06.280  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906740
+12-20 05:36:06.285  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json
+12-20 05:36:06.285  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json)
+12-20 05:36:06.295  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906741
+12-20 05:36:06.299  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json
+12-20 05:36:06.299  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json)
+12-20 05:36:06.307  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906742
+12-20 05:36:06.323  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json
+12-20 05:36:06.323  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json)
+12-20 05:36:06.324  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906743
+12-20 05:36:06.345  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json
+12-20 05:36:06.345  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json)
+12-20 05:36:06.351  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906744
+12-20 05:36:06.354  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json
+12-20 05:36:06.354  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json)
+12-20 05:36:06.371  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906745
+12-20 05:36:06.376  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json
+12-20 05:36:06.376  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json)
+12-20 05:36:06.376  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906746
+12-20 05:36:06.382  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json
+12-20 05:36:06.382  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json)
+12-20 05:36:06.402  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906747
+12-20 05:36:06.405  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906748
+12-20 05:36:06.407  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json
+12-20 05:36:06.407  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json)
+12-20 05:36:06.420  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json
+12-20 05:36:06.420  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json)
+12-20 05:36:06.433  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906749
+12-20 05:36:06.439  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json
+12-20 05:36:06.439  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json)
+12-20 05:36:06.442  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906750
+12-20 05:36:06.463  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906751
+12-20 05:36:06.464  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json
+12-20 05:36:06.464  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json)
+12-20 05:36:06.471  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json
+12-20 05:36:06.471  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json)
+12-20 05:36:06.485  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906752
+12-20 05:36:06.488  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json
+12-20 05:36:06.488  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json)
+12-20 05:36:06.495  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906753
+12-20 05:36:06.497  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json
+12-20 05:36:06.497  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json)
+12-20 05:36:06.522  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906755
+12-20 05:36:06.528  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json
+12-20 05:36:06.528  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json)
+12-20 05:36:06.533  1668  2146 I A       : #handleLocale  en-US
+12-20 05:36:06.535  1668  2146 I A       : available language pack of en-US is version 1001
+12-20 05:36:06.538  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906754
+12-20 05:36:06.542  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json
+12-20 05:36:06.542  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json)
+12-20 05:36:06.544  1968  2181 V DownloadManager: Deleting /storage/emulated/0/Android/data/com.google.android.googlequicksearchbox/files/download_cache/soda-en-US-v1001.zip via provider delete
+12-20 05:36:06.550  1619  2196 I MediaProvider: Scanned external_primary due to REASON_DEMAND, found 0 items in 3ms, 0 inserts 0 updates 0 deletes
+12-20 05:36:06.552  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906756
+12-20 05:36:06.554  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json
+12-20 05:36:06.554  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json)
+12-20 05:36:06.564  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906757
+12-20 05:36:06.567  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json
+12-20 05:36:06.567  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json)
+12-20 05:36:06.578  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906758
+12-20 05:36:06.581  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json
+12-20 05:36:06.581  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json)
+12-20 05:36:06.589  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906759
+12-20 05:36:06.594  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json
+12-20 05:36:06.594  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json)
+12-20 05:36:06.607  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906760
+12-20 05:36:06.614  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json
+12-20 05:36:06.614  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json)
+12-20 05:36:06.618  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906761
+12-20 05:36:06.621  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json
+12-20 05:36:06.621  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json)
+12-20 05:36:06.639  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906762
+12-20 05:36:06.642  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json
+12-20 05:36:06.642  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json)
+12-20 05:36:06.648  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906763
+12-20 05:36:06.653  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json
+12-20 05:36:06.653  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json)
+12-20 05:36:06.665  5134  5134 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-20 05:36:06.672  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906764
+12-20 05:36:06.676  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906765
+12-20 05:36:06.679  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json
+12-20 05:36:06.679  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json)
+12-20 05:36:06.683  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json
+12-20 05:36:06.683  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json)
+12-20 05:36:06.707  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906766
+12-20 05:36:06.709  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906767
+12-20 05:36:06.717  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json
+12-20 05:36:06.717  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json)
+12-20 05:36:06.720  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json
+12-20 05:36:06.720  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json)
+12-20 05:36:06.743  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906769
+12-20 05:36:06.743  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906768
+12-20 05:36:06.746  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json
+12-20 05:36:06.746  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json)
+12-20 05:36:06.749  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json
+12-20 05:36:06.749  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json)
+12-20 05:36:06.770  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906771
+12-20 05:36:06.776  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json
+12-20 05:36:06.776  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json)
+12-20 05:36:06.785  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906770
+12-20 05:36:06.786  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json
+12-20 05:36:06.786  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json)
+12-20 05:36:06.801  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906772
+12-20 05:36:06.803  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json
+12-20 05:36:06.803  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json)
+12-20 05:36:06.812  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906773
+12-20 05:36:06.814  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json
+12-20 05:36:06.814  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json)
+12-20 05:36:06.825  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906774
+12-20 05:36:06.827  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json
+12-20 05:36:06.827  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json)
+12-20 05:36:06.838  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906775
+12-20 05:36:06.840  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json
+12-20 05:36:06.840  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json)
+12-20 05:36:06.850  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906776
+12-20 05:36:06.852  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json
+12-20 05:36:06.852  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json)
+12-20 05:36:06.865  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906777
+12-20 05:36:06.868  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json
+12-20 05:36:06.868  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json)
+12-20 05:36:06.873  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906778
+12-20 05:36:06.875  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json
+12-20 05:36:06.875  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json)
+12-20 05:36:06.892  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906779
+12-20 05:36:06.895  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json
+12-20 05:36:06.895  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json)
+12-20 05:36:06.896  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906780
+12-20 05:36:06.900  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json
+12-20 05:36:06.900  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json)
+12-20 05:36:06.920  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906781
+12-20 05:36:06.922  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json
+12-20 05:36:06.922  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json)
+12-20 05:36:06.924  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906782
+12-20 05:36:06.927  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json
+12-20 05:36:06.927  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json)
+12-20 05:36:06.946  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906783
+12-20 05:36:06.949  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json
+12-20 05:36:06.949  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json)
+12-20 05:36:06.951  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906784
+12-20 05:36:06.956  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json
+12-20 05:36:06.956  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json)
+12-20 05:36:06.975  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906785
+12-20 05:36:06.977  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906786
+12-20 05:36:06.979  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json
+12-20 05:36:06.979  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json)
+12-20 05:36:06.982  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json
+12-20 05:36:06.982  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json)
+12-20 05:36:07.003  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906788
+12-20 05:36:07.003  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906787
+12-20 05:36:07.006  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json
+12-20 05:36:07.006  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json)
+12-20 05:36:07.007  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json
+12-20 05:36:07.007  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json)
+12-20 05:36:07.029  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906790
+12-20 05:36:07.033  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906789
+12-20 05:36:07.036  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json
+12-20 05:36:07.036  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json)
+12-20 05:36:07.040  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json
+12-20 05:36:07.040  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json)
+12-20 05:36:07.058  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906791
+12-20 05:36:07.061  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json
+12-20 05:36:07.061  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json)
+12-20 05:36:07.063  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906792
+12-20 05:36:07.066  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json
+12-20 05:36:07.066  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json)
+12-20 05:36:07.082  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906793
+12-20 05:36:07.085  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json
+12-20 05:36:07.085  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json)
+12-20 05:36:07.091  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906794
+12-20 05:36:07.092  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json
+12-20 05:36:07.092  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json)
+12-20 05:36:07.106  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906795
+12-20 05:36:07.109  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json
+12-20 05:36:07.109  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json)
+12-20 05:36:07.116  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906796
+12-20 05:36:07.119  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json
+12-20 05:36:07.119  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json)
+12-20 05:36:07.132  5193  5288 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-20 05:36:07.134  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906797
+12-20 05:36:07.138  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json
+12-20 05:36:07.138  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json)
+12-20 05:36:07.143  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906798
+12-20 05:36:07.145  5193  5288 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-20 05:36:07.147  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json
+12-20 05:36:07.147  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json)
+12-20 05:36:07.160  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906799
+12-20 05:36:07.163  5193  5288 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-20 05:36:07.164  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json
+12-20 05:36:07.164  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json)
+12-20 05:36:07.167  5193  5288 I Icing   : Indexing done com.google.android.gms-apps
+12-20 05:36:07.171  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906800
+12-20 05:36:07.176  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json
+12-20 05:36:07.176  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json)
+12-20 05:36:07.186  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906801
+12-20 05:36:07.191  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json
+12-20 05:36:07.191  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json)
+12-20 05:36:07.200  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906802
+12-20 05:36:07.203  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json
+12-20 05:36:07.203  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json)
+12-20 05:36:07.211  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906803
+12-20 05:36:07.215  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json
+12-20 05:36:07.215  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json)
+12-20 05:36:07.227  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906804
+12-20 05:36:07.231  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json
+12-20 05:36:07.231  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json)
+12-20 05:36:07.237  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906805
+12-20 05:36:07.240  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json
+12-20 05:36:07.240  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json)
+12-20 05:36:07.256  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906806
+12-20 05:36:07.260  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json
+12-20 05:36:07.260  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json)
+12-20 05:36:07.261  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906807
+12-20 05:36:07.266  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json
+12-20 05:36:07.266  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json)
+12-20 05:36:07.286  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906808
+12-20 05:36:07.289  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json
+12-20 05:36:07.289  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json)
+12-20 05:36:07.289  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906809
+12-20 05:36:07.293  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json
+12-20 05:36:07.293  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json)
+12-20 05:36:07.312  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906810
+12-20 05:36:07.314  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json
+12-20 05:36:07.314  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json)
+12-20 05:36:07.316  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906811
+12-20 05:36:07.317  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json
+12-20 05:36:07.317  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json)
+12-20 05:36:07.337  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906813
+12-20 05:36:07.339  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906812
+12-20 05:36:07.341  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json
+12-20 05:36:07.341  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json)
+12-20 05:36:07.344  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json
+12-20 05:36:07.344  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json)
+12-20 05:36:07.363  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906814
+12-20 05:36:07.365  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json
+12-20 05:36:07.365  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json)
+12-20 05:36:07.370  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906815
+12-20 05:36:07.372  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json
+12-20 05:36:07.372  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json)
+12-20 05:36:07.385  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906816
+12-20 05:36:07.388  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json
+12-20 05:36:07.388  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json)
+12-20 05:36:07.396  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906817
+12-20 05:36:07.400  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json
+12-20 05:36:07.400  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json)
+12-20 05:36:07.409  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906818
+12-20 05:36:07.412  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json
+12-20 05:36:07.412  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json)
+12-20 05:36:07.424  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906819
+12-20 05:36:07.427  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json
+12-20 05:36:07.427  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json)
+12-20 05:36:07.433  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906820
+12-20 05:36:07.434  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json
+12-20 05:36:07.434  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json)
+12-20 05:36:07.451  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906821
+12-20 05:36:07.454  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json
+12-20 05:36:07.454  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json)
+12-20 05:36:07.456  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906822
+12-20 05:36:07.458  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json
+12-20 05:36:07.458  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json)
+12-20 05:36:07.478  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906823
+12-20 05:36:07.479  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906824
+12-20 05:36:07.481  4162  4285 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json
+12-20 05:36:07.481  4162  4285 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json)
+12-20 05:36:07.484  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json
+12-20 05:36:07.484  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json)
+12-20 05:36:07.507  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906826
+12-20 05:36:07.509  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906825
+12-20 05:36:07.514  4162  4618 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json
+12-20 05:36:07.514  4162  4618 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json)
+12-20 05:36:07.521  4162  4615 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json
+12-20 05:36:07.521  4162  4615 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json)
+12-20 05:36:07.537  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906827
+12-20 05:36:07.544  4162  4285 D cevx    : Starting download: https://www.gstatic.com/messages/emoji/animated_emoji/animated_emojis_mapping.json_1742470951863
+12-20 05:36:07.544  4162  4285 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/emoji/animated_emoji/animated_emojis_mapping.json_1742470951863)
+12-20 05:36:07.547  4162  4615 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906828
+12-20 05:36:07.557  4162  4618 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_suggestion_reranker_models/smart_suggestion_reranker_models/tff_suggestion_triggering_2022_03_30d_train_s1.0c1.0.10_examples_optimized_checkpoint_03570.tflite_1651164981810
+12-20 05:36:07.557  4162  4618 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_suggestion_reranker_models/smart_suggestion_reranker_models/tff_suggestion_triggering_2022_03_30d_train_s1.0c1.0.10_examples_optimized_checkpoint_03570.tflite_1651164981810)
+12-20 05:36:07.580  4162  4285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906829
+12-20 05:36:07.595  4162  4618 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797744906416_db989a6348a79f88359bcaf1740203754be6f8d3
+12-20 05:36:07.666  4162  4614 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=5a51ac54-a7c4-4573-8989-065889801fa3, tags={ com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker, MDD.WIFI.CHARGING.PERIODIC.TASK } ]
+12-20 05:36:07.670  4162  4253 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-20 05:36:07.696  1860  1860 V ContactsProvider: Scheduled notifyChange started.
+12-20 05:36:07.699  1022  1022 D BluetoothPbapService:  onChange on contact uri
+12-20 05:36:07.703  1022  5822 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+12-20 05:36:07.716  5134  5295 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:9 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-20 05:36:07.719  5134  5296 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-20 05:36:07.791  5193  5476 W PeopleGmsPhenoRgstrIntentOp: Google Api connection failed
+12-20 05:36:08.165   335   366 I netd    : tetherGetStats() -> {[]} <1.42ms>
+12-20 05:36:08.169   335   366 I netd    : bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-20 05:36:08.270  5134  5174 I HeterodyneSyncScheduler: Scheduling Phenotype for a PhenotypeSyncImmediately(7, com.google.android.platform.runtime_native_boot) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-20 05:36:08.276  5134  5344 W .gms.persistent: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action com.google.android.gms.phenotype.COMMITTED (5347) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 23.564s
+12-20 05:36:08.280  5134  5168 E bwfc    : Phenotype API error. Event # edax@fd056ffd, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.280  5134  5168 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.auth.easyunlock(change count changed - expected 1  but was 0)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.280  5134  5168 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.282  5134  5168 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.auth.easyunlock(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.282  5134  5168 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.284  5134  5177 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.auth.easyunlock, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.286  5134  5174 E bwfc    : Phenotype API error. Event # edax@56f41ddf, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.286  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.dtdi#com.google.android.gms(change count changed - expected 3  but was 1)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.286  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.286  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.dtdi#com.google.android.gms(change count changed - expected 3  but was 1), resolution=null}]
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.286  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.289  5134  5174 E bwfc    : Phenotype API error. Event # edax@5f9e907e, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.289  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.289  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.289  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.dtdi#com.google.android.gms, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.290  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.290  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.290  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.290  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.magictether, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.290  5134  5174 E bwfc    : Phenotype API error. Event # edax@230b8475, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.290  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.290  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.291  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.291  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.292  5134  5174 E bwfc    : Phenotype API error. Event # edax@1d9d5f7b, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.292  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.maps#com.google.android.gms(change count changed - expected 5  but was 3)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.292  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.293  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.maps#com.google.android.gms(change count changed - expected 5  but was 3), resolution=null}]
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.293  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.293  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.maps#com.google.android.gms, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.294  5134  5177 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.magictether, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.295  5134  5174 E bwfc    : Phenotype API error. Event # edax@cf54758e, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.295  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.personalsafety(change count changed - expected 1  but was 0)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.295  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.295  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.personalsafety(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.295  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.295  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.personalsafety, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.296  5134  5168 E bwfc    : Phenotype API error. Event # edax@28503fb2, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.296  5134  5168 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.phonesky_recovery(change count changed - expected 1  but was 0)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.296  5134  5168 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.297  5134  5174 E bwfc    : Phenotype API error. Event # edax@8f72f8de, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.297  5134  5174 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.vision(change count changed - expected 1  but was 0)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.297  5134  5174 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.297  5134  5174 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.vision(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.297  5134  5174 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.298  5134  5168 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.phonesky_recovery(change count changed - expected 1  but was 0), resolution=null}]
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.298  5134  5168 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.298  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.vision, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.299  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.phonesky_recovery, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.299  5134  5168 E bwfc    : Phenotype API error. Event # edax@78a86ed7, EventCode: 5 [CONTEXT service_id=51 ]
+12-20 05:36:08.299  5134  5168 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.gms.trustagent.activeunlock.primary#com.google.android.gms(change count changed - expected 3  but was 1)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.299  5134  5168 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-20 05:36:08.300  5134  5168 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.trustagent.activeunlock.primary#com.google.android.gms(change count changed - expected 3  but was 1), resolution=null}]
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 05:36:08.300  5134  5168 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 05:36:08.300  5193  5308 W MobStoreFlagStore: Failed to commit due to stale snapshot for com.google.android.gms.trustagent.activeunlock.primary#com.google.android.gms, triggering flag update. Experiments may be delayed til next app start.
+12-20 05:36:08.344  5134  5352 I PTCommittedOperation: Receive new configuration for com.google.android.gms.platformconfigurator
+12-20 05:36:08.348  5134  5592 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-20 05:36:08.349  5134  5592 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-20 05:36:08.350  5134  5592 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-20 05:36:08.350  5134  5592 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-20 05:36:08.351  5134  5592 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-20 05:36:08.352  5134  5592 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-20 05:36:08.352  5134  5592 I NamespaceManager: Package 1 name not found! Using module version.
+12-20 05:36:08.353  5134  5592 I NamespaceManager: Package rkpd name not found! Using module version.
+12-20 05:36:08.353  5134  5592 I NamespaceManager: Package android.companion name not found! Using module version.
+12-20 05:36:08.354  5134  5592 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-20 05:36:08.354  5134  5592 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-20 05:36:08.355  5134  5592 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-20 05:36:08.355  5134  5592 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-20 05:36:08.356  5134  5592 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-20 05:36:08.357  5134  5592 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-20 05:36:08.357  5134  5592 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-20 05:36:08.357  5134  5592 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-20 05:36:08.358  5134  5592 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-20 05:36:08.359  5134  5592 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-20 05:36:08.359  5134  5592 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-20 05:36:08.360  5134  5592 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-20 05:36:08.371  5134  5527 I LockboxIntentOp: Completed task: true [CONTEXT service_id=26 ]
+12-20 05:36:08.381  5193  5193 D CompatibilityChangeReporter: Compat change id reported: 119147584; UID 10131; state: ENABLED
+12-20 05:36:08.597  5193  5598 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-20 05:36:08.605  5193  5598 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-20 05:36:08.610  5193  5598 I GmsDebugLogger: [73] 1801
+12-20 05:36:08.611  5193  5598 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-20 05:36:08.611  5193  5598 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-20 05:36:08.617  5193  5598 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-20 05:36:08.617  5193  5598 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-20 05:36:08.619  5193  5476 W Vision  : Request for optional module download of ocr failed. Request again.
+12-20 05:36:08.619  5193  5476 W Vision  : Would have logged:
+12-20 05:36:08.619  5193  5476 W Vision  : # dsae@37884fe7
+12-20 05:36:08.619  5193  5476 I Vision  : Schedule retrying download ocr at 136509 with backoff 20 seconds
+12-20 05:36:08.631  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.636  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.644  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.647  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.649  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.656  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.661  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.661  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.668  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.669  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.671  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.680  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.682  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.683  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.692  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.694  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.695  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.704  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.708  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.709  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.717  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.719  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.719  5134  5171 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.727  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.729  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.729  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.738  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.740  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.740  5134  5177 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.747  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.748  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.749  5134  5323 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 05:36:08.806   397  5817 D audioserver: FGS Logger Transaction failed
+12-20 05:36:08.807   397  5817 D audioserver: -129
+12-20 05:36:08.807   341   341 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-20 05:36:08.820   397  1223 D audioserver: FGS Logger Transaction failed
+12-20 05:36:08.820   397  1223 D audioserver: -129
+12-20 05:36:09.122   397  5831 I AudioFlinger: AudioFlinger's thread 0x78c67b5bcbb0 tid=5831 ready to run
+12-20 05:36:09.124   341   341 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-20 05:36:09.125   397  5831 D audioserver: FGS Logger Transaction failed
+12-20 05:36:09.125   397  5831 D audioserver: -129
+12-20 05:36:09.125   397  5831 D audioserver: FGS Logger Transaction failed
+12-20 05:36:09.125   397  5831 D audioserver: -129
+12-20 05:36:09.126   341   341 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-20 05:36:09.126   397  1223 D audioserver: FGS Logger Transaction failed
+12-20 05:36:09.127   397  1223 D audioserver: -129
+12-20 05:36:09.376   829   895 D EGL_emulation: app_time_stats: avg=312.25ms min=1.03ms max=3055.91ms count=11
+12-20 05:36:09.520   341  5832 D android.hardware.audio@7.1-impl.ranchu: TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 15963 us of silence
+12-20 05:36:09.678   397  5831 D audioserver: FGS Logger Transaction failed
+12-20 05:36:09.678   397  5831 D audioserver: -129
+12-20 05:36:09.679   341   341 E android.hardware.audio@7.1-impl.ranchu: updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-20 05:36:09.683  5774  5795 I TestRunner: finished: capturesOrderedBlocksStopsAndRestartsCleanly(com.playchord.inputcheck.RecorderCaptureTest)

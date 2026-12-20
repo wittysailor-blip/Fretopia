@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.fretopia.app.FretopiaAppTest" tests="3" failures="0" errors="0" skipped="1" time="33.288" timestamp="2026-12-20T05:37:10" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":fretopia" />
+  </properties>
+  <testcase name="theWholeAppWorksOnTheNativeMicrophone" classname="com.fretopia.app.FretopiaAppTest" time="30.623" />
+  <testcase name="downloadsChangedFilesVerifiesThemAndServesThem" classname="com.fretopia.app.WebUpdaterTest" time="0.611">
+    <skipped />
+  </testcase>
+  <testcase name="theLatestGithubReleaseCanBeRead" classname="com.fretopia.app.WebUpdaterTest" time="0.755" />
+</testsuite>
