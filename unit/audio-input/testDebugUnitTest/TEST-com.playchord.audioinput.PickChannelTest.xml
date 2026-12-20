@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.playchord.audioinput.PickChannelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-20T05:31:52.547Z" hostname="runnervmee2he" time="0.053">
+  <properties/>
+  <testcase name="staysOnThePrimaryMicWhenBothHearAlike" classname="com.playchord.audioinput.PickChannelTest" time="0.035"/>
+  <testcase name="movesOnceToAClearlyLouderMic" classname="com.playchord.audioinput.PickChannelTest" time="0.011"/>
+  <testcase name="undecidedWhileOnlyQuiet" classname="com.playchord.audioinput.PickChannelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

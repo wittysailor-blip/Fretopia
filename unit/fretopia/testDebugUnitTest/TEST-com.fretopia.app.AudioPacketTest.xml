@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.fretopia.app.AudioPacketTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T05:32:10.100Z" hostname="runnervmee2he" time="0.023">
+  <properties/>
+  <testcase name="legacyAndTimedHeadersPreservePcmAndUnits" classname="com.fretopia.app.AudioPacketTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
