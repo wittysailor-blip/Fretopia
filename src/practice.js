@@ -40,7 +40,13 @@ function runGuitarLesson(){
       if(Ear.rms!=null&&!p.clicks.some(t=>end>=t-.02&&end<t+.18)&&floor.length<4096)floor.push(Ear.rms);
     }else if(!calibrated){
       calibrated=true;
-      if(floor.length>=5){
+      if(floor.length>=5&&p.backing){
+        // The song plays on the speaker through the count-in: put the gate above its level and
+        // treat quiet attacks as the song (the play-along rule on the main thread, v49).
+        floor.sort((a,b)=>a-b);
+        const med=floor[floor.length>>1];
+        Mic.gate=Math.min(.06,Math.max(.006,2.5*med));p.bleed=med>.006;Ear.want.backing=true;
+      }else if(floor.length>=5){
         floor.sort((a,b)=>a-b);
         const level=floor[Math.floor(floor.length*.1)];
         Mic.gate=Math.min(.02,Math.max(.004,3*level));
@@ -62,7 +68,7 @@ function runGuitarLesson(){
       Object.assign(p,m.init);
       Ear.setup();
       Object.assign(Ear,{active:true,sr:m.sr,attackEpoch:epoch-2,
-        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes'}});
+        want:{lesson:true,pitch:true,chroma:p.kind==='chords',voice:p.kind==='chords'?'chords':'notes',backing:!!p.backing}});
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
@@ -140,7 +146,8 @@ const Practice={
     this.warming=t>=-.25;
     if(this.warming){p.clock=null;p.waitTarget=null;}
     this.started=end;
-    const init={runId,passId,bpm,kind,wait,speed,hasPoly,t,notes:notes.map(n=>{
+    const backing=!!(p.echoWanted()&&p.backingOn());
+    const init={runId,passId,bpm,kind,wait,speed,hasPoly,t,backing,notes:notes.map(n=>{
       const {eventId,rest,judged,start,plans,midi,chord,snd,target,captureGap,reason}=n;
       return {eventId,rest,judged,start,plans,midi,chord,snd,target,captureGap,reason,toleranceMs:p.tolerance(n)*1000};
     })};
@@ -171,7 +178,7 @@ const Practice={
     }
     try{
       if(!this.worker)this.start(p,start);
-      const target=p.waitTarget,segment=p.clock?.segments.at(-1);
+      const target=p.waitTarget,segment=(p.clock?p.clock.segments[p.clock.segments.length-1]:undefined);
       const clock=segment!==this.clockSent?p.clock:null;
       this.clockSent=segment;this.lastEnd=end;
       const pcm=d.slice();

@@ -60,7 +60,7 @@ def write(parts, path):
 
 STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;const nd=r.querySelector('.tn2-needle'),mt=r.querySelector('.tn2-meter').getBoundingClientRect(),nb=nd.getBoundingClientRect();
   return {cap:nd.classList.contains('cap'),lo:nd.classList.contains('lo'),inMeter:nb.left>=mt.left-3&&nb.right<=mt.right+3&&nb.left>=0&&nb.right<=innerWidth,m:r.querySelector('.tn2-msg').textContent,
-  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,num:(r.querySelector('.tn2-num')||{}).textContent||'',pos:(nb.left+nb.width/2-mt.left)/mt.width,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
+  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,num:(r.querySelector('.tn2-num')||{}).textContent||'',pos:(nb.left+nb.width/2-mt.left)/mt.width,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg),at:Ear.sr&&Ear.w?Ear.w/Ear.sr:null}})()"""
 
 
 # ANDROID=1: the audio comes through a stand-in for the Android app's bridge instead of the browser mic, in the app's
@@ -113,8 +113,15 @@ async def watch(p, url, wav, js, secs):
     if ANDROID: assert await pg.evaluate('typeof NATIVE!=="undefined"&&!!NATIVE'), 'the page did not pick up the Android bridge'
     await pg.evaluate("S.voiceOff=true;" + js)
     log = []
+    # Time each reading by the microphone audio received so far (seconds into the test file), not by the wall
+    # clock: on a busy machine the page and the fake microphone drift apart by several tenths.
+    # Readings after the end of the test file (when Chrome's fake microphone has run out) are not part of the case.
+    rate, data = W.read(wav); dur = len(data) / rate
     for i in range(int(secs / .1)):
-        await pg.wait_for_timeout(100); log.append((i * .1, await pg.evaluate(STATE)))
+        await pg.wait_for_timeout(100); st = await pg.evaluate(STATE)
+        at = st['at'] if st and st.get('at') is not None and not ANDROID else None
+        if at is not None and at > dur: continue
+        log.append((at if at is not None else i * .1, st))
     DIAG.append(await pg.evaluate("({worker:!!(Ear.ts&&Ear.ts.worker),lean:!!Ear.want.lean,hops:Ear.hopN,sr:Ear.sr,gaps:typeof NATIVE!=='undefined'&&NATIVE?NATIVE.gaps:0})"))
     await b.close(); return log, errs
 

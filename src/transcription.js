@@ -202,7 +202,7 @@ function guitarTranscriber(sr,onEnd,offset=0,review=reviewNote,spectrum=guitarSp
     const candidates=peaks.filter(p=>p.score>.23||quietPeak(p,peaks)).sort((a,b)=>b.score-a.score);
     for(const tr of active.slice()){
       if(tr.tail){
-        tr.tail.push(...sustainFrame(tr.note.midi,peaks,spectra.at(-1),tr.attackLevel));
+        tr.tail.push(...sustainFrame(tr.note.midi,peaks,spectra[spectra.length-1],tr.attackLevel));
         if(tr.tail.length===64)verify(tr);
       }
       let best=null,distance=.62;

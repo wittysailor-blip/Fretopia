@@ -243,10 +243,10 @@ function sustainFrame(midi,peaks,frame,level){
 function reviewNote(row,note,cautious=false){
   const overlap=row[71];
   const model=overlap?OVERLAP_REVIEW:REVIEW;
-  const inputs=overlap ? [...row.slice(0,106),row.at(-1)] : row.slice(0,94);
+  const inputs=overlap ? [...row.slice(0,106),row[row.length-1]] : row.slice(0,94);
   let score,threshold;
   if(overlap){
-    const speech=row.at(-1);
+    const speech=row[row.length-1];
     const context=[...row.slice(0,118),speech];
     const attack=[...row.slice(0,136),...row.slice(-10)];
     const prior=(pitchNet(inputs,model.quality)+pitchNet(context,CONTEXT_NET)+

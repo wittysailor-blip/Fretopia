@@ -260,7 +260,7 @@ const Player={
   btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
   bps(){return this.bpm*this.speed/60;},
   armClock(){
-    this.clock=this.running&&this.guitarMic()&&!this.wait&&!this.part?.yt?
+    this.clock=this.running&&this.guitarMic()&&!this.wait?
       new GuitarClock(this.lastAudio,this.t,this.bpm,this.speed):null;
   },
   setSpeed(speed){
@@ -290,12 +290,15 @@ const Player={
     return this.mode==='mic'&&!this.listen&&(this.kind==='tab'||this.kind==='chords')&&
       (this.key==='guitar'||(!this.key&&Hear.profile==='guitar'));
   },
-  speakerPreview(){return this.guitarMic()&&this.echoWanted();},
+  /* Only the app's own guide sound is left unscored on the speaker: it plays the target itself. A backing song
+     (YouTube or a demo) is scored with the mic gate raised above the song's measured level, as in a room with
+     an accompaniment (Gorlow, Ramona & Pachet 2016: practice on a tablet speaker is the normal case). */
+  speakerPreview(){return this.guitarMic()&&!!this.guide&&S.out!=='phones';},
   previewReason(){
     if(!this.guitarMic())return null;
     if(this.speakerPreview())return 'PLAYBACK';
     if(this.wait)return null;
-    if(this.part?.yt||this.backingOn()||this.guide)return 'OUTPUT';
+    if(this.guide)return 'OUTPUT';
     if(Mic.native&&!Ear.hardwareTiming)return 'CLOCK';
     return null;
   },
@@ -446,7 +449,8 @@ const Player={
         const evidence=stream.evidence(a);
         if(!evidence&&age<.75)return hold();
         if(!a.verdict){
-          const base=a.baseVerdict??=guitarDecision(evidence,n.plans);
+          if(a.baseVerdict==null)a.baseVerdict=guitarDecision(evidence,n.plans);
+          const base=a.baseVerdict;
           a.verdict=stream.live?stream.live.review(a,base,n.plans,this.kind,this.guitarViews,age):base;
           if(!a.verdict)return hold();
         }
@@ -491,8 +495,8 @@ const Player={
         n,end:evenRound(n.start*60e9/this.bpm)+evenRound(this.tolerance(n)*1e9)
       })).sort((a,b)=>b.end-a.end);
     }
-    while(this.deadlines.length&&this.deadlines.at(-1).end<through){
-      const {n}=this.deadlines.at(-1);
+    while(this.deadlines.length&&this.deadlines[this.deadlines.length-1].end<through){
+      const {n}=this.deadlines[this.deadlines.length-1];
       if(!n.judged&&this.guitarPending.some(p=>p.n===n))break;
       this.deadlines.pop();
       if(!n.judged)this.missMic(n);
@@ -559,17 +563,19 @@ const Player={
       if(pend){if(this.mode==='mic'&&!guitar){
           if(this.matches(pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
-    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
+    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt){this.t=Parts.ytBeat(this);
+      /* the video reports its position about four times a second and Parts.ytBeat smooths it. Keep the
+         attack clock within 15 ms of it: a phase step, never a restart, so pending attacks keep their times */
+      if(this.clock&&Math.abs(GuitarClock.at(this.clock.segments,now_)*this.bpm/60e9-this.t)*60/this.bpm>.015)this.clock.rebase(now_,this.t,this.bpm);}
+    else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
       if(this.backingOn()&&this.echoWanted()&&this.mode==='mic'){
         /* the recording plays through the speaker during the lead-in: set the gate above it, and keep the
            count-in calibration away from the recording's own beats */
         const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
-        if(this.bleed&&this.key==='guitar'&&!preview){
-          this.muteBleed('Song reaching the mic.');
-          this.pause();this.reset();return;
-        }}
+        if(this.bleed&&this.key==='guitar'&&!preview)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');
+        }
       else{if(this.floor.length>=5){const levels=[...this.floor].sort((a,b)=>a-b);
         Mic.gate=clamp(levels[Math.floor(levels.length*.1)]*3,.004,.02);
         if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.echoWanted()){
