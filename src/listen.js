@@ -66,7 +66,9 @@ function voicingOK(ch,n,p){
     if(!Number.isInteger(m)||j<0||j>=act.length)return false;
     if(peaks?peaks[j]>=.08:act[j]>=.12){matched++;classes|=1<<(m%12);}
   }
-  if(matched*3<ms.length*2)return false;
+  // A named triad needs all three sounding tones, but not a fourth
+  // string just because the suggested diagram doubles some pitches.
+  if(!n.symbol&&matched*3<ms.length*2)return false;
   for(const pc of p.pcs){
     if(pc===(p.root+7)%12&&!ms.some(m=>m%12===pc))continue;
     if(!(classes&(1<<pc)))return false;
@@ -92,19 +94,20 @@ function guitarFrameOK(ch,verdict,acc){
   const midis=verdict.notes,pcs=[...new Set(midis.map(m=>m%12))];
   const type=CHORD_VOCAB.find(c=>c.pcs.length===pcs.length&&pcs.every(p=>c.pcs.includes(p)));
   if(type&&verdict.symbol){
-    // A noisy upper partial can make the best template an extension
-    // of this triad. Verify the three tones in the guitar register.
+    // Overtones can bias the template toward a same-root extension.
+    // If it disagrees on the third, require an independent matching
+    // name before checking the direct pitches.
     const best=chordParse(chordFit(ch.c,type).best);
-    if(best?.root===type.root&&best.pcs.length>3&&pcs.every(pc=>best.pcs.includes(pc))){
+    if(best?.root===type.root&&best.pcs.length>3&&(verdict.named||pcs.every(pc=>best.pcs.includes(pc)))){
       const direct=new Float32Array(12);
-      for(let m=40,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
-      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type},acc,1))return true;
+      for(let m=38,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
+      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type,symbol:true},acc,1))return true;
     }
     // A broad cluster can tie several templates. The requested
     // tones must carry more energy than all other classes combined.
     if(!(ch.c.reduce((s,x,i)=>s+(pcs.includes(i)?1:-1)*x*x,0)>0))return false;
   }
-  if(type)return chordFrameOK(ch,{midis,target:type},acc,1);
+  if(type)return chordFrameOK(ch,{midis,target:type,symbol:verdict.symbol},acc,1);
   const peaks=ch.peaks||ch.act;
   if(!peaks)return false;
   return verdict.matched.every(m=>peaks[m-ch.m0]>=(ch.peaks ? .08 : .12));
@@ -254,7 +257,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       this.pitchHistory=[];this.vons=[];this.vgl=[];this.viv=[];this.onsets=[];
       this.flux=[];this.fluxT=[];this.bands=[];this.lastOnset=-1;
     }
-    this.attacks=null;this.attackEpoch=(this.attackEpoch||0)+1;
+    this.attacks=this.glideAttack=null;this.attackEpoch=(this.attackEpoch||0)+1;
   },
   endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;this.resetAttacks();},
   configureFilter(mode,node=null){
@@ -367,9 +370,21 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       const rise=riseOf(v.r);v.rise=rise;v.clear=v.nc/Math.max(1,v.np);v.o.vs=rise>3.5&&v.clear>.2?'voice':'clear';}
     const t=this.timeOf(this.endW)-this.lat;while(this.vons.length&&(this.vons[0].o.vs!=='pending'&&t-this.vons[0].o.t>3))this.vons.shift();},
   voicePitch(end){const p=this.pitch,ok=!!(p&&p.f&&p.clar>.85);for(const v of this.vons)if(v.o.vs==='pending'){v.np++;if(ok){v.nc++;(v.ps||(v.ps=[])).push(p.f);}}
-    const G=this.vgl;G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
+    const G=this.vgl,notes=this.want.voice==='notes';
+    // A pitch jump between separate plucks is not a continuous glide.
+    // Keep any confirmed voice interval, but start a fresh pitch window.
+    if(notes&&this.attacks){
+      const attack=this.attacks.list[this.attacks.list.length-1];
+      if(attack!==this.glideAttack){G.length=0;this.glideAttack=attack;}
+// The pitch window spans 1024 samples on either side of its timestamp.
+      if(attack&&this.timeOf(end-2048)-this.lat<attack.t)return;
+    }
+    G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
     const m=f.slice().sort((a,b)=>a-b)[f.length>>1],c=f.map(x=>{const d=1200*Math.log2(x/m);return((d+600)%1200+1200)%1200-600;});
-    let lo=1e9,hi=-1e9,small=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);if(d>12&&d<150)small++;}}
+    let lo=1e9,hi=-1e9,small=0,travel=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);travel+=d;if(d>12&&d<150)small++;}}
+    // A transient pitch estimate can wobble and return to the same string.
+    // Require net movement of at least half the path for a single-note glide.
+    if(notes&&Math.abs(c[c.length-1]-c[0])<travel*.5)return;
     if(hi-lo<=80||small<3||!this.voiceOn())return;const t=this.timeOf(end-1024)-this.lat,a=t-6*2*this.hop/this.sr,b=t+.6,I=this.viv,L=I[I.length-1];
     if(L&&a<=L[1])L[1]=Math.max(L[1],b);else I.push([a,b]);while(I.length&&I[0][1]<t-3)I.shift();},
   /* at time t (onset clock): 'voice' (drop it), 'pending' (an attack whose kind is still being decided: hold it) or 'clear'.

@@ -72,7 +72,7 @@ function runGuitarLesson(){
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
-      Mic.gate=m.gate;
+      Mic.gate=m.gate;Mic.native=m.native;
       return;
     }
     if(m.epoch!==epoch)return;
@@ -157,7 +157,7 @@ const Practice={
     this.watermark=end;this.rate=Ear.sr;
     w.onmessage=e=>{if(w===this.worker)this.receive(e.data);};
     w.onerror=()=>{if(w===this.worker)this.fail();};
-    w.postMessage({epoch:this.epoch,init,sr:Ear.sr,gate:Mic.gate});
+    w.postMessage({epoch:this.epoch,init,sr:Ear.sr,gate:Mic.gate,native:!!Mic.native});
   },
   fail(){
 // Preserve the ledger. A worker failure cannot be turned into a miss.
@@ -214,7 +214,7 @@ const Practice={
       const c=r.credit;
       if(r.state!=='hit'||!c||c.epoch!==m.epoch||c.eventId!==n.eventId||c.passId!==p.passId||c.runId!==p.runId)continue;
       p.credits.set(n.eventId,c);
-      Object.assign(n,{cs:r.cs,cw:r.cw,points:c.points,signedErrorNs:c.signedErrorNs,byMic:p.wait,
+      Object.assign(n,{cs:r.cs,cw:r.cw,points:c.points,signedErrorNs:c.signedErrorNs,byMic:c.signedErrorNs==null,
         attackId:c.attackId,attackEpoch:c.epoch,onsetOff:c.offset});
       if(r.heard)p.chordHeard=r.heard;
       p.hitMic(n,c.offset);

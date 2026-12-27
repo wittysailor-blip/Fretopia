@@ -194,6 +194,9 @@ svg{display:block}
 .land .drums{gap:8px}.land .drum{height:46px;flex-direction:row;gap:8px;border-radius:14px}
 .land .listen-note{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:0;text-align:right}
 .land .listen-note span{display:none}.land .listen-note .meter{margin:0;width:120px;flex:none}
+#plLevel{width:100%;transform:scaleX(0);transform-origin:left;transition:transform .08s}
+#plHeard{font-variant-numeric:tabular-nums}
+.land #plHeard{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player.rot{inset:auto;left:50%;top:50%;width:var(--ph);height:var(--pw);transform:translate(-50%,-50%) rotate(90deg);padding-left:max(12px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-bottom))}
 .framed .player.rot{padding-left:40px;padding-right:22px}
 .player.rot.ccw{transform:translate(-50%,-50%) rotate(-90deg);padding-left:max(12px,env(safe-area-inset-bottom));padding-right:max(12px,env(safe-area-inset-top))}
@@ -2272,7 +2275,8 @@ function voicingOK(ch,n,p){
     if(!Number.isInteger(m)||j<0||j>=act.length)return false;
     if(peaks?peaks[j]>=.08:act[j]>=.12){matched++;classes|=1<<(m%12);}
   }
-  if(matched*3<ms.length*2)return false;
+
+  if(!n.symbol&&matched*3<ms.length*2)return false;
   for(const pc of p.pcs){
     if(pc===(p.root+7)%12&&!ms.some(m=>m%12===pc))continue;
     if(!(classes&(1<<pc)))return false;
@@ -2297,15 +2301,15 @@ function guitarFrameOK(ch,verdict,acc){
   if(type&&verdict.symbol){
 
     const best=chordParse(chordFit(ch.c,type).best);
-    if(best?.root===type.root&&best.pcs.length>3&&pcs.every(pc=>best.pcs.includes(pc))){
+    if(best?.root===type.root&&best.pcs.length>3&&(verdict.named||pcs.every(pc=>best.pcs.includes(pc)))){
       const direct=new Float32Array(12);
-      for(let m=40,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
-      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type},acc,1))return true;
+      for(let m=38,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
+      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type,symbol:true},acc,1))return true;
     }
 
     if(!(ch.c.reduce((s,x,i)=>s+(pcs.includes(i)?1:-1)*x*x,0)>0))return false;
   }
-  if(type)return chordFrameOK(ch,{midis,target:type},acc,1);
+  if(type)return chordFrameOK(ch,{midis,target:type,symbol:verdict.symbol},acc,1);
   const peaks=ch.peaks||ch.act;
   if(!peaks)return false;
   return verdict.matched.every(m=>peaks[m-ch.m0]>=(ch.peaks ? .08 : .12));
@@ -2450,7 +2454,7 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       this.pitchHistory=[];this.vons=[];this.vgl=[];this.viv=[];this.onsets=[];
       this.flux=[];this.fluxT=[];this.bands=[];this.lastOnset=-1;
     }
-    this.attacks=null;this.attackEpoch=(this.attackEpoch||0)+1;
+    this.attacks=this.glideAttack=null;this.attackEpoch=(this.attackEpoch||0)+1;
   },
   endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;this.resetAttacks();},
   configureFilter(mode,node=null){
@@ -2543,9 +2547,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       const rise=riseOf(v.r);v.rise=rise;v.clear=v.nc/Math.max(1,v.np);v.o.vs=rise>3.5&&v.clear>.2?'voice':'clear';}
     const t=this.timeOf(this.endW)-this.lat;while(this.vons.length&&(this.vons[0].o.vs!=='pending'&&t-this.vons[0].o.t>3))this.vons.shift();},
   voicePitch(end){const p=this.pitch,ok=!!(p&&p.f&&p.clar>.85);for(const v of this.vons)if(v.o.vs==='pending'){v.np++;if(ok){v.nc++;(v.ps||(v.ps=[])).push(p.f);}}
-    const G=this.vgl;G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
+    const G=this.vgl,notes=this.want.voice==='notes';
+
+    if(notes&&this.attacks){
+      const attack=this.attacks.list[this.attacks.list.length-1];
+      if(attack!==this.glideAttack){G.length=0;this.glideAttack=attack;}
+
+      if(attack&&this.timeOf(end-2048)-this.lat<attack.t)return;
+    }
+    G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
     const m=f.slice().sort((a,b)=>a-b)[f.length>>1],c=f.map(x=>{const d=1200*Math.log2(x/m);return((d+600)%1200+1200)%1200-600;});
-    let lo=1e9,hi=-1e9,small=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);if(d>12&&d<150)small++;}}
+    let lo=1e9,hi=-1e9,small=0,travel=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);travel+=d;if(d>12&&d<150)small++;}}
+
+    if(notes&&Math.abs(c[c.length-1]-c[0])<travel*.5)return;
     if(hi-lo<=80||small<3||!this.voiceOn())return;const t=this.timeOf(end-1024)-this.lat,a=t-6*2*this.hop/this.sr,b=t+.6,I=this.viv,L=I[I.length-1];
     if(L&&a<=L[1])L[1]=Math.max(L[1],b);else I.push([a,b]);while(I.length&&I[0][1]<t-3)I.shift();},
 
@@ -3008,7 +3022,7 @@ function runGuitarLesson(){
       Hear.ok=true;Hear.sr=m.sr;
       Hear.fallback({sr:m.sr,gen:Hear.gen,profile:'guitar'});
       Ear.configureFilter('room');
-      Mic.gate=m.gate;
+      Mic.gate=m.gate;Mic.native=m.native;
       return;
     }
     if(m.epoch!==epoch)return;
@@ -3092,7 +3106,7 @@ const Practice={
     this.watermark=end;this.rate=Ear.sr;
     w.onmessage=e=>{if(w===this.worker)this.receive(e.data);};
     w.onerror=()=>{if(w===this.worker)this.fail();};
-    w.postMessage({epoch:this.epoch,init,sr:Ear.sr,gate:Mic.gate});
+    w.postMessage({epoch:this.epoch,init,sr:Ear.sr,gate:Mic.gate,native:!!Mic.native});
   },
   fail(){
 
@@ -3149,7 +3163,7 @@ const Practice={
       const c=r.credit;
       if(r.state!=='hit'||!c||c.epoch!==m.epoch||c.eventId!==n.eventId||c.passId!==p.passId||c.runId!==p.runId)continue;
       p.credits.set(n.eventId,c);
-      Object.assign(n,{cs:r.cs,cw:r.cw,points:c.points,signedErrorNs:c.signedErrorNs,byMic:p.wait,
+      Object.assign(n,{cs:r.cs,cw:r.cw,points:c.points,signedErrorNs:c.signedErrorNs,byMic:c.signedErrorNs==null,
         attackId:c.attackId,attackEpoch:c.epoch,onsetOff:c.offset});
       if(r.heard)p.chordHeard=r.heard;
       p.hitMic(n,c.offset);
@@ -3410,7 +3424,8 @@ const Player={
    
   noteHold:5,open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
     if(this.kind==='sargam'){const s=this.notes.filter(n=>!n.rest).map(n=>n.semi);this.min=Math.min(...s)-1;this.max=Math.max(...s)+1;}
-    const micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
+    const micOK=!!NATIVE||!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia);
+    this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
     const el=document.createElement('section');el.className='player';el.id='player';
     el.innerHTML=`<div class="pl-top"><button class="ib" id="plX" aria-label="Close">${IC.x}</button><div class="pl-title"><b>${song.title}</b><small>${I[this.key].name}</small></div><span></span></div>
       <div class="pl-prog"><i id="plProg"></i></div>
@@ -3518,17 +3533,17 @@ const Player={
   settings(){const R=this.optRows();sheet(`<span class="grab"></span><p class="eyebrow">Play-along</p><h2>Settings</h2><div class="pick">${R.map(r=>`<button class="row" data-c="${r.c}"><span class="t"><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span><span class="r">${r.v}</span></button>`).join('')}</div>`);
     $('#sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(b){this.optDo(b.dataset.c);setTimeout(()=>{if($('#sheet'))this.settings();},b.dataset.c==='input'||b.dataset.c==='pmic'?400:0);}else if(e.target.id==='sheet')closeSheet();};},
    
-  pad(){if(this.previewReason()){
-      const tip=this.part?.yt?'Recording timing is unverified. Choose a lesson without video for a score.':
-        this.previewReason()==='CLOCK'?'Waiting for mic timing. You can use Wait for me.':
-        'Mute the backing and guide for timed scoring.';
-      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>Unscored play-along</b><span>'+tip+'</span></div>';
+  pad(){const preview=this.previewReason();if(preview){
+      const tip=preview==='CLOCK'?'Waiting for mic audio':'Guide on · Turn it off for a score';
+      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>'+tip+'</b></div>';
       return;
     }
     this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
   pad0(){const P=$('#plPad');if(this.mode==='off'){P.innerHTML=`<div class="listen-note"><b>${this.part&&this.part.novideo?'Play along at the tempo':'Play along with the '+(this.part&&this.part.yt?'recording':'song')}</b><span>Turn on the mic in settings to get a score</span></div>`;return;}if(this.kind==='bols'&&this.mode!=='mic'){P.innerHTML=`<div class="drums"><button class="drum" data-l="b">Bayan<small>Left · F</small></button><button class="drum" data-l="d">Dayan<small>Right · J</small></button></div>`;
       P.querySelectorAll('.drum').forEach(d=>d.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({lane:d.dataset.l});d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),110);}));return;}
-    if(this.mode==='mic'){P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span></div>`;return;}
+    if(this.mode==='mic'){
+      const input=this.key==='guitar'?'<b id="plHeard">Mic ready</b><div class="meter" aria-hidden="true"><i id="plLevel"></i></div>':'';
+      P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span>${input}</div>`;return;}
     if(this.kind==='tab'||this.kind==='chords'){P.innerHTML=`<button class="tapbig" id="plTap">${this.kind==='chords'?'Tap to strum as each chord reaches the line':'Tap as each note reaches the line'}</button>`;$('#plTap').addEventListener('pointerdown',e=>{e.preventDefault();this.tap({any:true});e.currentTarget.classList.add('hit');setTimeout(()=>$('#plTap')?.classList.remove('hit'),100);});return;}
     const semis=[...new Set(this.notes.filter(n=>!n.rest).map(n=>n.semi))].sort((a,b)=>a-b);
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
@@ -3548,7 +3563,27 @@ const Player={
     }
     this.running=false;this.clearAttempts();this.clock=null;this.btn();if(this.part)Parts.onPause(this);
   },
-  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
+  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));
+    if(!this.running||this.listen)this.micFeedback(null);},
+  micFeedback(det){
+    const label=$('#plHeard');if(!label)return;
+    const meter=$('#plLevel');
+    const level=det?Math.min(1,Math.sqrt(det.rms/.08)):0;
+    meter.style.transform='scaleX('+level.toFixed(2)+')';
+    let text=this.listen?'Demo':!this.running?'Mic ready':!det?'Waiting for mic audio':'Listening';
+    if(this.running&&!this.listen&&det){
+      const last=this.pops[this.pops.length-1];
+      const hit=last?.n.state==='hit'&&now()-last.t<.7?last.n:null;
+      if(hit){
+        const name=hit.chord||(hit.cues||[hit]).map(c=>midiName(c.midi)).join(' + ');
+        text='Matched '+name;
+      }else if(this.kind==='tab'&&det.held>=3&&det.heldF){
+        text='Heard '+midiName(69+12*Math.log2(det.heldF/440));
+      }else if(last&&now()-last.t<.7)text=last.txt;
+      if(!this.wait&&Mic.native&&!Ear.hardwareTiming)text+=' · Pitch only';
+    }
+    if(label.textContent!==text)label.textContent=text;
+  },
   bps(){return this.bpm*this.speed/60;},
   armClock(){
     this.clock=this.running&&this.guitarMic()&&!this.wait?
@@ -3587,7 +3622,9 @@ const Player={
     if(this.speakerPreview())return 'PLAYBACK';
     if(this.wait)return null;
     if(this.guide)return 'OUTPUT';
-    if(Mic.native&&!Ear.hardwareTiming)return 'CLOCK';
+
+    if(Mic.native&&!Ear.hardwareTiming&&(typeof NATIVE==='undefined'||!NATIVE?.attached||
+       NATIVE.interrupted||NATIVE.lastEnd==null))return 'CLOCK';
     return null;
   },
 
@@ -3699,7 +3736,8 @@ const Player={
     const pending=this.guitarPending;
     for(const a of stream.list){
       if(a.claimed)continue;
-      if(this.wait&&!waiting&&a.t+256/44100>this.lastAudio)continue;
+
+      if(this.wait&&!waiting)continue;
       a.claimed=true;
       const n=this.owner(a,waiting);
       if(!n||!n.plans?.length||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
@@ -3752,10 +3790,12 @@ const Player={
         }
       }
       if(this.guitarEvidence(a,n)){
-        n.onsetOff=a.off??0;n.byMic=this.wait;n.reason=null;
+
+        const pitchOnly=this.wait||Mic.native&&!Ear.hardwareTiming;
+        n.onsetOff=pitchOnly?null:a.off;n.byMic=pitchOnly;n.reason=null;
         n.attackId=a.id;n.attackEpoch=a.epoch;
-        n.signedErrorNs=this.wait?null:a.errorNs;
-        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),this.wait);
+        n.signedErrorNs=pitchOnly?null:a.errorNs;
+        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),pitchOnly);
         pass.set(n.eventId,{runId:this.runId,passId:this.passId,eventId:n.eventId,
           epoch:a.epoch,attackId:a.id,onset:a.t,offset:n.onsetOff,signedErrorNs:n.signedErrorNs,points:n.points});
         this.hitMic(n,n.onsetOff);
@@ -3763,6 +3803,7 @@ const Player={
       }
       if(age<.55&&a.until===Infinity)return hold();
       if(!this.wait){n.reason=null;this.missMic(n);}
+      else this.pops.push({txt:this.kind==='chords'?'Strum again':'Try again',t:now(),n});
       return false;
     });
   },
@@ -3825,13 +3866,18 @@ const Player={
       this.lastPreview=preview;
       if(typeof document!=='undefined')this.pad();
     }
+    if(guitar&&!preview)this.micFeedback(det);
     if(remote&&!preview&&Practice.warming){this.lastAudio=now_;return;}
     let adv=true;this.waitFor=null;
     if(guitar&&!preview){
       for(const n of this.notes)if(!n.rest&&!n.judged&&n.plans?.length===0&&this.t>=n.start)this.noCredit(n,'TARGET');
       const target=this.wait&&this.t>=0?this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start):null;
       if(this.wait&&target!==this.waitTarget){
-        if(target)target.waitSince=this.lastAudio+(target.start-this.t)/this.bps();
+        if(target){
+
+          const lag=Ear.hardwareTiming?this.outLag():Math.min(this.outLag(),Ear.lat);
+          target.waitSince=this.lastAudio+(target.start-this.t)/bps-lag;
+        }
         this.waitTarget=target;
       }
       if(!remote){
@@ -4019,7 +4065,13 @@ const Player={
   flushTime(){if(!this.recorded&&this.elapsed>15&&this.song)Game.record({completed:false,song:this.song,inst:this.key,kind:this.kind,elapsed:this.elapsed});this.recorded=false;},
 
   outLag(){return ctx?clamp(ctx.outputLatency||ctx.baseLatency||0,0,.4):0;},
-  draw(t){const T0=this.t;if(this.running&&this.t>-4)this.t=T0-this.outLag()*this.bps();try{this.draw2(t);}finally{this.t=T0;}},
+  draw(t){
+    const T0=this.t;
+
+    const waiting=this.wait&&!this.listen&&this.mode!=='off'&&!this.previewReason();
+    if(this.running&&T0>-4&&!waiting)this.t=T0-this.outLag()*this.bps();
+    try{this.draw2(t);}finally{this.t=T0;}
+  },
   draw2(t){const cv=$('#plCv');if(!cv)return;const f=fitCanvas(cv);if(!f)return;const{g,W,H}=f;this._H=H;g.clearRect(0,0,W,H);
     if(this.kind==='tab')this.drawTab(g,W,H,t);else if(this.kind==='chords')this.drawChords(g,W,H,t);else if(this.kind==='sargam')this.drawSargam(g,W,H,t);else this.drawBols(g,W,H,t);
     if(this.t<0&&this.running){g.fillStyle='rgba(250,250,249,.85)';g.fillRect(0,0,W,H);g.fillStyle=INKC;g.font=`600 72px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(Math.ceil(-this.t)),W/2,H/2);}
@@ -4107,10 +4159,20 @@ const Player={
     if(wide){const dh=clamp(cy-h/2-24,56,150),dw=dh*.62;drawDiagram(g,Math.max(gut+dw*.55,nowX-dw*.8),6,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W-dw*.5-6,6+dh*.2,dw*.6,dh*.6,nx.chord,false);}
     const dh=wide?0:Math.min(140,H-cy-h/2-30),dw=dh*.7,top=cy+h/2+26;if(dh>60){drawDiagram(g,W/2-(nx&&nx.chord!==show.chord?dw*.7:0),top,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W/2+dw*.75,top+dh*.25,dw*.55,dh*.55,nx.chord,false);}
     if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText('Strum '+this.waitFor.chord,nowX+10,4);}},
-  drawPops(g,nowX,yOf){const tt=now();for(const p of this.pops){const age=tt-p.t,a=1-age/.7;if(a<=0)continue;const bad=/Missed|Not quite/.test(p.txt);
+  drawPops(g,nowX,yOf){
+    const p=this.pops[this.pops.length-1];if(!p)return;
+    const age=now()-p.t,a=1-age/.7;if(a<=0)return;
+    const hit=p.n.state==='hit'||p.n.state==='almost';
      
-    if(!bad&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
-    g.globalAlpha=a;g.fillStyle=p.txt==='Missed'?MISSC:/Not quite|Almost/.test(p.txt)?ALMOST:p.txt==='Perfect'?GOOD:/Good|early|late/.test(p.txt)?GOOD2:/Sharp|Flat/.test(p.txt)?ALMOST:INKC;g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.txt,nowX,yOf(p.n)-(1-a)*12);g.globalAlpha=1;}}};
+    if(hit&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
+    g.globalAlpha=a;g.fillStyle=hit?(/Sharp|Flat|Almost/.test(p.txt)?ALMOST:GOOD):INKC;
+    g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+    const width=g.canvas.clientWidth,half=Math.min(width/2,g.measureText(p.txt).width/2+6);
+
+    const y=Math.max(12,yOf(p.n)-(1-a)*12);
+    const x=this.kind==='chords'&&width>this._H*1.5?width/2:y<=12?nowX*.5:nowX;
+    g.fillText(p.txt,clamp(x,half,width-half),y,width-12);g.globalAlpha=1;
+  }};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function click(t,accent){if(!ready())return;const o=ctx.createOscillator();o.frequency.value=accent?1500:1050;const g=ctx.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0005,t+.05);o.connect(g).connect(master);o.start(t);o.stop(t+.06);}
 function sheet(html){closeSheet();const w=document.createElement('div');w.className='sheet-wrap';w.id='sheet';w.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;($('#player')||SCREEN).appendChild(w);}
@@ -4201,7 +4263,7 @@ function loop(){const t=now();runGhosts(t);
   if($('#player')){Player.frame(t);Player.draw(t);}loop.p=t;
   requestAnimationFrame(loop);}
 
-const APP_V='81';let lastCheck=0;
+const APP_V='82';let lastCheck=0;
 function checkUpdate(){const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   const t=Date.now();if(t-lastCheck<60000)return;lastCheck=t;
   fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V||$('#player'))return;const k='fretopia.updated.'+j.v;
@@ -4532,13 +4594,15 @@ function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.p
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
 Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std']?.m||[],capo=a.capo??0,out=[];let prev=null;
   const ev=partEvents(a).sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
-  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
+  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,toleranceMs:e.toleranceMs,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
     const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
     const uniform=offsets.every(x=>x===offsets[0]);
     const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
     out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
-      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,grading:e.grading,start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
+      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,
+      grading:e.grading??(uniform&&!e.alternatives?'SYMBOL':'CHORD'),toleranceMs:e.toleranceMs,
+      start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
   return{notes:guitarEvents(out,a.mode==='tab'?'tab':'chords',a.bpm??120),
     total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
 
@@ -4569,7 +4633,7 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
 Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
   R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
   if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
-  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Speaker backing is for unscored practice',v:S.out==='phones'?'On':'Off',changed:false});
+  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Headphones help keep the song out of the mic',v:S.out==='phones'?'On':'Off',changed:false});
   R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
   if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
 Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.clearAttempts();P.armClock();P.opts();P.pad();return true;}
@@ -5973,17 +6037,29 @@ class LiveGuitar {
   symbol(base,result,rd){
     const target=new Set(base.notes.map(m=>m%12));
     const chord=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
-    if(!chord||rd.length<6)return null;
-    if(result.sure&&!chordParse(result.heard).pcs.every(pc=>target.has(pc)))return null;
+    if(!chord||rd.length<4)return null;
+    const named=result.sure&&chordParse(result.heard);
+    if(result.sure&&(!named||named.pcs.length!==target.size||!named.pcs.every(pc=>target.has(pc))))return null;
+
+    if(rd.length<6&&(!named||new Set(base.matched.map(m=>m%12)).size<2))return null;
     if(chord.type===''||chord.type==='m'){
 
       const third=chord.pcs[1],step=chord.type==='m'?1:-1;
       const strings=base.notes.filter(m=>m%12===third);
-      const energy=pc=>rd.reduce((s,v)=>s+v.pe[pc],0);
-      const peak=d=>rd.reduce((s,v)=>s+Math.max(...strings.map(m=>v.peaks[m+d-v.m0]||0)),0);
-      const direct=peak(0),rival=peak(step);
+      const peak=(v,d)=>Math.max(...strings.map(m=>v.peaks[m+d-v.m0]||0));
+      const total=d=>rd.reduce((s,v)=>s+peak(v,d),0);
+      const direct=total(0),rival=total(step);
       const margin=direct>2*rival?1.1:1.2;
-      if(energy(third)<=margin*energy((third+step+12)%12)||direct<=1.3*rival)return null;
+      if(direct<=1.3*rival)return null;
+      const other=(third+step+12)%12;
+      const balance=frames=>frames.reduce((s,v)=>s+v.pe[third]-margin*v.pe[other],0);
+      if(balance(rd)<=0){
+
+        if(!named||direct<=2*rival)return null;
+        const begin=rd.findIndex((v,i)=>i+1<rd.length&&[0,step].some(d=>
+          peak(v,d)>=.08&&peak(rd[i+1],d)>=.08));
+        if(begin<=0||begin>rd.length/2||rd.length-begin<6||balance(rd.slice(begin))<=0)return null;
+      }
     }
 
     const notes=base.notes.slice();
@@ -5993,7 +6069,7 @@ class LiveGuitar {
       if(m+12<=76&&!notes.includes(m+12)&&rd.every(v=>v.peaks[m-v.m0]<.08)&&
          rd.filter(v=>v.peaks[m+12-v.m0]>=.15).length>=3)notes[i]+=12;
     }
-    const candidate={...base,notes,status:'PASS',reason:null,symbol:true};
+    const candidate={...base,notes,status:'PASS',reason:null,symbol:true,named:!!named};
     const acc={};
     let previous=null;
     for(const v of rd){
@@ -6027,14 +6103,19 @@ class LiveGuitar {
       if(dt>=-.30&&dt<-.06&&v.t<prev-.01||dt>=-.30&&dt<-.06&&prev<a.t-.36)before.push(v);
       if(dt>=.035&&dt<.45&&v.t+.047<a.until)rd.push(v);
     }
+    const symbol=plans.length===1&&plans[0].mode==='SYMBOL';
     if(open&&age<.50&&rd.length<7){
 
-      if(rd.length<4||base.status!=='PASS')return null;
+      if(rd.length<4||a.earlyViews===rd.length)return null;
+      if(base.status!=='PASS'&&!(symbol&&base.reason==='EXTRA'))return null;
+      a.earlyViews=rd.length;
       const early=ccRecognize(rd,null,a.fit,before,false);
       const p=early?.sure&&chordParse(early.heard),target=new Set(base.notes.map(m=>m%12));
       if(!p||p.pcs.length!==target.size||!p.pcs.every(pc=>target.has(pc)))return null;
       if(rd.some(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice'))return null;
-      return {...base,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
+      const verdict=symbol?this.symbol(base,early,rd):base;
+      if(!verdict)return null;
+      return {...verdict,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
     }
     if(open&&a.awaitSustain&&age<.50&&rd.length===a.lastViews)return null;
     a.lastViews=rd.length;
@@ -6053,7 +6134,6 @@ class LiveGuitar {
         if(check.sure&&chordParse(check.heard).pcs.every(pc=>base.notes.some(m=>m%12===pc)))result=check;
       }
     }
-    const symbol=plans.length===1&&plans[0].mode==='SYMBOL';
     if(symbol&&!voice&&!result&&rd.length>=11){
 
       result=ccRecognize(rd.slice(4),null,a.fit,before);

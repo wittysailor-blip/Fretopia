@@ -117,7 +117,8 @@ const Player={
   /* a tab note counts once its pitch has held this many reads (~21 ms each): speech never holds, a plucked string does */
   noteHold:5,open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
     if(this.kind==='sargam'){const s=this.notes.filter(n=>!n.rest).map(n=>n.semi);this.min=Math.min(...s)-1;this.max=Math.max(...s)+1;}
-    const micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
+    const micOK=!!NATIVE||!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia);
+    this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
     const el=document.createElement('section');el.className='player';el.id='player';
     el.innerHTML=`<div class="pl-top"><button class="ib" id="plX" aria-label="Close">${IC.x}</button><div class="pl-title"><b>${song.title}</b><small>${I[this.key].name}</small></div><span></span></div>
       <div class="pl-prog"><i id="plProg"></i></div>
@@ -227,17 +228,17 @@ const Player={
   settings(){const R=this.optRows();sheet(`<span class="grab"></span><p class="eyebrow">Play-along</p><h2>Settings</h2><div class="pick">${R.map(r=>`<button class="row" data-c="${r.c}"><span class="t"><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span><span class="r">${r.v}</span></button>`).join('')}</div>`);
     $('#sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(b){this.optDo(b.dataset.c);setTimeout(()=>{if($('#sheet'))this.settings();},b.dataset.c==='input'||b.dataset.c==='pmic'?400:0);}else if(e.target.id==='sheet')closeSheet();};},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
-  pad(){if(this.previewReason()){
-      const tip=this.part?.yt?'Recording timing is unverified. Choose a lesson without video for a score.':
-        this.previewReason()==='CLOCK'?'Waiting for mic timing. You can use Wait for me.':
-        'Mute the backing and guide for timed scoring.';
-      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>Unscored play-along</b><span>'+tip+'</span></div>';
+  pad(){const preview=this.previewReason();if(preview){
+      const tip=preview==='CLOCK'?'Waiting for mic audio':'Guide on · Turn it off for a score';
+      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>'+tip+'</b></div>';
       return;
     }
     this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
   pad0(){const P=$('#plPad');if(this.mode==='off'){P.innerHTML=`<div class="listen-note"><b>${this.part&&this.part.novideo?'Play along at the tempo':'Play along with the '+(this.part&&this.part.yt?'recording':'song')}</b><span>Turn on the mic in settings to get a score</span></div>`;return;}if(this.kind==='bols'&&this.mode!=='mic'){P.innerHTML=`<div class="drums"><button class="drum" data-l="b">Bayan<small>Left · F</small></button><button class="drum" data-l="d">Dayan<small>Right · J</small></button></div>`;
       P.querySelectorAll('.drum').forEach(d=>d.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({lane:d.dataset.l});d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),110);}));return;}
-    if(this.mode==='mic'){P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span></div>`;return;}
+    if(this.mode==='mic'){
+      const input=this.key==='guitar'?'<b id="plHeard">Mic ready</b><div class="meter" aria-hidden="true"><i id="plLevel"></i></div>':'';
+      P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span>${input}</div>`;return;}
     if(this.kind==='tab'||this.kind==='chords'){P.innerHTML=`<button class="tapbig" id="plTap">${this.kind==='chords'?'Tap to strum as each chord reaches the line':'Tap as each note reaches the line'}</button>`;$('#plTap').addEventListener('pointerdown',e=>{e.preventDefault();this.tap({any:true});e.currentTarget.classList.add('hit');setTimeout(()=>$('#plTap')?.classList.remove('hit'),100);});return;}
     const semis=[...new Set(this.notes.filter(n=>!n.rest).map(n=>n.semi))].sort((a,b)=>a-b);
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
@@ -257,7 +258,27 @@ const Player={
     }
     this.running=false;this.clearAttempts();this.clock=null;this.btn();if(this.part)Parts.onPause(this);
   },
-  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
+  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));
+    if(!this.running||this.listen)this.micFeedback(null);},
+  micFeedback(det){
+    const label=$('#plHeard');if(!label)return;
+    const meter=$('#plLevel');
+    const level=det?Math.min(1,Math.sqrt(det.rms/.08)):0;
+    meter.style.transform='scaleX('+level.toFixed(2)+')';
+    let text=this.listen?'Demo':!this.running?'Mic ready':!det?'Waiting for mic audio':'Listening';
+    if(this.running&&!this.listen&&det){
+      const last=this.pops[this.pops.length-1];
+      const hit=last?.n.state==='hit'&&now()-last.t<.7?last.n:null;
+      if(hit){
+        const name=hit.chord||(hit.cues||[hit]).map(c=>midiName(c.midi)).join(' + ');
+        text='Matched '+name;
+      }else if(this.kind==='tab'&&det.held>=3&&det.heldF){
+        text='Heard '+midiName(69+12*Math.log2(det.heldF/440));
+      }else if(last&&now()-last.t<.7)text=last.txt;
+      if(!this.wait&&Mic.native&&!Ear.hardwareTiming)text+=' · Pitch only';
+    }
+    if(label.textContent!==text)label.textContent=text;
+  },
   bps(){return this.bpm*this.speed/60;},
   armClock(){
     this.clock=this.running&&this.guitarMic()&&!this.wait?
@@ -299,7 +320,10 @@ const Player={
     if(this.speakerPreview())return 'PLAYBACK';
     if(this.wait)return null;
     if(this.guide)return 'OUTPUT';
-    if(Mic.native&&!Ear.hardwareTiming)return 'CLOCK';
+    // Android's frame counter can keep the chart aligned without a hardware
+    // timestamp. Only use it while the bridge is delivering valid samples.
+    if(Mic.native&&!Ear.hardwareTiming&&(typeof NATIVE==='undefined'||!NATIVE?.attached||
+       NATIVE.interrupted||NATIVE.lastEnd==null))return 'CLOCK';
     return null;
   },
   // Keep the score ledger separate from the microphone stream. A reconnect
@@ -417,7 +441,9 @@ const Player={
     const pending=this.guitarPending;
     for(const a of stream.list){
       if(a.claimed)continue;
-      if(this.wait&&!waiting&&a.t+256/44100>this.lastAudio)continue;
+      // Audio can reach the worker before the UI opens a WAIT target.
+      // Keep attacks in the bounded list until owner can check waitSince.
+      if(this.wait&&!waiting)continue;
       a.claimed=true;
       const n=this.owner(a,waiting);
       if(!n||!n.plans?.length||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
@@ -471,10 +497,13 @@ const Player={
         }
       }
       if(this.guitarEvidence(a,n)){
-        n.onsetOff=a.off??0;n.byMic=this.wait;n.reason=null;
+        // Arrival timestamps can associate a pluck with a cue but are too
+        // imprecise to judge early/late. Grade pitch coverage alone.
+        const pitchOnly=this.wait||Mic.native&&!Ear.hardwareTiming;
+        n.onsetOff=pitchOnly?null:a.off;n.byMic=pitchOnly;n.reason=null;
         n.attackId=a.id;n.attackEpoch=a.epoch;
-        n.signedErrorNs=this.wait?null:a.errorNs;
-        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),this.wait);
+        n.signedErrorNs=pitchOnly?null:a.errorNs;
+        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),pitchOnly);
         pass.set(n.eventId,{runId:this.runId,passId:this.passId,eventId:n.eventId,
           epoch:a.epoch,attackId:a.id,onset:a.t,offset:n.onsetOff,signedErrorNs:n.signedErrorNs,points:n.points});
         this.hitMic(n,n.onsetOff);
@@ -482,6 +511,7 @@ const Player={
       }
       if(age<.55&&a.until===Infinity)return hold();
       if(!this.wait){n.reason=null;this.missMic(n);}
+      else this.pops.push({txt:this.kind==='chords'?'Strum again':'Try again',t:now(),n});
       return false;
     });
   },
@@ -545,13 +575,19 @@ const Player={
       this.lastPreview=preview;
       if(typeof document!=='undefined')this.pad();
     }
+    if(guitar&&!preview)this.micFeedback(det);
     if(remote&&!preview&&Practice.warming){this.lastAudio=now_;return;}
     let adv=true;this.waitFor=null;
     if(guitar&&!preview){
       for(const n of this.notes)if(!n.rest&&!n.judged&&n.plans?.length===0&&this.t>=n.start)this.noCredit(n,'TARGET');
       const target=this.wait&&this.t>=0?this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start):null;
       if(this.wait&&target!==this.waitTarget){
-        if(target)target.waitSince=this.lastAudio+(target.start-this.t)/this.bps();
+        if(target){
+          // WAIT stops at the visible line. A pluck made there is stamped
+          // in audible time, behind the render head by the output latency.
+          const lag=Ear.hardwareTiming?this.outLag():Math.min(this.outLag(),Ear.lat);
+          target.waitSince=this.lastAudio+(target.start-this.t)/bps-lag;
+        }
         this.waitTarget=target;
       }
       if(!remote){
@@ -758,7 +794,14 @@ const Player={
   /* sound leaves the speaker this long after it is scheduled (or after YouTube reports its position);
      drawing the notes that much later makes a note reach the line exactly when you hear it */
   outLag(){return ctx?clamp(ctx.outputLatency||ctx.baseLatency||0,0,.4):0;},
-  draw(t){const T0=this.t;if(this.running&&this.t>-4)this.t=T0-this.outLag()*this.bps();try{this.draw2(t);}finally{this.t=T0;}},
+  draw(t){
+    const T0=this.t;
+    // The waiting cue is already fixed to the line. Shifting it backwards
+    // can put the count-in or the previous chord back over the target.
+    const waiting=this.wait&&!this.listen&&this.mode!=='off'&&!this.previewReason();
+    if(this.running&&T0>-4&&!waiting)this.t=T0-this.outLag()*this.bps();
+    try{this.draw2(t);}finally{this.t=T0;}
+  },
   draw2(t){const cv=$('#plCv');if(!cv)return;const f=fitCanvas(cv);if(!f)return;const{g,W,H}=f;this._H=H;g.clearRect(0,0,W,H);
     if(this.kind==='tab')this.drawTab(g,W,H,t);else if(this.kind==='chords')this.drawChords(g,W,H,t);else if(this.kind==='sargam')this.drawSargam(g,W,H,t);else this.drawBols(g,W,H,t);
     if(this.t<0&&this.running){g.fillStyle='rgba(250,250,249,.85)';g.fillRect(0,0,W,H);g.fillStyle=INKC;g.font=`600 72px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(Math.ceil(-this.t)),W/2,H/2);}
@@ -847,10 +890,20 @@ const Player={
     if(wide){const dh=clamp(cy-h/2-24,56,150),dw=dh*.62;drawDiagram(g,Math.max(gut+dw*.55,nowX-dw*.8),6,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W-dw*.5-6,6+dh*.2,dw*.6,dh*.6,nx.chord,false);}
     const dh=wide?0:Math.min(140,H-cy-h/2-30),dw=dh*.7,top=cy+h/2+26;if(dh>60){drawDiagram(g,W/2-(nx&&nx.chord!==show.chord?dw*.7:0),top,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W/2+dw*.75,top+dh*.25,dw*.55,dh*.55,nx.chord,false);}
     if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText('Strum '+this.waitFor.chord,nowX+10,4);}},
-  drawPops(g,nowX,yOf){const tt=now();for(const p of this.pops){const age=tt-p.t,a=1-age/.7;if(a<=0)continue;const bad=/Missed|Not quite/.test(p.txt);
+  drawPops(g,nowX,yOf){
+    const p=this.pops[this.pops.length-1];if(!p)return;
+    const age=now()-p.t,a=1-age/.7;if(a<=0)return;
+    const hit=p.n.state==='hit'||p.n.state==='almost';
     /* the hit lands on the line: a quick ring where the note met it */
-    if(!bad&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
-    g.globalAlpha=a;g.fillStyle=p.txt==='Missed'?MISSC:/Not quite|Almost/.test(p.txt)?ALMOST:p.txt==='Perfect'?GOOD:/Good|early|late/.test(p.txt)?GOOD2:/Sharp|Flat/.test(p.txt)?ALMOST:INKC;g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.txt,nowX,yOf(p.n)-(1-a)*12);g.globalAlpha=1;}}};
+    if(hit&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
+    g.globalAlpha=a;g.fillStyle=hit?(/Sharp|Flat|Almost/.test(p.txt)?ALMOST:GOOD):INKC;
+    g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+    const width=g.canvas.clientWidth,half=Math.min(width/2,g.measureText(p.txt).width/2+6);
+// Leave room for the ball on high e and the chord diagram on small phones.
+    const y=Math.max(12,yOf(p.n)-(1-a)*12);
+    const x=this.kind==='chords'&&width>this._H*1.5?width/2:y<=12?nowX*.5:nowX;
+    g.fillText(p.txt,clamp(x,half,width-half),y,width-12);g.globalAlpha=1;
+  }};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function click(t,accent){if(!ready())return;const o=ctx.createOscillator();o.frequency.value=accent?1500:1050;const g=ctx.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0005,t+.05);o.connect(g).connect(master);o.start(t);o.stop(t+.06);}
 function sheet(html){closeSheet();const w=document.createElement('div');w.className='sheet-wrap';w.id='sheet';w.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;($('#player')||SCREEN).appendChild(w);}

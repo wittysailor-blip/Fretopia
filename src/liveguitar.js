@@ -130,18 +130,33 @@ class LiveGuitar {
   symbol(base,result,rd){
     const target=new Set(base.notes.map(m=>m%12));
     const chord=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
-    if(!chord||rd.length<6)return null;
-    if(result.sure&&!chordParse(result.heard).pcs.every(pc=>target.has(pc)))return null;
+    if(!chord||rd.length<4)return null;
+    const named=result.sure&&chordParse(result.heard);
+    if(result.sure&&(!named||named.pcs.length!==target.size||!named.pcs.every(pc=>target.has(pc))))return null;
+    // Only an independently named chord with physical support for at
+    // least two tones may use the shorter, four-frame decision.
+    if(rd.length<6&&(!named||new Set(base.matched.map(m=>m%12)).size<2))return null;
     if(chord.type===''||chord.type==='m'){
       // Both the third's total energy and its direct peak at the
       // charted octave must beat the competing major/minor third.
       const third=chord.pcs[1],step=chord.type==='m'?1:-1;
       const strings=base.notes.filter(m=>m%12===third);
-      const energy=pc=>rd.reduce((s,v)=>s+v.pe[pc],0);
-      const peak=d=>rd.reduce((s,v)=>s+Math.max(...strings.map(m=>v.peaks[m+d-v.m0]||0)),0);
-      const direct=peak(0),rival=peak(step);
+      const peak=(v,d)=>Math.max(...strings.map(m=>v.peaks[m+d-v.m0]||0));
+      const total=d=>rd.reduce((s,v)=>s+peak(v,d),0);
+      const direct=total(0),rival=total(step);
       const margin=direct>2*rival?1.1:1.2;
-      if(energy(third)<=margin*energy((third+step+12)%12)||direct<=1.3*rival)return null;
+      if(direct<=1.3*rival)return null;
+      const other=(third+step+12)%12;
+      const balance=frames=>frames.reduce((s,v)=>s+v.pe[third]-margin*v.pe[other],0);
+      if(balance(rd)<=0){
+        // A slow sweep can expose bass harmonics before the third sounds.
+        // Only reconsider a confident match. Start at the first stable
+        // peak of EITHER third, keeping the full-strum direct-peak veto.
+        if(!named||direct<=2*rival)return null;
+        const begin=rd.findIndex((v,i)=>i+1<rd.length&&[0,step].some(d=>
+          peak(v,d)>=.08&&peak(rd[i+1],d)>=.08));
+        if(begin<=0||begin>rd.length/2||rd.length-begin<6||balance(rd.slice(begin))<=0)return null;
+      }
     }
     // For an independently identified triad, a higher fifth can
     // replace an absent fifth. Never substitute the defining third.
@@ -152,7 +167,7 @@ class LiveGuitar {
       if(m+12<=76&&!notes.includes(m+12)&&rd.every(v=>v.peaks[m-v.m0]<.08)&&
          rd.filter(v=>v.peaks[m+12-v.m0]>=.15).length>=3)notes[i]+=12;
     }
-    const candidate={...base,notes,status:'PASS',reason:null,symbol:true};
+    const candidate={...base,notes,status:'PASS',reason:null,symbol:true,named:!!named};
     const acc={};
     let previous=null;
     for(const v of rd){
@@ -192,16 +207,21 @@ class LiveGuitar {
       if(dt>=-.30&&dt<-.06&&v.t<prev-.01||dt>=-.30&&dt<-.06&&prev<a.t-.36)before.push(v);
       if(dt>=.035&&dt<.45&&v.t+.047<a.until)rd.push(v);
     }
+    const symbol=plans.length===1&&plans[0].mode==='SYMBOL';
     if(open&&age<.50&&rd.length<7){
-      // Early stop (SPRT): when the attack fit already passes on its own and the recogniser,
-      // on the first four views, names the charted chord with confidence, the two agree and
-      // more views cannot change the decision.
-      if(rd.length<4||base.status!=='PASS')return null;
+      // Only rerun the recognizer when another analysis frame arrives.
+      // A named chart can resolve apparent extras from ringing harmonics
+      // if the complete triad also passes the direct-pitch checks.
+      if(rd.length<4||a.earlyViews===rd.length)return null;
+      if(base.status!=='PASS'&&!(symbol&&base.reason==='EXTRA'))return null;
+      a.earlyViews=rd.length;
       const early=ccRecognize(rd,null,a.fit,before,false);
       const p=early?.sure&&chordParse(early.heard),target=new Set(base.notes.map(m=>m%12));
       if(!p||p.pcs.length!==target.size||!p.pcs.every(pc=>target.has(pc)))return null;
       if(rd.some(v=>Ear.inGlide(v.t)||Ear.voiceAt(v.t)==='voice'))return null;
-      return {...base,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
+      const verdict=symbol?this.symbol(base,early,rd):base;
+      if(!verdict)return null;
+      return {...verdict,early:true,recognition:{heard:early.heard,sure:true,shape:early.fingering?.shape}};
     }
     if(open&&a.awaitSustain&&age<.50&&rd.length===a.lastViews)return null;
     a.lastViews=rd.length;
@@ -222,7 +242,6 @@ class LiveGuitar {
         if(check.sure&&chordParse(check.heard).pcs.every(pc=>base.notes.some(m=>m%12===pc)))result=check;
       }
     }
-    const symbol=plans.length===1&&plans[0].mode==='SYMBOL';
     if(symbol&&!voice&&!result&&rd.length>=11){
       // Exclude the initial string sweep and gate the sustained
       // section on its own. Never use this to clear a voice flag.

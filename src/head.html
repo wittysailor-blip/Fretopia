@@ -200,6 +200,9 @@ svg{display:block}
 .land .drums{gap:8px}.land .drum{height:46px;flex-direction:row;gap:8px;border-radius:14px}
 .land .listen-note{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:0;text-align:right}
 .land .listen-note span{display:none}.land .listen-note .meter{margin:0;width:120px;flex:none}
+#plLevel{width:100%;transform:scaleX(0);transform-origin:left;transition:transform .08s}
+#plHeard{font-variant-numeric:tabular-nums}
+.land #plHeard{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player.rot{inset:auto;left:50%;top:50%;width:var(--ph);height:var(--pw);transform:translate(-50%,-50%) rotate(90deg);padding-left:max(12px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-bottom))}
 .framed .player.rot{padding-left:40px;padding-right:22px}
 .player.rot.ccw{transform:translate(-50%,-50%) rotate(-90deg);padding-left:max(12px,env(safe-area-inset-bottom));padding-right:max(12px,env(safe-area-inset-top))}

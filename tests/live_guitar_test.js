@@ -3,9 +3,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
-const {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans}=new Function(
+const {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans,guitarFrameOK}=new Function(
   read('voicing')+read('listen')+read('hear')+require('./lesson_dsp')+
-  'return {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans};')();
+  'return {Ear,LiveGuitar,guitarSet,guitarDecision,guitarHint,guitarChordPlans,guitarFrameOK};')();
 Ear.want={voice:'notes'};
 Ear.viv=[];
 const sr=44100;
@@ -86,6 +86,13 @@ const makeFrame=(i,ms)=>{
 };
 const seq=ms=>Array.from({length:7},(_,i)=>makeFrame(i,ms));
 const d={heard:'D',sure:true};
+const earlyFrames=seq([50,57,66]).slice(0,4);
+const supported={...reject,matched:[50,57],reason:'EXTRA'};
+assert.equal(live.symbol(supported,d,earlyFrames)?.status,'PASS');
+assert.equal(live.symbol(reject,d,earlyFrames),null);
+assert.equal(live.symbol(supported,{...d,sure:false},earlyFrames),null);
+assert.equal(live.symbol(supported,d,seq([50,57,65]).slice(0,4)),null);
+assert.equal(live.symbol(supported,d,seq([50,57]).slice(0,4)),null);
 const ok=live.symbol(reject,d,seq([50,57,66]));
 assert.equal(ok.status,'PASS');
 assert.deepEqual(ok.matched,[50,57,66]);
@@ -111,6 +118,26 @@ for(const v of disputed){v.pe[5]=.1;v.peaks[65-v.m0]=.8;}
 assert.equal(live.symbol(reject,d,disputed),null,'ambiguous direct third');
 assert.equal(live.symbol(reject,d,seq([50,57,66,60,63,68])),null,'outside tones');
 assert.equal(live.symbol(reject,{heard:'Dm',sure:true},seq([50,57,66])),null);
+// With a five- or six-string diagram, the three tones still suffice
+// for a named triad. An explicit shape keeps its own coverage rule.
+for(const [notes,tones,name] of [
+  [[40,47,52,55,59,64],[55,59,64],'Em'],
+  [[45,52,57,60,64],[57,60,64],'Am']
+]){
+  const base={...reject,notes},result={heard:name,sure:true};
+  const frames=seq(tones);
+  assert.deepEqual(live.symbol(base,result,frames)?.matched,tones);
+  assert.equal(guitarFrameOK(frames[0],{...base,status:'PASS'},{}),false);
+  assert.equal(live.symbol(base,result,seq(tones.slice(1))),null);
+}
+// A transient harmonic in the sweep should not outweigh a sustained
+// third. A steady competing third at the attack must still veto it.
+const sweep=[makeFrame(-2,[50,57]),makeFrame(-1,[50,57]),...seq([50,57,66])];
+for(const v of sweep.slice(0,2))v.pe[5]=4;
+assert.equal(live.symbol(reject,d,sweep)?.status,'PASS');
+assert.equal(live.symbol(reject,{...d,sure:false},sweep),null);
+for(const v of sweep.slice(0,2))v.peaks[65-v.m0]=.5;
+assert.equal(live.symbol(reject,d,sweep),null);
 const interrupted=seq([]);
 interrupted[1]=makeFrame(1,triad.notes);
 interrupted[3]=makeFrame(3,triad.notes);

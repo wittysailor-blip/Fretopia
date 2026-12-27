@@ -46,7 +46,7 @@ function replay(rate,pcm,options={}){
     if(stall&&ctx.currentTime>2.09&&ctx.currentTime<2.33)continue;
     if(ctx.currentTime>=tick/fps){p.frame();tick=Math.floor(ctx.currentTime*fps)+1;}
   }
-  return {notes,events:p.notes,scores:p.scores(),streak:p.streak,attempts:e.attacks.list,credits:p.credits};
+  return {notes,events:p.notes,scores:p.scores(),streak:p.streak,attempts:e.attacks.list,credits:p.credits,pops:p.pops};
 }
 function add(x,sr,time,midi,amp=.04,decay=1){
   const f=440*2**((midi-69)/12);
@@ -57,6 +57,22 @@ function add(x,sr,time,midi,amp=.04,decay=1){
   return x;
 }
 const fresh=rate=>new Float32Array(Math.round(rate*3.3));
+// A short pitch-estimation wobble on a ringing string, or a step at a
+// fresh pluck, must not trigger the 600 ms vocal glide exclusion.
+function glide(cents,pluck){
+  const {Ear:e}=setup();
+  Object.assign(e,{sr:48000,endW:0,endT:0,lat:0,vons:[],vgl:[],viv:[],want:{voice:'notes'},attacks:{list:[]}});
+  cents.forEach((x,i)=>{
+    if(i===pluck)e.attacks.list.push({id:i,t:i*1024/e.sr});
+    e.pitch={clar:.95,f:196*2**(x/1200)};
+    e.voicePitch((i+1)*1024);
+  });
+  return e.viv.length>0;
+}
+assert.equal(glide([9,11,10,84,-4,13]),false);
+assert.equal(glide([0,24,50,230,260,266],3),false);
+assert.equal(glide([0,24,50,80,106,129]),true);
+assert.equal(glide([0,-22,-49,-72,-97,-122]),true);
 const states=r=>r.notes.map(n=>n.state||'pending');
 for(const rate of [44100,48000]){
   const {GuitarAttacks,Player:p}=setup();
@@ -178,6 +194,7 @@ for(const rate of [44100,48000]){
       assert.notEqual(twice.notes[0].attackId,twice.notes[1].attackId);
       const wrong=replay(rate,one,{target:target===40?64:40,wait});
       assert.equal(wrong.streak,0);assert.equal(wrong.notes[0].score,0);
+      if(wait)assert.ok(wrong.pops.some(pop=>pop.txt==='Try again'),'wrong pluck gets feedback');
     }
   }
   const low=add(fresh(rate),rate,2.08,40,.002);

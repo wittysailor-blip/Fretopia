@@ -329,13 +329,15 @@ function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.p
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
 Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std']?.m||[],capo=a.capo??0,out=[];let prev=null;
   const ev=partEvents(a).sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
-  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
+  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,toleranceMs:e.toleranceMs,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
     const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
     const uniform=offsets.every(x=>x===offsets[0]);
     const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
     out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
-      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,grading:e.grading,start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
+      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,
+      grading:e.grading??(uniform&&!e.alternatives?'SYMBOL':'CHORD'),toleranceMs:e.toleranceMs,
+      start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
   return{notes:guitarEvents(out,a.mode==='tab'?'tab':'chords',a.bpm??120),
     total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
 // The editor keeps both palettes in one draft. Only the active part plays.
@@ -366,7 +368,7 @@ Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const min
 Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
   R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
   if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
-  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Speaker backing is for unscored practice',v:S.out==='phones'?'On':'Off',changed:false});
+  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Headphones help keep the song out of the mic',v:S.out==='phones'?'On':'Off',changed:false});
   R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
   if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
 Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.clearAttempts();P.armClock();P.opts();P.pad();return true;}
