@@ -21,13 +21,13 @@ function pluck(m){if(cache.has(m))return cache.get(m);
   const x=new Float32Array(raw.buffer,raw.byteOffset,raw.byteLength/4),ratio=2**((m-k)/12),y=new Float32Array(Math.min(sr,Math.floor((x.length-1)/ratio)));
   for(let i=0;i<y.length;i++){const p=i*ratio,j=Math.floor(p);y[i]=x[j]+(p-j)*(x[j+1]-x[j]);}cache.set(m,y);return y;}
 function level(x,db){let max=0,sum=0;for(let i=0;i<x.length;i++){sum+=x[i]*x[i];if(i>=1024)sum-=x[i-1024]*x[i-1024];if(i>=1023)max=Math.max(max,sum/1024);}if(max)for(let i=0;i<x.length;i++)x[i]*=10**(db/20)/Math.sqrt(max);}
-function signal(notes,db,hum=false){const x=new Float32Array(5*sr),noise=new Float32Array(x.length);
-  notes.forEach((m,j)=>{const y=pluck(m),at=Math.round((2.08+j*.02)*sr);for(let i=0;i<y.length;i++)x[at+i]+=y[i];});level(x,db);
+function signal(notes,db,hum=false,spacing=.02){const x=new Float32Array(5*sr),noise=new Float32Array(x.length);
+  notes.forEach((m,j)=>{const y=pluck(m),at=Math.round((2.08+j*spacing)*sr);for(let i=0;i<y.length;i++)x[at+i]+=y[i];});level(x,db);
   if(hum){for(let i=0;i<x.length;i++)noise[i]=Math.sin(i*2*Math.PI*50/sr)+.4*Math.sin(i*2*Math.PI*100/sr)+.2*Math.sin(i*2*Math.PI*150/sr);
     level(noise,-40);for(let i=0;i<x.length;i++)x[i]+=noise[i];}return x;}
-function replay(x,target,wait=false,second=false){const ctx={currentTime:0},mic={gate:.012,hist:[]},noop=()=>{},progress={parentNode:{classList:{contains:()=>false}},style:{}};
+function replay(x,target,wait=false,second=false,grading){const ctx={currentTime:0},mic={gate:.012,hist:[]},noop=()=>{},progress={parentNode:{classList:{contains:()=>false}},style:{}};
   const {Ear:e,Hear:h,Player:p,ccJudge}=make(ctx,mic,id=>id==='#plProg'?progress:null,()=>ctx.currentTime,(v,a,b)=>Math.min(b,Math.max(a,v)),noop,noop);
-  const n={chord:target,start:0,beats:second?2:4},notes=second?[n,{chord:target,start:2,beats:2}]:[n],rd=[];
+  const n={chord:target,grading,start:0,beats:second?2:4},notes=second?[n,{chord:target,grading,start:2,beats:2}]:[n],rd=[];
   Object.assign(p,{kind:'chords',notes,total:4,bpm:120,speed:1,mode:'mic',wait,running:true,listen:false,lastAudio:0,flushTime:noop,hud:noop,btn:noop,finish(){this.running=false;}});
   p.reset();e.setup();Object.assign(e,{sr,active:true,lat:0,want:{chroma:true,pitch:true,voice:'chords'}});h.start(sr,'guitar');
   const view=h.onView.bind(h);h.onView=v=>{view(v);if(v.chroma&&v.tC>=2.1&&v.tC<=2.5)rd.push(v.chroma);};
@@ -68,6 +68,15 @@ const mixed={bars:1,meter:4,bpm:90,ev:[{b:0,c:'G',d:2},{b:2,c:'D',d:2},{b:0,s:4,
 const chords=partNotes({a:{...mixed,mode:'chords'}}).notes;
 assert.deepEqual(chords.map(n=>n.chord),['G','D']);
 assert.ok(chords.every(n=>n.plans.length));
+assert.ok(chords.every(n=>n.plans[0].mode==='SYMBOL'));
+const partChord=opts=>partNotes({a:{...mixed,mode:'chords',ev:[{b:0,c:'E',...opts}]}}).notes[0];
+assert.equal(partChord({grading:'EXACT'}).plans[0].mode,'EXACT');
+assert.equal(partChord({grading:'CHORD'}).plans[0].mode,'CHORD');
+assert.equal(partChord({alternatives:[]}).plans[0].mode,'CHORD');
+assert.equal(partChord({toleranceMs:0}).toleranceMs,0);
+assert.equal(a('dropd').plans[0].mode,'CHORD');
+assert.equal(a('half').plans[0].mode,'SYMBOL');
+assert.equal(partNotes({a:{...mixed,mode:'tab',ev:[{s:2,b:1,f:0,toleranceMs:60}]}}).notes[0].toleranceMs,60);
 const tabs=partNotes({a:{...mixed,mode:'tab'}}).notes;
 assert.equal(tabs.length,1);
 assert.deepEqual(tabs[0].plans[0].notes,[59,64]);
@@ -159,6 +168,17 @@ for(const [label,target,notes,db,hum,expected] of cases){const pcm=signal(notes,
     if(expected)assert.ok(r.attack>2&&r.attack<2.5,label+' needs a detected strum');
     if(label==='hum only')assert.equal(r.attack,-1,'hum must not trigger an attack');
     assert.equal(r.checker,expected,`${label} checker ${JSON.stringify(r)}`);}}
+// Slow downstroke and upstroke. Both have a strong major-seventh
+// template during the sweep despite an unambiguous minor third later.
+for(const [name,notes] of [['Em',[40,47,52,55,59,64]],['Am',[64,60,57,52,45]]]){
+  const pcm=signal(notes,-26,false,.042);
+  for(const wait of [false,true]){
+    const correct=replay(pcm,name,wait,false,'SYMBOL');
+    assert.equal(correct.state,'hit',name+' sweep '+JSON.stringify(correct));
+    const wrong=replay(pcm,name[0],wait,false,'SYMBOL');
+    assert.notEqual(wrong.state,'hit',name+' awarded as major');
+  }
+}
 const full=signal([40,47,52,56,59,64],-26),one=replay(full,'E',false,true);
 assert.equal(one.states[0],'hit');assert.notEqual(one.states[1],'hit','a held E must not score the second E');
 const twice=new Float32Array(full);for(let i=Math.round(2.08*sr);i<full.length-sr;i++)twice[i+sr]+=full[i];

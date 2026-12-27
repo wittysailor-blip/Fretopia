@@ -43,7 +43,11 @@ Popular rock, pop and Bollywood songs are copyrighted. The app ships no recordin
 - Tabla: low-band versus mid-band energy at each onset (bayan, dayan or both).
 - Latency: measured from the count-in clicks.
 
-### Guitar scoring in version 80
+### Guitar scoring in version 82
+
+The guitar player shows microphone level and the last matched note or chord. In Wait for me, the target stays on the line until it is played. A pluck that arrives before the next screen refresh is checked against the time the target opened. A change between strings starts a new pitch window so that a jump or a brief wobble is less likely to be confused with speech.
+
+On Android, a continuous sample stream without a hardware timestamp uses **Pitch only**. The player uses the sample count to associate attacks with nearby cues and checks pitch coverage without awarding timing points or displaying early/late judgements. If capture stops or samples are missing, the affected cues remain unscored.
 
 Tabs on different strings at the same beat keep their individual fret cues and earn one score. Play all the written pitches together. The player checks distinct sounding pitches, so a unison cannot tell us which physical string you played. Single notes still use YIN first. A new pluck under a ringing string can also score when the continuous tracker and two direct peak readings agree.
 
@@ -89,7 +93,7 @@ For authored chords, the default grading is `CHORD`. Set `grading` to `EXACT` to
 
 The player and chord checker group short energy rises and tonal flux peaks into attacks. A pluck or strum can earn one hit. Wait for me requires another attack after advancing. Timed practice grades the original attack against the nearest target, even when a quiet bass note takes longer to confirm. The default windows are ±300 ms for beginner, ±200 ms for intermediate and ±150 ms for advanced, measured in song time.
 
-Clipping is checked on the microphone samples before filtering. A capture gap, invalid samples, overloaded input or ambiguous overlap can leave a target ungraded. Wait for me lets the player retry. An ordinary missed note still counts as a miss. Speaker backing and guide playback are unscored while audible. Use a lesson without a recording, backing or guide for timed scoring. The video cursor and the self-reported headphones setting cannot establish when a sound reached the player. Wait for me can still grade notes without a timing clock in supported lessons.
+Clipping is checked on the microphone samples before filtering. A capture gap, invalid samples, overloaded input or ambiguous overlap can leave a target ungraded. Wait for me lets the player retry. An ordinary missed note still counts as a miss. Turn off the melody guide for timed scoring. Backing tracks can play during scoring. Headphones help keep the backing out of the microphone.
 
 ### Phase 3C guitar timing
 
@@ -168,6 +172,7 @@ node tests/guitar_integrity_test.js  # attack ownership, clipping, quiet low E a
 node tests/capture_timing_test.js    # capture clock and interruption handling
 node tests/guitar_filter_test.js     # input filtering and playback routes
 node tests/soft_tab_test.js       # soft single notes and octave controls; ffmpeg required
+node tests/live_guitar_test.js    # named triads, missing tones and overlapping notes
 node tests/chord_verdict_test.js   # chord scoring in timed, wait and checker modes; ffmpeg required
 node tests/pitch_test.js           # multipitch, learned chroma and quiet string checks
 node tests/transcription_test.js   # continuous notes, bends, repeated picks, overlap and random noise
@@ -181,6 +186,7 @@ node tests/lab_eval.js "$CHORDS_DIR" test  # also evaluate 1,500 recorded guitar
 node tests/strum_test.js "$CHORDS_DIR"  # compare strum detection and final names with 500 generated negatives
 pip install playwright numpy scipy && python -m playwright install chromium   # once; ffmpeg needed too
 python3 tests/chord_noise_test.py # Lab noise rejection and quiet strums through the fake mic
+python3 tests/native_bridge_test.py # simulated Android capture, landscape feedback and pitch-only grading
 python3 tests/mic_test.py quick   # 4 cases, about 2 minutes
 python3 tests/mic_test.py         # all 10 cases
 ```

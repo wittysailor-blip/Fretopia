@@ -8,13 +8,13 @@ function section(from,to){
   assert(i>=0&&j>i,from);
   return page.slice(i,j);
 }
-const load=new Function('ctx','Mic','S','now','buzz','Worker','URL','Blob',
+const load=new Function('ctx','Mic','S','now','buzz','Worker','URL','Blob','NATIVE',
   section('function createNoteTracker(', 'function openTranscription(')+
   section('function createGuitarDSP()', 'const guitarDSP=')+
   section('function createPracticeAudio()', 'const Practice={')+
   section('const Practice={','\n};')+'\n};\n'+section('\nconst Player={','function rr(')+
   'return {GuitarClock,guitarPoints,evenRound,Player,Practice,Ear};');
-function fixture(){
+function fixture(native){
   const ctx={currentTime:0},mic={gate:.008},noop=()=>{};
   class Inline {
     constructor(source){
@@ -26,7 +26,7 @@ function fixture(){
     flush(){for(const m of this.replies.splice(0))this.onmessage({data:m});}
     terminate(){}
   }
-  const api=load(ctx,mic,{inst:'guitar'},noop,noop,Inline,{createObjectURL:b=>b.js},class{constructor(parts){this.js=parts.join('');}});
+  const api=load(ctx,mic,{inst:'guitar'},noop,noop,Inline,{createObjectURL:b=>b.js},class{constructor(parts){this.js=parts.join('');}},native);
   const p=api.Player;
   Object.assign(p,{kind:'tab',key:'guitar',running:true,mode:'mic',bpm:120,speed:1,
     notes:[{start:0,beats:.1,midi:50}],t:-2,lastAudio:0,wait:false,clicks:[],pops:[],
@@ -80,6 +80,20 @@ function fixture(){
   assert.equal(Practice.worker,null);
 }
 {
+  const {p}=fixture();
+  p.wait=true;p.outLag=()=>.07;
+  let shown;
+  p.draw2=()=>{shown=p.t;};
+  for(const beat of [0,.02,1]){
+    p.t=beat;p.draw();
+    assert.equal(shown,beat,'WAIT cursor stays on the target, including just after a hit');
+    assert.equal(p.t,beat);
+  }
+  p.wait=false;p.draw();
+  assert.equal(shown,.86,'timed playback still compensates output latency');
+  assert.equal(p.t,1);
+}
+{
   const {p,ctx,Practice,Ear}=fixture();
   const Parts={recordPass(){}};
   new Function('Parts','toast',section('Parts.loop=function(P)','function scoreOf(P)'))(Parts,()=>{});
@@ -111,9 +125,11 @@ function fixture(){
   assert.deepEqual(p.scores(),[]);
 }
 function replay(sr,midi,packets,delay,options={}){
-  const {p,Ear,Practice,ctx}=fixture();
+  const {p,Ear,Practice,ctx,mic}=fixture(options.native);
+  mic.native=!!options.native;
+  Ear.hardwareTiming=!!options.hardware;
   const n=p.notes[0];n.midi=midi;n.plans[0].notes=[midi];
-  if(options.wait){p.wait=true;p.armClock();p.waitTarget=n;n.waitSince=1;}
+  if(options.wait){p.wait=true;p.armClock();}
   if(options.chord){
     p.kind='chords';n.chord='E';n.plans=[{mode:'CHORD',notes:[40,47,52,56,59,64],slots:[40,47,52,56,59,64]}];
   }
@@ -133,6 +149,11 @@ function replay(sr,midi,packets,delay,options={}){
   for(let i=0;i<buf.length;){
     const d=buf.subarray(i,i+packets[k++%packets.length]);
     i+=d.length;ctx.currentTime=i/sr;
+    // The UI publishes the target after the frame that crosses the line.
+    // Its opening time is the crossing itself, even if audio arrived first.
+    if(p.wait&&!p.waitTarget&&ctx.currentTime>=1+(options.frameDelay||0)){
+      p.t=0;p.waitTarget=n;n.waitSince=1;
+    }
     if(options.speed&&ctx.currentTime>1.12&&p.speed===1)p.setSpeed(.5);
     Ear.push(d,ctx.currentTime,false);
     if(!worker)worker=Practice.worker;
@@ -163,6 +184,17 @@ function replay(sr,midi,packets,delay,options={}){
   return {state:n.state,points:credit?.points,ns:credit?.signedErrorNs};
 }
 for(const sr of [44100,48000]){
+  const onBeat={wait:true,onset:1,frameDelay:1/30};
+  const native={attached:true,lastEnd:0,interrupted:false};
+  const fallback={native,onset:1.09};
+  assert.deepEqual(replay(sr,50,[480],false,fallback),{state:'hit',points:100,ns:null});
+  assert.equal(replay(sr,50,[480],false,{...fallback,tones:[55]}).state,'miss');
+  assert.equal(replay(sr,50,[480],false,{...fallback,onset:1.36}).state,'miss');
+  assert.ok(replay(sr,50,[480],false,{...fallback,hardware:true}).ns>0);
+  assert.equal(replay(sr,50,[256],false,onBeat).state,'hit');
+  assert.equal(replay(sr,40,[480],false,{...onBeat,chord:true,tones:[40,47,52,56,59,64]}).state,'hit');
+  // A note already ringing from the count-in must not unlock the target.
+  assert.equal(replay(sr,50,[256],false,{...onBeat,onset:.85}).state,undefined);
   for(const midi of [50,55]){
     const result=replay(sr,midi,[480],false);
     assert.equal(result.state,'hit');assert(result.ns>0&&result.ns<80000000);
