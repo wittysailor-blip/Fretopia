@@ -83,7 +83,7 @@ $('#hscroll').addEventListener('click',e=>{const b=e.target.closest('[data-song]
 function parseSong(song){if(song.part)return Parts.notes(song.part);let t=0;const out=[];
   if(song.kind==='bols'){let seq=[],dur=1;if(song.bols)seq=song.bols.split(/\s+/);else{const T=TAALS[song.taal];for(let r=0;r<song.cycles*(song.dugun?2:1);r++)seq.push(...T.bols);dur=song.dugun?.5:1;}
     seq.forEach(b=>{out.push({bol:b,rest:b==='_',start:t,beats:dur,lanes:bolLanes(b)});t+=dur;});return{notes:out,total:t};}
-  if(song.kind==='chords'){for(const tok of song.chords.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1,shape=CHORD_SHAPES[nm]||[];out.push({chord:nm,shape,midis:shape.map((f,i)=>f<0?null:OPEN[i]+f).filter(x=>x!=null),start:t,beats});t+=beats;}return{notes:out,total:t};}
+  if(song.kind==='chords'){for(const tok of song.chords.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1,shape=CHORD_SHAPES[nm]||[];out.push({chord:nm,grading:'SYMBOL',shape,midis:shape.map((f,i)=>f<0?null:OPEN[i]+f).filter(x=>x!=null),start:t,beats});t+=beats;}return{notes:out,total:t};}
   if(song.kind==='sargam'||song.lib){const p=libParse(song.notes);if(song.kind==='tab')p.notes.forEach(n=>{if(n.rest)return;const m=song.base+n.semi;Object.assign(n,{midi:m},song.strings?tabOn(m,song.strings):tabPos(m));});return p;}
   for(const tok of song.notes.trim().split(/\s+/)){let[nm,du]=tok.split(':');const beats=du?parseFloat(du):1;if(nm==='_'){out.push({rest:true,start:t,beats});t+=beats;continue;}const midi=nameMidi(nm);out.push({midi,...(song.strings?tabOn(midi,song.strings):tabPos(midi)),start:t,beats});t+=beats;}
   return{notes:out,total:t};}
@@ -117,7 +117,8 @@ const Player={
   /* a tab note counts once its pitch has held this many reads (~21 ms each): speech never holds, a plucked string does */
   noteHold:5,open(song,list,o){if(Orient.mode()==='rot')Orient.listen();const cont=!!$('#player');if(cont)this.close(true,true);ac();this.part=song.part||null;this.challenge=(o&&o.challenge)||null;this.song=song;this.list=list||HOME.list;this.key=S.inst||'guitar';this.kind=song.kind;const p=parseSong(song);this.notes=p.notes;this.total=p.total;this.bpm=song.bpm;this.speed=1;
     if(this.kind==='sargam'){const s=this.notes.filter(n=>!n.rest).map(n=>n.semi);this.min=Math.min(...s)-1;this.max=Math.max(...s)+1;}
-    const micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
+    const micOK=!!NATIVE||!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia);
+    this.mode=S.input||(micOK?'mic':'tap');this.wait=this.kind!=='bols';this.guide=false;if(this.part&&!this.challenge){this.mode=(S.input||'mic')==='mic'&&micOK&&!song.part.preview?'mic':'off';this.wait=false;}if(this.challenge)this.wait=false;Ear.want.chroma=this.kind==='chords';
     const el=document.createElement('section');el.className='player';el.id='player';
     el.innerHTML=`<div class="pl-top"><button class="ib" id="plX" aria-label="Close">${IC.x}</button><div class="pl-title"><b>${song.title}</b><small>${I[this.key].name}</small></div><span></span></div>
       <div class="pl-prog"><i id="plProg"></i></div>
@@ -126,7 +127,7 @@ const Player={
       <div class="pl-ctrl"><button class="round" id="plListen" aria-label="Hear it first">${IC.ear}</button><button class="round big" id="plPlay" aria-label="Play">${IC.play}</button><button class="round" id="plRestart" aria-label="Restart">${IC.restart}</button>${Parts.recBtn()}</div>
       <div class="opts" id="plOpts"></div><div class="pad-area" id="plPad"></div>`;
     SCREEN.appendChild(el);if(this.part)Parts.decorate(this,el);if(this.challenge)Parts.chDecorate(this,el);this.wire();this.opts();this.pad();this.reset();;this.enter(cont)},
-  close(silent,instant){this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;closeSheet();const el=$('#player');if(!el)return;el.id='';
+  close(silent,instant){this.inputToken=(this.inputToken||0)+1;this.pause();if(this.part)Parts.onClose(this);else Clip.stop();this.flushTime();this.elapsed=0;Mic.stop();Mic.echo=false;Ear.want.pitch=true;Ear.want.voice=null;Ear.want.backing=false;closeSheet();const el=$('#player');if(!el)return;el.id='';
     const done=()=>{el.remove();if(!instant){$('.pl-back')?.remove();Orient.release();}if(!silent)renderHome();};
     if(instant){done();return;}this.leave(el,done);},
   /* ---------- landscape: rotate in, rotate out ---------- */
@@ -168,12 +169,52 @@ const Player={
     $('.pl-stage').addEventListener('pointerdown',e=>{if((this.kind==='tab'||this.kind==='chords')&&this.mode==='tap'){e.preventDefault();this.tap({any:true});}});},
   optDo(c){if(this.part&&!this.challenge&&Parts.optClick(this,c))return;
       if(c==='input')c=this.mode==='mic'?'tap':'mic';
-      if(c==='mic'){this.mode='mic';S.input='mic';saveS();Mic.start().then(ok=>{if(!ok){this.mode='tap';this.msg(micWhy());}else this.msg('Listening');this.opts();this.pad();});}
-      if(c==='tap'){this.mode='tap';S.input='tap';saveS();Mic.stop();}if(c==='wait')this.wait=!this.wait;if(c==='guide')this.guide=!this.guide;if(c==='speed')this.speed=this.speed===1?.75:this.speed===.75?.5:1;this.opts();this.pad();this.hud();},
-  /* a YouTube song plays through the phone: unless the player says it's in headphones, cancel it out of the mic */
-  echoWanted(){return!!(this.part&&this.part.yt&&this.part.song!==false&&S.out!=='phones');},
+      if(c==='mic'){this.mode='mic';S.input='mic';saveS();this.refreshInput();}
+      if(c==='tap'){this.inputToken=(this.inputToken||0)+1;this.mode='tap';this.clearAttempts();this.armClock();S.input='tap';saveS();Mic.stop();}if(c==='wait'){this.wait=!this.wait;this.clearAttempts();this.armClock();}if(c==='guide'){this.guide=!this.guide;if(this.running||Mic.active)this.refreshInput();}
+      if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();if(this.running||Mic.active)this.refreshInput();}if(c==='speed')this.setSpeed(this.speed===1?.75:this.speed===.75?.5:1);this.opts();this.pad();this.hud();},
+  backingOn(){
+    const p=this.part;
+    return !!(p&&p.song!==false&&(p.yt||p.r?.src==='demo'));
+  },
+  echoWanted(){return (this.backingOn()||!!this.guide)&&S.out!=='phones';},
+  configureInput(){
+    const song=this.backingOn(),speaker=this.echoWanted();
+    Ear.want.backing=speaker;
+    if(this.key!=='guitar'||this.listen||this.mode!=='mic'){Ear.endFilter();return;}
+    if(!speaker){
+      if(this.t<0||Ear.filter?.reference||!Ear.filter?.ready)Ear.configureFilter('room');
+      return;
+    }
+    const source=song&&this.part.yt?this.part.media?.reference?.():ctx.guitarMix;
+    Ear.configureFilter('speaker',source);
+  },
+  muteBleed(reason){
+    if(this.backingOn()){this.part.song=false;this.part.media?.vol(false);}
+    this.guide=false;
+    this.opts();this.msg(reason+' Backing muted. Use headphones to play along.');
+  },
+  async prepareInput(){
+    const token=this.inputToken=(this.inputToken||0)+1;
+    let ok=await Mic.setEcho(this.echoWanted())||await Mic.start();
+    if(token!==this.inputToken)return null;
+    if(this.key==='guitar'&&this.echoWanted()&&(ok?Mic.echoReal!==true:Mic.err==='unsupported')){
+      this.muteBleed('Echo control unavailable.');
+      ok=await Mic.setEcho(false)||await Mic.start();
+    }
+    if(token!==this.inputToken)return null;
+    if(ok){this.configureInput();if(this.running)this.armClock();}
+    return ok;
+  },
+  async refreshInput(){
+    if(this.mode!=='mic'||(this.running&&this.listen))return;
+    this.captureGap(null);
+    const ok=await this.prepareInput();
+    if(ok===null)return;
+    if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.msg(micWhy());}
+    this.opts();this.pad();this.hud();
+  },
   /* one quiet settings button instead of a row of switches: the defaults (mic on, full speed, wait for me, no guide
-     sound, song cancelled out of the mic) are what most people want, so they're never asked. The button shows only
+     sound, speaker playback unscored) are what most people want, so they're never asked. The button shows only
      what has been changed from them */
   opts(){const R=this.optRows(),off=R.filter(r=>r.changed).map(r=>r.short||r.l);
     $('#plOpts').innerHTML=`<button class="opt opt-gear" data-c="gear" aria-label="Settings"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>${off.length?`<span>${off.join(' · ')}</span>`:''}</button>`;},
@@ -181,38 +222,316 @@ const Player={
     R.push({c:'speed',l:'Speed',v:sp,changed:this.speed!==1,short:sp});
     if(this.kind!=='bols')R.push({c:'wait',l:'Wait for me',d:'The song pauses until you play the note',v:this.wait?'On':'Off',changed:!this.wait,short:'No wait'});
     if(this.kind==='tab'||this.kind==='chords')R.push({c:'input',l:'Listen with the mic',d:'Off: tap the screen instead',v:this.mode==='mic'?'On':'Off',changed:this.mode!=='mic',short:'Tap'});
-    if(this.kind!=='bols')R.push({c:'guide',l:'Play the notes with me',v:this.guide?'On':'Off',changed:this.guide,short:'Guide'});return R;},
+    if(this.kind!=='bols')R.push({c:'guide',l:'Play the notes with me',v:this.guide?'On':'Off',changed:this.guide,short:'Guide'});
+    if(this.key==='guitar'&&this.mode==='mic')R.push({c:'out',l:'Using headphones',v:S.out==='phones'?'On':'Off',changed:false});
+    return R;},
   settings(){const R=this.optRows();sheet(`<span class="grab"></span><p class="eyebrow">Play-along</p><h2>Settings</h2><div class="pick">${R.map(r=>`<button class="row" data-c="${r.c}"><span class="t"><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span><span class="r">${r.v}</span></button>`).join('')}</div>`);
     $('#sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(b){this.optDo(b.dataset.c);setTimeout(()=>{if($('#sheet'))this.settings();},b.dataset.c==='input'||b.dataset.c==='pmic'?400:0);}else if(e.target.id==='sheet')closeSheet();};},
   /* the pad, plus the song's chords to tap and learn (chord songs) */
-  pad(){this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
+  pad(){const preview=this.previewReason();if(preview){
+      const tip=preview==='CLOCK'?'Waiting for mic audio':'Guide on · Turn it off for a score';
+      const el=$('#plPad');if(el)el.innerHTML='<div class="listen-note"><b>'+tip+'</b></div>';
+      return;
+    }
+    this.pad0();if(this.kind==='chords'){const P=$('#plPad');if(P)P.insertAdjacentHTML('afterbegin',chordStrip(this.notes.filter(n=>n.chord).map(n=>n.chord),'Chords',true));}},
   pad0(){const P=$('#plPad');if(this.mode==='off'){P.innerHTML=`<div class="listen-note"><b>${this.part&&this.part.novideo?'Play along at the tempo':'Play along with the '+(this.part&&this.part.yt?'recording':'song')}</b><span>Turn on the mic in settings to get a score</span></div>`;return;}if(this.kind==='bols'&&this.mode!=='mic'){P.innerHTML=`<div class="drums"><button class="drum" data-l="b">Bayan<small>Left · F</small></button><button class="drum" data-l="d">Dayan<small>Right · J</small></button></div>`;
       P.querySelectorAll('.drum').forEach(d=>d.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({lane:d.dataset.l});d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),110);}));return;}
-    if(this.mode==='mic'){P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span></div>`;return;}
+    if(this.mode==='mic'){
+      const input=this.key==='guitar'?'<b id="plHeard">Mic ready</b><div class="meter" aria-hidden="true"><i id="plLevel"></i></div>':'';
+      P.innerHTML=`<div class="listen-note"><span>${this.kind==='bols'?'Play each bol as it reaches the line':this.kind==='chords'?'Strum each chord as it reaches the line':'Play each note on your '+(this.key==='vocals'?'voice':I[this.key].name.toLowerCase())+' as it reaches the line'}</span>${input}</div>`;return;}
     if(this.kind==='tab'||this.kind==='chords'){P.innerHTML=`<button class="tapbig" id="plTap">${this.kind==='chords'?'Tap to strum as each chord reaches the line':'Tap as each note reaches the line'}</button>`;$('#plTap').addEventListener('pointerdown',e=>{e.preventDefault();this.tap({any:true});e.currentTarget.classList.add('hit');setTimeout(()=>$('#plTap')?.classList.remove('hit'),100);});return;}
     const semis=[...new Set(this.notes.filter(n=>!n.rest).map(n=>n.semi))].sort((a,b)=>a-b);
     P.innerHTML=`<div class="swaras">${semis.map((s,i)=>{const pc=((s%12)+12)%12,oct=Math.floor(s/12);return `<button data-s="${s}"><span style="${KOMAL[pc]?'text-decoration:underline':''}">${DEVA[pc]}${oct>0?'̇':''}</span><small>${oct<0?'low':oct>0?'high':i+1}</small></button>`;}).join('')}</div>`;
     P.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();this.tap({semi:+b.dataset.s,btn:b});}));},
   msg(m){const el=$('#plMsg');if(!el)return;el.textContent=m;el.hidden=false;chime();clearTimeout(this.mt);this.mt=setTimeout(()=>el.hidden=true,3500);},
-  reset(){this.flushTime();Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
-    this.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
-  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
-    if(!listen&&this.mode==='mic'){const ok=await Mic.setEcho(this.echoWanted())||await Mic.start();if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
-    this.running=true;this.lastAudio=ctx.currentTime;Hear.take();this.btn();if(this.part)Parts.onStart(this);},
-  pause(){this.running=false;this.btn();if(this.part)Parts.onPause(this);},
-  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));},
+  reset(){this.flushTime();this.beginPass(true);Ear.tabPitchMinRms=null;this.bleed=false;this.vq=[];this.runPv=null;this.runStart=null;this.clicks=[];this.calib=[];this.pulse=0;this.t=-4;this.ended=false;this.trail=[];this.pops=[];this.nextTick=-4;this.nextIdx=0;this.matchAcc=0;this.floor=[];this.elapsed=0;this.streak=0;this.best=0;this.heard=null;this.lastWaitCh=null;this._songCh=null;this.envLo=null;this.lastCh=null;this.lastP=null;
+    this.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,off:null,offs:null,cw:0,cs:0,cents:null,other:0,early:0,M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false}));this.hud();this.btn();if(this.part)Parts.onReset(this);},
+  async start(listen=false){ac();Ear.want.pitch=this.kind!=='bols';Ear.want.voice=this.kind==='chords'?'chords':'notes';Ear.want.backing=this.echoWanted();if(this.running){this.pause();return;}if(this.ended)this.reset();this.listen=listen;
+    if(!listen&&this.mode==='mic'){const ok=await this.prepareInput();if(ok===null)return;if(!ok){this.mode=this.part&&!this.challenge?'off':'tap';this.opts();this.pad();this.msg(micWhy());}else this.pad();}
+    if(this.listen)Ear.endFilter();
+    this.clearAttempts();this.running=true;this.lastAudio=ctx.currentTime;this.armClock();Hear.take();this.btn();if(this.part)Parts.onStart(this);},
+  pause(){
+    if(this.running&&this.clock)this.t=this.beatAt(ctx.currentTime);
+    if(this.running&&this.guitarMic()&&!this.wait){
+      const pending=typeof Practice!=='undefined'&&Practice.worker?Practice.pending:(this.guitarPending||[]).map(x=>x.n.eventId);
+      for(const i of pending)if(!this.notes[i].judged)this.notes[i].reason='CANCELLED';
+    }
+    this.running=false;this.clearAttempts();this.clock=null;this.btn();if(this.part)Parts.onPause(this);
+  },
+  btn(){const b=$('#plPlay');if(!b)return;b.innerHTML=this.running&&!this.listen?IC.pause:IC.play;$('#plListen').classList.toggle('on',!!(this.running&&this.listen));
+    if(!this.running||this.listen)this.micFeedback(null);},
+  micFeedback(det){
+    const label=$('#plHeard');if(!label)return;
+    const meter=$('#plLevel');
+    const level=det?Math.min(1,Math.sqrt(det.rms/.08)):0;
+    meter.style.transform='scaleX('+level.toFixed(2)+')';
+    let text=this.listen?'Demo':!this.running?'Mic ready':!det?'Waiting for mic audio':'Listening';
+    if(this.running&&!this.listen&&det){
+      const last=this.pops[this.pops.length-1];
+      const hit=last?.n.state==='hit'&&now()-last.t<.7?last.n:null;
+      if(hit){
+        const name=hit.chord||(hit.cues||[hit]).map(c=>midiName(c.midi)).join(' + ');
+        text='Matched '+name;
+      }else if(this.kind==='tab'&&det.held>=3&&det.heldF){
+        text='Heard '+midiName(69+12*Math.log2(det.heldF/440));
+      }else if(last&&now()-last.t<.7)text=last.txt;
+      if(!this.wait&&Mic.native&&!Ear.hardwareTiming)text+=' · Pitch only';
+    }
+    if(label.textContent!==text)label.textContent=text;
+  },
   bps(){return this.bpm*this.speed/60;},
+  armClock(){
+    this.clock=this.running&&this.guitarMic()&&!this.wait?
+      new GuitarClock(this.lastAudio,this.t,this.bpm,this.speed):null;
+  },
+  setSpeed(speed){
+    if(this.clock&&this.running)this.clock.change(ctx.currentTime,speed);
+    this.speed=speed;
+  },
+  songNs(t){
+    if(this.clock)return GuitarClock.at(this.clock.segments,t);
+    return evenRound(this.t*60e9/this.bpm)+evenRound((t-this.lastAudio)*1e9*this.speed);
+  },
   /* guitar notes count once their pitch has held ~110 ms (5 steady reads): speech rarely holds that long on one pitch */
   pitchVal(det){if(!det||!det.freq)return null;if(this.kind==='tab'&&Ear.voiceOn()&&det.held<this.noteHold&&!(det.held>=2&&this.expects(69+12*Math.log2(det.freq/440))))return null;return this.kind==='tab'?69+12*Math.log2(det.freq/440):12*Math.log2(det.freq/SA[this.key]);},
   pitchError(v,n){const delta=this.kind==='tab'?v-n.midi:v-n.semi;
-    return this.kind==='tab'&&this.key==='guitar'?delta:(((delta%12)+18)%12-6);},
+    return this.kind==='tab'&&(this.key==='guitar'||this.guitarMic())?delta:(((delta%12)+18)%12-6);},
   /* the note due about now: a pitch that holds two reads on it is let through early, so a soft or distant note isn't
      rated late. Speech would have to land on the very note the lesson expects and stay there, which it rarely does */
   expects(v){return this.notes.some(n=>!n.rest&&Math.abs(n.start-this.t)<=.75&&this.matches(v,n));},
   matches(v,n){return v!=null&&Math.abs(this.pitchError(v,n))<=.6;},
   current(){return this.notes.find(n=>!n.rest&&this.t>=n.start&&this.t<n.start+n.beats);},
-  sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab')guitarNote(n.midi,v,0,n.beats/this.bps());else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
-  hears(det,pv,n){if(this.kind==='chords'){if(!det||!det.chroma||det.rms<Mic.gate*.3)return false;this.chordHeard=chordFit(det.chroma.c,n.snd||n.chord).best;return chordFrameOK(det.chroma,n,n.waitAcc,1);}return this.matches(pv,n);},
+  sound(n,v=.35){if(!n||n.rest)return;if(this.kind==='chords'){n.midis.forEach((m,i)=>guitarNote(m,v*.8,i*.024,n.beats/this.bps()));return;}if(this.kind==='tab'){for(const cue of n.cues||[n])if(Number.isFinite(cue.midi))guitarNote(cue.midi,v,0,cue.beats/this.bps());}else if(this.kind==='sargam')playSwara(this.key,n.semi,Math.min(1.4,n.beats/this.bps()*.9),v);else n.lanes.forEach(l=>l==='b'?ready()&&bayan(v*.7,86):tablaHit(n.bol.toLowerCase()==='tin'||n.bol.toLowerCase()==='dhin'?'tin':'na',v*.7));},
+  chordLevel(rms,ch){
+    if(rms>=Mic.gate*(this.bleed?.8:.3))return true;
+    if(this.bleed||Ear.want.backing)return false;
+    return Ear.vons.some(({o})=>o.quietChord&&o.vs!=='voice'&&ch.t-o.t>=.035&&ch.t-o.t<=.45);
+  },
+  guitarMic(){
+    return this.mode==='mic'&&!this.listen&&(this.kind==='tab'||this.kind==='chords')&&
+      (this.key==='guitar'||(!this.key&&Hear.profile==='guitar'));
+  },
+  /* Only the app's own guide sound is left unscored on the speaker: it plays the target itself. A backing song
+     (YouTube or a demo) is scored with the mic gate raised above the song's measured level, as in a room with
+     an accompaniment (Gorlow, Ramona & Pachet 2016: practice on a tablet speaker is the normal case). */
+  speakerPreview(){return this.guitarMic()&&!!this.guide&&S.out!=='phones';},
+  previewReason(){
+    if(!this.guitarMic())return null;
+    if(this.speakerPreview())return 'PLAYBACK';
+    if(this.wait)return null;
+    if(this.guide)return 'OUTPUT';
+    // Android's frame counter can keep the chart aligned without a hardware
+    // timestamp. Only use it while the bridge is delivering valid samples.
+    if(Mic.native&&!Ear.hardwareTiming&&(typeof NATIVE==='undefined'||!NATIVE?.attached||
+       NATIVE.interrupted||NATIVE.lastEnd==null))return 'CLOCK';
+    return null;
+  },
+  // Keep the score ledger separate from the microphone stream. A reconnect
+  // expires pending audio only. A replay opens a new ledger for this pass.
+  beginPass(newRun=false){
+    if(newRun||!this.runId){this.runId=(this.runId||0)+1;this.passId=0;}
+    if(newRun&&(this.kind==='chords'||this.kind==='tab')){
+      this.notes=guitarEvents(this.notes,this.kind,this.bpm);
+      this.hasPoly=this.notes.some(n=>n.plans?.[0]?.notes.length>1);
+    }
+    this.clock=null;
+    this.passId++;
+    this.noGrade=null;this.credits=new Map();
+    this.notes.forEach((n,i)=>{n.eventId=i;});
+    this.clearAttempts();
+  },
+  clearAttempts(){
+    if(typeof Practice!=='undefined')Practice.stop();
+    Ear.resetAttacks();
+    this.guitarPending=[];
+    this.deadlines=null;
+    this.guitarViews=[];
+    this.waitTarget=null;
+    this.lastPreview=undefined;
+  },
+  tolerance(n){
+    const level=this.part?.a?.level||this.song?.lvl;
+    return Number.isFinite(n.toleranceMs)&&n.toleranceMs>=0?n.toleranceMs/1000:
+      level==='Advanced'||level===3?.15:level==='Intermediate'||level===2?.2:.3;
+  },
+  // A proposal owns its target even when its pitch decision is delayed.
+  // Pick the nearest cell before checking eligibility so a completed note
+  // cannot donate a late second reading to the next target.
+  owner(a,waiting){
+    // The proposal time is the start of a short analysis block. Include
+    // the block straddling the instant that WAIT opened the target.
+    if(this.wait)return waiting&&a.t+256/44100>waiting.waitSince?waiting:null;
+    const song=this.songNs(a.t);
+    let best=null,dist=Infinity;
+    for(const n of this.notes){
+      if(n.rest)continue;
+      const d=Math.abs(song-evenRound(n.start*60e9/this.bpm));
+      if(d<dist){best=n;dist=d;}
+    }
+    if(!best||best.judged||dist>evenRound(this.tolerance(best)*1e9))return null;
+    a.errorNs=song-evenRound(best.start*60e9/this.bpm);
+    a.off=a.errorNs/1e9;
+    return best;
+  },
+  // Use distinct analysis reads, never animation frames, as evidence.
+  // Restrict each attempt to the audio after its own attack.
+  guitarEvidence(a,n){
+    const end=Math.min(a.t+.45,a.until);
+    let hits=0;
+    if(this.kind==='tab'&&n.plans?.[0]?.notes.length===1){
+      // A confirmed string change owns this pluck. A later reading of
+      // the previous string's tail cannot score it a second time.
+      if(a.changeHz&&!this.matches(69+12*Math.log2(a.changeHz/440),n))return false;
+      let prior=null;
+      for(const p of Ear.pitchHistory){
+        if(!p||p.t<a.t+.018||p.t>=end||p.t+.021>=a.until)continue;
+        const m=p.f?69+12*Math.log2(p.f/440):null;
+        if(!this.matches(m,n)||p.clar<.85||Ear.inGlide(p.t)){prior=null;continue;}
+        if(prior&&p.t>prior.t&&p.t-prior.t<.06&&Math.abs(m-prior.m)<=.20){
+          n.cs=100*((prior.m+m)/2-n.midi);n.cw=1;
+          return true;
+        }
+        prior={t:p.t,m};
+      }
+      return Ear.attacks.live?.overlap(a,n.midi,this.guitarViews)??false;
+    }
+    if(this.kind==='tab')return !Ear.inGlide(a.t+.08);
+    const acc={};
+    let last=-Infinity;
+    for(const v of this.guitarViews){
+      const ch=v.chroma;
+      if(!ch||ch.t<a.t+.035||ch.t>=end||ch.t+.047>=a.until)continue;
+      if(Ear.voiceAt(ch.t)!=='clear'||!this.chordLevel(v.rms,ch)||
+          !guitarFrameOK(ch,n.verdict,acc)){
+        if(!n.verdict.symbol)hits=0;
+        continue;
+      }
+      if(n.verdict.symbol&&ch.t-last>=.055)hits=0;
+      last=ch.t;
+      if(++hits>=2){
+        this.chordHeard=n.verdict.recognition?.heard??chordFit(ch.c,n.target||n.snd||n.chord).best;
+        this.noteMissing(ch,n);return true;
+      }
+    }
+    return false;
+  },
+  noCredit(n,reason){
+    const text={CLIPPED:'Mic overloaded. Play softer or move back.',INVALID:'Invalid mic audio',
+      TARGET:'Check the tab, tuning and capo.',SOLVER:'Unclear notes. Play again.',
+      UNCLEAR:'Unclear notes. Play again.',AMBIGUOUS:'More than one shape fits. Play again.',
+      OVERLAP:'Notes too close. Try a slower speed.',CANCELLED:'Paused during this note',GAP:'Mic gap',CLOCK:'Mic timing unavailable. Try Wait for me.',
+      OUTPUT:'Playback timing unavailable. Use a silent lesson for timed scoring.',PLAYBACK:'Speaker playback is unscored.'}[reason];
+    n.reason=reason;this.noGrade=text;
+    if(this.wait&&reason!=='PLAYBACK'&&reason!=='TARGET'){
+      this.pops.push({txt:text,t:now(),n});return;
+    }
+    n.captureGap=true;this.skipGap(n,text);
+  },
+  guitarTick(waiting){
+    const stream=Ear.attacks;
+    if(!stream)return;
+    if(this.kind==='chords'||stream.live){
+      const frames=Hear.take();
+      this.guitarViews.push(...frames);
+      if(this.guitarViews.length>64)this.guitarViews.splice(0,this.guitarViews.length-64);
+    }
+    if(waiting&&this.waitTarget!==waiting){
+      waiting.waitSince=this.lastAudio+(waiting.start-this.t)/this.bps();this.waitTarget=waiting;
+    }
+    const pending=this.guitarPending;
+    for(const a of stream.list){
+      if(a.claimed)continue;
+      // Audio can reach the worker before the UI opens a WAIT target.
+      // Keep attacks in the bounded list until owner can check waitSince.
+      if(this.wait&&!waiting)continue;
+      a.claimed=true;
+      const n=this.owner(a,waiting);
+      if(!n||!n.plans?.length||n.captureGap||n.judged||this.credits.has(n.eventId))continue;
+      if(pending.length>=8){this.noCredit(n,'GAP');continue;}
+      if(n.plans[0].mode==='SYMBOL'){
+        const next=this.notes[n.eventId+1];
+        const spacing=next?(next.start-n.start)/this.bps():Infinity;
+        a.sweep=Math.min(.35,spacing/2);
+      }
+      pending.push({a,n,pass:this.credits});
+    }
+    const blocked=new Set();
+    this.guitarPending=pending.filter(({a,n,pass})=>{
+      if(pass!==this.credits||pass.has(n.eventId)||a.epoch!==stream.epoch||n.judged||n.captureGap||(this.wait&&waiting!==n))return false;
+      if(blocked.has(n))return true;
+      const hold=()=>{blocked.add(n);return true;};
+      const age=(stream.total-a.start)/stream.rate;
+      const q=a.overlap?'OVERLAP':a.quality||stream.quality(a.start);
+      if(q==='PENDING')return hold();
+      a.quality=q;
+      if(q!=='OK'){
+        // An unscorable noise transient must not use up a later clean
+        // attack still inside the same timing window.
+        if(this.wait)this.noCredit(n,q);
+        else n.reason=q;
+        return false;
+      }
+      if(this.kind==='chords'||n.plans?.[0]?.notes.length>1){
+        const evidence=stream.evidence(a);
+        if(!evidence&&age<.75)return hold();
+        if(!a.verdict){
+          if(a.baseVerdict==null)a.baseVerdict=guitarDecision(evidence,n.plans);
+          const base=a.baseVerdict;
+          a.verdict=stream.live?stream.live.review(a,base,n.plans,this.kind,this.guitarViews,age):base;
+          if(!a.verdict)return hold();
+        }
+        const verdict=a.verdict;
+// A sub-floor fluctuation during silence is not a played attempt.
+        if(verdict.reason==='UNCLEAR'&&a.rms<.0006)return false;
+        n.verdict=verdict;
+        if(verdict.status==='UNSCORABLE'){
+          if(this.wait)this.noCredit(n,verdict.reason);
+          else n.reason=verdict.reason;
+          return false;
+        }
+        n.reason=null;
+        if(verdict.status==='RETRY'){
+          if(this.wait)this.pops.push({txt:guitarHint(verdict),t:now(),n});
+          else this.missMic(n);
+          return false;
+        }
+      }
+      if(this.guitarEvidence(a,n)){
+        // Arrival timestamps can associate a pluck with a cue but are too
+        // imprecise to judge early/late. Grade pitch coverage alone.
+        const pitchOnly=this.wait||Mic.native&&!Ear.hardwareTiming;
+        n.onsetOff=pitchOnly?null:a.off;n.byMic=pitchOnly;n.reason=null;
+        n.attackId=a.id;n.attackEpoch=a.epoch;
+        n.signedErrorNs=pitchOnly?null:a.errorNs;
+        n.points=guitarPoints(n.verdict,n.signedErrorNs,evenRound(this.tolerance(n)*1e9),pitchOnly);
+        pass.set(n.eventId,{runId:this.runId,passId:this.passId,eventId:n.eventId,
+          epoch:a.epoch,attackId:a.id,onset:a.t,offset:n.onsetOff,signedErrorNs:n.signedErrorNs,points:n.points});
+        this.hitMic(n,n.onsetOff);
+        return false;
+      }
+      if(age<.55&&a.until===Infinity)return hold();
+      if(!this.wait){n.reason=null;this.missMic(n);}
+      else this.pops.push({txt:this.kind==='chords'?'Strum again':'Try again',t:now(),n});
+      return false;
+    });
+  },
+  expireGuitar(end){
+    if(this.wait)return;
+    // end is the microphone watermark. Allow the two-block rise, filter
+    // delay and onset lookback before closing a healthy empty window.
+    const through=this.songNs(end-.12);
+    if(!this.deadlines){
+      this.deadlines=this.notes.filter(n=>!n.rest&&!n.judged).map(n=>({
+        n,end:evenRound(n.start*60e9/this.bpm)+evenRound(this.tolerance(n)*1e9)
+      })).sort((a,b)=>b.end-a.end);
+    }
+    while(this.deadlines.length&&this.deadlines[this.deadlines.length-1].end<through){
+      const {n}=this.deadlines[this.deadlines.length-1];
+      if(!n.judged&&this.guitarPending.some(p=>p.n===n))break;
+      this.deadlines.pop();
+      if(!n.judged)this.missMic(n);
+    }
+  },
   /* per string: how strongly its own note sounds while the chord rings (only strings whose note name is unique in the shape) */
   noteMissing(ch,n){const sh=CHORD_SHAPES[n.chord];if(!sh||!ch||!ch.act)return;const OPEN=[40,45,50,55,59,64],ms=n.stringMidis||sh.map((f,i)=>f<0?null:OPEN[i]+f+(n.capo||0));
     if(!n.uniq){n.uniq=ms.map((m,i)=>m!=null&&ms.filter(x=>x===m).length===1);n.strSum=[0,0,0,0,0,0];n.heardN=0;}
@@ -221,54 +540,118 @@ const Player={
   mutedString(tot){const cnt={};for(const n of tot){if(!n.heardN||n.heardN<4||!n.uniq)continue;n.uniq.forEach((u,i)=>{if(!u)return;const avg=n.strSum[i]/n.heardN;if(avg<MUTED_MAX){const k=n.chord+'|'+i;cnt[k]=(cnt[k]||0)+1;}});}
     let best=null,bc=0;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];best=k;}if(!best||bc<2)return null;const[ch,si]=best.split('|'),NAMES=['low E','A','D','G','B','high E'];
     return{chord:ch,string:NAMES[+si],num:6-si,count:bc};},
-  beatAt(T){return this.t+(T-this.lastAudio)*this.bps();},
-  frame(t){if(!this.running)return;const now_=ctx.currentTime;let dt=Math.min(.1,now_-this.lastAudio);this.lastAudio=now_;const bps=this.bps(),mic=this.mode==='mic'&&!this.listen;
+  excludeGap(from,to){
+    if(!this.running||this.listen||this.wait||this.mode!=='mic'||from==null)return;
+    const bps=this.bps(),a=this.beatAt(from),b=this.beatAt(to+.09);
+    for(const n of this.notes){
+      if(n.rest||n.judged)continue;
+      const late=this.guitarMic()?this.tolerance(n)*this.bpm/60:this.lateWin(n)*bps;
+      if(n.start-(this.guitarMic()?late:0)<=b&&n.start+late>=a){n.captureGap=true;n.reason='GAP';}
+    }
+  },
+  captureGap(from){
+    if(!this.running||this.mode!=='mic'||this.listen)return;
+    if(!this.wait)for(const {n} of this.guitarPending||[]){
+      if(!n.judged){n.captureGap=true;n.reason='GAP';}
+    }
+    if(typeof Practice!=='undefined')from=Practice.gapStart(from);
+    this.excludeGap(from,ctx.currentTime);this.clearAttempts();
+    this.vq=[];this.runPv=this.runStart=this.lastWaitCh=this.lastP=this.lastCh=this.envLo=this.heard=null;
+    this.matchAcc=0;this.calib=[];this.clicks=[];
+    for(const n of this.notes)if(!n.rest&&!n.judged)Object.assign(n,{
+      cand:null,firstT:null,hits2:0,frames:0,good:0,hits:{},onsetOff:null,cw:0,cs:0,other:0,early:0,
+      M3:0,m3:0,uniq:null,strSum:null,heardN:0,waitSince:null,waitHits:0,waitAcc:null,
+      waitQueue:null,waitAttack:null,lvAtk:false
+    });
+  },
+  beatAt(T){return this.clock?this.songNs(T)*this.bpm/60e9:this.t+(T-this.lastAudio)*this.bps();},
+  frame(t){if(!this.running)return;const now_=ctx.currentTime,delta=Math.max(0,now_-this.lastAudio);
+    const dt=Math.min(.1,delta),bps=this.bps(),mic=this.mode==='mic'&&!this.listen;
     const det=mic?Mic.read():null,pv=this.kind==='chords'?null:this.pitchVal(det);if(det&&this.t<0&&det.rms!=null&&!this.clicks.some(c=>now_-c>-.02&&now_-c<.18))this.floor.push(det.rms);this.heard=pv;
+    const guitar=this.guitarMic(),preview=guitar&&this.previewReason();
+    const remote=guitar&&typeof Practice!=='undefined'&&Practice.worker;
+    if(preview&&remote)Practice.stop();
+    if(guitar&&this.lastPreview!==preview){
+      this.lastPreview=preview;
+      if(typeof document!=='undefined')this.pad();
+    }
+    if(guitar&&!preview)this.micFeedback(det);
+    if(remote&&!preview&&Practice.warming){this.lastAudio=now_;return;}
     let adv=true;this.waitFor=null;
-    if(this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
-      if(pend){if(this.mode==='mic'){
-          if(this.kind==='chords'){
-            if(pend.waitSince==null){pend.waitSince=now_;pend.waitAcc={};}
-            const ch=det&&det.chroma,on=Ear.lastOnset-Ear.lat;
-            if(ch&&ch!==this.lastWaitCh){this.lastWaitCh=ch;
-              const attack=on>=pend.waitSince-.08&&ch.t-on>=.035&&ch.t-on<=.45;
-              const firstQuiet=!this.bleed&&!this.part?.yt&&this.notes.indexOf(pend)===0&&on<pend.waitSince-.08&&ch.t>=pend.waitSince+.07;
-              const fresh=(attack||firstQuiet)&&Ear.voiceAt(ch.t)==='clear';
-              if(fresh&&this.hears(det,pv,pend)){if(++pend.waitHits>=2){pend.unlocked=true;pend.byMic=true;this.hitMic(pend,0);this.noteMissing(ch,pend);}}
-              else pend.waitHits=0;}
-          }else if(this.hears(det,pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
+    if(guitar&&!preview){
+      for(const n of this.notes)if(!n.rest&&!n.judged&&n.plans?.length===0&&this.t>=n.start)this.noCredit(n,'TARGET');
+      const target=this.wait&&this.t>=0?this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start):null;
+      if(this.wait&&target!==this.waitTarget){
+        if(target){
+          // WAIT stops at the visible line. A pluck made there is stamped
+          // in audible time, behind the render head by the output latency.
+          const lag=Ear.hardwareTiming?this.outLag():Math.min(this.outLag(),Ear.lat);
+          target.waitSince=this.lastAudio+(target.start-this.t)/bps-lag;
+        }
+        this.waitTarget=target;
+      }
+      if(!remote){
+        this.guitarTick(target);
+        if(Ear.attacks)this.expireGuitar(Ear.attacks.end-Ear.lat);
+      }
+    }
+    if(!preview&&this.wait&&!this.listen&&this.kind!=='bols'&&this.mode!=='off'&&this.t>=0){const pend=this.notes.find(n=>!n.rest&&!n.unlocked&&this.t>=n.start);
+      if(pend){if(this.mode==='mic'&&!guitar){
+          if(this.matches(pv,pend)){this.matchAcc+=dt;if(this.matchAcc>.08){pend.unlocked=true;pend.byMic=true;this.matchAcc=0;if(!pend.judged)this.hitMic(pend,0);}}else this.matchAcc=Math.max(0,this.matchAcc-dt*.4);
         }if(!pend.unlocked){adv=false;this.t=pend.start;this.waitFor=pend;}}}
-    const prev=this.t;if(this.part&&this.part.yt)this.t=Parts.ytBeat(this);else if(adv)this.t+=dt*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
+    const prev=this.t;this.lastAudio=now_;if(this.part&&this.part.yt){this.t=Parts.ytBeat(this);
+      /* the video reports its position about four times a second and Parts.ytBeat smooths it. Keep the
+         attack clock within 15 ms of it: a phase step, never a restart, so pending attacks keep their times */
+      if(this.clock&&Math.abs(GuitarClock.at(this.clock.segments,now_)*this.bpm/60e9-this.t)*60/this.bpm>.015)this.clock.rebase(now_,this.t,this.bpm);}
+    else if(adv&&this.clock)this.t=this.beatAt(now_);else if(adv)this.t+=(mic&&(Mic.native||guitar)&&!this.wait?delta:dt)*bps;if(this.part)Parts.tick(this,prev);if(this.t>=0&&!this.listen)this.elapsed+=dt;
     while(this.nextTick<0&&this.t>=this.nextTick){click(now_,this.nextTick===-4);this.clicks.push(now_);this.nextTick++;}
     if(prev<0&&this.t>=0){this.bleed=false;
-      if(this.part&&this.part.yt&&this.part.song&&this.mode==='mic'){
+      if(this.backingOn()&&this.echoWanted()&&this.mode==='mic'){
         /* the recording plays through the speaker during the lead-in: set the gate above it, and keep the
            count-in calibration away from the recording's own beats */
         const F=[...this.floor].sort((a,b)=>a-b),med=F.length?F[F.length>>1]:0;Mic.gate=clamp(med*2.5,.006,.06);this.bleed=med>.006;
-        if(this.bleed)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');}
+        if(this.bleed&&this.key==='guitar'&&!preview)this.msg('The song is reaching the mic, so play a little louder than it. Headphones work best.');
+        }
       else{if(this.floor.length>=5){const levels=[...this.floor].sort((a,b)=>a-b);
         Mic.gate=clamp(levels[Math.floor(levels.length*.1)]*3,.004,.02);
-        if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.part?.yt){
+        if(this.key==='guitar'&&this.kind==='tab'&&mic&&!this.echoWanted()){
           // Quiet tab notes can be periodic below the attack gate. Use the count-in background
           // and limit the extra sensitivity to 12 dB below the normal minimum pitch level.
-          Ear.tabPitchMinRms=Math.max(.0006,levels[Math.floor(levels.length/2)]*1.8);
+          const floorQuantile=Ear.filter?.filtered ? .1 : .5;
+          Ear.tabPitchMinRms=Math.max(.0006,levels[Math.floor(levels.length*floorQuantile)]*1.8);
         }}else Mic.gate=.008;this.calibrate();}}
     while(this.nextIdx<this.notes.length&&this.t>=this.notes[this.nextIdx].start){const n=this.notes[this.nextIdx];if(this.listen||this.guide)this.sound(n,this.listen?.4:.22);this.nextIdx++;}
     /* onsets: latency calibration during the count-in, timing per note afterwards, strokes for tabla */
-    if(det&&det.onsets)for(const o of det.onsets){if(this.beatAt(o.t)<-.4){const c=this.clicks.find(c=>o.raw-c>.008&&o.raw-c<.4);if(c!=null)this.calib.push(o.raw-c);continue;}
+    if(det&&det.onsets)for(const o of det.onsets){if(this.beatAt(o.t)<-.4){if(o.quietChord)continue;const c=this.clicks.find(c=>o.raw-c>.008&&o.raw-c<.4);if(c!=null)this.calib.push(o.raw-c);continue;}
       if(this.kind!=='bols'&&o.flat!=null&&o.flat>(FLAT_MAX[this.kind]||.15))continue;this.pulse=now();
       if(this.kind==='bols'){const sh=o.lo/(o.lo+o.hi+1e-12),lanes=sh>.55?['b']:sh<.2?['d']:['b','d'];lanes.forEach(l=>this.tap({lane:l,t:o.t,silent:true}));continue;}
+      if(guitar)continue;
       const bt=adv?this.beatAt(o.t):this.t;let best=null,bd=this.kind==='chords'?.4:.3;for(const n of this.notes){if(n.rest||n.judged)continue;const d=Math.abs(bt-n.start)/bps;if(d<bd){bd=d;best=n;}}
       if(best&&(best.onsetOff==null||bd<Math.abs(best.onsetOff)))best.onsetOff=adv?(bt-best.start)/bps:0;}
     const cur=this.current();
-    if(mic&&this.kind!=='bols'&&adv)this.listenTick(det,pv,dt,bps);
+    if(mic&&!guitar&&this.kind!=='bols'&&adv)this.listenTick(det,pv,dt,bps);
     this.notes.forEach(n=>{if(n.rest||n.judged)return;
+      if(guitar){
+        if(preview){if(this.t>=n.start)this.noCredit(n,preview);return;}
+        if(n.captureGap&&this.wait){n.captureGap=false;n.reason=null;}
+        if(n.captureGap&&!this.wait&&this.t>=n.start)this.noCredit(n,n.reason||'GAP');
+        return;
+      }
       if(this.listen||this.mode==='off'){if(this.t>=n.start+n.beats){n.judged=true;n.state='demo';}return;}
       if(this.mode==='mic'&&this.kind!=='bols'){if(this.waitFor!==n&&(this.t-n.start)/bps>this.lateWin(n)+.12&&!(this.vq&&this.vq.some(it=>(it.b-n.start)/bps<=this.lateWin(n))))this.missMic(n);}
-      else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
+      else if((this.t-n.start)/bps>.26&&!(this.waitFor===n)){if(mic&&n.captureGap){this.skipGap(n);return;}n.judged=true;n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:'Miss',t:now(),n});}});
     if(mic){this.trail.push({t:this.t,v:pv});if(this.trail.length>300)this.trail.shift();}
     {const f=clamp(this.t/this.total,0,1),pb=$('#plProg');if(pb.parentNode.classList.contains('seek'))pb.style.width=f*100+'%';else pb.style.transform=`translateX(${(f-1)*100}%)`;}
     if(this.challenge){Parts.chHud(this);if(Parts.chTick(this))return;}
+    if(guitar&&!preview&&!this.wait&&this.t>=this.total+.6){
+      for(const n of this.notes){
+        if(n.rest||n.judged)continue;
+        // Only a lost stream can force a timeout. Never convert a missing
+        // tail into a miss just because the last cue was short.
+        if((this.t-n.start)*60/this.bpm<=this.tolerance(n)+1.5*this.speed)return;
+        this.noCredit(n,'GAP');
+      }
+    }
     if(this.t>=this.total+.6){if(!this.listen&&this.part&&Parts.loop(this))return;if(!this.listen&&this.challenge&&Parts.chLoop(this))return;this.finish();}},
   /* ---------- listening, Guitar Hero style ----------
      A note is open from 0.16 s before it reaches the line to a short time after. The moment the microphone
@@ -296,7 +679,7 @@ const Player={
   repeatOf(n){const i=this.notes.indexOf(n);let p=null;for(let k=i-1;k>=0;k--)if(!this.notes[k].rest){p=this.notes[k];break;}if(!p||p.start+p.beats<n.start-.01)return false;
     return this.kind==='chords'?p.chord===n.chord:this.kind==='tab'?p.midi===n.midi:p.semi===n.semi;},
   listenTick(det,pv,dt,bps){const items=[],tw=(Ear.pitch&&Ear.pitch.t)||0;
-    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||v.rms<Mic.gate*(this.bleed?.8:.3))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true,lv:v.rms});}}
+    if(this.kind==='chords'&&Hear.ok){for(const v of Hear.take()){if(!v.chroma||!v.max||!this.chordLevel(v.rms,v.chroma))continue;items.push({b:this.beatAt(v.chroma.t),tw:v.chroma.t,dt:1024/44100,ch:v.chroma,fresh:true,lv:v.rms});}}
     else if(det){const p=Ear.pitch,fresh=this.kind==='chords'?det.chroma!==this.lastCh:p!==this.lastP;this.lastP=p;this.lastCh=det.chroma;
       items.push({b:this.kind==='chords'?this.t:(p&&p.t!=null?this.beatAt(p.t):this.t),tw:p&&p.t!=null?p.t:tw,dt,ch:det.chroma,pv,rms:det.rms,fresh});}
     /* talking or singing near the mic is not playing: voice is dropped, and readings right after an attack wait (≤0.45 s)
@@ -313,14 +696,16 @@ const Player={
     /* when the heard pitch last changed: the start of the current run of one pitch */
     if(this.kind!=='chords'){const v=it.pv;if(v==null||this.runPv==null||Math.abs(v-this.runPv)>.6){this.runPv=v;this.runStart=v==null?null:it.b;}}
     {const n=this.windowNote(it.b,bps);if(!n)return;
+      if(this.key==='guitar'&&Ear.want.backing&&n.onsetOff==null)return;
       /* before the line, only an attack of its own opens a note: the previous note ringing on must not score it */
       if(n.onsetOff==null&&(it.b-n.start)/bps<-.05)return;n.frames+=it.dt;let good,loud;
       if(this.kind==='chords'){if(!it.ch||(it.rms!=null&&it.rms<Mic.gate*.6)||(this.repeatOf(n)&&n.onsetOff==null&&!n.lvAtk&&!this.bleed))return;
         /* the first instants of a strum still carry the last chord on the open strings (G ringing + Am's E reads as Em):
            right after the attack a reading only counts if it is clearly nearer this chord than the one before, and the two don't share two notes */
-        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
+        if(n.onsetOff!=null&&(it.b-n.start)/bps<n.onsetOff+.035&&this.ringsOver(it.ch.c,n))return;const fit=chordFit(it.ch.c,n.target||n.snd||n.chord);this.chordHeard=fit.best;good=chordFrameOK(it.ch,n,n,it.dt,it.rms!=null?it.rms*it.rms:null);
           if(good)this.noteMissing(it.ch,n);
-          loud=true;if(!good&&fit.sim>.6&&this.shares(fit.best,n.snd||n.chord)>=2)n.close=(n.close||0)+it.dt;}
+          else if(it.fresh){n.hits2=0;n.firstT=null;}
+          loud=true;}
       else{good=this.matches(it.pv,n);loud=it.pv!=null||(it.rms!=null&&it.rms>Mic.gate*1.5);
         /* a pitch that was already ringing before this note began (the last note carrying on) is not this note */
         if(good&&n.onsetOff==null&&this.runStart!=null&&(this.runStart-n.start)/bps<-.05)good=false;if(good){const c=this.pitchError(it.pv,n)*100;n.cw+=it.dt;n.cs+=c*it.dt;}}
@@ -332,19 +717,38 @@ const Player={
         if(n.hits2>=2||(n.hits2>=1&&n.onsetOff!=null&&this.kind!=='chords'))this.hitMic(n,n.onsetOff!=null?n.onsetOff:clamp((n.firstT-n.start)/bps,this.kind==='chords'?-.32:-.16,this.kind==='chords'?.55:.3));}
       else if(loud)n.other+=it.dt;}},
   hitMic(n,off){if(n.judged)return;n.judged=true;n.unlocked=true;n.state='hit';const a=off==null?.08:Math.abs(off);n.off=off;n.cents=n.cw>.03?n.cs/n.cw:null;
-    const k=this.kind==='chords'?1.7:1;n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06*k?1:a<=.12*k?.95:a<=.2*k?.85:.75;
-    let txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';if(off==null)txt='Good';if(this.loose()){n.score=1;txt='Got it';}if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22&&txt!=='Early'&&txt!=='Late')txt=n.cents>0?'Sharp':'Flat';
+    let txt;
+    if(n.points!=null){
+      n.score=n.points/100;
+      txt=n.points===100?'Perfect':n.byMic?'Got it':a<.06?'Good':off<0?'A bit early':'A bit late';
+    }else{
+      const k=this.kind==='chords'?1.7:1;
+      n.score=n.byMic?Math.max(.85,a<=.06?1:.85):a<=.06*k?1:a<=.12*k?.95:a<=.2*k?.85:.75;
+      txt=a<=.06*k||n.byMic?'Perfect':a<=.12*k?'Good':off<0?'A bit early':'A bit late';
+      if(off==null)txt='Good';
+      if(this.loose()){n.score=1;txt='Got it';}
+    }
+    if(this.kind!=='chords'&&n.cents!=null&&Math.abs(n.cents)>22)txt=n.cents>0?'Sharp':'Flat';
+    if(n.cues)for(const cue of n.cues)cue.state='hit';
     this.combo(true);this.pops.push({txt,t:now(),n});this.flash=now();buzz(6);},
   /* the window closed without a confirmed hit: be fair, not harsh */
-  missMic(n){if(n.judged)return;
+  skipGap(n,txt='Mic gap'){n.judged=true;n.unlocked=true;n.state='demo';n.score=0;
+    if(!['PLAYBACK','CLOCK','OUTPUT'].includes(n.reason))this.pops.push({txt,t:now(),n});
+    if(typeof $==='function')this.hud();},
+  missMic(n){if(n.judged)return;if(n.captureGap){this.skipGap(n);return;}
+    if(this.guitarMic()){
+      if(n.reason){this.noCredit(n,n.reason);return;}
+      n.judged=true;n.state='miss';n.score=0;this.combo(false);
+      this.pops.push({txt:guitarHint(n.verdict),t:now(),n});return;
+    }
     /* a repeated chord needs a fresh strum attack, so a chord left ringing can't score twice. With the song on the
        speaker the attack gate rises with it and misses most repeat strums (sync test: 100% → 45%), so there the
        chord's own readings decide, as before v31 */
-    if((this.kind!=='chords'||this.bleed)&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
+    if((this.kind!=='chords'||(this.bleed&&n.hits2>=2))&&this.repeatOf(n)&&n.good>=.09&&n.good>n.other){this.hitMic(n,n.onsetOff!=null?n.onsetOff:null);return;}
     n.judged=true;
-    if((n.good>=.045||(n.close||0)>=.09)&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=n.good>=.045?.6:.3;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
+    if(this.kind!=='chords'&&n.good>=.045&&!(this.bleed&&n.onsetOff==null)){n.state='almost';n.score=.6;this.combo(true);this.pops.push({txt:'Almost',t:now(),n});return;}
     n.state='miss';n.score=0;this.combo(false);this.pops.push({txt:n.other>.06?(this.kind==='chords'?'Not quite':'Not quite'):'Missed',t:now(),n});},
-  calibrate(){const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
+  calibrate(){if(Ear.hardwareTiming)return;const c=this.calib.slice().sort((a,b)=>a-b);if(c.length<3)return;const med=c[c.length>>1],near=c.filter(v=>Math.abs(v-med)<.03);if(near.length<3||med<.005||med>.35)return;
     Ear.lat=med;try{localStorage.setItem('fretopia.lat',med.toFixed(3));}catch(e){}},
   /* what to work on: timing tendency, pitch tendency, one tip */
   feedback(tot,stars){const offs=tot.filter(n=>n.state==='hit'&&n.off!=null).map(n=>n.off),cents=tot.filter(n=>n.state==='hit'&&n.cents!=null).map(n=>n.cents),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,rows=[],tips=[];
@@ -359,7 +763,7 @@ const Player={
     const tip=tips[0]||(stars<2?'Try 75% speed with Wait for me on.':'Ready for the next one?');
     return (rows.length?`<div class="fb">${rows.map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>`:'')+`<p class="tipline">${tip}</p>`;},
   combo(ok){this.streak=ok?this.streak+1:0;this.best=Math.max(this.best,this.streak);this.hud();},
-  tap(inp){const bps=this.bps();
+  tap(inp){if(this.running&&this.guitarMic())return;const bps=this.bps();
     if(!this.running||this.listen){if(inp.silent)return;if(this.kind==='sargam'&&inp.semi!=null)playSwara(this.key,inp.semi,.4,.4);else if(this.kind==='bols')inp.lane==='b'?ready()&&bayan(.5,86):tablaHit('na',.5);else{const n=this.notes.find(x=>!x.rest&&x.start>=this.t)||this.notes.find(x=>!x.rest);this.sound(n,.35);}return;}
     const tn=this.beatAt(inp.t!=null?inp.t:ctx.currentTime);let best=null,bd=1e9;
     for(const n of this.notes){if(n.rest||n.judged)continue;if(this.kind==='bols'&&inp.lane&&!n.lanes.includes(inp.lane))continue;const d=Math.abs(tn-n.start)/bps;if((d<=.26||this.waitFor===n)&&d<bd){bd=d;best=n;}}
@@ -370,9 +774,11 @@ const Player={
     this.combo(true);this.pops.push({txt:best.score===1?'Perfect':off<0?'Early':'Late',t:now(),n:best});buzz(6);},
   scores(){return this.notes.filter(n=>!n.rest&&n.judged&&n.state!=='demo').map(n=>n.score);},
   hud(){if(!$('#plAcc'))return;const s=this.scores();$('#plAcc').textContent=s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length*100)+'%':'–';
-    if($('#plCount'))$('#plCount').textContent=`${this.notes.filter(n=>n.state==='hit'||n.state==='almost').length}/${this.notes.filter(n=>!n.rest).length}`;},
-  finish(){this.running=false;this.ended=true;this.btn();if(this.listen){this.listen=false;this.reset();toast('Your turn');return;}if(this.part||this.challenge)return Parts.finish(this);
-    const tot=this.notes.filter(n=>!n.rest),pct=Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100),stars=pct>=90?3:pct>=70?2:pct>=45?1:0,prev=starsOf(this.song);
+    if($('#plCount'))$('#plCount').textContent=`${this.notes.filter(n=>n.state==='hit'||n.state==='almost').length}/${this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo')).length}`;},
+  finish(){this.running=false;this.clearAttempts();this.clock=null;this.ended=true;this.btn();if(this.listen){this.listen=false;this.reset();toast('Your turn');return;}if(this.part||this.challenge)return Parts.finish(this);
+    const tot=this.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));
+    if(!tot.length){this.msg(this.noGrade||'Mic interrupted. Try again.');return;}
+    const pct=Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100),stars=pct>=90?3:pct>=70?2:pct>=45?1:0,prev=starsOf(this.song);
     if(stars>prev){S.stars[sk(this.song)]=stars;saveS();}const all=this.list||[],ix=all.findIndex(x=>x.id===this.song.id),nx=ix>=0?all[ix+1]:null;const m=Math.floor(this.elapsed/60),s=Math.round(this.elapsed%60);
     const o=Game.record({completed:true,song:this.song,inst:this.key,kind:this.kind,pct,stars,elapsed:this.elapsed,speed:this.speed,mode:this.mode});this.recorded=true;
     sheet(`<span class="grab"></span><div class="res"><div class="res-l">
@@ -388,7 +794,14 @@ const Player={
   /* sound leaves the speaker this long after it is scheduled (or after YouTube reports its position);
      drawing the notes that much later makes a note reach the line exactly when you hear it */
   outLag(){return ctx?clamp(ctx.outputLatency||ctx.baseLatency||0,0,.4):0;},
-  draw(t){const T0=this.t;if(this.running&&this.t>-4)this.t=T0-this.outLag()*this.bps();try{this.draw2(t);}finally{this.t=T0;}},
+  draw(t){
+    const T0=this.t;
+    // The waiting cue is already fixed to the line. Shifting it backwards
+    // can put the count-in or the previous chord back over the target.
+    const waiting=this.wait&&!this.listen&&this.mode!=='off'&&!this.previewReason();
+    if(this.running&&T0>-4&&!waiting)this.t=T0-this.outLag()*this.bps();
+    try{this.draw2(t);}finally{this.t=T0;}
+  },
   draw2(t){const cv=$('#plCv');if(!cv)return;const f=fitCanvas(cv);if(!f)return;const{g,W,H}=f;this._H=H;g.clearRect(0,0,W,H);
     if(this.kind==='tab')this.drawTab(g,W,H,t);else if(this.kind==='chords')this.drawChords(g,W,H,t);else if(this.kind==='sargam')this.drawSargam(g,W,H,t);else this.drawBols(g,W,H,t);
     if(this.t<0&&this.running){g.fillStyle='rgba(250,250,249,.85)';g.fillRect(0,0,W,H);g.fillStyle=INKC;g.font=`600 72px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(Math.ceil(-this.t)),W/2,H/2);}
@@ -404,19 +817,33 @@ const Player={
   visSpan(W,nowX,ppb,gut){return this.vis(this.t-(nowX-gut+40)/ppb,this.t+(W-nowX+40)/ppb);},
   ballPts(i,j,yOf){const N=this.notes,P=[];for(let k=Math.max(0,i-1);k<Math.min(N.length,j+1);k++){const n=N[k];if(!n.rest)P.push({s:n.start,y:yOf(n)});}return P;},
   noteColor(n,cur){return n.state==='hit'?[n.score>=.95?GOOD:GOOD2,'#fff']:n.state==='almost'?[ALMOST,'#fff']:n.state==='miss'?['rgba(17,17,19,.06)',MISSC]:n.state==='demo'?['rgba(17,17,19,.14)',INKC]:[INKC,'#fff'];},
+  heardString(midi,cur){
+    if(cur?.cues?.length>1||!Number.isFinite(midi))return null;
+    if(cur?.s!=null&&this.matches(midi,cur))return cur.s;
+    const tuning=cur?.tuningMidi||STANDARD_GUITAR,capo=cur?.capo??0;
+    const open=tuning.findIndex(m=>Math.abs(midi-m-capo)<=.6);
+    if(open>=0)return open;
+    const note=Math.round(midi)-capo;
+    let best=null;
+    for(let i=0;i<tuning.length;i++){
+      if(tuning[i]<=note&&(best==null||tuning[i]>tuning[best]))best=i;
+    }
+    return best;
+  },
   drawTab(g,W,H,t){const{gut,nowX,ppb,wide}=this.geom(W),top=wide?34:26,bot=H-(wide?20:24),gap=(bot-top)/5,ly=s=>top+(5-s)*gap,ph=clamp(gap*.62,15,28),r=clamp(ph*.3,5,8);
     this.beatLines(g,W,H,gut,nowX,ppb);const cur=this.current();
-    const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&cur.s===s,wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
+    const pin=this.song&&this.song.strings;for(let s=0;s<6;s++){const y=ly(s),hot=cur&&(cur.cues||[cur]).some(c=>c.s===s),wound=s<=3,w=.7+(5-s)*.32,off=pin&&!pin.includes(s);g.globalAlpha=hot?1:off?.16:.6;g.strokeStyle=wound?'#857C70':'#9C9EA3';g.lineWidth=w;g.beginPath();g.moveTo(gut,y);g.lineTo(W,y);g.stroke();
       if(wound&&w>1.3){g.setLineDash([.7,1.6]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=w*.7;g.stroke();g.setLineDash([]);}g.globalAlpha=1;
       g.fillStyle=hot?INKC:off?'#DCDCD8':'#A1A1A6';g.font=`${hot?600:500} 11px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(SNAME[s],gut/2,y);}
     this.nowLine(g,H,nowX);g.save();g.beginPath();g.rect(gut+2,0,W,H);g.clip();
-    const[vi,vj]=this.visSpan(W,nowX,ppb,gut);for(let q=vi;q<vj;q++){const n=this.notes[q];if(n.rest)continue;const x0=nowX+(n.start-this.t)*ppb,len=Math.max(ph,n.beats*ppb-6);if(x0-ph/2>W||x0-ph/2+len<gut-10)continue;const y=ly(n.s),c=n===cur&&!n.judged,[fill,ink]=this.noteColor(n,c);
+    const[vi,vj]=this.visSpan(W,nowX,ppb,gut);for(let q=vi;q<vj;q++){const n=this.notes[q];if(n.rest)continue;for(const cue of n.cues||[n]){const x0=nowX+(n.start-this.t)*ppb,len=Math.max(ph,cue.beats*ppb-6);if(x0-ph/2>W||x0-ph/2+len<gut-10)continue;const y=ly(cue.s),c=n===cur&&!n.judged,[fill,ink]=this.noteColor(n,c);
       rr(g,x0-ph/2,y-ph/2,len,ph,ph/2);g.fillStyle=fill;g.fill();if(n.state==='miss'){g.strokeStyle=MISSC;g.lineWidth=1;g.stroke();}
-      g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(n.f),x0,y+.5);}g.restore();
+      g.fillStyle=ink;g.font=`600 ${Math.round(ph*.5)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(cue.f),x0,y+.5);}}g.restore();
     this.drawBall(g,W,nowX,ppb,this.ballPts(vi,vj,n=>ly(n.s)-ph/2-r),r,gap*1.9);
     this.drawPops(g,nowX,n=>ly(n.s)-ph/2-r*2-14);
-    if(this.mode==='mic'&&this.heard!=null&&this.running){const p=tabPos(Math.round(this.heard));g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(p.s),ph*.62,0,6.283);g.stroke();}
-    if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
+    const heard=this.mode==='mic'&&this.running?this.heardString(this.heard,cur):null;
+    if(heard!=null){g.strokeStyle=INKC;g.lineWidth=1.5;g.beginPath();g.arc(nowX,ly(heard),ph*.62,0,6.283);g.stroke();}
+    if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText(this.waitFor.cues?.length>1?'Play together  '+this.waitFor.cues.map(c=>SNAME[c.s]+' '+c.f).join(' + '):`Play fret ${this.waitFor.f} on ${SNAME[this.waitFor.s]} · ${midiName(this.waitFor.midi)}`,nowX+12,4);}},
   /* the bouncing ball: rides a dotted path from note to note and lands on each one at the line */
   drawBall(g,W,nowX,ppb,pts,r,maxH){if(!pts.length)return;const X=s=>nowX+(s-this.t)*ppb,hop=(a,b)=>clamp((b.s-a.s)*ppb*.42,10,maxH);
     if(pts[0].s>-4){const f=pts[0],pre=[];for(let b=Math.min(-1,Math.ceil(f.s)-1);b>=-4;b--)pre.unshift({s:b,y:f.y});pts=[...pre,...pts];}
@@ -463,10 +890,20 @@ const Player={
     if(wide){const dh=clamp(cy-h/2-24,56,150),dw=dh*.62;drawDiagram(g,Math.max(gut+dw*.55,nowX-dw*.8),6,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W-dw*.5-6,6+dh*.2,dw*.6,dh*.6,nx.chord,false);}
     const dh=wide?0:Math.min(140,H-cy-h/2-30),dw=dh*.7,top=cy+h/2+26;if(dh>60){drawDiagram(g,W/2-(nx&&nx.chord!==show.chord?dw*.7:0),top,dw,dh,show.chord,true);if(nx&&nx.chord!==show.chord)drawDiagram(g,W/2+dw*.75,top+dh*.25,dw*.55,dh*.55,nx.chord,false);}
     if(this.waitFor&&this.running){g.fillStyle=INKC;g.font=`600 12px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillText('Strum '+this.waitFor.chord,nowX+10,4);}},
-  drawPops(g,nowX,yOf){const tt=now();for(const p of this.pops){const age=tt-p.t,a=1-age/.7;if(a<=0)continue;const bad=/Missed|Not quite/.test(p.txt);
+  drawPops(g,nowX,yOf){
+    const p=this.pops[this.pops.length-1];if(!p)return;
+    const age=now()-p.t,a=1-age/.7;if(a<=0)return;
+    const hit=p.n.state==='hit'||p.n.state==='almost';
     /* the hit lands on the line: a quick ring where the note met it */
-    if(!bad&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
-    g.globalAlpha=a;g.fillStyle=p.txt==='Missed'?MISSC:/Not quite|Almost/.test(p.txt)?ALMOST:p.txt==='Perfect'?GOOD:/Good|early|late/.test(p.txt)?GOOD2:/Sharp|Flat/.test(p.txt)?ALMOST:INKC;g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.txt,nowX,yOf(p.n)-(1-a)*12);g.globalAlpha=1;}}};
+    if(hit&&age<.28){const u=age/.28;g.globalAlpha=(1-u)*.9;g.strokeStyle=p.txt==='Perfect'?GOOD:p.txt==='Almost'?ALMOST:GOOD2;g.lineWidth=3*(1-u)+1;g.beginPath();g.arc(nowX,yOf(p.n)+22,10+u*26,0,6.283);g.stroke();}
+    g.globalAlpha=a;g.fillStyle=hit?(/Sharp|Flat|Almost/.test(p.txt)?ALMOST:GOOD):INKC;
+    g.font=`700 ${age<.12?18:15}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+    const width=g.canvas.clientWidth,half=Math.min(width/2,g.measureText(p.txt).width/2+6);
+// Leave room for the ball on high e and the chord diagram on small phones.
+    const y=Math.max(12,yOf(p.n)-(1-a)*12);
+    const x=this.kind==='chords'&&width>this._H*1.5?width/2:y<=12?nowX*.5:nowX;
+    g.fillText(p.txt,clamp(x,half,width-half),y,width-12);g.globalAlpha=1;
+  }};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function click(t,accent){if(!ready())return;const o=ctx.createOscillator();o.frequency.value=accent?1500:1050;const g=ctx.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0005,t+.05);o.connect(g).connect(master);o.start(t);o.stop(t+.06);}
 function sheet(html){closeSheet();const w=document.createElement('div');w.className='sheet-wrap';w.id='sheet';w.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;($('#player')||SCREEN).appendChild(w);}
@@ -510,7 +947,7 @@ Mic.start=async function(){if(this.active)return true;this.err=null;
   /* echo: with the song on the phone speaker, the system's echo canceller (it has the song's audio, the app doesn't) takes it
      back out of the mic. Noise suppression and gain control stay off: they flatten a sustained chord. */
   try{ac();const echo=!!this.echo;this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:echo,noiseSuppression:false,autoGainControl:false}});
-    const st=this.stream.getAudioTracks()[0]&&this.stream.getAudioTracks()[0].getSettings?this.stream.getAudioTracks()[0].getSettings():{};this.echoOn=echo;this.echoReal=st.echoCancellation==null?echo:!!st.echoCancellation;}
+    const st=this.stream.getAudioTracks()[0]&&this.stream.getAudioTracks()[0].getSettings?this.stream.getAudioTracks()[0].getSettings():{};this.echoOn=echo;this.echoReal=typeof st.echoCancellation==='boolean'?st.echoCancellation:null;}
   catch(e){const n=e&&e.name;this.err=n==='NotAllowedError'||n==='SecurityError'?(IN_APP?'inapp':'denied'):n==='NotFoundError'||n==='OverconstrainedError'?'nomic':n==='NotReadableError'||n==='AbortError'?'busy':(IN_APP?'inapp':'other');this.stop();return false;}
   try{if(ctx.state!=='running')await ctx.resume().catch(()=>{});
     if(localStorage.getItem('fretopia.lat')==null)Ear.lat=clamp((ctx.outputLatency||0)+(ctx.baseLatency||0)+.02,.02,.25);
@@ -518,7 +955,7 @@ Mic.start=async function(){if(this.active)return true;this.err=null;
   catch(e){this.err='other';this.stop();return false;}};
 Mic.stop=function(){Ear.detach();try{this.stream&&this.stream.getTracks().forEach(t=>t.stop());}catch(e){}this.stream=null;this.src=null;this.active=false;this.hist=[];this.level=0;
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}};
-Mic.read=function(){if(!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
+Mic.read=function(){if((typeof NATIVE!=='undefined'&&NATIVE&&!NATIVE.fresh())||!Ear.active)return null;this.level=Ear.level;const p=Ear.pitch;let f=p&&p.f;
   if(f){this.hist.push(f);if(this.hist.length>3)this.hist.shift();f=[...this.hist].sort((a,b)=>a-b)[this.hist.length>>1];}else this.hist=[];
   const H=Ear.held;return{freq:f||null,rms:Ear.rms||0,onsets:Ear.takeOnsets(),chroma:Ear.chroma,held:H?H.n:0,heldF:H?H.f:null};};
 function micWhy(){if(NATIVE&&Mic.err==='denied-permanent')return 'Mic blocked. Allow it in Settings, or open Check your microphone.';return{denied:'Mic blocked. Allow it in settings.',inapp:'Open in Safari or Chrome to use the mic.',insecure:'The mic needs https.',unsupported:'Mic not supported here.',nomic:'No mic found.',busy:'Mic in use by another app.',other:'Mic didn’t start. Try again.'}[Mic.err||'other'];}

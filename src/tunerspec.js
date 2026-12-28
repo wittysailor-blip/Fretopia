@@ -59,18 +59,67 @@ function TunerSpecModule(){
     let sal,hist,flo,pref,rs,buf,fill,alpha,peak,valley,prevPitch,stable,below,locked,noteOn,lvRing,tIn,spH,beH,beFloor,forced,avoid,offT,offF,lastOnF,noteF,ringF;
     let bgN=0;
     const D_=new Float64Array(K),bgM=new Float64Array(K),lgBg=new Float64Array(K),k60=Math.ceil(60/df),k1500=Math.floor(1500/df);
-    let tr;   // string tracker state
+    const arriving=new Float64Array(K);
+    // A steady low tone can win the first salience vote before the peak
+    // arbiter ever sees the pluck. Learn only persistent narrow peaks.
+    // A ringing guitar decays or beats during this one-second interval.
+    const lowEnd=Math.floor(600/df),lowMin=new Float64Array(lowEnd+1),
+      lowMax=new Float64Array(lowEnd+1),runs=new Uint8Array(lowEnd+1),
+      room=new Float64Array(lowEnd+5);
+    let masking=false;
+    function clearRoom(){runs.fill(0);room.fill(0);masking=false;}
+    function removeDrone(){
+      let floor=0;
+      for(let k=k0;k<=lowEnd;k++){
+        const v=M[k];
+        if(!runs[k]||v<.94*lowMax[k]||v>1.06*lowMin[k]){
+          lowMin[k]=lowMax[k]=v;runs[k]=1;
+        }else{
+          lowMin[k]=Math.min(lowMin[k],v);lowMax[k]=Math.max(lowMax[k],v);
+          if(runs[k]<20)runs[k]++;
+        }
+        if(v<room[k]*.5)room[k]=0;
+        if(!masking&&runs[k]===20&&v>1e-5&&v>M[k-1]&&v>=M[k+1]){
+          for(let j=k-4;j<=k+4;j++)room[j]=Math.max(room[j],M[j]);
+        }
+        floor=Math.max(floor,room[k]);
+      }
+      if(!floor){masking=false;return;}
+      // Keep the current analysis intact if it is already tracking a
+      // clear note outside the stationary peaks.
+      if(!masking&&tr.smoothHz&&!room[Math.round(tr.smoothHz/df)])return;
+      // Preserve an isolated steady reference tone. Apply the mask only
+      // while there is energy independently above the established floor.
+      let fresh=false;
+      for(let k=k0;k<=k1500;k++){
+        if(M[k]>(room[k]||0)*1.3+.025*floor&&(masking||M[k]>5*bgM[k])){
+          fresh=true;break;
+        }
+      }
+      // A lock on the removed tone also carries a two-second veto on
+      // its harmonics. Release it before judging the clean spectrum.
+      if(fresh&&!masking&&room[Math.round(prevPitch/df)]>0){
+        locked=noteOn=false;stable=null;prevPitch=noteF=ringF=0;
+        offT=-9;offF=0;forced=null;avoid=0;peak=valley=0;
+        tr.score=0;tr.sup=null;
+      }
+      masking=fresh;
+      if(fresh)for(let k=k0;k<room.length;k++)if(room[k]>0)
+        M[k]=Math.max(0,M[k]-1.3*room[k]);
+    }
+    let tr,softChange;
     function reset(){sal=new Float64Array(G.cnt);hist=new Float64Array(G.cnt);flo=new Float64Array(G.cnt);pref=new Float64Array(G.cnt+1);
       rs=resampler(S.rate);buf=new Float32Array(N);fill=0;alpha=0;peak=0;valley=0;prevPitch=0;stable=null;below=0;locked=false;noteOn=false;lvRing=[];tIn=0;
       spH=[];beH=[];beFloor=0;bgM.fill(0);lgBg.fill(0);bgN=0;forced=null;avoid=0;offT=-9;offF=0;lastOnF=0;noteF=0;ringF=0;
       tr={rec:[],miss:0,sup:null,supT:0,cand:null,det:null,prevDet:null,score:0,wasElig:false,smoothHz:null,med:[],held:null,smoothCents:null,cents:null,count:0,id:0,pluck:0,lastOn:false};
-      api.last=null;api.str=null;}
+      clearRoom();softChange=null;api.last=null;api.str=null;}
     function targets(){return S.midi.map(m=>S.a4*Math.pow(2,(m-69)/12));}
     function tolFor(i){const m=S.midi[i];return m<=42?12:i===2?10:7;}
     /* one complete window → one measurement */
     function analyse(tEnd){
       for(let n=0;n<N;n++){re[n]=buf[n]*ham[n];im[n]=0;}for(let n=N;n<L;n++){re[n]=0;im[n]=0;}fft(re,im);
       let lv=0;for(let k=0;k<K;k++){M[k]=k<k0?0:Math.hypot(re[k],im[k])/L;lv+=M[k]*M[k];}
+      removeDrone();
       lvRing.push(Math.sqrt(lv/K));if(lvRing.length>64)lvRing.shift();const micLevel=Math.max(...lvRing)*Math.sqrt(4*N);
       /* compression: each band's amplitude a → a^(1/3); the gain a^(1/3)/a is interpolated across bins */
       let mean=0;for(let b=0;b<NB;b++){const T=tri[b];let p=0;for(let j=0;j<T.ks.length;j++){const v=M[T.ks[j]];p+=T.ws[j]*v*v;}P_[b]=p;mean+=p;}mean/=NB;
@@ -121,6 +170,20 @@ function TunerSpecModule(){
             const isPk=hz=>at(M,hz)>=3*at(bgM,hz);   // v45: and well over that bin's slow background: a steady hum (100, 150 Hz) the noise suppression lets through on and off is no partial
             for(let k=1;k<=4&&k*fn<1400;k++){const a=at(M,k*fn);if(a>.05*top&&at(D_,k*fn)>=.5*a&&!shared(k*fn)&&isPk(k*fn))parts++;}
             if(parts>=2)nw={f:fn,frac:aE>0?nE/aE:0,rise};}}}
+      // A decaying loud string can mask the entire level rise. For a
+      // softer neighbour require independent peaks in consecutive windows.
+      let soft=null;
+      const justReleased=!locked&&tEnd-offT<=DT*1.5&&tr.det!=null&&!forced;
+      if((locked||justReleased)&&spH.length===3){
+        const ringing=locked?prevPitch:offF,old=near(ringing),pre=spH[0];
+        const next=riseNow>=1.03&&freshOpen(Tg,old,pre,ringing);
+        if(next)nw={...next,rise:riseNow};
+        else if(tr.det===old&&!nw){
+          soft=freshOpen(Tg,old,pre,ringing,true);
+          if(soft&&softChange&&Math.abs(1200*Math.log2(soft.f/softChange.f))<25)nw={...soft,rise:riseNow};
+        }
+      }
+      softChange=soft;
       for(let k=0;k<K;k++)bgM[k]=bgM[k]>0?.95*bgM[k]+.05*M[k]:M[k];   // per-bin background: the level over about the last second
       /* v46: the steady background per bin: the log level averaged over about 4 s, learnt only while no note is on and
          not in the second after one ends, so it holds what the room keeps playing (mains hum, a fan's tone) and never a
@@ -130,6 +193,15 @@ function TunerSpecModule(){
       const q=i=>sal[i]/Math.max(flo[i],EPS),r=i=>sal[i]/Math.max(peak,EPS),jump=i=>Math.abs(f[i]-prevPitch)/Math.max(f[i],EPS)>.04;
       const binOf=hz=>Math.max(0,Math.min(G.cnt-1,Math.round(15*12*Math.log2(hz/f[0]))));
       let i=g,onset=false,newStr=null;
+      // Sometimes the first attack window already broke the old lock
+      // before the new partials resolved. Keep the old string out of
+      // the confirmation windows when the next analysis agrees.
+      if(justReleased&&nw&&nw.frac>=.75&&
+          Math.abs(near(nw.f)-tr.det)===1&&offStr(nw.f)<=60&&
+          Math.abs(1200*Math.log2(prevPitch/nw.f))<60){
+        avoid=offF;forced={f:nw.f};newStr=near(nw.f);
+        i=binOf(nw.f);stable=2;below=0;valley=sal[i];onset=true;
+      }
       if(nw&&nw.frac>=.35&&locked){const ps=near(prevPitch),ns=near(nw.f);let harm=false;for(const k of [2,3,4])if(Math.abs(1200*Math.log2(nw.f/(k*prevPitch)))<(offStr(nw.f)>100?80:40))harm=true;   // off-string and near a partial: wider (the grid pitch of new energy is coarse)
         const swell=offStr(nw.f)>60&&(()=>{const n=peaks();let mx=0;for(let j=0;j<n;j++){const c=Math.round(pkF[j]/df);let v=0;for(let k=Math.max(1,c-2);k<=Math.min(K-1,c+2);k++)v=Math.max(v,D_[k]);pkA[j]=v;mx=Math.max(mx,v);}   // the new energy at the spectrum's peaks
           return n>=2&&mx>0&&explained(prevPitch,n)>=.7;})();   // v45: the new energy is the ringing string's own partials swelling (a low E read as 158-166 Hz, shown as D)
@@ -170,6 +242,46 @@ function TunerSpecModule(){
         if(Math.abs(off)<=.5)hz=f[i]+off*(f[i+1]-f[i-1])/2;}
       const fine=refine(hz);
       return {hz:fine||hz,grid:hz,fine:!!fine,forcedStr:forced?near(forced.f):null,newStr,oldStr:newStr!=null?near(avoid):null,rise:riseNow,noteOn,stable,onset:onset&&!wasOn||onset&&stable===1,rel:sal[i]/Math.max(flo[i],EPS),mic:micLevel,sal:sal[i],q:q(i),r:r(i),t:tEnd};}
+    /* An earlier string can still dominate total level, particularly when
+       adjacent open strings share a partial. Look for a new fundamental
+       and an independently rising overtone away from the previous note. */
+    function freshOpen(targets,old,pre,ringing,soft=false){
+      // Keep a loud neighbour out of the local noise estimate used by peaks.
+      // Leave the original spectrum untouched for cents and level checks.
+      let top=0;
+      if(soft){
+        for(let k=k60;k<=k1500;k++){
+          top=Math.max(top,M[k]);
+          arriving[k]=Math.max(0,M[k]-1.2*pre[k]);
+        }
+      }
+      const n=peaks(soft?arriving:M);
+      const shared=hz=>{
+        const h=Math.round(hz/ringing);
+        return h>0&&Math.abs(1200*Math.log2(hz/(h*ringing)))<55;
+      };
+      const newFraction=j=>{
+        const k=Math.round(pkF[j]/df);
+        let past=0;
+        for(let i=k-1;i<=k+1;i++)past=Math.max(past,pre[i],bgM[i]);
+        return 1-past/Math.max(M[k],EPS);
+      };
+      for(let j=0;j<n&&pkA[j]>=.18;j++){
+        const hz=pkF[j];
+        const fraction=newFraction(j);
+        if(shared(hz)||fraction<=.75)continue;
+        const s=targets.findIndex(f=>Math.abs(1200*Math.log2(hz/f))<=(soft?60:90));
+        if(s<0||s===old)continue;
+        if(soft&&(Math.abs(s-old)!==1||M[Math.round(hz/df)]<.08*top))continue;
+        for(let k=0;k<n&&pkA[k]>=.04;k++){
+          const h=Math.round(pkF[k]/hz);
+          if(h<2||h>8||shared(pkF[k])||Math.abs(1200*Math.log2(pkF[k]/(hz*h)))>30)continue;
+          const frac=Math.min(fraction,newFraction(k));
+          if(frac>.75)return {f:hz,frac};
+        }
+      }
+      return null;
+    }
     /* two-way mismatch arbiter (see analyse) */
     const pkF=new Float64Array(32),pkA=new Float64Array(32);
     function peaks(A=M){let n=0;const lo=Math.ceil(60/df),hi=Math.min(K-2,Math.floor(2500/df));let amax=0;for(let k=lo;k<=hi;k++)amax=Math.max(amax,A[k]);if(amax<=0)return 0;
@@ -249,6 +361,9 @@ function TunerSpecModule(){
       if(tr.sup!=null&&(m.t-tr.supT>4||(p===tr.sup&&m.rise>=1.5&&m.onset)))tr.sup=null;
       if(tr.sup!=null&&p===tr.sup&&p!==tr.det)m={...m,noteOn:false};
       if(m.forcedStr!=null&&p===m.forcedStr&&tr.cand!==p){tr.cand=p;tr.score=m.noteOn?4:0;if(m.noteOn)tr.det=p;}   // Fretopia: a new string under a ringing one
+      if(m.noteOn&&m.fine&&m.stable>=5&&tr.det!=null&&p!==tr.det){
+        tr.score=0;tr.cand=null;tr.rec=[];tr.miss=0;
+      }
       if(m.noteOn){if(tr.cand==null||(tr.score===0&&tr.cand!==p)){tr.cand=p;tr.score=0;}
         if(p===tr.cand){tr.score+=(!tr.lastOn&&m.stable>=5)?Math.min(5,m.stable):1;if(tr.score>=1)tr.det=tr.cand;}
         else tr.score-=m.rel>2?2:1;}
@@ -282,7 +397,7 @@ function TunerSpecModule(){
     /* feed samples at the capture rate; returns the span's last measurement (or null). gap: samples were lost just
        before x (the Android bridge drops blocks when the page falls behind): the half-filled window and the resampler's
        history are dropped, so no analysis window splices the audio before the gap onto the audio after it */
-    function push(x,tEnd,gap){if(gap){fill=0;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
+    function push(x,tEnd,gap){if(gap){fill=0;clearRoom();softChange=null;rs=resampler(S.rate);}const y=rs.push(x);let last=null;const t0=tEnd-x.length/S.rate;
       for(let k=0;k<y.length;k++){buf[fill++]=y[k];if(fill===N){last=analyse(t0+(k+1)/FS);buf.copyWithin(0,H);fill=N-H;}}
       if(last){api.last=last;track(last);}return last;}
     const api={push,reset,targets,tolFor,setA4(a){S.a4=a;},setRate(r){if(Math.round(r)!==S.rate){S.rate=Math.round(r);rs=resampler(S.rate);}},

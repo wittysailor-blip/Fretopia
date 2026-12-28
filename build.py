@@ -57,8 +57,35 @@ for a,c in [(".06+.4*Math.pow(vel,1.4)",".12+.7*Math.pow(vel,1.3)"),("lp.frequen
     assert SHARED.count(a)==1,a; SHARED=SHARED.replace(a,c)
 head=S('head.html')
 mn=S('min.js').replace("__APP_V__",json.load(open(os.path.join(ROOT,'version.json')))['v'])
-lib=S('lib.js')+S('engine.js')+S('tunerspec.js')+S('listen.js')+S('hear.js')+S('game.js')
-out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('tuner.js')+S('chordcheck.js')+S('lab.js')+S('credits.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
+# Ship a single copy of the audio code. Guitar practice instantiates this
+# same factory inside a dedicated worker, including the inline DSP engine.
+audio='\n'.join(S(f+'.js') for f in ('engine','voicing','tunerspec','guitarfilter','listen','hear'))
+exports=','.join(('PCEngineModule GuitarFit STANDARD_GUITAR guitarShape guitarSet guitarChordPlans '
+    'guitarEvents guitarHint guitarStrengths guitarDecision GuitarInput SpeakerReference '
+    'makeFFT hann CH_TYPES PC_NAME PC_OF chordParse chordTemplate CHORD_VOCAB cosSim chordFit '
+    'OUTSIDER_MAX outsiderRatio thirdAcc thirdOK chordPitches voicingOK chordFrameOK guitarFrameOK '
+    'TunerSpecModule TunerSpec tsClient GuitarAttacks Ear noteView PROFILE_OF Resampler Hear evenRound GuitarClock guitarPoints').split())
+lib=(S('lib.js')+'\nfunction createPracticeAudio(){\n'+audio+
+    '\nreturn {'+exports+'};\n}\nconst {'+exports+'}=createPracticeAudio();\n'+S('practice.js')+S('game.js'))
+# Delay instantiation until the audio helpers are available. Serialize
+# the same factory into the lesson worker, without either Lab screen.
+checker=S('chordcheck.js')
+ui=checker.index('function openChordCheck()')
+dsp='\n'.join(S(f+'.js') for f in (
+    'strum','pitchweights','pitch','temporal','tabweights','tablature','fingering','liveguitar'))
+tracker='\n'.join(S(f+'.js') for f in (
+    'transcriptionweights','onsetweights','onset','guitarspeech','speechweights',
+    'reviewweights','overlapweights','contextweights','attackweights','bandweights',
+    'normalizedweights','sustainweights','notereview','transcription'))
+tracker=('function createNoteTracker(pitchNet,pitchLogit){\n'+tracker+
+         '\nreturn guitarTranscriber;\n}\n')
+dsp=('function createGuitarDSP(){\n'+dsp+'\n'+checker[:ui]+
+     'const guitarTranscriber=createNoteTracker(pitchNet,pitchLogit);\n'
+     'return {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber,ccRecognize};\n}\n'
+     'const guitarDSP=createGuitarDSP();\n'
+     'const {LiveGuitar,CC_ASCII,CC_TARGETS,ccPretty,wavOf,tabText,guitarTranscriber}=guitarDSP;\n'
+     'let {ccRecognize}=guitarDSP;\n')
+out=head+"<script>\n'use strict';\nconst GUITAR_D=\""+d+"\";\n"+A+VS+GH+INS+CAR+SHARED+lib+mn+S('parts.js')+S('flow.js')+S('simple.js')+S('chords.js')+S('path.js')+S('tuner.js')+dsp+checker[ui:]+S('lab.js')+tracker+S('transcriptionlab.js')+S('credits.js')+S('native.js')+"\n</script>\n</body>\n</html>\n"
 # comments are for developers: strip them so notes, references and document names don't ship (tools/strip.py)
 import sys;sys.path.insert(0,os.path.join(ROOT,'tools'));from strip import strip_page
 if '--keep-comments' not in sys.argv:out=strip_page(out)

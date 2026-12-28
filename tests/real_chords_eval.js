@@ -1,7 +1,8 @@
 // Real-recording chord check: 2,000 strums of 10 chords on 4 real guitars (quiet and noisy rooms).
 // For each recording the app's question is "is the chord I asked for being played?". We ask it for the true chord
 // (should be yes: acceptance rate) and for each of the other 9 (should be no: false acceptance rate), using the
-// same engine frames and the same decision rule as play-along (2 agreeing frames within 0.35 s of the attack).
+// same acoustic verdict as play-along (2 agreeing frames within 0.35 s of the attack).
+// This offline test does not run the live onset, voice or single-pitch gates.
 // Usage: node tests/real_chords_eval.js <dataset dir with Guitar_Only/> [variant...]
 
 const fs = require('fs'), path = require('path');
@@ -18,7 +19,27 @@ const NAMES = { a: 'A', am: 'Am', bm: 'Bm', c: 'C', d: 'D', dm: 'Dm', e: 'E', em
 
 function readWav(f) {
   const b = fs.readFileSync(f); let o = 12, fmt = null;
-  while (o < b.length) { const id = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4); if (id === 'fmt ') fmt = { ch: b.readUInt16LE(o + 10), sr: b.readUInt32LE(o + 12), bits: b.readUInt16LE(o + 22) }; if (id === 'data') { const N = n / (fmt.bits / 8) / fmt.ch, x = new Float32Array(N); for (let i = 0; i < N; i++) { let s = 0; for (let c = 0; c < fmt.ch; c++) s += fmt.bits === 16 ? b.readInt16LE(o + 8 + 2 * (i * fmt.ch + c)) / 32768 : 0; x[i] = s / fmt.ch; } return { x, sr: fmt.sr }; } o += 8 + n + (n & 1); }
+  while (o + 8 <= b.length) {
+    const id = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4);
+    if (id === 'fmt ') {
+      fmt = { ch: b.readUInt16LE(o + 10), sr: b.readUInt32LE(o + 12), bits: b.readUInt16LE(o + 22) };
+    }
+    if (id === 'data') {
+      const bytes = fmt.bits / 8;
+      if (bytes !== 2 && bytes !== 3) throw Error('Expected 16 or 24 bit PCM in ' + f);
+      const x = new Float32Array(n / bytes / fmt.ch);
+      for (let i = 0; i < x.length; i++) {
+        let sum = 0;
+        for (let c = 0; c < fmt.ch; c++) {
+          const pos = o + 8 + bytes * (i * fmt.ch + c);
+          sum += bytes === 2 ? b.readInt16LE(pos) / 32768 : b.readIntLE(pos, 3) / 8388608;
+        }
+        x[i] = sum / fmt.ch;
+      }
+      return { x, sr: fmt.sr };
+    }
+    o += 8 + n + (n & 1);
+  }
   throw new Error('no data');
 }
 /* the app's reading layer (hear.js onView), with switches for variants */
@@ -36,9 +57,9 @@ function view(fr, V) {
 /* Stark & Plumbley style: energy left after masking the chord's expected notes (lower is better), from their ICMC 2009 paper */
 function residual(c, pcs) { let tot = 0, out = 0; for (let i = 0; i < 12; i++) { tot += c[i] * c[i]; if (!pcs.includes(i)) out += c[i] * c[i]; } return tot ? out / tot : 1; }
 function appView(fr) { const D = fr.D, fl = new Float32Array(D); for (let j = 0; j < D; j++) { let m = 0; for (let k = 0; k < 7; k++) m = Math.max(m, fr.noiseFloor[7 * j + k]); fl[j] = m; }
-  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, m0: fr.midiMin, max: R.max }; }
+  const R = noteView(fr.note[0], fl, fr.midiMin, true); return { t: fr.timeCenterNs / 1e9, rms: fr.rawMicRms, c: R.c, pe: R.pe, act: R.act, peaks: fr.peaks, m0: fr.midiMin, max: R.max }; }
 const TEST = {
-  app: (v, ch) => chordFit(v.c, ch).ok && thirdOK(v.pe, ch) && outsiderRatio(v.c, ch) <= OUTSIDER_MAX,
+  app: (v, ch, acc) => chordFrameOK(v, ch, acc, 1),
   fit: (v, ch) => chordFit(v.c, ch).ok,
   resid: (v, ch) => { const P = chordParse(ch); const r = residual(v.c, P.pcs); let best = 1; for (const x of CHORD_VOCAB) { const q = residual(v.c, x.pcs) * (x.pcs.length > 3 ? 1.1 : 1); if (q < best) best = q; } return r < .35 && r <= best + .05; },
 };
@@ -52,7 +73,7 @@ function run(dir, V, testName, limit) {
       const { x, sr } = readWav(path.join(dir, k, f)); const fr = frames(x, sr, V);
       let peak = 0; for (const v of fr) peak = Math.max(peak, v.rms); const start = fr.find(v => v.rms > peak * .3); if (!start) continue;
       const win = fr.filter(v => v.t >= start.t && v.t <= start.t + .35 && v.max > 0);
-      const decide = ch => { let run2 = 0; for (const v of win) { if (test(v, ch)) { if (++run2 >= 2) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
+      const decide = ch => { const state = {}; let run2 = 0; for (const v of win) { if (test(v, ch, state)) { if (++run2 >= 2) return true; } else run2 = Math.max(0, run2 - 1); } return false; };
       if (decide(NAMES[k])) { ok++; acc++; } accN++;
       for (const o of Object.values(NAMES)) if (o !== NAMES[k]) { faN++; if (decide(o)) fa++; }
     }

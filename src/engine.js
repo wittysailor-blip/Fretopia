@@ -137,6 +137,21 @@ Latency.prototype={reset(){this.prevY=null;this.mean=[new Float64Array(12),new F
 /* clipped neighbours j-1..j+1 of a lag-difference array: positive max, or positive mean over valid neighbours */
 function winDiff(a,mean){const D=a.length,o=new Float32Array(D);for(let j=0;j<D;j++){let m=0,s=0,c=0;for(let q=Math.max(0,j-1);q<=Math.min(D-1,j+1);q++){const v=Math.max(0,a[q]);m=Math.max(m,v);s+=v;c++;}o[j]=mean?s/c:m;}return o;}
 /* ---------- §1 framing + §7 features ---------- */
+/* Direct spectral support for guitar voicings. Interpolate local peaks in the existing
+   working spectrum. Skip peaks more than 38 cents from a pitch centre.
+   Only the per-pitch maxima cross the worker boundary. */
+function guitarPeaks(C,t,A4){
+  const peaks=new Float32Array(t.D),end=Math.min(HALF,Math.ceil(A4*2**((t.m1+1-69)/12)*F/FS)+1);
+  let max=0;
+  for(let k=2;k<end;k++){
+    const a=C[k-1],y=C[k],b=C[k+1];if(!(y>a&&y>=b))continue;
+    const bin=k+.5*(b-a)/(2*y-a-b),pitch=69+12*Math.log2(bin*FS/(F*A4)),m=Math.round(pitch);
+    if(Math.abs(pitch-m)>.38||m<38||m<t.m0||m>t.m1)continue;
+    peaks[m-t.m0]=Math.max(peaks[m-t.m0],y);max=Math.max(max,y);
+  }
+  if(max>0)for(let j=0;j<t.D;j++)peaks[j]/=max;
+  return peaks;
+}
 function Engine(opts={}){this.profile=opts.profile||'guitar';this.A4=opts.A4||440;this.t=tables(this.profile,this.A4);const L=BANDS.L,G=this.t.G,D=this.t.D;
   this.ring=new Float32Array(W);this.x=new Float32Array(W);this.re=new Float64Array(F);this.im=new Float64Array(F);this.M=new Float32Array(NBIN);this.C=new Float32Array(NBIN);
   this.work=new Float32Array(L);this.resp=new Float32Array(L);this.wh=new Float32Array(L);this.en=new Float32Array(NB);
@@ -198,6 +213,7 @@ Engine.prototype={
       midrangePeak:mp,midrangeMeanSquare:mc?ms/mc:0,rawMicRms:rms(M),residualMicRms:rms(C),playbackValid,cancellationApplied:applied,alignmentDelaySamples:null,alignmentConfidence:null,
       frameStart:s,timeStartNs:this.T(2*s),timeCenterNs:this.T(2*s+W-1),timeEndExclusiveNs:this.T(2*(s+W)),generation:a.gen,processingEpoch:ep,anchorRevision:a.rev,timingQuality:a.q,
       discontinuityBefore:this.firstInEpoch,deliveryGapBefore:false,historyValid1:!!h1,historyValid3:!!h3,frameSequence:seq,onsetTensor:this.tensor.slice(),validRowCount:Math.min(seq+1,11)};
+    if(this.profile==='guitar')fr.peaks=guitarPeaks(C,t,this.A4);
     this.firstInEpoch=false;this.seq++;this.diag.frames++;if(this.onFrame)this.onFrame(fr);return fr;}};
 const FFT8192=makeFFT(F);
 return{Engine,winDiff,tables,gridIndex,BANDS,WINDOW,makeFFT,magSpectrum,whiten,salience,Crosstalk,Latency,Win,FS,W,J,F,PROFILES,ARRIVAL_ESTIMATE,HARDWARE,roundAway,E32,H32};}

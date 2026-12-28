@@ -94,7 +94,8 @@ async def main():
         check(await pg.locator('.scene.ps').count() == 1, 'closing the player returns to the arrangements')
         # next version link from the beginner chorus
         await pg.click('.arow[data-arr="saints-chorus-b"]'); await pg.click('[data-play]'); await pg.wait_for_timeout(500)
-        await pg.evaluate("Player.t=Player.total+.7;Player.running=true;Player.lastAudio=ctx.currentTime"); await pg.wait_for_timeout(400)
+        # the demo song is scored on the speaker now (v81): jump past the last chord's mic grace, not just the end
+        await pg.evaluate("Player.t=Player.total+3;Player.running=true;Player.lastAudio=ctx.currentTime"); await pg.wait_for_timeout(400)
         check(await pg.locator('#shNextV').count() == 1, 'Try the next version offered')
         await pg.click('#shNextV'); await pg.wait_for_timeout(600)
         check(await pg.evaluate("Player.part.a.id") == 'saints-chorus-i', 'next version opens the intermediate chorus')

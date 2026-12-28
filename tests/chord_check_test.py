@@ -24,11 +24,28 @@ async def main():
         b = await p.chromium.launch(args=args); c = await b.new_context(permissions=['microphone'], viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(900)
-        await pg.evaluate("(()=>{openHome('guitar');openChordCheck();document.querySelector('[data-t=\"G\"]').click();})()")
+        # Also replay Em through the stricter path. Whether the live glide
+        # detector flags this attack varies with capture timing.
+        await pg.evaluate("""() => {
+            const recognize = ccRecognize;
+            window.flaggedEm = false;
+            ccRecognize = (rd, target, fit, before, voice) => {
+                const result = recognize(rd, target, fit, before, voice);
+                if (result?.heard === 'Em') {
+                    const flagged = recognize(rd, target, fit, before, true);
+                    window.flaggedEm = flagged?.heard === 'Em' && !flagged.counts;
+                }
+                return result;
+            };
+            openHome('guitar');
+            openChordCheck();
+            document.querySelector('[data-t="G"]').click();
+        }""")
         await pg.wait_for_timeout(int((len(ORDER) * gap + 2.5) * 1000))
         log = await pg.evaluate("CC.log.slice().reverse().map(r=>r.heard||'Not sure')")
         counts = await pg.evaluate("CC.log.slice().reverse().map(r=>r.counts)")
-        await pg.screenshot(path='/tmp/chord_check.png')
+        flagged_em = await pg.evaluate('window.flaggedEm')
+        await pg.screenshot(path=os.path.join(M.CACHE, 'chord_check.png'))
         if os.environ.get('DETAIL'): print(await pg.evaluate("JSON.stringify(CC.log.slice().reverse().map(r=>[+r.t0.toFixed(2),r.n,r.heard,r.rank.map(x=>x.name+':'+x.sim.toFixed(2)).join(' ')]))"))
         await b.close()
     httpd.shutdown()
@@ -37,7 +54,8 @@ async def main():
     print('played:', ' '.join(ORDER)); print('heard: ', ' '.join(heard)); print(f'{right} of {len(ORDER)} named right', errs or '')
     wrong_counted = [ORDER[i] for i, c in enumerate(counts) if c and i > 0]
     print('testing G: G', 'counts' if counts and counts[0] else 'does NOT count', '· other chords counted as G:', wrong_counted or 'none')
-    ok = right >= 8 and len(heard) == len(ORDER) and not errs and counts and counts[0] and len(wrong_counted) <= 1
+    print('Em with voice flag:', flagged_em)
+    ok = flagged_em and right >= 8 and len(heard) == len(ORDER) and not errs and counts and counts[0] and len(wrong_counted) <= 1
     sys.exit(0 if ok else 1)
 
 

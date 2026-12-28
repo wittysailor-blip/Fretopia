@@ -22,8 +22,6 @@ import com.playchord.audioinput.InputConsumer
 import com.playchord.audioinput.OutputBlock
 import com.playchord.audioinput.SessionSnapshot
 import org.json.JSONObject
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -31,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * The web app sees a `FretopiaNative` object, injected only for the app's own origin. It sends JSON
  * commands; the bridge answers with JSON state messages and binary audio blocks:
- * `[float64 generation, float64 firstOutputFrame, float64 count, float64 discontinuity] + float32[count]`.
+ * [AudioPacket] uses the legacy header until a page explicitly opts into capture timestamps.
  */
 class NativeBridge(
     private val host: Host,
@@ -54,32 +52,29 @@ class NativeBridge(
     private val main = Handler(Looper.getMainLooper())
     private var reply: JavaScriptReplyProxy? = null
     private var binary = false
+    @Volatile private var timed = false
 
     /** Blocks posted to the UI thread but not yet sent. Beyond the cap, blocks are dropped (the web side sees a frame gap). */
     private val inFlight = AtomicInteger(0)
 
-    @Volatile
-    var droppedBlocks = 0L
-        private set
+    private val dropped = java.util.concurrent.atomic.AtomicLong()
+    val droppedBlocks: Long get() = dropped.get()
 
     /** The consumer registered with the engine: copies each borrowed block into an owned message. */
     private val consumer = object : InputConsumer {
         override fun onBlock(block: OutputBlock): Boolean {
             if (inFlight.get() >= MAX_IN_FLIGHT) {
-                droppedBlocks++
+                dropped.incrementAndGet()
                 return false
             }
-            val bytes = ByteArray(HEADER_BYTES + block.count * 4)
-            val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            buf.putDouble(block.generation.toDouble())
-            buf.putDouble(block.firstOutputFrame.toDouble())
-            buf.putDouble(block.count.toDouble())
-            buf.putDouble(if (block.discontinuityBefore) 1.0 else 0.0)
-            buf.asFloatBuffer().put(block.samples, 0, block.count)
+            val queuedNs = System.nanoTime()
+            val format = timed
+            val bytes = AudioPacket.encode(block, format, queuedNs)
             inFlight.incrementAndGet()
             main.post {
                 inFlight.decrementAndGet()
-                sendAudio(bytes)
+                if (format == timed && System.nanoTime() - queuedNs <= 200_000_000L) sendAudio(bytes)
+                else dropped.incrementAndGet()
             }
             return true
         }
@@ -121,9 +116,16 @@ class NativeBridge(
             return
         }
         when (m.optString("t")) {
-            "hello" -> sendState(engine.snapshot)
+            "hello" -> {
+                timed = m.optInt("timing") == 2
+                sendState(engine.snapshot)
+            }
+            "clock" -> if (timed) {
+                send(JSONObject().put("t", "clock").put("id", m.optLong("id")).put("ms", System.nanoTime() / 1e6))
+            }
             "orient" -> host.setLandscape(m.optBoolean("land", false))
             "mic-start" -> {
+                timed = m.optInt("timing") == 2
                 val echo = m.optBoolean("echo", false)
                 if (echo != capture.echoCancel) {
                     capture.echoCancel = echo
@@ -186,6 +188,7 @@ class NativeBridge(
 
     private fun sendState(s: SessionSnapshot) {
         val o = JSONObject().put("t", "mic-state").put("state", s.state.name).put("gen", s.generation)
+            .put("timing", if (timed) 2 else 1)
         s.info?.let { o.put("rate", it.format.sampleRateHz).put("channels", it.format.channelCount) }
         if (s.info != null) {
             o.put("src", AudioRecordSourceFactory.sourceName(capture.lastSource))
@@ -249,7 +252,6 @@ class NativeBridge(
         }
 
         private const val TAG = "FretopiaBridge"
-        private const val HEADER_BYTES = 32
-        private const val MAX_IN_FLIGHT = 256 // blocks posted and not yet handled; 2.5 s of 10 ms (AAudio) blocks
+        private const val MAX_IN_FLIGHT = 20 // about 200 ms with 10 ms reads
     }
 }

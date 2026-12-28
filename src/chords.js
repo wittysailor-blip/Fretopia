@@ -27,16 +27,18 @@ function drawDiagram(g,cx,top,w,h,name,main){const sh=CHORD_SHAPES[name];if(!sh)
       if(main&&fg&&fg[i]>0&&r>=4){g.fillStyle='#fff';g.font=`700 ${Math.max(8,Math.round(r*1.35))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(fg[i]),x,y+.5);}}});}
 
 /* a crisp SVG diagram for sheets and lists */
-function chordSVG(name,W=150){const sh=CHORD_SHAPES[name];if(!sh)return'';const fg=CHORD_FINGERS[name]||[],bar=CHORD_BARRE[name],base=chordBase(sh);
-  const pad=Math.max(12,W*.15),top=30,sx=(W-2*pad)/5,fy=sx*1.15,H=top+fy*4+26,r=sx*.36,x=i=>pad+i*sx,y=f=>top+(f-base+.5)*fy;let o='';
+function chordSVG(name,W=150,shape=null){
+  const sh=shape||CHORD_SHAPES[name];if(!sh)return'';
+  const fg=shape?[]:CHORD_FINGERS[name]||[],bar=!shape&&CHORD_BARRE[name],base=chordBase(sh);
+  const pad=Math.max(shape&&base>1?(base>=10?31:25):12,W*.15),top=30,sx=(W-2*pad)/5,fy=sx*1.15,H=top+fy*4+26,r=sx*.36,x=i=>pad+i*sx,y=f=>top+(f-base+.5)*fy;let o='';
   for(let i=0;i<6;i++)o+=`<line x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top+fy*4}" stroke="#111113" stroke-opacity=".5" stroke-width="${1+(5-i)*.18}"/>`;
   for(let f=0;f<=4;f++)o+=`<line x1="${pad}" y1="${top+f*fy}" x2="${W-pad}" y2="${top+f*fy}" stroke="#111113" stroke-opacity="${f===0&&base===1?1:.35}" stroke-width="${f===0&&base===1?4:1}"/>`;
-  if(base>1)o+=`<text x="${pad-6}" y="${top+fy*.5+4}" text-anchor="end" font-size="11" fill="#5F5F64">${base}fr</text>`;
+  if(base>1)o+=`<text x="${pad-(shape?9:6)}" y="${top+fy*.5+4}" text-anchor="end" font-size="11" fill="#5F5F64">${base}fr</text>`;
   if(bar)o+=`<rect x="${x(bar[1])-r}" y="${y(bar[0])-r}" width="${(bar[2]-bar[1])*sx+2*r}" height="${2*r}" rx="${r}" fill="#111113"/>`;
   sh.forEach((f,i)=>{if(f<0)o+=`<path d="M${x(i)-5} ${top-17}l10 10m0-10l-10 10" stroke="#111113" stroke-width="1.6"/>`;else if(f===0)o+=`<circle cx="${x(i)}" cy="${top-12}" r="5" fill="none" stroke="#111113" stroke-width="1.5"/>`;
     else o+=`<circle cx="${x(i)}" cy="${y(f)}" r="${r}" fill="#111113"/>`+(fg[i]>0?`<text x="${x(i)}" y="${y(f)+r*.42}" text-anchor="middle" font-size="${Math.round(r*1.15)}" font-weight="700" fill="#fff">${fg[i]}</text>`:'');});
   ['E','A','D','G','B','e'].forEach((s,i)=>o+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#8E8E93">${s}</text>`);
-  return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(name)} chord diagram">${o}</svg>`;}
+  return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(name)} chord diagram${shape?', low to high '+shape.map(f=>f<0?'mute':f).join(', '):''}">${o}</svg>`;}
 
 /* plain steps: which finger, which fret, which string; what not to play; where to strum from */
 function chordSteps(name){const sh=CHORD_SHAPES[name],fg=CHORD_FINGERS[name]||[],bar=CHORD_BARRE[name];if(!sh)return[];const out=[];

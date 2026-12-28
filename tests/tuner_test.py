@@ -60,7 +60,7 @@ def write(parts, path):
 
 STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;const nd=r.querySelector('.tn2-needle'),mt=r.querySelector('.tn2-meter').getBoundingClientRect(),nb=nd.getBoundingClientRect();
   return {cap:nd.classList.contains('cap'),lo:nd.classList.contains('lo'),inMeter:nb.left>=mt.left-3&&nb.right<=mt.right+3&&nb.left>=0&&nb.right<=innerWidth,m:r.querySelector('.tn2-msg').textContent,
-  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,num:(r.querySelector('.tn2-num')||{}).textContent||'',pos:(nb.left+nb.width/2-mt.left)/mt.width,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg)}})()"""
+  s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,num:(r.querySelector('.tn2-num')||{}).textContent||'',pos:(nb.left+nb.width/2-mt.left)/mt.width,ok:[...r.querySelectorAll('.tn2-peg.ok')].map(b=>+b.dataset.peg),at:Ear.sr&&Ear.w?Ear.w/Ear.sr:null}})()"""
 
 
 # ANDROID=1: the audio comes through a stand-in for the Android app's bridge instead of the browser mic, in the app's
@@ -113,8 +113,15 @@ async def watch(p, url, wav, js, secs):
     if ANDROID: assert await pg.evaluate('typeof NATIVE!=="undefined"&&!!NATIVE'), 'the page did not pick up the Android bridge'
     await pg.evaluate("S.voiceOff=true;" + js)
     log = []
+    # Time each reading by the microphone audio received so far (seconds into the test file), not by the wall
+    # clock: on a busy machine the page and the fake microphone drift apart by several tenths.
+    # Readings after the end of the test file (when Chrome's fake microphone has run out) are not part of the case.
+    rate, data = W.read(wav); dur = len(data) / rate
     for i in range(int(secs / .1)):
-        await pg.wait_for_timeout(100); log.append((i * .1, await pg.evaluate(STATE)))
+        await pg.wait_for_timeout(100); st = await pg.evaluate(STATE)
+        at = st['at'] if st and st.get('at') is not None and not ANDROID else None
+        if at is not None and at > dur: continue
+        log.append((at if at is not None else i * .1, st))
     DIAG.append(await pg.evaluate("({worker:!!(Ear.ts&&Ear.ts.worker),lean:!!Ear.want.lean,hops:Ear.hopN,sr:Ear.sr,gaps:typeof NATIVE!=='undefined'&&NATIVE?NATIVE.gaps:0})"))
     await b.close(); return log, errs
 
@@ -192,6 +199,19 @@ async def main():
             after = [s['n'] for t, s in log if s and t > 2.6 and s['n']]
             name = {'A2': 'A', 'E4': 'high e'}[second]
             check(after and after.count(want) >= .8 * len(after) and (second != 'E4' or after[-1] == 'E'), f'a soft {name} plucked while {first[0]} still rings shows {want} ({len(after)} frames: {sorted(set(after))})')
+        # Start the next note while the previous success message is visible.
+        mix = gap(4.6)
+        for i, n in enumerate(('A2', 'D3', 'G3')):
+            offset = round((.5 + i * 1.25) * SR)
+            x = note(n, 0, 2.5)
+            mix[offset:offset + len(x)] += x[:len(mix) - offset]
+        write([mix], os.path.join(d, 'neighbours.wav'))
+        log, errs = await watch(p, url, os.path.join(d, 'neighbours.wav'), "openTuner([0,1,2,3,4,5],{})", 4.5)
+        check(not errs, f'adjacent string changes have no page errors ({errs})')
+        for i, want in enumerate('ADG'):
+            onset = .5 + i * 1.25
+            shown = [s['n'] for t, s in log if s and onset + .45 <= t <= onset + .95 and s['n']]
+            check(len(shown) >= 2 and set(shown) == {want}, f'next pluck shows {want} ({shown})')
         # 6) talking near the phone
         sp = [os.path.join('/tmp/speech', f) for f in sorted(os.listdir('/tmp/speech'))] if os.path.isdir('/tmp/speech') else []
         sp = [f for f in sp if f.endswith('.wav')][:2]

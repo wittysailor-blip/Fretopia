@@ -39,6 +39,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
       ${g?row('path','Learning path','The guitar lessons in order, from holding the guitar onwards'):''}
       ${g?row('songs','Play along with songs',`${recs.length} songs: YouTube videos and Fretopia backing tracks`):''}
       ${g?row('tuner','Guitar tuner','All six strings, one after another'):''}
+      ${g?row('transcribe','Guitar transcription','Track overlapping notes, timing and pitch bends'):''}
       ${g?row('cc','Chord recogniser','Strum a chord, such as Am, and see what it hears'):''}
       ${row('chal','Challenges','Timed runs and duels')}</div>
     <h3 class="sh">The listener, part by part</h3><div class="list">
@@ -52,6 +53,7 @@ function openLab(){pushScreen(el=>{const g=HOME.fam==='guitar',recs=g?allRecs():
   wireBack(el);
   el.querySelector('.hscroll').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
     if(k==='path')return labPath();if(k==='songs')return labSongs();if(k==='tuner')return openTuner([0,1,2,3,4,5],{});
+    if(k==='transcribe')return openTranscription();
     if(k==='cc')return openChordCheck();if(k==='credits')return openCredits();if(k==='chal')return openChallenges();
     ({level:labLevel,kind:labKind,tsens:labTuner,note:labNotes,strum:labStrum})[k]();};});}
 

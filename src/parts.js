@@ -224,7 +224,14 @@ function demoMedia(key){const D=DEMO_SONGS[key],spb=60/D.bpm,ev=demoEvents(key);
   dur(){return D.bars.length*D.meter*spb;},title(){return{title:'',author:''};},destroy(){m.run=false;}};return m;}
 /* an audio file that ships with the app (sounds/songs): same controls as the video, the element's own clock */
 function fileMedia(url,on={}){const a=new Audio();a.preload='auto';a.src=url;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
+  let source=null;
   const m={kind:'file',ready:false,err:null,base:0,wall:0,raw:-1,
+    reference(){
+      if(!source&&url.startsWith('blob:')&&ctx.createMediaElementSource){
+        try{source=ctx.createMediaElementSource(a);source.connect(ctx.destination);}catch(e){return null;}
+      }
+      return source;
+    },
     load(){if(m._p)return m._p;return m._p=new Promise(res=>{const ok=()=>{if(m.ready)return;m.ready=true;on.ready&&on.ready(m);res(m);};
       if(a.readyState>=1)return ok();a.addEventListener('loadedmetadata',ok,{once:true});
       a.addEventListener('error',()=>{if(m.ready)return;m.err='This recording couldn’t be loaded.';on.error&&on.error(m.err,m);res(m);},{once:true});a.load();});},
@@ -235,7 +242,7 @@ function fileMedia(url,on={}){const a=new Audio();a.preload='auto';a.src=url;a.p
     play(){const p=a.play();if(p&&p.catch)p.catch(()=>{on.error&&on.error('Tap play again to start the recording.',m);});},pause(){a.pause();},
     seek(t){try{a.currentTime=Math.max(0,t);}catch(e){}m.base=Math.max(0,t);m.wall=performance.now()/1000;m.raw=-1;},
     rateTo(r){a.playbackRate=r;},vol(on){a.muted=!on;},dur(){return isFinite(a.duration)?a.duration:0;},title(){return{title:'',author:''};},
-    destroy(){a.pause();a.removeAttribute('src');try{a.load();}catch(e){}}};return m;}
+    destroy(){a.pause();if(source)source.disconnect();a.removeAttribute('src');try{a.load();}catch(e){}}};return m;}
 function mediaFor(r,host,on){if(r.src==='yt')return ytMedia(host,r.vid,on);if(r.src==='file')return fileMedia(r.url,on);return demoMedia(r.demo);}
 /* a recording with its own clock (a video, or an audio file), as opposed to a tune the app plays */
 const extRec=r=>!!r&&(r.src==='yt'||r.src==='file');
@@ -320,17 +327,21 @@ function openSongRecs(r){pushScreen(el=>{el.innerHTML=topBar()+`<div class="hscr
 function partSong(a,o={}){const r=recOf(a.rec),pin=a.part==='One string'?[5]:a.part==='Two strings'?[4,5]:a.part==='Three strings'?[3,4,5]:null;return{id:'part:'+a.id,title:a.section,kind:a.mode==='tab'?'tab':'chords',bpm:a.bpm,coll:'part',...(pin?{strings:pin}:{}),
   part:Object.assign({a,r,map:tmap(a),yt:extRec(r),file:r.src==='file',loop:false,song:true,passes:0,seeked:false},o)};}
 function playArr(a,o={}){PS.last={arr:a.id,at:Date.now()};savePS();const s=partSong(a,o);Player.open(s,[s],o.challenge?{challenge:o.challenge}:null);}
-Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std'].m,capo=a.capo||0,out=[];let prev=null;
-  const ev=[...a.ev].sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
-  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,start:e.b,beats:Math.max(.25,e.d||1)});}}
+Parts.notes=function(P){const a=P.a,tun=TUNINGS[a.tuning||'std']?.m||[],capo=a.capo??0,out=[];let prev=null;
+  const ev=partEvents(a).sort((x,y)=>x.b-y.b||(x.s||0)-(y.s||0));
+  if(a.mode==='tab'){for(const e of ev){const midi=tun[e.s]+capo+e.f;out.push({midi,s:e.s,f:e.f,capo,tuningMidi:tun,toleranceMs:e.toleranceMs,start:e.b,beats:Math.max(.25,e.d??1),invalid:e.d!=null&&!(e.d>0)});}}
   else for(let i=0;i<ev.length;i++){const e=ev[i],nx=ev[i+1],sh=CHORD_SHAPES[e.c]||[],d=e.d!=null?e.d:(nx?nx.b:a.bars*a.meter)-e.b;
     const ms=sh.map((f,k)=>f<0?null:tun[k]+capo+f),offsets=tun.map((m,k)=>m-TUNINGS.std.m[k]);
     const uniform=offsets.every(x=>x===offsets[0]);
     const midis=ms.filter(x=>x!=null),root=chordParse(transposeChord(e.c,capo)),pcs=[...new Set(midis.map(m=>m%12))];
     out.push({chord:e.c,snd:uniform?transposeChord(e.c,capo+offsets[0]):null,target:!uniform&&root&&pcs.length>=3?{root:root.root,type:root.type,pcs}:null,
-      capo,shape:sh,stringMidis:ms,midis,start:e.b,beats:Math.max(.25,d),strum:e.st,same:prev===e.c});prev=e.c;}
-  /* a guitarist plays chords and notes in order: if two notes share a start (a dyad), keep them both */
-  return{notes:out,total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
+      capo,tuningMidi:tun,shape:sh,stringMidis:ms,midis,alternatives:e.alternatives,
+      grading:e.grading??(uniform&&!e.alternatives?'SYMBOL':'CHORD'),toleranceMs:e.toleranceMs,
+      start:e.b,beats:Math.max(.25,d),invalid:!Number.isFinite(d)||d<=0,strum:e.st,same:prev===e.c});prev=e.c;}
+  return{notes:guitarEvents(out,a.mode==='tab'?'tab':'chords',a.bpm??120),
+    total:Math.max(a.bars*a.meter,...out.map(n=>n.start+n.beats))};};
+// The editor keeps both palettes in one draft. Only the active part plays.
+function partEvents(a){return a.ev.filter(e=>a.mode==='tab'?e.s!=null:e.c!=null);}
 /* set up the player for a part: video, loop, seek bar, time */
 Parts.decorate=function(P,el){const p=P.part,a=p.a,r=p.r;if(p.yt&&noVideo(r)){p.yt=false;p.novideo=true;}
   el.querySelector('.pl-title small').textContent=p.preview?'Preview · not scored':`${a.part} · ${a.level} · ${fmtT(a.start)}–${fmtT(a.end)}`;
@@ -351,22 +362,23 @@ Parts.videoFail=function(P,er){const p=P.part,v=$('#plVid');p.err=er;if(!v)retur
   v.querySelector('[data-vretry]').onclick=()=>{p.stallOffer=false;p.stallAt=0;p.err=null;p.media&&p.media.destroy();p.media=ytMedia(v,p.r.vid,{state:s=>Parts.ytState(P,s),error:e=>Parts.videoFail(P,e)});p.media.load().then(m=>{if(!m.err){m.seek(p.map.t(Math.max(-4,P.t)));m.pause();}});};
   v.querySelector('[data-vnone]').onclick=()=>{p.media&&p.media.destroy();p.media=null;p.yt=false;p.novideo=true;v.remove();$('#player').classList.remove('has-vid');P.msg('Timing follows the tempo, not the recording');};};
 Parts.ytState=function(P,s){const p=P.part;if(!p||!$('#player'))return;const mine=performance.now()-(p.own||0)<700;
-  if(s===2&&P.running&&!mine){P.running=false;P.btn();}
-  if(s===1&&!P.running&&!mine&&!P.ended){P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
+  if(s===2&&P.running&&!mine){P.running=false;P.clearAttempts();P.btn();}
+  if(s===1&&!P.running&&!mine&&!P.ended){P.clearAttempts();P.running=true;P.lastAudio=ctx.currentTime;P.btn();}};
 /* the song part's settings, shown in the player's one settings sheet */
 Parts.optRows=function(P){const p=P.part,R=[],sp=Math.round(P.speed*100)+'%';
   R.push({c:'speed',l:'Speed',v:sp,changed:P.speed!==1,short:sp},{c:'loop',l:'Loop this part',v:p.loop?'On':'Off',changed:p.loop,short:'Loop'});
   if(p.yt||p.r.src==='demo')R.push({c:'song',l:'Hear the song',v:p.song?'On':'Off',changed:!p.song,short:'Song off'});
-  if(p.yt&&p.song)R.push({c:'out',l:'Using headphones',d:'Off: the phone takes the song out of what the mic hears',v:S.out==='phones'?'On':'Off',changed:false});
+  if(p.yt||p.r.src==='demo')R.push({c:'out',l:'Using headphones',d:'Headphones help keep the song out of the mic',v:S.out==='phones'?'On':'Off',changed:false});
   R.push({c:'pmic',l:'Listen with the mic',d:'Off: just play along, no score',v:P.mode==='mic'?'On':'Off',changed:P.mode!=='mic',short:'Mic off'});
   if(!p.yt&&P.mode==='mic')R.push({c:'wait',l:'Wait for me',v:P.wait?'On':'Off',changed:!P.wait,short:'No wait'});return R;};
-Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.opts();return true;}
-  if(c==='pmic'){if(P.mode==='mic'){P.mode='off';Mic.stop();P.opts();P.pad();P.hud();}else{Mic.echo=P.echoWanted();Mic.start().then(ok=>{if(ok){P.mode='mic';S.input='mic';saveS();P.msg(p.yt?(Mic.echo?'Listening. The phone cancels the song out of the mic; headphones are still best.':'Listening'):'Listening');}else{P.mode='off';P.msg(micWhy()+' You can still play along.');}P.opts();P.pad();});}return true;}
+Parts.optClick=function(P,c){const p=P.part;if(c==='wait'){P.wait=!P.wait;P.clearAttempts();P.armClock();P.opts();P.pad();return true;}
+  if(c==='pmic'){if(P.mode==='mic'){P.inputToken=(P.inputToken||0)+1;P.mode='off';P.clearAttempts();P.armClock();Mic.stop();P.opts();P.pad();P.hud();}
+    else{P.mode='mic';S.input='mic';saveS();P.refreshInput();}return true;}
   if(c==='loop'){p.loop=!p.loop;P.opts();if(!p.loop&&P.running)toast('This pass will finish, then stop');return true;}
-  if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted());return true;}
-  /* where the song comes out: on the speaker the phone's echo canceller takes it out of the mic; headphones need none */
-  if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();P.opts();if(P.mode==='mic')Mic.setEcho(P.echoWanted()).then(ok=>{if(ok)P.msg(S.out==='phones'?'Headphones: listening to the mic as it is':'Speaker: the phone cancels the song out of the mic');});return true;}
-  if(c==='speed'){P.speed=P.speed===1?.75:P.speed===.75?.5:1;if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
+  if(c==='song'){p.song=!p.song;if(p.media)p.media.vol(p.song);P.opts();P.pad();if(P.running||Mic.active)P.refreshInput();return true;}
+  /* Speaker playback can leak into the mic even with echo control enabled. */
+  if(c==='out'){S.out=S.out==='phones'?'speaker':'phones';saveS();P.opts();P.pad();if(P.running||Mic.active)P.refreshInput();return true;}
+  if(c==='speed'){P.setSpeed(P.speed===1?.75:P.speed===.75?.5:1);if(p.media)p.media.rateTo(P.speed);P.opts();Parts.timeLabel(P);return true;}
   return false;};
 Parts.timeLabel=function(P){const el=$('#plTime');if(!el)return;const a=P.part.a,len=arrLen(a),f=clamp(P.t/P.total,0,1);el.textContent=`${fmtT(f*len)} / ${fmtT(len)}`;};
 Parts.onStart=function(P){const p=P.part;if(!p)return;p.own=performance.now();
@@ -378,8 +390,8 @@ Parts.onClose=function(P){Clip.stop();const p=P.part;if(p&&p.media)p.media.destr
 Parts.ytBeat=function(P){const p=P.part,m=p.media;if(!m||!m.ready||m.err)return P.t;const vt=m.now(),b=p.map.b(vt);
   if(p.lastVt!=null&&m.playing()&&Math.abs((vt-p.lastVt)-(ctx.currentTime-p.lastWall)*P.speed)>1.2){p.lastVt=vt;p.lastWall=ctx.currentTime;Parts.resync(P,b);return b;}
   p.lastVt=vt;p.lastWall=ctx.currentTime;return b;};
-Parts.resync=function(P,t){P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
-  P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
+Parts.resync=function(P,t){P.beginPass();P.part.seeked=true;P.notes.forEach(n=>{if(n.rest)return;if(n.start>=t)Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,score:0,onsetOff:null,other:0,early:0,cw:0,cs:0});else if(!n.judged){n.judged=true;n.state='demo';n.score=0;}});
+  P.t=t;P.lastAudio=ctx.currentTime;P.armClock();P.nextIdx=P.notes.findIndex(n=>n.start>=t);if(P.nextIdx<0)P.nextIdx=P.notes.length;if(t>=0)P.nextTick=0;P.hud();};
 Parts.seekTo=function(P,t){const p=P.part;t=clamp(t,0,P.total-.01);if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(t));}P.t=t;Parts.resync(P,t);P.ended=false;Parts.timeLabel(P);toast('This run won’t be scored');};
 /* each frame: the demo's own backing, the time label, how much the mic heard */
 Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
@@ -391,10 +403,10 @@ Parts.tick=function(P,prev){const p=P.part;if(!p)return;Parts.timeLabel(P);
   if(!p.yt&&p.r.src==='demo'&&p.song&&P.running&&!P.listen){const D=DEMO_SONGS[p.r.demo],spb=60/D.bpm,off=p.a.start/spb;for(const e of demoEvents(p.r.demo)){const bb=e.b-off;if(bb>=prev&&bb<P.t&&P.t>=-4)playDemoEv(e,spb/P.speed,.85);}}
   if(P.mode==='mic'&&P.t>=0){p.frames++;if(Mic.level>Mic.gate*1.2)p.heard++;}};
 /* the end of the passage: loop or finish */
-Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
-  P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;toast('Pass '+(p.passes+1));P.hud();return true;};
-function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest);if(P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04)return null;
+Parts.loop=function(P){const p=P.part;if(!p||!p.loop||p.preview||P.challenge)return false;p.passes++;Parts.recordPass(P,false);P.beginPass();
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));
+  P.nextIdx=0;P.nextTick=0;P.streak=0;p.seeked=false;p.heard=0;p.frames=0;if(p.yt&&p.media){p.own=performance.now();p.media.seek(p.map.t(-1));P.t=-1;}else P.t=0;P.armClock();toast('Pass '+(p.passes+1));P.hud();return true;};
+function scoreOf(P){const p=P.part,tot=P.notes.filter(n=>!n.rest&&!(n.captureGap&&n.state==='demo'));if(!tot.length||P.mode!=='mic'||(p&&p.seeked))return null;if(p&&p.frames>30&&p.heard/p.frames<.04&&!tot.some(n=>n.state==='hit'))return null;
   return Math.round(tot.reduce((a,n)=>a+n.score,0)/Math.max(1,tot.length)*100);}
 Parts.recordPass=function(P,last){const p=P.part,a=p.a,pct=scoreOf(P);const att={at:Date.now(),pct,speed:P.speed,mic:P.mode==='mic',done:true,unscored:P.mode==='mic'&&pct==null,rev:a.rev||1};
   (PS.attempts[a.id]=PS.attempts[a.id]||[]).push(att);if(PS.attempts[a.id].length>60)PS.attempts[a.id].shift();PS.last={arr:a.id,at:Date.now()};savePS();
@@ -413,7 +425,7 @@ Parts.finish=function(P){const p=P.part;if(p)Parts.onPause(P);
   if(p.preview){P.pause();p.onDone?p.onDone():null;return;}
   const a=p.a,att=Parts.recordPass(P,true),nx=a.next&&arrOf(a.next),saved=!!PS.saved[a.id];p.passes=0;
   const head=att.pct!=null?`<div class="sum"><div><small>Accuracy</small><b>${att.pct}%</b></div><div><small>Best run</small><b>${P.best}</b></div><div><small>Speed</small><b>${Math.round(P.speed*100)}%</b></div></div>`:
-    `<p class="tipline" style="margin:16px 0 6px">${att.unscored?'We couldn’t hear you clearly enough to score this run. Move the phone closer or use headphones.':'Passage complete. Turn the mic on next time for a score.'}</p>
+    `<p class="tipline" style="margin:16px 0 6px">${att.unscored&&P.noGrade?esc(P.noGrade):att.unscored?'We couldn’t hear you clearly enough to score this run. Move the phone closer or use headphones.':'Passage complete. Turn the mic on next time for a score.'}</p>
      <p class="eyebrow" style="margin-top:14px">How did it feel?</p><div class="chips feel" id="feel">${['Easy','Okay','Hard'].map(f=>`<button class="opt" data-feel="${f}" aria-pressed="false">${f}</button>`).join('')}</div>`;
   sheet(`<span class="grab"></span><p class="eyebrow">${att.pct==null?'Done':att.pct>=90?'Shabash':att.pct>=70?'Bahut badhiya':att.pct>=45?'Good start':'Keep practising'}</p><h2>${esc(a.section)} complete</h2>
     <p class="rs-sub">${Math.round(arrLen(a))} seconds · ${esc(a.part)} · ${esc(a.level)}</p>${head}
@@ -567,7 +579,7 @@ function openEditor(id){const d=draftOf(id);if(!d)return;const rec=recOf(d.rec);
     function advance(){const cp=cellsPer();let{bar,cell}=d.cur;cell+=keyDur;while(cell>=cp){cell-=cp;bar++;}if(bar>=d.bars){bar=d.bars-1;cell=cp-1;}d.cur.bar=bar;d.cur.cell=cell;saveDraft(d);el.render();}});}
 function fixDur(d){const ch=d.ev.filter(e=>e.c!=null).sort((x,y)=>x.b-y.b);ch.forEach((e,i)=>{e.d=(ch[i+1]?ch[i+1].b:d.bars*d.meter)-e.b;});}
 function draftArr(d){const a={...d,id:d.pubId||d.id,author:PS.me||'You'};fixDur(a);return a;}
-function previewDraft(d,done){const a=draftArr(d);if(!a.ev.length){toast('Add a chord or note first');return;}const s=partSong(a,{preview:true,onDone:()=>{Player.close(true);done&&done();}});
+function previewDraft(d,done){const a=draftArr(d);if(!partEvents(a).length){toast('Add a chord or note first');return;}const s=partSong(a,{preview:true,onDone:()=>{Player.close(true);done&&done();}});
   if(d.click)s.part.click=true;Player.open(s,[s]);}
 Parts.clickTick=function(P,prev){if(!P.part||!P.part.click||!P.running)return;for(let b=Math.ceil(prev);b<P.t;b++)if(b>=0)click(ctx.currentTime,b%P.part.a.meter===0);};
 
@@ -612,11 +624,13 @@ function openSync(draftId,pub){const d=draftId?draftOf(draftId):null,a=d||pub,re
 
 /* ================= creator: check and publish ================= */
 function missingStep(d){const rec=recOf(d.rec);if(!rec)return'Choose a recording';if(!(d.end>d.start))return'Mark where the passage starts and ends';if(!d.section||!d.part||!d.level)return'Name the section, part and difficulty';
-  if(!d.ev.length)return'Add at least one chord or note';if(extRec(rec)&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
+  if(!partEvents(d).length)return'Add at least one chord or note';if(!Number.isFinite(d.bpm)||d.bpm<=0)return'Check the tempo';
+  if(Parts.notes({a:d}).notes.some(n=>!n.plans?.length))return'Check tuning, capo and fret positions. Each string can play one note per beat.';
+  if(extRec(rec)&&!d.anchors.length)return'Set at least one timing anchor in Sync';if(rec.src==='yt'&&d.playable===false)return'This recording can’t be played here. Choose another one.';return null;}
 function openReview(id){pushScreen(el=>{el.isRev=true;const d=draftOf(id);if(!d){popScreen();return;}const rec=recOf(d.rec),miss=missingStep(d),pubA=d.pubId&&arrOf(d.pubId);
   el.innerHTML=topBar()+`<div class="hscroll"><header class="h-head"><h1>Review this passage</h1><p>${esc(d.section)} · ${esc(d.part)} · ${esc(d.level)}</p></header>
     <div class="list"><div class="row"><span class="t"><b>${esc(rec.song)}</b><small>${esc(rec.kind)} · ${fmtT2(d.start)}–${fmtT2(d.end)}</small></span></div>
-      <div class="row"><span class="t"><b>${d.ev.length} ${d.mode==='tab'?'notes':'chords'} in ${d.bars} bar${d.bars>1?'s':''}</b><small>${d.bpm} BPM · ${d.meter}/4 · ${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</small></span></div>
+      <div class="row"><span class="t"><b>${partEvents(d).length} ${d.mode==='tab'?'notes':'chords'} in ${d.bars} bar${d.bars>1?'s':''}</b><small>${d.bpm} BPM · ${d.meter}/4 · ${TUNINGS[d.tuning].name}${d.capo?' · capo '+d.capo:''}</small></span></div>
       <div class="row"><span class="t"><b>${d.anchors.length} timing anchor${d.anchors.length===1?'':'s'}</b><small>${rec.src==='yt'?'Lined up with the video':rec.src==='file'?'Lined up with the recording':'Exact: the app plays this recording'}</small></span></div></div>
     <label class="field"><span>Musical goal (shown to players)</span><input class="inp" id="rgoal" value="${esc(d.goal||'')}" placeholder="e.g. Steady downstrokes"></label>
     <div class="links"><button class="lnk" data-pv>Play preview</button><button class="lnk" data-ed>Edit notes</button>${extRec(rec)?'<button class="lnk" data-tm>Adjust timing</button>':''}</div>
@@ -669,11 +683,12 @@ function startChallenge(c,o){const ch={...c,...o,points:0};if(c.arr){const a=arr
   const s=(HOME.cat||[]).find(x=>x.id===c.song);if(!s){toast('That song isn’t available');return;}Player.open(s,[s],{challenge:ch});}
 /* timed challenges keep going until the clock runs out */
 Parts.chTick=function(P){const c=P.challenge;if(!c||!c.secs)return false;if(P.elapsed>=c.secs&&!P.ended){P.finish();return true;}return false;};
-Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
-  P.notes.forEach(n=>Object.assign(n,{cand:null,firstT:null,hits2:0,close:0,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;return true;};
+Parts.chLoop=function(P){const c=P.challenge;if(!c||!c.secs||P.elapsed>=c.secs)return false;P.beginPass();c.points+=passPoints(P);c.notesDone=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length;c.scoreSum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0);
+  P.notes.forEach(n=>Object.assign(n,{verdict:null,points:null,signedErrorNs:null,attackId:null,attackEpoch:null,reason:null,captureGap:false,cand:null,firstT:null,hits2:0,M3:0,m3:0,waitSince:null,waitHits:0,waitAcc:null,waitQueue:null,waitAttack:null,lvAtk:false,frames:0,good:0,judged:false,state:null,unlocked:false,byMic:false,hits:{},score:0,onsetOff:null,other:0,early:0,cw:0,cs:0}));P.nextIdx=0;P.nextTick=0;P.t=0;P.armClock();return true;};
 function passPoints(P){return P.notes.reduce((a,n)=>a+(n.judged&&!n.rest?Math.round(n.score*100):0),0);}
 function chFinish(P){const c=P.challenge;P.running=false;P.ended=true;P.btn();Clip.stop();
-  const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
+  const pts=c.points+passPoints(P),done=(c.notesDone||0)+P.notes.filter(n=>!n.rest&&n.judged&&!(n.captureGap&&n.state==='demo')).length,sum=(c.scoreSum||0)+P.notes.reduce((a,n)=>a+(n.judged?n.score:0),0),acc=done?Math.round(sum/done*100):0;
+  if(P.mode==='mic'&&!done){P.msg(P.noGrade||'No scorable audio. Try again.');return;}
   const before=bestOf(c.id,c.player);(PS.scores[c.id]=PS.scores[c.id]||[]).push({name:c.player,pts,acc,mode:P.mode,at:Date.now()});if(PS.scores[c.id].length>200)PS.scores[c.id]=board(c.id).slice(0,200);savePS();
   Game.record({completed:true,song:P.song.part?{id:'part-'+P.song.part.a.id,title:c.title,coll:'part'}:P.song,inst:P.key,kind:P.kind,pct:acc,stars:acc>=90?3:acc>=70?2:acc>=45?1:0,elapsed:P.elapsed,speed:P.speed,mode:P.mode});P.recorded=true;P.elapsed=0;
   const B=board(c.id),rank=B.findIndex(x=>x.name===c.player&&x.pts===pts)+1,pb=!before||pts>before.pts;

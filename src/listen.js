@@ -41,18 +41,201 @@ function thirdAcc(n,pe,name,dt,w){const c=chordParse(name);if(!c||!pe||!['','m',
   const k=dt*(w==null?1:w);n.M3=(n.M3||0)+pe[(c.root+4)%12]*k;n.m3=(n.m3||0)+pe[(c.root+3)%12]*k;const minor=c.type==='m'||c.type==='m7';return minor?n.m3>=n.M3:n.M3>=n.m3;}
 function thirdOK(pe,name){const c=chordParse(name);if(!c||!pe)return true;if(!['','m','7','m7','maj7'].includes(c.type))return true;
   const M=pe[(c.root+4)%12],m=pe[(c.root+3)%12],minor=c.type==='m'||c.type==='m7';return minor?m>=M:M>=m;}
-/* All target modes use the same acoustic gates. An add9 must contain the ninth as an
-   actual chart pitch; chroma alone cannot distinguish the named extension from C. */
-function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.target||n.snd||n.chord,fit=chordFit(ch&&ch.c,name);
-  if(!ch||ch.mono||!fit.ok||!thirdOK(ch.pe,name)||outsiderRatio(ch.c,name)>OUTSIDER_MAX)return false;
-  const p=chordParse(name);if(!p)return false;
-  if(p.type==='add9'){
-    const pcs=(p.root+2)%12,ms=typeof n==='string'?null:n.midis;
-    const sh=typeof CHORD_SHAPES!=='undefined'&&CHORD_SHAPES[typeof n==='string'?name:n.chord];
-    const expected=ms||sh&&sh.map((f,i)=>f<0?null:[40,45,50,55,59,64][i]+f+(n.capo||0)).filter(m=>m!=null);
-    if(!ch.act||!expected||!expected.some(m=>m%12===pcs&&ch.act[m-ch.m0]>=.12))return false;
+/* Use sounding MIDI pitches from the chart (including tuning and capo). The
+   standalone checker and simple charts can also supply a standard shape. */
+function chordPitches(n){
+  if(typeof n==='string')n={chord:n};
+  let ms=n.stringMidis??n.midis;
+  if(ms==null){
+    const sh=n.shape||(typeof CHORD_SHAPES!=='undefined'&&CHORD_SHAPES[n.chord]);
+    if(!Array.isArray(sh)||sh.length!==6)return [];
+    const open=[40,45,50,55,59,64];
+    ms=sh.map((f,i)=>f==null||f<0?null:open[i]+f+(n.capo||0));
   }
+  return Array.isArray(ms)?[...new Set(ms.filter(m=>m!=null))]:[];
+}
+/* Salience can explain a pitch through overtones alone. Also look for peaks
+   at the chart pitches, especially the third, suspension and extensions.
+   An omitted doubling is fine. A pitch an octave away cannot fill its slot. */
+function voicingOK(ch,n,p){
+  const ms=chordPitches(n),{act,peaks,m0}=ch;
+  if(!act||!Number.isInteger(m0)||ms.length<3)return false;
+  let matched=0,classes=0;
+  for(const m of ms){
+    const j=m-m0;
+    if(!Number.isInteger(m)||j<0||j>=act.length)return false;
+    if(peaks?peaks[j]>=.08:act[j]>=.12){matched++;classes|=1<<(m%12);}
+  }
+  // A named triad needs all three sounding tones, but not a fourth
+  // string just because the suggested diagram doubles some pitches.
+  if(!n.symbol&&matched*3<ms.length*2)return false;
+  for(const pc of p.pcs){
+    if(pc===(p.root+7)%12&&!ms.some(m=>m%12===pc))continue;
+    if(!(classes&(1<<pc)))return false;
+  }
+  const outside=outsiderRatio(ch.c,p);
+  if(outside<=OUTSIDER_MAX)return true;
+  /* Harmonics can inflate an outside class. Override a marginal veto only
+     with a complete voicing and a quiet background in the direct spectrum. */
+  if(!peaks||matched!==ms.length||outside>1.15)return false;
+  const direct=new Float32Array(12);
+  for(let j=0;j<peaks.length;j++){const pc=(j+m0)%12;direct[pc]=Math.max(direct[pc],peaks[j]);}
+  return outsiderRatio(direct,p)<=.5;
+}
+function chordFrameOK(ch,n,acc,dt,weight){const name=typeof n==='string'?n:n.target||n.snd||n.chord,fit=chordFit(ch&&ch.c,name);
+  if(!ch||ch.mono||!fit.ok||!thirdOK(ch.pe,name))return false;
+  const p=chordParse(name);if(!p||!voicingOK(ch,n,p))return false;
   return !acc||thirdAcc(acc,ch.pe,name,dt,weight);}
+
+/* Cross-check the selected sounding pitches, including alternate shapes.
+   The closest displayed chord is descriptive and never changes a grade. */
+function guitarFrameOK(ch,verdict,acc){
+  if(!ch||ch.mono||verdict?.status!=='PASS')return false;
+  const midis=verdict.notes,pcs=[...new Set(midis.map(m=>m%12))];
+  const type=CHORD_VOCAB.find(c=>c.pcs.length===pcs.length&&pcs.every(p=>c.pcs.includes(p)));
+  if(type&&verdict.symbol){
+    // Overtones can bias the template toward a same-root extension.
+    // If it disagrees on the third, require an independent matching
+    // name before checking the direct pitches.
+    const best=chordParse(chordFit(ch.c,type).best);
+    if(best?.root===type.root&&best.pcs.length>3&&(verdict.named||pcs.every(pc=>best.pcs.includes(pc)))){
+      const direct=new Float32Array(12);
+      for(let m=38,top=Math.max(...midis);m<=top;m++)direct[m%12]=Math.max(direct[m%12],ch.peaks[m-ch.m0]||0);
+      if(chordFit(direct,type).sim>=.85&&chordFrameOK({...ch,c:direct},{midis,target:type,symbol:true},acc,1))return true;
+    }
+    // A broad cluster can tie several templates. The requested
+    // tones must carry more energy than all other classes combined.
+    if(!(ch.c.reduce((s,x,i)=>s+(pcs.includes(i)?1:-1)*x*x,0)>0))return false;
+  }
+  if(type)return chordFrameOK(ch,{midis,target:type,symbol:verdict.symbol},acc,1);
+  const peaks=ch.peaks||ch.act;
+  if(!peaks)return false;
+  return verdict.matched.every(m=>peaks[m-ch.m0]>=(ch.peaks ? .08 : .12));
+}
+
+/* Keep quality flags before filtering. Polyphonic lessons also need a bounded
+   in-memory ring to extract attack-aligned windows. Never persist the ring. */
+class GuitarAttacks {
+  constructor(rate,epoch,poly=false){
+    this.rate=rate;this.epoch=epoch;
+    this.flags=new Uint8Array(2*rate);
+    if(poly){
+      this.wave=new Float32Array(this.flags.length);
+      this.room=new Float32Array(Math.ceil(22528*rate/44100)+34);
+    }
+    this.span=Math.round(7168*rate/44100);
+    this.hold=this.span+Math.ceil(512*rate/44100);
+    this.total=0;this.nextId=0;this.list=[];
+    this.levels=new Float32Array(88);this.sorted=new Float32Array(88);
+    this.samples=0;this.blocks=0;this.energy=0;this.floor=-90;this.quiet=0;
+    this.boundary=Math.round(256*rate/44100);
+  }
+  raw(d,end){
+    const flags=this.flags;
+    let out=d;
+    for(let i=0;i<d.length;i++){
+      const x=d[i],bad=!Number.isFinite(x);
+      flags[(this.total+i)%flags.length]=bad?2:Math.abs(x)>=.999?1:0;
+      if(bad){if(out===d)out=d.slice();out[i]=0;}
+      if(this.wave){
+        const j=this.total+i;
+        this.wave[j%flags.length]=out[i];
+        if(this.room&&j<this.room.length){
+          if(bad||flags[j])this.room=null;
+          else this.room[j]=x;
+        }
+      }
+    }
+    this.total+=d.length;this.end=end;
+    return out;
+  }
+  position(raw){return this.total+Math.round((raw-this.end)*this.rate);}
+  evidence(a){
+    if(!this.wave||this.epoch!==a.epoch)return {error:'GAP'};
+    if(a.fit)return a.fit;
+    if(a.fitting&&Hear.worker)return null;
+    const pad=this.rate===44100?0:16,begin=a.start-pad;
+    if(begin<Math.max(0,this.total-this.wave.length))return {error:'GAP'};
+    const size=Math.ceil(7168*this.rate/44100)+2*pad+2;
+    if(begin+size>this.total)return null;
+    const audio=new Float32Array(size);
+    let power=0;
+    for(let i=0;i<size;i++){
+      const x=audio[i]=this.wave[(begin+i)%this.wave.length];power+=x*x;
+    }
+    a.rms=Math.sqrt(power/size);
+    const room=this.room&&a.start>=this.room.length?this.room:null;
+    const job={t:'voicing',id:a.id,epoch:this.epoch,gen:Hear.gen,sr:this.rate,audio,room};
+    if(Hear.worker){
+      if(this.sent===Hear.worker)job.room=null;
+      this.sent=Hear.worker;
+      a.fitting=true;Hear.worker.postMessage(job,[audio.buffer]);
+      return null;
+    }
+    return a.fit=Hear.fitInline(job);
+  }
+  quality(first){
+    if(first<0||first<this.total-this.flags.length)return 'GAP';
+    if(first+this.hold>this.total)return 'PENDING';
+    let clips=0;
+    for(let i=first;i<first+this.span;i++){
+      const flag=this.flags[i%this.flags.length];
+      if(flag===2)return 'INVALID';
+      clips+=flag;
+    }
+    return clips*100>=this.span?'CLIPPED':'OK';
+  }
+  propose(raw,lat,source){
+    const start=this.position(raw),last=this.list[this.list.length-1];
+    if(start<0||last&&start-last.start<.1*this.rate)return;
+    // A strum can trigger another rise as the pick reaches the
+    // upper strings. Keep its first timestamp and one evidence window.
+    if(last?.sweep&&!last.released&&start-last.start<last.sweep*this.rate&&
+       (!last.quality||last.quality==='OK')&&!(last.fit?.quality<.55))return;
+    if(last&&source==='flux'){
+      if(start-last.start<this.span)return;
+      // The nonlinear tail of an overloaded strum can look like another
+      // onset as it falls below full scale. Require a new rise or a release.
+      if(!last.released&&this.quality(last.start)!=='OK')return;
+    }
+    if(last){
+      last.until=raw-lat;
+      if(start-last.start<this.span)last.overlap=true;
+    }
+    this.list.push({id:++this.nextId,epoch:this.epoch,start,raw,t:raw-lat,source,until:Infinity});
+    if(this.list.length>24)this.list.shift();
+    this.quiet=0;
+  }
+  // Track 256/44100-second blocks across arbitrary capture packet boundaries.
+  // Absolute boundaries avoid accumulating rounding error on 48 kHz devices.
+  feed(d,end,lat){
+    for(let i=0;i<d.length;i++){
+      this.energy+=d[i]*d[i];
+      if(++this.samples!==this.boundary)continue;
+      const n=this.blocks++,left=Math.round(n*256*this.rate/44100);
+      const db=10*Math.log10(this.energy/(this.samples-left)+1e-12);
+      this.energy=0;this.boundary=Math.round((n+2)*256*this.rate/44100);
+      const L=this.levels,S=this.sorted,raw=end-(d.length-i-1+this.samples-left)/this.rate;
+      if(n>=8){
+        if(n%8===0&&(!this.list.length||raw-this.list[this.list.length-1].raw>.6)){
+          const count=Math.min(88,n);
+          S.set(L.subarray(0,count));S.subarray(0,count).sort();
+          this.floor=Math.max(-90,Math.min(-45,(S[(count-1)>>1]+S[count>>1])/2));
+        }
+        if(this.pending&&db>=this.pending.min)this.propose(this.pending.raw,lat,'rise');
+        this.pending=null;
+        for(let k=0;k<6;k++)S[k]=L[(n-1-k)%88];
+        S.subarray(0,6).sort();
+        const rise=db-(S[2]+S[3])/2,threshold=this.floor+8;
+        const rearmed=!this.list.length||this.quiet>=3||rise>=8;
+        if(rearmed&&db>=threshold&&rise>=5)this.pending={raw,min:threshold};
+        this.quiet=db<this.floor+5?this.quiet+1:0;
+        if(this.quiet>=3&&this.list.length)this.list[this.list.length-1].released=true;
+      }
+      L[n%88]=db;
+    }
+  }
+}
 
 const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4096,hop:512,endT:0,endW:0,
   lat:(()=>{try{const v=parseFloat(localStorage.getItem('fretopia.lat'));return isFinite(v)?v:.03;}catch(e){return .03;}})(),
@@ -60,19 +243,57 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   setup(){if(this.f2)return;this.f2=makeFFT(2048);this.f4=makeFFT(4096);this.f8=makeFFT(8192);this.h2=hann(2048);this.h8=hann(8192);
     this.re2=new Float32Array(2048);this.im2=new Float32Array(2048);this.re4=new Float32Array(4096);this.im4=new Float32Array(4096);this.ra=new Float32Array(4096);this.ia=new Float32Array(4096);
     this.re8=new Float32Array(8192);this.im8=new Float32Array(8192);this.prevL=new Float32Array(1025);this.L=new Float32Array(1025);this.buf=new Float32Array(8192);this.tpl=null;},
-  async attach(stream){this.setup();this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.tLock=null;this.tHist=[];this.tPend=null;this.tCandT=null;this.tsReset();this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
+  async attach(stream){this.endFilter();this.setup();this.ring.fill(0);this.lastOnset=-1;this.rms=this.level=0;this.sr=ctx.sampleRate;this.w=0;this.next=4096;this.endW=0;this.flux=[];this.fluxT=[];this.bands=[];this.onsets=[];this.vons=[];this.viv=[];this.vgl=[];this.held=null;this.nfloor=0;this.tune=null;this.tuneF=null;this.tunerPitch=null;this.tuneRef=null;this.tFloor=0;this.tLv=null;this.tuneStr=null;this.tuneCents=null;this.tVotes=[];this.tFar=null;this.tQuietT=null;this.tPrev=null;this.tPluckRaw=null;this.tLock=null;this.tHist=[];this.tPend=null;this.tCandT=null;this.tsReset();this.pitch=null;this.pitchHistory=[];this.chroma=null;this.prevL.fill(0);this.hopN=0;
     this.src=ctx.createMediaStreamSource(stream);const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);this.sink=sink;
     try{if(!ctx.audioWorklet)throw 0;if(!Ear.mod){const code=`class F extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(256);this.n=0;}process(i){const x=i[0]&&i[0][0];if(x){for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===256){this.port.postMessage({d:this.b,t:currentTime+(k+1)/sampleRate});this.b=new Float32Array(256);this.n=0;}}}return true;}}registerProcessor('fretopia-ear2',F);`;
         await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));Ear.mod=true;}
       this.node=new AudioWorkletNode(ctx,'fretopia-ear2',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});this.node.port.onmessage=e=>this.push(e.data.d,e.data.t);}
     catch(e){this.node=ctx.createScriptProcessor(1024,1,1);this.node.onaudioprocess=e=>{this.push(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.currentTime);};}
     this.src.connect(this.node);this.node.connect(sink);this.active=true;Hear.start(this.sr,S.inst);},
-  detach(){this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
+  detach(){if(typeof Practice!=='undefined')Practice.stop();this.endFilter();this.tabPitchMinRms=null;Hear.stop();try{this.src&&this.src.disconnect();this.node&&this.node.disconnect();this.sink&&this.sink.disconnect();}catch(e){}if(this.node&&this.node.port)this.node.port.onmessage=null;this.node=this.src=null;this.active=false;},
   timeOf(i){return this.endT-(this.endW-i)/this.sr;},
-  /* want.lean (the tuner screen): the tuner engine alone. The chord engine and the onset/flux analysis stay off, so the
-     page's main thread only stores the samples and hands them to the tuner's worker */
-  push(d,t,disc){if(!this.active)return;const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
-    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.tap)this.tap(d);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
+  resetAttacks(){
+    if(this.attacks){
+      this.pitchHistory=[];this.vons=[];this.vgl=[];this.viv=[];this.onsets=[];
+      this.flux=[];this.fluxT=[];this.bands=[];this.lastOnset=-1;
+    }
+    this.attacks=this.glideAttack=null;this.attackEpoch=(this.attackEpoch||0)+1;
+  },
+  endFilter(){if(this.filter)this.filter.close();this.filter=null;this.learnRoom=null;this.resetAttacks();},
+  configureFilter(mode,node=null){
+    this.endFilter();
+    if(!mode||!this.active||typeof GuitarInput==='undefined')return;
+    const ref=mode==='speaker'?SpeakerReference.open(node,this.sr):null;
+    if(mode==='speaker'&&!ref)return;
+    this.filter=new GuitarInput(this.sr,ref);
+    this.learnRoom=(end,duration)=>{
+      if(mode==='checker')return this.lastOnset<0||end-this.lastOnset>.55;
+      if(mode!=='room'||Player.t>=-.25)return null;
+      const t=end-this.lat;
+      return !Player.clicks.some(c=>t>=c-.02&&t-duration<c+.15);
+    };
+  },
+  push(d,t,disc){
+    if(!this.active)return;
+    if(this.tap)this.tap(d,t,disc);
+    if(!this.want.tuner&&this.want.voice&&typeof Practice!=='undefined'&&Practice.offer(Player,d,t,disc))return;
+    if(!this.want.tuner&&this.want.voice&&this.voiceOn()){
+      if(disc||this.attacks?.rate!==this.sr){
+        this.resetAttacks();this.attacks=new GuitarAttacks(this.sr,this.attackEpoch,this.want.voice==='chords'||(typeof Player!=='undefined'&&Player.hasPoly));
+      }
+      const stream=this.attacks;
+      d=stream.raw(d,t);
+      if(this.want.lesson||(typeof Player!=='undefined'&&Player.running&&Player.guitarMic?.()&&!Player.previewReason())){
+        if(stream.live==null)stream.live=new LiveGuitar(this.sr,stream.total-d.length);
+        stream.live.push(d);
+      }else stream.live=null;
+    }
+    if(this.filter&&!this.want.tuner){this.filter.push(d,t,disc,this,this.learnRoom);return;}
+    this.feed(d,t,disc);
+  },
+  feed(d,t,disc){const lean=this.want.lean&&this.want.tuner&&this.tunerEngine==='spec';
+    if(this.attacks&&!this.want.tuner)this.attacks.feed(d,t,this.lat);
+    if(!lean)Hear.push(d,t-d.length/this.sr,disc);if(this.want.tuner&&this.tunerEngine==='spec')this.tsFeed(d,t,disc);const N=this.N;for(let k=0;k<d.length;k++)this.ring[(this.w+k)%N]=d[k];this.w+=d.length;this.endT=t;this.endW=this.w;
     if(lean){let e=0;for(let k=0;k<d.length;k++)e+=d[k]*d[k];const rms=Math.sqrt(e/Math.max(1,d.length));this.rms=rms;this.level=this.level*.7+rms*.3;this.next=this.w+this.hop;return;}
     let guard=0;while(this.next<=this.w&&guard++<16){this.analyse(this.next);this.next+=this.hop;}if(this.next<=this.w)this.next=this.w;},
   copy(end,n,out){const N=this.N;for(let k=0;k<n;k++)out[k]=this.ring[(end-n+k+N*4)%N];return out;},
@@ -92,12 +313,28 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
   /* adaptive peak picking two hops back: local maximum, above a running median plus margin, above the level gate */
   pick(){const F=this.flux,n=F.length;if(n<8)return;const i=n-3,v=F[i];if(!(v>=F[i-1]&&v>=F[i-2]&&v>F[i+1]&&v>=F[i+2]))return;
     const win=F.slice(Math.max(0,i-14),i).sort((a,b)=>a-b),med=win[win.length>>1]||0,gate=(typeof Mic!=='undefined'&&Mic.gate)||.01;
-    const B=this.bands,rmsMax=Math.max(B[i][2],B[i+1][2],B[i+2][2]),before=Math.min(B[i-1][2],B[i-2][2],B[i-3][2]);if(rmsMax<gate*1.2)return;
-    /* a real attack makes the sound louder; a glide or a decaying ring does not */
-    if(rmsMax<before*1.35&&rmsMax<before+gate*2)return;if(v<med*1.6+4)return;
-    const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
+    if(v<med*1.6+4)return;
+    const B=this.bands,rmsMax=Math.max(B[i][2],B[i+1][2],B[i+2][2]),before=Math.min(B[i-1][2],B[i-2][2],B[i-3][2]);
+    const quietChord=rmsMax<gate*1.2||(rmsMax<before*1.35&&rmsMax<before+gate*2);
     let lo=0,hi=0;for(let j=i;j<n;j++){lo=Math.max(lo,B[j][0]);hi=Math.max(hi,B[j][1]);}const flat=(B[i+1][3]+B[i+2][3])/2;
-    const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
+    // A new string can produce a clear spectral attack without much change
+    // in total volume. Check it before the broadband level gate.
+    if(this.attacks&&!this.attacks.wave&&this.want.voice==='notes'&&!this.want.backing&&flat<=.08)
+      this.checkStringChange(this.fluxT[i]);
+    if(quietChord){
+      /* Hum can hide an attack in broadband RMS. Require a tonal burst at
+         240–2600 Hz above the preceding band power, with the same flux peak. */
+      if(this.want.voice!=='chords'||!this.voiceOn()||this.want.backing||flat>.08)return;
+      let floor=0;for(let j=Math.max(0,i-10);j<i-2;j++)floor=Math.max(floor,B[j][1]);
+      if(hi<Math.max(.08,4*floor))return;
+    }
+    const t=this.fluxT[i];if(t-this.lastOnset<.07)return;this.lastOnset=t;
+    if(this.attacks&&flat<=.08)this.attacks.propose(t,this.lat,'flux');
+    const o={raw:t,t:t-this.lat,str:v-med,lo,hi,flat,quietChord};this.onsets.push(o);if(this.onsets.length>32)this.onsets.shift();
+    if(this.attacks){
+      const a=this.attacks.list[this.attacks.list.length-1];
+      if(a&&Math.abs(a.raw-t)<.1)o.attack=a;
+    }
     if(this.voiceOn()&&this.want.voice==='chords'){o.vs='pending';this.vons.push({o,r:[B[i][2],B[i+1][2],B[i+2][2]],np:0,nc:0});}},
   /* ---------- talking is not playing ----------
      Speech and singing reach the mic too, and a spoken vowel has enough harmonics to pass for a chord. Two things tell
@@ -133,9 +370,21 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       const rise=riseOf(v.r);v.rise=rise;v.clear=v.nc/Math.max(1,v.np);v.o.vs=rise>3.5&&v.clear>.2?'voice':'clear';}
     const t=this.timeOf(this.endW)-this.lat;while(this.vons.length&&(this.vons[0].o.vs!=='pending'&&t-this.vons[0].o.t>3))this.vons.shift();},
   voicePitch(end){const p=this.pitch,ok=!!(p&&p.f&&p.clar>.85);for(const v of this.vons)if(v.o.vs==='pending'){v.np++;if(ok){v.nc++;(v.ps||(v.ps=[])).push(p.f);}}
-    const G=this.vgl;G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
+    const G=this.vgl,notes=this.want.voice==='notes';
+    // A pitch jump between separate plucks is not a continuous glide.
+    // Keep any confirmed voice interval, but start a fresh pitch window.
+    if(notes&&this.attacks){
+      const attack=this.attacks.list[this.attacks.list.length-1];
+      if(attack!==this.glideAttack){G.length=0;this.glideAttack=attack;}
+// The pitch window spans 1024 samples on either side of its timestamp.
+      if(attack&&this.timeOf(end-2048)-this.lat<attack.t)return;
+    }
+    G.push(ok?p.f:null);if(G.length>6)G.shift();const f=G.filter(Boolean);if(f.length<4)return;
     const m=f.slice().sort((a,b)=>a-b)[f.length>>1],c=f.map(x=>{const d=1200*Math.log2(x/m);return((d+600)%1200+1200)%1200-600;});
-    let lo=1e9,hi=-1e9,small=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);if(d>12&&d<150)small++;}}
+    let lo=1e9,hi=-1e9,small=0,travel=0;for(let k=0;k<c.length;k++){lo=Math.min(lo,c[k]);hi=Math.max(hi,c[k]);if(k){const d=Math.abs(c[k]-c[k-1]);travel+=d;if(d>12&&d<150)small++;}}
+    // A transient pitch estimate can wobble and return to the same string.
+    // Require net movement of at least half the path for a single-note glide.
+    if(notes&&Math.abs(c[c.length-1]-c[0])<travel*.5)return;
     if(hi-lo<=80||small<3||!this.voiceOn())return;const t=this.timeOf(end-1024)-this.lat,a=t-6*2*this.hop/this.sr,b=t+.6,I=this.viv,L=I[I.length-1];
     if(L&&a<=L[1])L[1]=Math.max(L[1],b);else I.push([a,b]);while(I.length&&I[0][1]<t-3)I.shift();},
   /* at time t (onset clock): 'voice' (drop it), 'pending' (an attack whose kind is still being decided: hold it) or 'clear'.
@@ -147,8 +396,120 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       return clear?'clear':pend?'pending':'voice';}
     for(const[a,b]of this.viv)if(t>=a&&t<=b)return'voice';return'clear';},
   inGlide(t){for(const[a,b]of this.viv)if(t>=a&&t<=b)return true;return false;},
+  // Remember a steady, already sounding string. Only use measurements
+  // whose entire analysis window precedes the candidate attack.
+  checkStringChange(raw){
+    const stream=this.attacks,t=raw-this.lat;
+    if(stream.change&&raw-stream.change.raw<.15)return;
+    let prior=null;
+    for(let i=this.pitchHistory.length-1;i>=0;i--){
+      const p=this.pitchHistory[i];
+      if(p.t>t-.035)continue;
+      if(p.t<t-.18)break;
+      // A phone's bass cut can leave the second harmonic dominant for
+      // the last few reads. Look back for the actual measured open pitch.
+      if(!p.f||p.clar<.9){prior=null;continue;}
+      if(prior&&Math.abs(1200*Math.log2(p.f/prior.f))<20){
+        const f=(p.f+prior.f)/2;
+        const period=this.sr/f,before=this.endW+Math.round((raw-this.endT-.015)*this.sr);
+        const available=before-2048-Math.max(0,this.w-this.N,this.w-stream.samples);
+        if(period>available)return;
+        // A steady room tone needn't be tuned to an open string. Verify
+        // that the same waveform was already present before this pluck.
+        // Use a whole number of cycles so the reference frame still
+        // precedes the attack when checking the first 160 ms of the note.
+        let delay=period;
+        const lag=Math.ceil(.18*f)*period;
+        if(f>=70&&f<=350&&lag+period/2+2<=available&&p.clar>=.94&&prior.clar>=.94){
+          const err=d=>{
+            let sum=0;
+            for(let k=before-2048;k<before;k+=8)
+              sum+=(this.ring[k%this.N]-this.ring[(k-d)%this.N])**2;
+            return sum;
+          };
+          let best=Math.round(lag),loss=err(best);
+          for(let step=Math.round(period/4);step>=1;step=Math.floor(step/2)){
+            const a=err(best-step),b=err(best+step);
+            if(Math.min(a,b)<loss){best+=a<b?-step:step;loss=Math.min(a,b);}
+          }
+          // The same waveform must repeat almost as well over 180 ms
+          // as over one cycle. A ringing guitar changes timbre and level.
+          const short=err(Math.round(period)),opposite=err(Math.round(period/2));
+          if(loss<.08*opposite&&loss<2*short+.0001*opposite)delay=best;
+        }
+        if(delay===period&&(this.tunerDist(p.f)>60||this.tunerDist(prior.f)>60)){prior=p;continue;}
+        const step=delay===period?0:delay/Math.round(delay/period);
+        const cycles=step?Math.min(6,1+Math.floor((available-delay)/step)):1;
+        const floor=this.periodDifference(before,delay,step,cycles);
+        stream.change={raw,old:this.tunerNearest(f),period,delay,floor,step,cycles};
+        return;
+      }
+      prior=p;
+    }
+  },
+  // For a ringing string subtract one cycle. For persistent interference
+  // average up to six aligned pre-attack copies to avoid adding their hiss.
+  // Interpolate fractional delays and leave the captured samples untouched.
+  periodDifference(end,period,step=0,cycles=1){
+    const x=this.copy(end,2048,this.buf);
+    for(let n=0;n<cycles;n++){
+      const lag=period+n*step,delay=Math.floor(lag),mix=lag-delay;
+      for(let i=0;i<2048;i++){
+        const k=(end-2048+i-delay+this.N*2)%this.N;
+        x[i]-=((1-mix)*this.ring[k]+mix*this.ring[(k+this.N-1)%this.N])/cycles;
+      }
+    }
+    let energy=0;
+    for(let i=0;i<2048;i++)energy+=x[i]*x[i];
+    return energy/2048;
+  },
+  // Require a rise over the pre-attack residual and two clear, agreeing
+  // reads of a neighbour. This check never sees the requested note.
+  changedPitch(end,normalMin){
+    const stream=this.attacks,c=stream.change,age=this.timeOf(end)-c.raw;
+    if(age<.06)return;
+    const limit=c.confirmed==null ? .16 : .45;
+    if(age>limit||stream.list[stream.list.length-1]?.raw>c.raw+.05){
+      stream.change=null;return;
+    }
+    const power=age<=.16?this.periodDifference(end,c.delay,c.step,c.cycles):this.periodDifference(end,c.period);
+    if(power<Math.max(4*c.floor,.0012**2,(this.nfloor*2.5)**2)){c.last=null;return;}
+    if(c.delay!==c.period){
+      const x=this.buf,span=Math.round(this.sr/3000);
+      let sum=0;
+      for(let i=0;i<2048;i++){
+        sum+=x[i];
+        if(i>=span-1){
+          const j=i-span+1,v=x[j];
+          x[j]=sum/span;sum-=v;
+        }
+      }
+    }
+    const p=this.yin(this.buf,end,power<normalMin**2,true,c.delay!==c.period);
+    if(!p.f||p.clar<.85||this.inGlide(p.t)){c.last=null;return;}
+    // A higher octave mixed with the old string can make the raw YIN
+    // period twice as long. Keep the measured octave for scoring and UI.
+    const midi=69+12*Math.log2(p.f/440);
+    const adjacent=this.tuneStrings.some((m,s)=>Math.abs(s-c.old)===1&&
+      (Math.abs(midi-m)<=.6||Math.abs(midi-m-12)<=.6));
+    if(!adjacent){c.last=null;return;}
+    // Don't show the steady background (or treat the jump from it as
+    // a vocal glide) while waiting for the second independent reading.
+    if(c.delay!==c.period&&c.confirmed==null&&this.pitch?.f){
+      const drift=1200*Math.log2(this.pitch.f*c.period/this.sr);
+      if(Math.min(Math.abs(drift),Math.abs(drift+1200))<60)this.pitch={f:null,t:p.t};
+    }
+    if(c.confirmed==null&&c.last&&p.t-c.last.t<.06&&Math.abs(1200*Math.log2(p.f/c.last.f))<=20){
+      stream.propose(c.raw,this.lat,'flux');
+      const a=stream.list[stream.list.length-1];
+      if(!a||Math.abs(a.raw-c.raw)>.05){stream.change=null;return;}
+      a.changeHz=p.f;c.confirmed=p.f;
+    }
+    c.last=p;
+    if(c.confirmed&&Math.abs(1200*Math.log2(p.f/c.confirmed))<=60)this.pitch=p;
+  },
   /* YIN with FFT cross-correlation: W=1024, tau up to ~1/60 s */
-  pitchAt(end){const sr=this.sr,x=this.copy(end,2048,this.buf),W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
+  pitchAt(end){const x=this.copy(end,2048,this.buf);
     /* the pitch gate: never stricter than before, but in a quiet room it opens to 8 dB over the noise floor so soft
        playing is heard (a -44 dBFS pluck was lost entirely under the old 0.012 gate). Loudness can't tell speech from
        guitar, so what passes is judged by how steady its pitch holds (see holdPitch) */
@@ -165,6 +526,11 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
       }
       x[2047]=(left+3*x[2047])*.25;
     }
+    this.pitch=this.yin(x,end,quietTab);
+    if(this.attacks?.change)this.changedPitch(end,normalMin);
+  },
+  yin(x,end,strict,residual=false,smoothed=false){
+    const sr=this.sr,W=1024,maxT=Math.min(1000,Math.floor(sr/62)),minT=Math.floor(sr/1500);
     const A=this.re4,Ai=this.im4,Bm=this.ra,Bi=this.ia;for(let k=0;k<4096;k++){A[k]=k<2048?x[k]:0;Ai[k]=0;Bm[k]=k<W?x[k]:0;Bi[k]=0;}
     this.f4(A,Ai,false);this.f4(Bm,Bi,false);for(let k=0;k<4096;k++){const r=A[k]*Bm[k]+Ai[k]*Bi[k],i=Ai[k]*Bm[k]-A[k]*Bi[k];A[k]=r;Ai[k]=i;}this.f4(A,Ai,true);
     let e0=0;for(let k=0;k<W;k++)e0+=x[k]*x[k];const d=new Float32Array(maxT+2);let et=e0;d[0]=0;
@@ -172,9 +538,19 @@ const Ear={active:false,sr:48000,N:16384,ring:new Float32Array(16384),w:0,next:4
     let run=0,tau=-1;const c=new Float32Array(maxT+2);c[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];c[t]=run?d[t]*t/run:1;}
     for(let t=minT;t<=maxT;t++){if(c[t]<.15){while(t+1<=maxT&&c[t+1]<c[t])t++;tau=t;break;}}
     if(tau<2){let bm=.3,bt=-1;for(let t=minT;t<=maxT;t++)if(c[t]<bm){bm=c[t];bt=t;}if(bt>0){tau=bt;while(tau+1<=maxT&&c[tau+1]<c[tau])tau++;}}
+    // A phone low cut and the period subtraction can both emphasise
+    // the second harmonic. Only prefer the full period if its measured
+    // mismatch is substantially smaller. A clean octave stays put.
+    if(residual&&tau>1&&c[tau]>(smoothed ? .015 : .04)&&2*tau<=maxT){
+      let full=2*tau;
+      for(let k=Math.ceil(1.96*tau);k<=Math.min(maxT,2.04*tau);k++)
+        if(c[k]<c[full])full=k;
+      if(c[full]<.5*c[tau])tau=full;
+    }
     // Below the normal gate require at least 0.90 YIN clarity.
-    if(tau<2||(quietTab&&c[tau]>.1)){this.pitch={f:null,t:this.timeOf(end-1024)};return;}const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
-    this.pitch={f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
+    if(tau<2||(strict&&c[tau]>.1))return {f:null,t:this.timeOf(end-1024)};
+    const a=c[tau-1],m=c[tau],z=c[tau+1],den=a+z-2*m,off=den?(a-z)/(2*den):0;
+    return {f:sr/(tau+off),clar:1-m,t:this.timeOf(end-1024)-this.lat};},
   /* ---------- the tuner's own pitch tracker ----------
      Lessons read pitch from a 2,048 frame tuned for speed. The tuner needs more: an open string can be slack, quiet,
      and heard through a phone mic that drops most of a low string's fundamental. So:

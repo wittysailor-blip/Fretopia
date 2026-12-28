@@ -11,6 +11,7 @@ object AAudioNative {
 
     @JvmStatic external fun open(preset: Int, rate: Int, channels: Int, info: IntArray): Long
     @JvmStatic external fun start(handle: Long): Int
+    @JvmStatic external fun timestamp(handle: Long, out: LongArray): Boolean
     @JvmStatic external fun read(handle: Long, dest: ShortArray, maxFrames: Int): Int
     @JvmStatic external fun takeLost(handle: Long): Long
     @JvmStatic external fun stop(handle: Long)
@@ -69,6 +70,8 @@ class AAudioPcmSource internal constructor(
         }
         return 0
     }
+
+    override fun timestamp(out: LongArray): Boolean = !stopping && AAudioNative.timestamp(handle, out)
 
     override fun lostFramesBefore(): Long = lostForLast.also { lostForLast = 0 }
 
