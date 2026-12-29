@@ -313,99 +313,56 @@ function ccRecognize(rd,target,evidence,before,voice=false){
 }
 
 function openChordCheck(){
-  const st={target:null,log:[],live:null,seq:-1,pend:null,lastOn:null,status:'start',ring:null,rw:0,sr:48000,timer:0,lastHeard:null};
+  const st={log:[],seq:-1,pend:null,lastOn:null,timer:0,lastHeard:null,prevGate:Mic.gate};
   window.CC=st;
   const el=pushScreen(el=>{if(el.built)return;el.built=true;
-    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum once and let it ring. Play-along also checks the timing of each strum.</p></header>
-      <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div><div class="cc-dia" id="ccDia"></div></div>
-<p class="cc-hint" id="ccHint"></p>
-      <h3 class="sh">Test a chord<span class="shn">does the voicing match?</span></h3>
-      <div class="cc-chips" id="ccChips">${['Any',...CC_TARGETS].map(c=>`<button class="cc-chip${c==='Any'?' on':''}" data-t="${c}">${ccPretty(c)}</button>`).join('')}</div>
-      <section id="ccTab" hidden><h3 class="sh">Estimated tab<span class="shn">oldest to newest</span></h3>
-        <pre tabindex="0" aria-label="Estimated guitar tablature, high e to low E"></pre>
-        <p class="fine">One column per strum. A dash skips a string. A question mark means the shape is unclear.</p>
-      </section>
-      <h3 class="sh">Last strums</h3><div class="list" id="ccLog"><p class="empty">Nothing yet. Strum a chord.</p></div>
-      <div class="cc-save"><button class="import" id="ccSave">Save the last 4 seconds</button><p class="fine">A recording of a strum that was heard wrong helps fix the listener. Nothing is sent anywhere unless you share it.</p></div></div>`;
-    wireBack(el);
-    el.querySelector('#ccChips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.classList.contains('on'))return;st.target=b.dataset.t==='Any'?null:b.dataset.t;el.querySelectorAll('.cc-chip').forEach(x=>x.classList.toggle('on',x===b));
-      st.lastHeard=null;
-      el.querySelector('#ccBig').textContent='–';
-      el.querySelector('#ccBig').classList.remove('unsure');
-      el.querySelector('#ccSub').textContent=st.target?'Strum to test '+ccPretty(st.target):'Strum a chord';
-      el.querySelector('#ccSub').className='cc-sub';
-      paintShape(st.target,null,'Target shape');};
-    el.querySelector('#ccSave').onclick=save;});
+    el.innerHTML=topBar()+`<div class="hscroll cc"><header class="h-head"><h1>What chord is this?</h1><p>Strum a chord and let it ring.</p></header>
+      <div class="cc-card" aria-live="polite"><div class="cc-big" id="ccBig">–</div><div class="cc-sub" id="ccSub">Starting the microphone…</div>
+        <div class="cc-dia" id="ccDia"></div><div class="cc-level" aria-hidden="true"><i id="ccLvl"></i></div></div>
+      <p class="cc-recent" id="ccRecent"></p></div>`;
+    wireBack(el);});
   const $e=id=>el.querySelector('#'+id);
-  const fretText=shape=>shape.map(f=>f<0?'×':f).join(' ');
-  function paintShape(name,fingering,label){
-    const box=$e('ccDia');
-    if(!fingering){
-      box.innerHTML=name&&CHORD_SHAPES[name]?chordSVG(name,110)+'<small>'+label+'</small>':'';
-      return;
-    }
-    const {positions,midis}=fingering;
-    const notes=midis.map(m=>ccPretty(CC_ASCII[m%12])+(Math.floor(m/12)-1)).join(' ');
-    box.innerHTML=`<div class="cc-voicing"><div class="cc-board"></div>
-      <div class="cc-details"><b>Estimated voicing</b><div class="cc-notes">${notes}</div>
-      <small>Standard tuning · low to high</small><div class="cc-frets"></div>
-      ${positions.length>1?'<button type="button" class="cc-position"></button>':'<small>Possible fingering</small>'}</div></div>`;
-    const button=box.querySelector('.cc-position');
-    function show(i){
-      const shape=positions[i];
-      box.querySelector('.cc-board').innerHTML=chordSVG(name,128,shape);
-      box.querySelector('.cc-frets').textContent=fretText(shape);
-      if(button){
-        button.textContent=`Next shape · ${i+1}/${positions.length}`;
-        button.onclick=()=>show((i+1)%positions.length);
-      }
-    }
-    show(0);
+  function show(name,sub,unsure){
+    $e('ccBig').textContent=name;$e('ccBig').classList.toggle('unsure',!!unsure);$e('ccSub').textContent=sub;
+    $e('ccDia').innerHTML=!unsure&&CHORD_SHAPES[st.lastHeard?.heard]?chordSVG(st.lastHeard.heard,120):'';
+    $e('ccRecent').textContent=st.log.length>1?st.log.slice(1,6).map(r=>ccPretty(r.heard)).join('  ·  '):'';
   }
-  function paintBig(){const r=st.lastHeard;if(!r){return;}
-    const name=r.heard||(r.counts?r.target:null);$e('ccBig').textContent=name?ccPretty(name):'?';$e('ccBig').classList.toggle('unsure',!name);
-    let sub=r.heard?(r.sure?'Heard clearly':`Close call · could be ${ccPretty(r.rank.find(x=>x.name!==name)?.name)}`):'';
-    if(r.target)sub=(r.verdict?.status==='RETRY'?guitarHint(r.verdict):r.counts?`Matches ${ccPretty(r.target)}`:`Doesn’t match ${ccPretty(r.target)}`)+(sub?' · '+sub:'');
-    $e('ccSub').textContent=sub;$e('ccSub').className='cc-sub'+(r.target?(r.counts?' yes':' no'):'');
-    paintShape(name||st.target,r.fingering,'Example shape');}
-  function paintLog(){
-    const tab=$e('ccTab'),staff=tab.querySelector('pre');
-    tab.hidden=!st.log.some(r=>r.fingering);
-    staff.innerHTML=tab.hidden?'':tabText(st.log).split('\n').map(line=>
-      '<span>'+esc(line.slice(0,2))+'</span>'+esc(line.slice(2))).join('\n');
-    staff.scrollLeft=staff.scrollWidth;
-    $e('ccLog').innerHTML=st.log.length?st.log.map(r=>`<div class="row cc-l"><span class="t"><b>${ccPretty(r.heard||r.target)}</b>${r.fingering?`<span class="cc-tab" aria-label="Estimated frets">${fretText(r.fingering.shape)}</span>`:''}<small>${r.target?(r.counts?'Counts as '+ccPretty(r.target):'Not '+ccPretty(r.target)):r.sure?'Clear':'Close call'} · ${r.n} readings</small></span><span class="r cc-tick ${r.target?(r.counts?'yes':'no'):''}">${r.target?(r.counts?'✓':'–'):''}</span></div>`).join(''):'<p class="empty">Nothing yet. Strum a chord.</p>';}
+  /* a stray second attack while a named chord still rings (a late string, a fret buzz) must not replace its name */
+  function unclear(sub,t){if(st.lastHeard&&t-st.lastHeard.t0<1.6)return;st.lastHeard=null;show('?',sub,true);}
 
-  /* the strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later */
-  /* finger and fret noise between chords also trips an attack: one both quieter and much weaker than recent strums is skipped */
-  /* A voice or glide flag requires the stricter multi-string check in ccRecognize. */
+  /* The strum: readings from just after the attack (the last chord's ringing strings are gone) to ~0.45 s later. */
   function finish(){const p=st.pend;st.pend=null;if(!p||p.rd.length<4)return;
-    const voice=p.on.vs==='voice'||p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2;
+    /* Talking (the speech check's verdict) takes the strict multi-string path. A pitch glide alone, which a
+       ringing open chord in a noisy room can also show, only asks for a confident name. */
+    const voice=p.on.vs==='voice',glide=!voice&&p.rd.filter(v=>Ear.inGlide(v.t)).length>p.rd.length/2;
     let pk=0;for(const v of p.rd)pk=Math.max(pk,v.max||0);
     const a=p.on.attack,stream=Ear.attacks;
     if(!a||a.epoch!==stream?.epoch||a.checked)return;
     a.checked=true;
     const quality=stream.quality(a.start);
-    if(a.overlap||quality!=='OK'){
-      if(voice)return;
-      st.lastHeard=null;$e('ccBig').textContent='—';$e('ccDia').innerHTML='';
-      $e('ccSub').className='cc-sub';
-      $e('ccSub').textContent=quality==='CLIPPED'?'Mic overloaded. Play softer or move back.':'Unclear input. Strum again.';
-      return;
-    }
-    const sp=p.str||0;if(st.peak&&pk<st.peak*.6&&sp<st.strPk*.35)return;
-    const r=ccRecognize(p.rd,p.target,p.fit||a.fit,p.before,voice);
-    if(!r||(!r.heard&&!r.counts))return;
-    if(r.verdict?.status==='UNSCORABLE'){
-      st.lastHeard=null;$e('ccBig').textContent='-';$e('ccDia').innerHTML='';
-      $e('ccSub').className='cc-sub';$e('ccSub').textContent='Unclear notes. Strum again.';
-      return;
-    }
+    /* A strum close to a phone often clips its mic. Clipping adds harmonics but keeps the chord's notes, so the
+       strum is still named instead of being turned away. */
+    const loud=quality==='CLIPPED';
+    if(a.overlap||quality!=='OK'&&!loud){if(!voice)unclear('Unclear input. Strum again.',p.t);return;}
+    /* Fret noise between chords is much quieter and weaker than recent strums, and never names a chord with
+       confidence. A soft strum after a loud one does, so a weak attack is dropped only when it isn't named. */
+    const sp=p.str||0,weak=st.peak&&pk<st.peak*.6&&sp<st.strPk*.35;
+    const r=ccRecognize(p.rd,null,p.fit||a.fit,p.before,voice);
+    if((weak||glide)&&!r?.sure)return;
+    /* null: not a strum at all (a knock, a cough, one string), so nothing changes on screen */
+    if(!r)return;
+    if(!r.heard){if(!voice)unclear(loud?'Too loud to tell. Move the phone back a little.':'Couldn’t tell. Strum again and let it ring.',p.t);return;}
     st.peak=Math.max(pk,(st.peak||0)*.9);st.strPk=Math.max(sp,(st.strPk||0)*.9);
-    r.t0=p.t;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();paintBig();paintLog();}
+    r.t0=p.t;r.loud=loud;st.lastHeard=r;st.log.unshift(r);if(st.log.length>12)st.log.pop();
+    const rival=r.rank?.find(x=>x.name!==r.heard)?.name;
+    show(ccPretty(r.heard),r.sure?(loud?'A little loud. Move the phone back for clearer readings.':'')
+      :`Close call · could be ${ccPretty(rival)}`,false);}
   function tick(){if(!el.isConnected){stop();return;}
-    const lvl=Ear.level||0,g=(Mic.gate||.012);if(Mic.active)$e('ccHint').textContent=lvl<g*.8?'Listening…':'';
-    /* new readings from the engine (or the older reader if the engine isn't running) */
+    /* this screen's own level gate, from the room's noise floor right now (a running minimum: Ear.nfloor),
+       not the one the last play-along left behind, which can sit several times higher after a song */
+    if(Ear.nfloor)Mic.gate=clamp(Ear.nfloor*3,.003,.02);
+    const lvl=Ear.level||0;$e('ccLvl').style.width=clamp((20*Math.log10(lvl+1e-6)+60)/60,0,1)*100+'%';
+    if(!st.log.length&&!st.pend&&!st.lastHeard&&$e('ccBig').textContent==='–')$e('ccSub').textContent='Listening. Strum a chord.';
     const fresh=[];if(Hear.ok){for(const v of Hear.frames)if(v.seq>st.seq&&v.chroma&&v.chroma.max>0){fresh.push(v.chroma);st.seq=v.seq;}}
     else if(Ear.chroma&&Ear.chroma!==st.prevC){st.prevC=Ear.chroma;fresh.push(Ear.chroma);}
     const on=Ear.onsets[Ear.onsets.length-1];
@@ -418,27 +375,19 @@ function openChordCheck(){
       if(prev!==on.attack&&!sweep){
         finish();
         const before=Hear.frames.map(v=>v.chroma).filter(v=>v&&v.t>=on.t-.30&&v.t<on.t-.06);
-        st.pend={t:on.t,rd:[],str:on.str,on,target:st.target,before};
+        st.pend={t:on.t,rd:[],str:on.str,on,before};
       }
     }
     if(st.pend){for(const v of fresh){const dt=v.t-st.pend.t;if(dt>=.035&&dt<=.45&&(v.max||0)>0)st.pend.rd.push(v);}
       const p=st.pend,a=p.on.attack,stream=Ear.attacks;
       if(!stream||a.epoch!==stream.epoch){st.pend=null;return;}
       const age=(stream.total-a.start)/stream.rate;
-      const needsFit=!a.overlap&&stream.quality(a.start)==='OK';
+      const q=stream.quality(a.start),needsFit=!a.overlap&&(q==='OK'||q==='CLIPPED');
       if(needsFit&&!p.fit)p.fit=stream.evidence(a);
       if(age>.50&&(!needsFit||p.fit||age>.75)&&!(p.on.vs==='pending'&&age<1.2))finish();}}
-  function stop(){clearInterval(st.timer);Ear.endFilter();Ear.tap=null;Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}
+  function stop(){clearInterval(st.timer);Mic.gate=st.prevGate;Ear.endFilter();Ear.want.chroma=st.wasWant;Ear.want.voice=st.wasVoice;if(!$('#player'))Mic.stop();}
   el.cleanup=stop;
-  async function save(){if(!st.ring){toast('Nothing recorded yet');return;}const sr=st.sr,n=Math.min(st.rw,st.ring.length),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=st.ring[(st.rw-n+i+st.ring.length)%st.ring.length];
-    const r=st.lastHeard,name=`fretopia-strum-${(st.target||'any').replace('#','s')}-heard-${(r&&r.heard||'unsure').replace('#','s')}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.wav`,blob=wavOf(x,sr),file=new File([blob],name,{type:'audio/wav'});
-    if(NATIVE){NATIVE.sendFile(blob,name,'share');return;}
-    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Fretopia strum'}).catch(()=>{});return;}
-    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved to your downloads');}
-
   (async()=>{st.wasWant=Ear.want.chroma;Ear.want.chroma=true;st.wasVoice=Ear.want.voice;Ear.want.voice='chords';const ok=await Mic.setEcho(false)||await Mic.start();
     if(!ok){$e('ccSub').textContent=micWhy();$e('ccBig').textContent='🎙';return;}
     Ear.configureFilter('checker');
-    st.sr=Ear.sr||48000;st.ring=new Float32Array(Math.round(st.sr*4));st.rw=0;
-    Ear.tap=d=>{const R=st.ring,N=R.length;for(let k=0;k<d.length;k++)R[(st.rw+k)%N]=d[k];st.rw+=d.length;};
-    $e('ccSub').textContent='Listening. Strum a chord and let it ring.';st.timer=setInterval(tick,40);})();}
+    $e('ccSub').textContent='Listening. Strum a chord.';st.timer=setInterval(tick,40);})();}

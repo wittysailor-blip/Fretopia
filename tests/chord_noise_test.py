@@ -32,7 +32,7 @@ def recording():
     return (out * 32767).astype(np.int16)
 
 
-async def check(playwright, url, wav, target):
+async def check(playwright, url, wav):
     args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
             f'--use-file-for-fake-audio-capture={wav}%noloop', '--autoplay-policy=no-user-gesture-required']
     browser = await playwright.chromium.launch(executable_path=mic.CHROME, args=args)
@@ -46,43 +46,21 @@ async def check(playwright, url, wav, target):
             openHome('guitar');
             openChordCheck();
         }""")
-        if target:
-            await page.locator('[data-t="D"]').click()
-        await page.wait_for_function('CC.rw >= 5.6 * CC.sr', timeout=12000)
+        heard_at = 'Ear.sr && Ear.w ? Ear.w / Ear.sr : 0'
+        # noise, a filtered burst, one string with strong harmonics, more noise: no chord and no "?"
+        await page.wait_for_function(f'({heard_at}) >= 5.6', timeout=15000)
         assert await page.evaluate('CC.log.length === 0 && !CC.lastHeard && !CC.peak')
         assert await page.locator('#ccBig').inner_text() == '–'
-        assert await page.locator('.cc-voicing').count() == 0
-        assert await page.locator('#ccTab').is_hidden()
-        await page.wait_for_function('CC.rw >= 9.4 * CC.sr && CC.log.length >= 2', timeout=8000)
-        log = await page.evaluate('CC.log.slice().reverse().map(r => [r.heard, r.counts])')
+        assert await page.locator('.cc-chip').count() == 0
+        # then a very quiet D and an Am: both named
+        await page.wait_for_function(f'({heard_at}) >= 9.4 && CC.log.length >= 2', timeout=10000)
+        log = await page.evaluate('CC.log.slice().reverse().map(r => r.heard)')
         assert not errors, errors
-        assert log == [['D', True if target else None], ['Am', False if target else None]], log
-        # Check the actual two strums. The DSP factory keeps the
-        # model functions private inside the worker and the Lab.
-        estimates = await page.evaluate('CC.log.filter(r => r.pitches?.length === 47).length')
-        print(target or 'Any', log, 'model estimates', estimates)
-        assert estimates >= 2
-        assert await page.evaluate('CC.log.filter(r => r.tabEstimated).length') >= 2
-        staff = page.locator('#ccTab pre')
-        assert await staff.is_visible()
-        tab = await staff.text_content()
-        assert tab.splitlines()[0].split() == ['D', 'Am'], tab
-        assert [line[-6:] for line in tab.splitlines()[1:]] == [
-            '-0---|', '-1---|', '-2---|', '-2---|', '-0---|', '-----|'], tab
-        # The microphone input ends on open Am. Alternate placements
-        # change the string layout without changing the pitches or log.
-        assert await page.locator('.cc-frets').inner_text() == '× 0 2 2 1 0'
-        notes = await page.locator('.cc-notes').inner_text()
-        assert notes == 'A2 E3 A3 C4 E4'
-        await page.locator('.cc-position').click()
-        assert await page.locator('.cc-frets').inner_text() == '5 7 7 5 5 ×'
-        assert await page.locator('.cc-notes').inner_text() == notes
-        assert await page.locator('.cc-board svg').get_attribute('aria-label') == (
-            'Am chord diagram, low to high 5, 7, 7, 5, 5, mute')
-        assert await staff.text_content() == tab
-        assert await page.evaluate('CC.log.length') == 2
-        assert await page.locator('#ccLog .cc-tab').first.inner_text() == '× 0 2 2 1 0'
-        assert not errors, errors
+        assert log == ['D', 'Am'], log
+        assert await page.locator('#ccBig').inner_text() == 'Am'
+        assert await page.locator('#ccRecent').inner_text() == 'D'
+        assert await page.locator('#ccDia svg').count() == 1
+        print('noise, then', log, 'PASS')
     finally:
         await browser.close()
 
@@ -94,8 +72,7 @@ async def main():
     server, url = mic.serve()
     try:
         async with async_playwright() as playwright:
-            for target in (None, 'D'):
-                await check(playwright, url, wav, target)
+            await check(playwright, url, wav)
     finally:
         server.shutdown()
 
