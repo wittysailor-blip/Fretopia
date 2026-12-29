@@ -6,7 +6,8 @@ sampled every 100 ms; frames while the string is still clearly ringing are judge
   - the direction word must be shown (Tighten when flat, Loosen when sharp) unless the reading is in tune,
   - the opposite word must never be shown,
   - "Pluck a string" (no guidance at all) must not appear while it rings, from the first reading on,
-  - and that first reading comes within 0.8 s of the pluck.
+  - and that first reading comes within 0.8 s of the pluck,
+  - the turn arrow shows on the peg whenever Tighten or Loosen does, and there is no Auto chip or accuracy switch.
 Run: python3 tests/tuner_guidance_test.py   (build first; uses Chromium's fake mic like tuner_test.py)
 """
 import asyncio, os, sys
@@ -59,7 +60,7 @@ def case_audio(parts):
 
 STATE = """(()=>{const r=document.querySelector('.tn2');if(!r)return null;
   return {m:r.querySelector('.tn2-msg').textContent,s:r.querySelector('.tn2-sub').textContent,n:r.querySelector('.tn2-note').textContent,
-          acc:!!r.querySelector('.tn2-acc'),at:Ear.sr&&Ear.w?Ear.w/Ear.sr:null}})()"""
+          acc:!!r.querySelector('.tn2-acc,.tn2-auto'),turn:!!r.querySelector('.tn2-turn.on'),at:Ear.sr&&Ear.w?Ear.w/Ear.sr:null}})()"""
 
 
 async def watch(p, url, wav, js, secs):
@@ -115,8 +116,9 @@ async def main():
             wrong = sum(1 for s in judged if s['m'] == other)
             blank = sum(1 for s in judged if s['m'] in ('Pluck a string',) or s['m'].startswith('Pluck the open') or s['m'].startswith("That's the"))
             acc = any(s['acc'] for _, s in log)
+            arrows = sum(1 for s in judged if s['m'] == word and s['turn'])
             share = said / max(1, len(judged))
-            ok = len(judged) >= 8 and share >= .85 and wrong == 0 and blank == 0 and not errs and not acc and not late
+            ok = len(judged) >= 8 and share >= .85 and wrong == 0 and blank == 0 and not errs and not acc and not late and arrows == said
             fails += not ok
             seen = []
             for s in judged:
@@ -124,7 +126,7 @@ async def main():
                 if not seen or seen[-1][0] != k: seen.append([k, 1])
                 else: seen[-1][1] += 1
             print(f"{'PASS' if ok else 'FAIL'}  {label:50} '{word}' on {said}/{len(judged)} frames, opposite {wrong}, no guidance {blank}"
-                  + ('  accuracy toggle still shown' if acc else '') + (f'  first reading {first and round(first - .8, 2)} s after the pluck' if late else '') + (f'  errors {errs[:2]}' if errs else '')
+                  + ('  accuracy toggle or Auto chip still shown' if acc else '') + (f'  turn arrow on {arrows}/{said}' if arrows != said else '') + (f'  first reading {first and round(first - .8, 2)} s after the pluck' if late else '') + (f'  errors {errs[:2]}' if errs else '')
                   + ('' if ok and not os.environ.get('DETAIL') else '\n      ' + '  '.join(f'{k}×{n}' for k, n in seen)), flush=True)
     httpd.shutdown(); print(f"\n{len(CASES) - fails if not only else 'selected'} passed" if not fails else f"\n{fails} failed"); sys.exit(1 if fails else 0)
 

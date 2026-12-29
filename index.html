@@ -618,9 +618,6 @@ svg{display:block}
 .tn2-back svg{width:22px;height:22px}
 .tn2-title{flex:1;margin:0 0 0 14px;font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(50% - 90px)}
 .tn2-tr{display:flex;align-items:center;gap:6px}.tn2 .ib{color:var(--ink)}
-.tn2-auto{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;background:var(--surface);padding:9px 14px 9px 12px;font:600 15px/1 inherit;color:var(--ink-2)}
-.tn2-auto i{width:10px;height:10px;border-radius:50%;background:var(--ink-3);transition:background .2s}
-.tn2-auto.on{color:var(--ink)}.tn2-auto.on i{background:var(--tg);box-shadow:0 0 0 3px rgba(31,157,85,.16)}
 .tn2-skip{border:1px solid var(--line);border-radius:99px;padding:9px 14px;background:var(--surface);color:var(--ink);font:600 14px/1 inherit}
 .tn2-read{align-self:stretch;display:flex;flex-direction:column;align-items:center;margin-top:calc(58px + env(safe-area-inset-top));text-align:center}
 .tn2-note{height:60px;font-size:56px;line-height:60px;font-weight:700;letter-spacing:-.03em;color:var(--ink);transition:color .2s}
@@ -649,11 +646,8 @@ svg{display:block}
 .tn2-num{min-height:26px;padding:0 12px;border-radius:99px;font-weight:700;font-size:17px;line-height:26px;font-variant-numeric:tabular-nums;color:var(--ink-2);opacity:0;transition:opacity .15s,color .2s,background-color .2s}
 .tn2-num.on{opacity:1}.tn2-num.ok{color:#fff;background:var(--tg)}
 .tn2-meter em.semi{height:40px;margin-top:-20px;background:#B9B9B4}
-.tn2-msg{margin:4px 0 0;min-height:34px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.tn2-msg.go{color:var(--accent)}
-.tn2-ends{display:flex;justify-content:space-between;width:min(540px,84%);margin:-4px 0 2px;font-size:12px;font-weight:600;color:var(--ink-3)}
-.tn2-ends span{width:20%;text-align:center}
-.tn2-sub{min-height:36px;max-width:320px;margin-top:4px;padding:0 20px;font-size:14.5px;line-height:1.35;color:var(--ink-2)}
+.tn2-msg{margin:2px 0 0;min-height:24px;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.tn2-sub{min-height:18px;margin-top:2px;font-size:13.5px;color:var(--ink-2)}
 .tn2-head{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:44px 20px 70px}
 .tn2-hs{position:relative;width:min(620px,90%,calc((100dvh - 262px) * 1.704));aspect-ratio:1000/587}
 .framed .tn2-hs{width:min(620px,90%,calc((846px - 262px) * 1.704))}
@@ -663,6 +657,14 @@ svg{display:block}
 .tn2-peg::after{content:'';position:absolute;left:50%;width:1.5px;height:12px;margin-left:-.75px;background:var(--ink);top:100%}
 .tn2-peg.lo::after{top:auto;bottom:100%}
 .tn2-peg.cur{background:var(--ink);color:#fff}
+.tn2-turn{position:absolute;left:50%;top:50%;z-index:1;width:84px;height:42px;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .2s}
+.tn2-turn.on{opacity:1}.tn2-turn svg{display:block;width:100%;height:100%;overflow:visible}.tn2-turn.l svg{transform:scaleX(-1)}
+.tn2-turn path{fill:none;stroke-linecap:round}.tn2-turn .b{stroke:var(--accent);stroke-width:2;opacity:.35;stroke-dasharray:2 4}
+.tn2-turn .o{stroke:#fff;stroke-width:8.5;stroke-linejoin:round}.tn2-turn polygon.o{fill:#fff}
+.tn2-turn .f{stroke:var(--accent);stroke-width:4}.tn2-turn .d{stroke:#fff;stroke-width:2;stroke-dasharray:6 16;animation:tnFlow .9s linear infinite}
+.tn2-turn .h{fill:var(--accent);stroke:var(--accent);stroke-width:1.5;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:tnNudge .9s ease-in-out infinite}
+@keyframes tnFlow{to{stroke-dashoffset:-22}}
+@keyframes tnNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 .tn2-peg.heard{border-color:var(--tw);color:var(--tw);background:#FFF4EF}.tn2-peg.heard::after{background:var(--tw)}
 .tn2-peg.dim{opacity:.35}.tn2-peg.heard{opacity:1}
 .tn2-peg b{position:absolute;right:-11px;top:-11px;display:none;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--tg);box-shadow:0 0 0 2px var(--bg)}
@@ -684,11 +686,11 @@ svg{display:block}
 .tn2-how-card p{margin:10px 6px 12px;font-size:14px;color:var(--ink-2)}
 .tn2-how-card .tn2-pill{background:var(--ink);border-color:var(--ink);color:#fff}
 @media (orientation:landscape) and (max-height:560px){.tn2-read{margin-top:calc(6px + env(safe-area-inset-top))}.tn2-note{height:38px;font-size:34px;line-height:38px}.tn2-meter{height:46px;margin:2px 0 4px;width:min(520px,58%)}.tn2-meter em{height:22px;margin-top:-11px}.tn2-meter em.end{height:38px;margin-top:-19px}.tn2-meter em.mid{height:46px;margin-top:-23px}.tn2-zone{height:40px}.tn2-needle{height:52px;margin-top:-26px}
-  .tn2-msg{font-size:20px;line-height:24px;min-height:24px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0;max-width:420px}.tn2-ends{display:none}
+  .tn2-msg{font-size:16px;min-height:20px}.tn2-sub{font-size:12.5px;min-height:16px;margin-top:0}
   .tn2-head{padding:42px 20px 42px}.tn2-hs{width:min(560px,60%,calc((100dvh - 222px) * 1.704))}
   .tn2-peg{width:40px;height:30px;font-size:14px;border-radius:10px;transform:translate(-50%,calc(-100% - 16px))}.tn2-peg.lo{transform:translate(-50%,16px)}.tn2-peg::after{height:8px}
-  .tn2-peg b{width:19px;height:19px;right:-9px;top:-9px}.tn2-peg.lo b{bottom:-9px}.tn2-peg b svg{width:12px;height:12px}}
-@media (prefers-reduced-motion:reduce){.tn2-zone.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b,.tn2-needle.cap::before{animation:none}}
+  .tn2-peg b{width:19px;height:19px;right:-9px;top:-9px}.tn2-peg.lo b{bottom:-9px}.tn2-peg b svg{width:12px;height:12px}.tn2-turn{width:66px;height:33px}}
+@media (prefers-reduced-motion:reduce){.tn2-zone.pop,.tn2-note.pop,.tn2-peg.pop,.tn2-peg.ok.pop b,.tn2-needle.cap::before,.tn2-turn .d,.tn2-turn .h{animation:none}}
 </style>
 </head>
 <body>
@@ -5453,6 +5455,10 @@ const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
 
 const TN_PEG={3:[22.7,14.12],4:[36.85,12.62],5:[51.35,11.08],2:[20.29,88.27],1:[35.82,87.63],0:[51.79,87.11]};
 const tnHz=m=>440*Math.pow(2,(m-69)/12);
+
+const tnTurnRight=(s,tighten)=>s>=3?tighten:!tighten;
+
+const TN_TURN='<svg viewBox="-40 -20 80 40"><path class="b" d="M-24.4,3.1 A26,9 0 0 1 24.4,3.1"/><path class="o" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><polygon class="o" points="29.4,-1.2 27.4,7.2 20.9,-0.4"/><path class="f" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><path class="d" pathLength="100" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><polygon class="h" points="29.4,-1.2 27.4,7.2 20.9,-0.4"/></svg>';
  
 function tnNearest(f){const s=Ear.tunerNearest(f);return{s,cents:(69+12*Math.log2(f/440)-TUNE_MIDI[s])*100};}
  
@@ -5464,11 +5470,8 @@ function tnAcc(){return 'std';}
 function tnR(){return 2.2;}
 function tnPos(c){const R=tnR();return 50+40*Math.max(-R,Math.min(R,c/100))/R;}
 function tnLabel(cents){const c=Math.round(cents);if(c>=-7&&c<=7)return{ok:true,t:'✓'};
-  return{ok:false,t:(c>0?'+':'−')+Math.abs(c)+' cents'};}
-
-function tnHow(s,cents){const a=Math.abs(cents),low=cents<0,n=GP_STR[s];
-  return a>100?`The ${n} string is far too ${low?'low':'high'}. Keep ${low?'tightening':'loosening'} its peg while it rings.`
-    :`The ${n} string is ${low?'low':'high'}. Turn its peg slowly while it rings, until the line reaches the middle.`;}
+  return{ok:false,t:c<0?'−'+Math.abs(Math.ceil(.1*c-1)):'+'+Math.floor(.1*c+1)};}
+function tnDir(cents){const c=Math.round(cents);return c<=-8?'Too low':c<0?'Low':c<=7?'High':'Too high';}
  
 function tnTicks(){const R=tnR(),step=tnAcc()==='pre'?25:50,out=[];for(let k=-Math.floor(R*100/step)*step;k<=R*100;k+=step)if(Math.abs(k)<=R*100-30||k===0)out.push(`<em class="${k===0?'mid':k%100===0?'semi':''}" style="left:${tnPos(k)}%"></em>`);
   out.push(`<em class="end" style="left:${tnPos(-R*100)}%"></em><em class="end" style="left:${tnPos(R*100)}%"></em>`);return out.join('');}
@@ -5482,14 +5485,14 @@ function openTuner(strings,o={}){
     el.innerHTML=`<div class="tn2${lesson?' lesson':''}">
       <div class="tn2-top"><button class="tn2-back" data-back aria-label="Back">${PIC.back}</button>
         ${o.title?`<p class="tn2-title">${esc(o.title)}</p>`:'<span style="flex:1"></span>'}
-        <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
+        <span class="tn2-tr">${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
         <div class="tn2-meter" aria-hidden="true">${tnTicks()}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
-        <div class="tn2-ends" aria-hidden="true"><span>Too low</span><span>Too high</span></div>
         <span class="tn2-num" aria-hidden="true"></span>
         <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
+        <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
       </div></div>
       <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':lesson?'<span></span>':'<span class="tn2-hz"></span>'}
@@ -5498,12 +5501,12 @@ function openTuner(strings,o={}){
     </div>`;
     wireBack(el,()=>{stop();popScreen();});
     if(q('[data-skip]'))q('[data-skip]').onclick=()=>{fin=true;stop();el.render();};
-    if(q('[data-auto]'))q('[data-auto]').onclick=()=>{auto=!auto;if(auto)pick=null;else pick=det!=null?det:pick;reset();el.render();};
     if(q('[data-hear]'))q('[data-hear]').onclick=()=>{const s=target();if(s==null){toast('Tap a peg to hear that string');return;}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     if(q('[data-nx]'))q('[data-nx]').onclick=()=>{popScreen();if(o.onDone)setTimeout(o.onDone,250);};
     if(q('[data-snd]'))q('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
     q('.tn2-head').onclick=e=>{const b=e.target.closest('[data-peg]');if(!b||fin)return;const s=+b.dataset.peg;if(lesson&&!strings.includes(s))return;
-      if(only==null){auto=false;pick=s;reset();el.render();}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
+       
+      if(only==null){if(!auto&&pick===s){auto=true;pick=null;reset();el.render();return;}auto=false;pick=s;reset();el.render();}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     const how=q('.tn2-how'),showHow=v=>{if(!how)return;how.hidden=!v;const vd=how.querySelector('video');if(v)wireFig(how,{});else if(vd)vd.pause();};
     if(q('[data-how]'))q('[data-how]').onclick=()=>showHow(true);
     if(q('[data-howx]'))q('[data-howx]').onclick=()=>showHow(false);
@@ -5529,10 +5532,13 @@ function openTuner(strings,o={}){
     if(on)nd.style.left=tnPos(cents)+'%';
     const nm=q('.tn2-num');if(nm){const L=on&&state!=='wrong'?(done?{ok:true,t:'✓'}:tnLabel(cents)):null;nm.textContent=L?L.t:'';nm.classList.toggle('on',!!L);nm.classList.toggle('ok',!!(L&&L.ok));}
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
-    if(msg!=null){const m=q('.tn2-msg');m.textContent=msg;m.classList.toggle('go',msg==='Tighten'||msg==='Loosen');}if(sub!=null)q('.tn2-sub').textContent=sub;
+     
+    const tn=q('.tn2-turn'),turn=(on&&state==='off'||state==='hold')&&s!=null,low=state==='hold'?guide.low:cents<0;tn.classList.toggle('on',turn);
+    if(turn){tn.style.left=TN_PEG[s][0]+'%';tn.style.top=TN_PEG[s][1]+'%';tn.classList.toggle('l',!tnTurnRight(s,low));}
+    if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
-  function celebrate(s){guide=null;tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
+  function celebrate(s){guide=null;tuned.add(s);if(only==null&&!auto){auto=true;pick=null;}tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
     const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
      
     said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
@@ -5540,8 +5546,9 @@ function openTuner(strings,o={}){
 
   let seenId=-1,specT=0,guide=null;
 
-  function off(cs,s){guide={w:cs<0?'Tighten':'Loosen',s,t:performance.now()};paint(cs,s,guide.w,tnHow(s,cs),'off');}
-  function idle(s,fallback){if(guide&&performance.now()-guide.t<4000&&(auto||guide.s===pick)){paint(null,guide.s,guide.w,`Pluck the ${name(guide.s)} string again to check.`,'idle');return;}
+  function off(cs,s){const a=Math.abs(cs);guide={w:cs<0?'Tighten':'Loosen',s,low:cs<0,t:performance.now()};
+    paint(cs,s,guide.w,`${tnDir(cs)} · turn the ${name(s)} peg ${a>100?'':'a little'}`.trim(),'off');}
+  function idle(s,fallback){if(guide&&performance.now()-guide.t<4000&&(auto||guide.s===pick)){paint(null,guide.s,guide.w,'Pluck again','hold');return;}
     guide=null;paint(null,auto?null:s,fallback,'','idle');}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;let dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0&&!ending&&Ear.tuneStr!==lockS)lockT=0;

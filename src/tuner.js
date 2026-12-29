@@ -19,6 +19,12 @@ const TN_IN=5,TN_KEEP=8,TN_FILL=1.0;
    nut is on the right: treble side on top (G B e, e nearest the nut), bass below (D A E, low E nearest the nut) */
 const TN_PEG={3:[22.7,14.12],4:[36.85,12.62],5:[51.35,11.08],2:[20.29,88.27],1:[35.82,87.63],0:[51.79,87.11]};
 const tnHz=m=>440*Math.pow(2,(m-69)/12);
+/* which way the button's face turns. Three-a-side headstock (Gibson's guide): bass side tightens turning away from
+   the nut, treble side towards it; loosening is the reverse. Nut is on the right of the picture */
+const tnTurnRight=(s,tighten)=>s>=3?tighten:!tighten;
+/* the turn: a ring around the tuning button as seen from the front (the button's axis runs up the picture), its near
+   half bold with an arrowhead, dashes running along it the way the button's face moves */
+const TN_TURN='<svg viewBox="-40 -20 80 40"><path class="b" d="M-24.4,3.1 A26,9 0 0 1 24.4,3.1"/><path class="o" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><polygon class="o" points="29.4,-1.2 27.4,7.2 20.9,-0.4"/><path class="f" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><path class="d" pathLength="100" d="M-25.1,2.3 A26,9 0 0 0 24.1,3.4"/><polygon class="h" points="29.4,-1.2 27.4,7.2 20.9,-0.4"/></svg>';
 /* the open string nearest a frequency, and how far off it is (cents) */
 function tnNearest(f){const s=Ear.tunerNearest(f);return{s,cents:(69+12*Math.log2(f/440)-TUNE_MIDI[s])*100};}
 /* a bright two-step chime, tuned to the string just finished */
@@ -26,19 +32,17 @@ function tnTunedSound(s){try{ac();const t=ctx.currentTime+.02,base=tnHz(TUNE_MID
   [[1,0,.10],[1.5,.07,.08],[2,.15,.07]].forEach(([r,d,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(base*r,t+d);
     g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(ctx.__out||ctx.destination);o.start(t+d);o.stop(t+d+1);});}catch(e){}}
 
-/* v84: one display. The Standard/Precise switch changed only the meter's span and how the number was written, never
-   what the tuner measured, so it is gone. The needle spans ±2.2 semitones over 80% of the meter's half-width and pins at
-   the end past that; the number is the signed cents, with a check mark inside ±7. */
+/* v84: one display, the old default (Standard). The Standard/Precise switch changed only the meter's span and how the
+   number was written, never what the tuner measured, so it is gone. The needle spans ±2.2 semitones over 80% of the
+   meter's half-width and pins at the end past that. The number is the spec's coarse one (−20 cents → "−3":
+   ceil(0.1c−1) below, floor(0.1c+1) above) with a check mark inside ±7 cents. The direction word follows the spec:
+   Too low ≤−8, Low −7…−1, High 0…7, Too high ≥8. */
 function tnAcc(){return 'std';}
 function tnR(){return 2.2;}
 function tnPos(c){const R=tnR();return 50+40*Math.max(-R,Math.min(R,c/100))/R;}
 function tnLabel(cents){const c=Math.round(cents);if(c>=-7&&c<=7)return{ok:true,t:'✓'};
-  return{ok:false,t:(c>0?'+':'−')+Math.abs(c)+' cents'};}
-/* the instruction under Tighten/Loosen. Which way a peg turns depends on the headstock, so it says what to watch
-   instead: the line moves toward the middle as the string gets closer, while it rings */
-function tnHow(s,cents){const a=Math.abs(cents),low=cents<0,n=GP_STR[s];
-  return a>100?`The ${n} string is far too ${low?'low':'high'}. Keep ${low?'tightening':'loosening'} its peg while it rings.`
-    :`The ${n} string is ${low?'low':'high'}. Turn its peg slowly while it rings, until the line reaches the middle.`;}
+  return{ok:false,t:c<0?'−'+Math.abs(Math.ceil(.1*c-1)):'+'+Math.floor(.1*c+1)};}
+function tnDir(cents){const c=Math.round(cents);return c<=-8?'Too low':c<0?'Low':c<=7?'High':'Too high';}
 /* ticks: the meter's ends at ±R, a taller mark at each whole semitone, short ones every 50 cents (Standard) or 25 (Precise) */
 function tnTicks(){const R=tnR(),step=tnAcc()==='pre'?25:50,out=[];for(let k=-Math.floor(R*100/step)*step;k<=R*100;k+=step)if(Math.abs(k)<=R*100-30||k===0)out.push(`<em class="${k===0?'mid':k%100===0?'semi':''}" style="left:${tnPos(k)}%"></em>`);
   out.push(`<em class="end" style="left:${tnPos(-R*100)}%"></em><em class="end" style="left:${tnPos(R*100)}%"></em>`);return out.join('');}
@@ -52,14 +56,14 @@ function openTuner(strings,o={}){
     el.innerHTML=`<div class="tn2${lesson?' lesson':''}">
       <div class="tn2-top"><button class="tn2-back" data-back aria-label="Back">${PIC.back}</button>
         ${o.title?`<p class="tn2-title">${esc(o.title)}</p>`:'<span style="flex:1"></span>'}
-        <span class="tn2-tr">${only==null?`<button class="tn2-auto${auto?' on':''}" data-auto aria-pressed="${auto}"><i></i>Auto</button>`:''}${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
+        <span class="tn2-tr">${lesson&&!fin?'<button class="tn2-skip" data-skip>Skip</button>':''}${lesson?sndBtn():''}</span></div>
       <div class="tn2-read" aria-live="polite">
         <b class="tn2-note"></b>
         <div class="tn2-meter" aria-hidden="true">${tnTicks()}<span class="tn2-zone"><i></i></span><span class="tn2-needle"></span></div>
-        <div class="tn2-ends" aria-hidden="true"><span>Too low</span><span>Too high</span></div>
         <span class="tn2-num" aria-hidden="true"></span>
         <p class="tn2-msg">${fin?(strings.every(k=>tuned.has(k))?(only!=null?`${name(only)} string in tune`:'All in tune'):'You can tune again any time'):only!=null?`Pluck the open ${name(strings[0])} string`:'Pluck a string'}</p><small class="tn2-sub"></small></div>
       <div class="tn2-head"><div class="tn2-hs"><img src="img/tuner/headstock.webp" alt="" draggable="false">
+        <span class="tn2-turn" aria-hidden="true">${TN_TURN}</span>
         ${[3,4,5,2,1,0].map(s=>`<button class="tn2-peg ${s<3?'lo':'hi'}${lesson&&!strings.includes(s)?' dim':''}${tuned.has(s)?' ok':''}" data-peg="${s}" style="left:${TN_PEG[s][0]}%;top:${TN_PEG[s][1]}%" aria-label="${num(s)} string, ${name(s)}"><span>${name(s).toUpperCase()}</span><b aria-hidden="true">${TN_TICK}</b></button>`).join('')}
       </div></div>
       <div class="tn2-bot">${clip?'<button class="tn2-pill" data-how>How to turn the peg</button>':lesson?'<span></span>':'<span class="tn2-hz"></span>'}
@@ -68,12 +72,12 @@ function openTuner(strings,o={}){
     </div>`;
     wireBack(el,()=>{stop();popScreen();});
     if(q('[data-skip]'))q('[data-skip]').onclick=()=>{fin=true;stop();el.render();};
-    if(q('[data-auto]'))q('[data-auto]').onclick=()=>{auto=!auto;if(auto)pick=null;else pick=det!=null?det:pick;reset();el.render();};
     if(q('[data-hear]'))q('[data-hear]').onclick=()=>{const s=target();if(s==null){toast('Tap a peg to hear that string');return;}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     if(q('[data-nx]'))q('[data-nx]').onclick=()=>{popScreen();if(o.onDone)setTimeout(o.onDone,250);};
     if(q('[data-snd]'))q('[data-snd]').onclick=()=>{S.voiceOff=!S.voiceOff;saveS();if(Voice.off())Voice.stop();el.render();};
     q('.tn2-head').onclick=e=>{const b=e.target.closest('[data-peg]');if(!b||fin)return;const s=+b.dataset.peg;if(lesson&&!strings.includes(s))return;
-      if(only==null){auto=false;pick=s;reset();el.render();}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
+      /* a tap plays the string and focuses the tuner on it; tapping the focused peg again listens for any string */
+      if(only==null){if(!auto&&pick===s){auto=true;pick=null;reset();el.render();return;}auto=false;pick=s;reset();el.render();}ac();guitarNote(TUNE_MIDI[s],.42,0,2.2);};
     const how=q('.tn2-how'),showHow=v=>{if(!how)return;how.hidden=!v;const vd=how.querySelector('video');if(v)wireFig(how,{});else if(vd)vd.pause();};
     if(q('[data-how]'))q('[data-how]').onclick=()=>showHow(true);
     if(q('[data-howx]'))q('[data-howx]').onclick=()=>showHow(false);
@@ -99,10 +103,13 @@ function openTuner(strings,o={}){
     if(on)nd.style.left=tnPos(cents)+'%';
     const nm=q('.tn2-num');if(nm){const L=on&&state!=='wrong'?(done?{ok:true,t:'✓'}:tnLabel(cents)):null;nm.textContent=L?L.t:'';nm.classList.toggle('on',!!L);nm.classList.toggle('ok',!!(L&&L.ok));}
     nt.textContent=s!=null?name(s).toUpperCase():'';nt.classList.toggle('in',ok||state==='done');nt.classList.toggle('wrong',state==='wrong');
-    if(msg!=null){const m=q('.tn2-msg');m.textContent=msg;m.classList.toggle('go',msg==='Tighten'||msg==='Loosen');}if(sub!=null)q('.tn2-sub').textContent=sub;
+    /* the turn arrow on the peg to turn, pointing the way its button turns (also while the last instruction is held) */
+    const tn=q('.tn2-turn'),turn=(on&&state==='off'||state==='hold')&&s!=null,low=state==='hold'?guide.low:cents<0;tn.classList.toggle('on',turn);
+    if(turn){tn.style.left=TN_PEG[s][0]+'%';tn.style.top=TN_PEG[s][1]+'%';tn.classList.toggle('l',!tnTurnRight(s,low));}
+    if(msg!=null)q('.tn2-msg').textContent=msg;if(sub!=null)q('.tn2-sub').textContent=sub;
     const cur=state==='wrong'?target():s!=null?s:(!auto?pick:null);
     root.querySelectorAll('.tn2-peg').forEach(b=>{const k=+b.dataset.peg;b.classList.toggle('cur',k===cur);b.classList.toggle('heard',state==='wrong'&&k===s);b.classList.toggle('ok',tuned.has(k));});}
-  function celebrate(s){guide=null;tuned.add(s);tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
+  function celebrate(s){guide=null;tuned.add(s);if(only==null&&!auto){auto=true;pick=null;}tnTunedSound(s);try{buzz([10,40,14]);}catch(e){}
     const nt=q('.tn2-note'),blk=q('.tn2-zone'),pg=q(`[data-peg="${s}"]`);[nt,blk,pg].forEach(x=>{if(!x)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');});
     /* the praise interrupts a tighten/loosen hint still speaking */
     said=0;if(Voice.busy())Voice.stop();hint('tune_ok');lockS=s;lockT=.9;prog=0;doneS=s;doneAtk=pluckN;
@@ -115,8 +122,9 @@ function openTuner(strings,o={}){
   let seenId=-1,specT=0,guide=null;
   /* the last Tighten/Loosen. When the string fades or the tracker drops a reading, the instruction stays (the line
      hides) for a few seconds with "pluck again", instead of falling back to "Pluck a string" with no hint */
-  function off(cs,s){guide={w:cs<0?'Tighten':'Loosen',s,t:performance.now()};paint(cs,s,guide.w,tnHow(s,cs),'off');}
-  function idle(s,fallback){if(guide&&performance.now()-guide.t<4000&&(auto||guide.s===pick)){paint(null,guide.s,guide.w,`Pluck the ${name(guide.s)} string again to check.`,'idle');return;}
+  function off(cs,s){const a=Math.abs(cs);guide={w:cs<0?'Tighten':'Loosen',s,low:cs<0,t:performance.now()};
+    paint(cs,s,guide.w,`${tnDir(cs)} · turn the ${name(s)} peg ${a>100?'':'a little'}`.trim(),'off');}
+  function idle(s,fallback){if(guide&&performance.now()-guide.t<4000&&(auto||guide.s===pick)){paint(null,guide.s,guide.w,'Pluck again','hold');return;}
     guide=null;paint(null,auto?null:s,fallback,'','idle');}
   function loop(t){raf=requestAnimationFrame(loop);if(fin)return;let dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
     if(lockT>0&&!ending&&Ear.tuneStr!==lockS)lockT=0;
