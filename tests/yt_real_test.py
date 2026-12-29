@@ -53,7 +53,7 @@ async def main():
         # the recording on the phone's speaker, as in yt_sync_test: the chords from the count-in, quieter and duller
         lead = {**info, 'notes': [{'m': None, 'ch': info['notes'][0]['ch'], 's': -4 + k, 'b': 1} for k in range(4)] + info['notes']}
         song, _ = M.render({**lead, 'notes': [{**n, 's': n['s'] + 4} for n in lead['notes']]}, room=True, level=.25)
-        song = np.convolve(song, np.ones(6) / 6, 'same') * .3
+        song = np.convolve(song, np.ones(6) / 6, 'same') * .3 * float(os.environ.get('SONGX', '1'))  # SONGX=4: laptop speakers a hand's width from its mic
         n = len(player); song = np.pad(song, (0, max(0, n - len(song))))[:n]; wrong = np.pad(wrong, (0, max(0, n - len(wrong))))[:n]
         song = np.roll(song, -int(4 * beat * M.SR))  # its lead-in starts with the count-in
         cases = [('player, headphones', player, 'phones', lambda x: x['pct'] >= 75),

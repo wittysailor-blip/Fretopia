@@ -7,6 +7,8 @@ recording is sometimes heard as talking through the phone filter; the speech gua
   quiet        a tenth of the level: a phone a metre or two away
   clipping     four times the level: a strum close to a phone, clipping its mic
   stale-gate   a play-along with the song on the speaker left a high level gate behind
+  laptop-room  a laptop's mic a metre away in an ordinary room: as much echo as direct sound, no low end
+  no-fit       the per-string fit never arrives (a browser where its worker fails): chroma alone must still name chords
 """
 import asyncio, os, sys, random
 import numpy as np, scipy.io.wavfile as W
@@ -18,7 +20,9 @@ import real_play_test as R
 
 ORDER = ['G', 'C', 'D', 'Em', 'Am', 'E', 'A', 'Dm', 'F', 'Bm']
 CASES = {'normal': {}, 'phone': {'phone': 200}, 'quiet': {'level': .1}, 'clipping': {'level': 4},
-         'stale-gate': {'level': .3, 'gate': .05}}
+         'stale-gate': {'level': .3, 'gate': .05},
+         'laptop-room': {'room': .6, 'wet': 1.0, 'phone': 200, 'level': .25},
+         'no-fit': {'nofit': 1}}
 GAP = 2.2
 
 
@@ -28,6 +32,10 @@ def audio(c):
     for i, ch in enumerate(ORDER):
         x, att = R.strum(ch, rng, 'quiet' if i % 2 == 0 else 'noisy'); s = int((1.5 + i * GAP) * M.SR) - att
         x = x[:int(GAP * M.SR)]; out[s:s + len(x)] += x
+    if c.get('room'):  # a room's echo: decaying noise with this RT60 (seconds), mixed at the direct sound's level
+        rng = np.random.default_rng(7); n = int(c['room'] * M.SR); t = np.arange(n) / M.SR
+        ir = rng.standard_normal(n) * 10 ** (-3 * t / c['room']); ir[0] = 0
+        wet = np.convolve(out, ir)[:len(out)]; out = out + wet / (np.sqrt(np.mean(wet ** 2)) + 1e-12) * np.sqrt(np.mean(out ** 2)) * c.get('wet', 1)
     if c.get('phone'): out = sosfilt(butter(4, [c['phone'] / (M.SR / 2), 7000 / (M.SR / 2)], 'band', output='sos'), out)
     out *= c.get('level', 1)
     out += np.random.default_rng(1).standard_normal(len(out)) * c.get('noise', .002)
@@ -49,6 +57,9 @@ async def run(p, url, name, c):
     await pg.goto(url); await pg.wait_for_timeout(900)
     await pg.evaluate(f"""() => {{
         {f"Mic.gate={c['gate']};" if c.get('gate') else ''}
+        {"window.__nofit=true;" if c.get('nofit') else ''}
+        // the worker never answers a fit request (what a browser whose worker fit fails looks like)
+        if (window.__nofit) {{ const start = Hear.start.bind(Hear); Hear.start = function(...a) {{ start(...a); const w = this.worker; if (w) {{ const post = w.postMessage.bind(w); w.postMessage = (m, tr) => m && m.t === 'voicing' ? undefined : post(m, tr); }} }}; }}
         const recognize = ccRecognize;
         // Also replay Em through the stricter path: whether the live glide detector flags it varies with timing.
         ccRecognize = (rd, target, fit, before, voice) => {{
@@ -76,7 +87,7 @@ async def run(p, url, name, c):
 async def main():
     if not os.path.isdir(R.DIR): print('Set CHORDS_DIR'); sys.exit(2)
     M.SMP = M.wav_samples(); httpd, url = M.serve()
-    custom = {k: float(os.environ[e]) for k, e in [('level', 'LEVEL'), ('phone', 'PHONE'), ('gate', 'GATE'), ('noise', 'NOISE')] if os.environ.get(e)}
+    custom = {k: float(os.environ[e]) for k, e in [('level', 'LEVEL'), ('phone', 'PHONE'), ('gate', 'GATE'), ('noise', 'NOISE'), ('room', 'ROOM'), ('wet', 'WET')] if os.environ.get(e)}
     cases = {'custom': custom} if custom else {k: v for k, v in CASES.items() if not os.environ.get('CASE') or k == os.environ['CASE']}
     async with async_playwright() as p:
         results = [await run(p, url, k, v) for k, v in cases.items()]

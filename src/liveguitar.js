@@ -35,6 +35,15 @@ class LiveGuitar {
   }
   // The gate and chord name never award credit. Supplement the
   // attack fit with sustained pitches, then regrade the same plans.
+  contradicts(heard,notes){
+    const p=chordParse(heard);if(!p)return false;
+    const target=new Set(notes.map(m=>m%12)),t=CHORD_VOCAB.find(c=>c.pcs.length===target.size&&c.pcs.every(pc=>target.has(pc)));
+    if(!t)return false;
+    if(p.root!==t.root)return true;
+    if(t.type!==''&&t.type!=='m')return false;
+    const third=t.pcs[1],rival=(t.root+(t.type==='m'?4:3))%12;
+    return p.pcs.includes(rival)&&!p.pcs.includes(third);
+  }
   recover(a,base,plans,result,rd){
     const strict=this.recoverShape(a,base,plans,result,rd);
     if(strict.status!=='RETRY'||!result||!rd)return strict;
@@ -213,7 +222,9 @@ class LiveGuitar {
       // A named chart can resolve apparent extras from ringing harmonics
       // if the complete triad also passes the direct-pitch checks.
       if(rd.length<4||a.earlyViews===rd.length)return null;
-      if(base.status!=='PASS'&&!(symbol&&base.reason==='EXTRA'))return null;
+      // Early (four-frame) credit only for a shape that already passes on its own: an early name over an extra
+      // string credited an E major on an Em chart (lesson_replay, chord-name charts)
+      if(base.status!=='PASS')return null;
       a.earlyViews=rd.length;
       const early=ccRecognize(rd,null,a.fit,before,false);
       const p=early?.sure&&chordParse(early.heard),target=new Set(base.notes.map(m=>m%12));
@@ -258,6 +269,11 @@ class LiveGuitar {
       if(p&&p.pcs.length===target.size&&p.pcs.every(pc=>target.has(pc))&&verdict.matched.length>=2)
         verdict={...verdict,status:'PASS',reason:null,repeat:true};
     }
+    // Veto (Kittler et al. 1998: a confident detector that disagrees outweighs a weak agreement): when the
+    // recogniser is sure of a chord with another root, or the other major/minor third, it is not the charted
+    // chord, whatever the attack fit passed. A same-root extension (Cadd9 for C) is no veto.
+    if(verdict?.status==='PASS'&&result?.sure&&this.contradicts(result.heard,base.notes))
+      verdict={...verdict,status:'RETRY',reason:'WRONG_CHORD'};
     if(verdict?.status==='PASS')this.lastPass={t:a.t,key};
     if(verdict?.status!=='PASS'&&open&&age<.50){
       a.awaitSustain=true;
