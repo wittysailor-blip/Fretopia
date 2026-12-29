@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.playchord.audioinput.AudioInputEngineTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-29T08:41:45.587Z" hostname="runnervmee2he" time="0.392">
+  <properties/>
+  <testcase name="aStartMadeTheMomentStoppedIsAnnouncedIsAccepted" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.114"/>
+  <testcase name="stopUnblocksAWaitingReadAndReleasesAfterTheWorkerEnds" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.011"/>
+  <testcase name="convertsExactlyAndInOrder" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.007"/>
+  <testcase name="consumerFailureDuringInitAbortsTheStart" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.009"/>
+  <testcase name="unsupportedFormatIsReportedWithTheObservedFormat" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.029"/>
+  <testcase name="restartStartsANewGenerationAtFrameZeroAndIgnoresLateEvents" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.074"/>
+  <testcase name="shortReadDeliversOnlyNewSamples" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.009"/>
+  <testcase name="framesAreContiguousAcrossBlockSizes" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.01"/>
+  <testcase name="firstBlockArrivesWhileStartingThenRunning" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.014"/>
+  <testcase name="aRequestWithFallbackRatesTakesTheFirstThatOpens" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.024"/>
+  <testcase name="rapidStartsCreateOnlyOneSession" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.038"/>
+  <testcase name="zeroReadDeliversNothingAndErrorStopsWithoutStaleAudio" classname="com.playchord.audioinput.AudioInputEngineTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Exception in thread "PlayChordCapture-1" java.util.concurrent.RejectedExecutionException: Task com.playchord.audioinput.AudioInputEngine$$Lambda$77/0x00007f1d04106138@3a419302 rejected from java.util.concurrent.ThreadPoolExecutor@3e7e0092[Shutting down, pool size = 1, active threads = 0, queued tasks = 1, completed tasks = 1]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2065)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:833)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1360)
+	at java.base/java.util.concurrent.Executors$DelegatedExecutorService.execute(Executors.java:721)
+	at com.playchord.audioinput.AudioInputEngine.doStart$lambda$7(AudioInputEngine.kt:158)
+	at com.playchord.audioinput.BlockProcessor.process(BlockProcessor.kt:69)
+	at com.playchord.audioinput.AudioInputEngine$Session.captureLoop(AudioInputEngine.kt:278)
+	at com.playchord.audioinput.AudioInputEngine$Session.worker$lambda$0(AudioInputEngine.kt:259)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+]]></system-err>
+</testsuite>
