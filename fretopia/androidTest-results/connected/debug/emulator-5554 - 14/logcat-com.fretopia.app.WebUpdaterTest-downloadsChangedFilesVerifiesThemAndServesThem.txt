@@ -1,0 +1,81 @@
+12-29 08:46:16.218  6238  6257 I TestRunner: started: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-29 08:46:16.219  6565  6585 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-29 08:46:16.222  6565  6585 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-29 08:46:16.224   518   898 W InputManager-JNI: Input channel object 'ba1c316 com.fretopia.app/com.fretopia.app.FretopiaActivity (client)' was disposed without first being removed with the input manager!
+12-29 08:46:16.232  6238  6297 D AAudio  : AAudioStream_requestStop(s#1) called
+12-29 08:46:16.232  6238  6297 D AAudioStream: setState(s#1) from 4 to 9
+12-29 08:46:16.232  6238  6297 D AudioTrack: stop(24): called with 1180800 frames delivered
+12-29 08:46:16.233  6238  6297 D AAudioStream: setState(s#1) from 9 to 10
+12-29 08:46:16.244   398   409 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=0
+12-29 08:46:16.244   398   409 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (310 us)
+12-29 08:46:16.244   398   409 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10197 pid=0
+12-29 08:46:16.244   398   409 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10197 => denied (89 us)
+12-29 08:46:16.244   398   409 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10197 pid=0
+12-29 08:46:16.244   398   409 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10197 => denied (72 us)
+12-29 08:46:16.245   398   628 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=6565
+12-29 08:46:16.245   398   628 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (1001 us)
+12-29 08:46:16.251   398   398 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 08:46:16.256   333  6587 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-29 08:46:16.257   518   548 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 6277 in 0ms
+12-29 08:46:16.259   333  6589 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 08:46:16.261   333  6588 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 08:46:16.264  6565  6583 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 08:46:16.292   998   998 I Zygote  : Process 6277 exited cleanly (0)
+12-29 08:46:16.293   333  6588 I resolv  : res_nsend: used send_dg 118 terrno: 0
+12-29 08:46:16.293   333  6588 I resolv  : doQuery: rcode=0, ancount=0, return value=118
+12-29 08:46:16.304   333  6589 I resolv  : res_nsend: used send_dg 69 terrno: 0
+12-29 08:46:16.304   333  6589 I resolv  : doQuery: rcode=0, ancount=2, return value=69
+12-29 08:46:16.305  6238  6257 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-29 08:46:16.307   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 08:46:16.307  6565  6583 I Gralloc4: mapper 4.x is not supported
+12-29 08:46:16.408   395   499 D audioserver: FGS Logger Transaction failed
+12-29 08:46:16.408   395   499 D audioserver: -129
+12-29 08:46:16.415   518  1931 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10197 pid=0
+12-29 08:46:16.422   518  1931 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10197 => denied (7047 us)
+12-29 08:46:16.423   518  1931 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10197 pid=0
+12-29 08:46:16.423   518  1931 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10197 => denied (91 us)
+12-29 08:46:16.423   518  1931 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10197 pid=0
+12-29 08:46:16.423   518  1931 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10197 => denied (22 us)
+12-29 08:46:16.431   518  1611 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-29 08:46:16.431  1091  2204 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@b599a13
+12-29 08:46:16.434  1019  1322 D BtGatt.ScanManager: uid 10132 isForeground true scanMode -1
+12-29 08:46:16.435  1019  1322 D BtGatt.ScanManager: uid 10132 isForeground true scanMode -1
+12-29 08:46:16.436  1603  1881 I AiAiEcho: Predicting[0]:
+12-29 08:46:16.436  1603  1881 I AiAiEcho: EchoTargets:
+12-29 08:46:16.436  1603  1881 I AiAiEcho: Filtered by AiAi flag check:
+12-29 08:46:16.436  1603  1881 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-29 08:46:16.438  1603  1881 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 08:46:16.442  1745  1745 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-29 08:46:16.446  1745  2420 I A       : group apa_head_suggest present without account in *
+12-29 08:46:16.447  1745  2507 I A       : Using proto config with mendel
+12-29 08:46:16.447  1745  2420 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.003S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M13.601S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M56.145S (ONE_TO_FIVE_MINUTES))
+12-29 08:46:16.449  1745  2507 I A       : Using proto config with mendel
+12-29 08:46:16.490  1091  1091 D SearchTargetUtil:  query= size=0
+12-29 08:46:16.492   518  1930 I ImeTracker: com.google.android.apps.nexuslauncher:2452944e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 08:46:16.492   518  1930 I ImeTracker: com.google.android.apps.nexuslauncher:2452944e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 08:46:16.494  1531  1531 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-29 08:46:16.495  1531  1531 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 08:46:16.495  1531  1531 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-29 08:46:16.495  1531  1531 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 08:46:16.495  1531  1531 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 08:46:16.496   827   876 D EGL_emulation: app_time_stats: avg=1258.99ms min=43.20ms max=2474.79ms count=2
+12-29 08:46:16.510   827   867 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5504aff
+12-29 08:46:16.511   518   898 W InputManager-JNI: Input channel object '5c37c36 Splash Screen com.fretopia.app.test (client)' was disposed without first being removed with the input manager!
+12-29 08:46:16.514  6565  6565 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e83bac5
+12-29 08:46:16.515   518  1929 W InputManager-JNI: Input channel object '62ebe7a com.fretopia.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-29 08:46:16.730   333  6601 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-29 08:46:16.731   333  6603 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 08:46:16.731   333  6602 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 08:46:16.756   333  6602 I resolv  : res_nsend: used send_dg 156 terrno: 0
+12-29 08:46:16.756   333  6602 I resolv  : doQuery: rcode=0, ancount=4, return value=156
+12-29 08:46:16.776   333  6603 I resolv  : res_nsend: used send_dg 108 terrno: 0
+12-29 08:46:16.776   333  6603 I resolv  : doQuery: rcode=0, ancount=4, return value=108
+12-29 08:46:16.777  6238  6257 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-29 08:46:16.852  5093  5093 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-29 08:46:18.235  6238  6257 D TrafficStats: tagSocket(163) with statsTag=0xffffffff, statsUid=-1
+12-29 08:46:18.343  5025  5452 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-29 08:46:18.637   333   370 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.12ms>
+12-29 08:46:18.638   333   370 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-29 08:46:18.638   333   370 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.03ms>
+12-29 08:46:18.638   333   370 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-29 08:46:18.652  6238  6257 I TestRunner: finished: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)

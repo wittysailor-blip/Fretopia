@@ -1,0 +1,11 @@
+12-29 08:46:18.653  6238  6257 I TestRunner: started: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
+12-29 08:46:18.655   333  6604 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10195 0}
+12-29 08:46:18.656   333  6606 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 08:46:18.656   333  6605 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 08:46:18.670   333  6605 I resolv  : res_nsend: used send_dg 116 terrno: 0
+12-29 08:46:18.670   333  6605 I resolv  : doQuery: rcode=0, ancount=0, return value=116
+12-29 08:46:18.672   333  6606 I resolv  : res_nsend: used send_dg 48 terrno: 0
+12-29 08:46:18.672   333  6606 I resolv  : doQuery: rcode=0, ancount=1, return value=48
+12-29 08:46:18.673  6238  6257 D TrafficStats: tagSocket(163) with statsTag=0xffffffff, statsUid=-1
+12-29 08:46:19.287   339  6370 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 1326272
+12-29 08:46:19.480  6238  6257 I TestRunner: finished: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
