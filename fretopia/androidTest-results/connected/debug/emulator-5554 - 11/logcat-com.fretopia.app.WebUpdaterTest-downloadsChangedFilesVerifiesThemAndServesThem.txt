@@ -1,0 +1,697 @@
+12-29 08:46:16.625  6467  6487 I TestRunner: started: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)
+12-29 08:46:16.630  6725  6746 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 08:46:16.632   165   165 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-29 08:46:16.635  6725  6746 D EGL_emulation: eglCreateContext: 0x7ba45b67e9e0: maj 3 min 0 rcv 3
+12-29 08:46:16.636  6725  6746 D EGL_emulation: eglMakeCurrent: 0x7ba45b67e9e0: ver 3 0 (tinfo 0x7ba3fb6973b0) (first time)
+12-29 08:46:16.656   287   287 I Zygote  : Process 2814 exited due to signal 9 (Killed)
+12-29 08:46:16.667   165   165 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 08:46:16.667  6725  6746 I Gralloc4: mapper 4.x is not supported
+12-29 08:46:16.668  6725  6746 D HostConnection: createUnique: call
+12-29 08:46:16.669  6725  6746 D HostConnection: HostConnection::get() New Host Connection established 0x7ba46b649350, tid 6746
+12-29 08:46:16.684   376   454 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 08:46:16.685   376   454 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 08:46:16.685   497   803 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 08:46:16.686   497   538 I libprocessgroup: Successfully killed process cgroup uid 10084 pid 2814 in 45ms
+12-29 08:46:16.686   497   538 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 6513 in 0ms
+12-29 08:46:16.693  6725  6746 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 08:46:16.700   934   934 I Zygote  : Process 6513 exited cleanly (0)
+12-29 08:46:16.816   355  1295 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10172 pid=6725
+12-29 08:46:16.816   355  1295 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10172 => denied (320 us)
+12-29 08:46:16.884   497  5972 D HostConnection: HostConnection::get() New Host Connection established 0x7ba46b64c950, tid 5972
+12-29 08:46:16.890   497  5972 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 08:46:16.890   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:16.891   355   355 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-29 08:46:16.891   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:16.891   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:16.891   355   355 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-29 08:46:16.891   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:16.902   497  5972 D EGL_emulation: eglCreateContext: 0x7ba45b6e06a0: maj 3 min 0 rcv 3
+12-29 08:46:16.903   497  5972 D EGL_emulation: eglMakeCurrent: 0x7ba45b6e06a0: ver 3 0 (tinfo 0x7ba3fb6ffed0) (first time)
+12-29 08:46:16.907   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:16.907   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:16.920   497  6158 D HostConnection: HostConnection::get() New Host Connection established 0x7ba46b649f50, tid 6158
+12-29 08:46:16.924   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:16.924   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:16.928   497  6158 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 08:46:16.932   497  6158 D EGL_emulation: eglCreateContext: 0x7ba45b6de2e0: maj 3 min 0 rcv 3
+12-29 08:46:16.935  1743  2046 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 08:46:16.940   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:16.940   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.005   497  6158 D EGL_emulation: eglMakeCurrent: 0x7ba45b6de2e0: ver 3 0 (tinfo 0x7ba3fb711210) (first time)
+12-29 08:46:17.007   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.007   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.014   497  2146 D HostConnection: HostConnection::get() New Host Connection established 0x7ba46b6476d0, tid 2146
+12-29 08:46:17.020   497  2146 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 08:46:17.024   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.024   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.040   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.040   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.051  1657  6754 I Vision  : Requesting optional module download of ocr.
+12-29 08:46:17.051  1657  6754 I Vision  : Checking for download completion for 171542 -- ocr
+12-29 08:46:17.057   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.057   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.064  1743  2066 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 08:46:17.069  1743  1743 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 08:46:17.073  1743  2046 I TngMinusOneSync: Syncing TNG:-1
+12-29 08:46:17.074   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.074   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.090   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.090   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.107   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.107   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.124   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.124   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.140   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.140   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.157   355   355 E Layer   : [Surface(name=Task=1)/@0x73b64ca - animation-leash#0] No local sync point found
+12-29 08:46:17.157   355   355 E Layer   : [Surface(name=Task=12)/@0x270057a - animation-leash#0] No local sync point found
+12-29 08:46:17.427  1743  2098 W OpaSSRequestSender: Failed to get ZeroStateResponse from AssistantClientSyncWorker with error java.util.concurrent.TimeoutException
+12-29 08:46:18.097  6467  6481 W System  : A resource failed to call release.
+12-29 08:46:18.098  6467  6481 W System  : A resource failed to call release.
+12-29 08:46:18.411  6649  6668 I .apps.messagin: Waiting for a blocking GC ProfileSaver
+12-29 08:46:18.419  6649  6668 I .apps.messagin: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 7.448ms
+12-29 08:46:18.525  6649  6686 V AssistantIntegClient: #getAssistantConfig()
+12-29 08:46:18.527  6649  6689 I BugleJobs: Scheduling IcingMonitoringJobService [CONTEXT class_name="IcingMonitoringUtils" ]
+12-29 08:46:18.539  6649  6705 W AssistantConfig: appIntegrationDataInBase64 is null
+12-29 08:46:18.546  6649  6686 I BugleNetwork: Startup: registering tachyon.
+12-29 08:46:18.546  6649  6686 I BugleNetwork: Startup: registering tachyon for phone.
+12-29 08:46:18.546  6649  6686 I BugleNetwork: Profile service is not connected at startup task.
+12-29 08:46:18.564  6649  6689 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:1311
+12-29 08:46:18.564  6649  6689 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 1311
+12-29 08:46:18.564  6649  6689 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-29 08:46:18.566  6649  6697 I GnpSdk  : [PhenotypeManagerImpl] Phenotype registration SUCCESS
+12-29 08:46:18.573  6649  6686 I Bugle   : VerifiedSmsStartupTask: Checking if Verified SMS tasks should be enqueued. feature enabled: false, eligible: false, C11N: false
+12-29 08:46:18.573  6649  6686 I Bugle   : VerifiedSmsStartupTask: Not enqueuing Verified SMS periodic task, Verified SMS is disabled.
+12-29 08:46:18.573  6649  6696 I Bugle   : VerifiedSmsStartupTask: Not calling C11N to get phone numbers.
+12-29 08:46:18.584  6649  6699 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.589  6649  6699 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.MAINTENANCE.PERIODIC.GCM.TASK 86400
+12-29 08:46:18.590  6649  6699 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.CELLULAR.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.597  6649  6649 D CompatibilityChangeReporter: Compat change id reported: 119147584; UID 10145; state: DISABLED
+12-29 08:46:18.597  6649  6699 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.WIFI.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.597  6649  6699 I BugleMDD: MddBackgroundStartupTask: Scheduled MDD periodic tasks.
+12-29 08:46:18.606  6649  6688 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.610  6649  6688 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.MAINTENANCE.PERIODIC.GCM.TASK 86400
+12-29 08:46:18.615  6649  6688 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.CELLULAR.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.626  6649  6688 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.WIFI.CHARGING.PERIODIC.TASK 21600
+12-29 08:46:18.630  6649  6689 I DynamiteLoaderV2: [70] Cronetdynamite
+12-29 08:46:18.644  6649  6689 W .apps.messagin: Unsupported class loader
+12-29 08:46:18.654  2297  5129 I CarrierServices: [95] eav.a: Received Provisioning Event: [Bugle information (100)]
+12-29 08:46:18.655  2297  5129 I CarrierServices: [95] eav.a: JibeService is running, passing event to provisioning engine.
+12-29 08:46:18.656  2297  5129 I CarrierServices: [95] dqc.a: Handling Provisioning Event: [Bugle information (100)]
+12-29 08:46:18.656  2297  5129 I CarrierServices: [95] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-29 08:46:18.664  6649  6689 W .apps.messagin: Unsupported class loader
+12-29 08:46:18.664  6649  6689 I .apps.messagin: Waiting for a blocking GC ClassLinker
+12-29 08:46:18.666   497   803 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
+12-29 08:46:18.670   287   287 D Zygote  : Forked child process 6766
+12-29 08:46:18.670  2297  5129 I CarrierServices: [95] dtf.b: Bugle has minimum required RCS permissions: true
+12-29 08:46:18.677  2297  5129 I CarrierServices: [95] dtf.a: Rcs is enabled from user settings: true
+12-29 08:46:18.679  2297  5129 I CarrierServices: [95] dtf.c: Bugle is default SMS app: true
+12-29 08:46:18.679  2297  5129 W CarrierServices: [95] dvk.a: No config URL. RCS will be disabled!
+12-29 08:46:18.680  2297  5129 I CarrierServices: [95] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-29 08:46:18.681  2297  5129 I CarrierServices: [95] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-29 08:46:18.681  2297  5129 I CarrierServices: [95] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-29 08:46:18.693  6766  6766 W id.gms.unstabl: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 08:46:18.693  6649  6689 I .apps.messagin: WaitForGcToComplete blocked ClassLinker on RunEmptyCheckpoint for 28.783ms
+12-29 08:46:18.697   399   406 I adbd    : jdwp connection from 6766
+12-29 08:46:18.703   497   645 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.703   497   645 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.703  1056  1056 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.707   704   704 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-29 08:46:18.708   704   704 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@f8702e4 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-29 08:46:18.708  1056  1056 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-29 08:46:18.708  1056  1056 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-29 08:46:18.710  6766  6766 I id.gms.unstabl: The ClassLoaderContext is a special shared library.
+12-29 08:46:18.713  6766  6766 I chatty  : uid=10119 com.google.android.gms.unstable identical 1 line
+12-29 08:46:18.717  6766  6766 I id.gms.unstabl: The ClassLoaderContext is a special shared library.
+12-29 08:46:18.717  6649  6686 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 08:46:18.717  6766  6766 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-29 08:46:18.717  6649  6649 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 08:46:18.718  6649  6686 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 08:46:18.718  6649  6649 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 08:46:18.718  6649  6686 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 08:46:18.719  6649  6649 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 08:46:18.723  6766  6766 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-29 08:46:18.724  6766  6766 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-29 08:46:18.730  6649  6699 E MDD     : MDDManager Failed to init shared file metadata.
+12-29 08:46:18.737   497   645 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.737   497   645 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.737  1056  1056 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10145 AdministratorUids: [] RequestorUid: 10145 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 08:46:18.741   704   704 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-29 08:46:18.742   704   704 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@fb5e34d mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-29 08:46:18.742  1056  1056 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-29 08:46:18.742  1056  1056 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-29 08:46:18.750  6649  6689 I cr_CronetLibraryLoader: Cronet version: 81.0.4044.96, arch: i686
+12-29 08:46:18.759  6766  6766 W DynamiteModule: Local module descriptor class for providerinstaller not found.
+12-29 08:46:18.766  6766  6766 W ProviderHelper: Unknown dynamite feature providerinstaller
+12-29 08:46:18.769  6766  6766 I DynamiteModule: Considering local module providerinstaller:0 and remote module providerinstaller:0
+12-29 08:46:18.769  6766  6766 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module found. Local version is 0 and remote version is 0.
+12-29 08:46:18.775  6766  6766 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 286 native methods...
+12-29 08:46:18.783  6766  6766 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-29 08:46:18.786  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.794  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.796  6766  6766 I Safeboot: Checking safeboot...
+12-29 08:46:18.797  6766  6766 I Safeboot: Not entering safeboot; wrong process.
+12-29 08:46:18.818  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.819  6649  6790 I chatty  : uid=10145(com.google.android.apps.messaging) Blocking Thread identical 13 lines
+12-29 08:46:18.819  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.819  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@ab849c5} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.819  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.819  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@6adfc28} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.819  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.819  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@c3892e6} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.819  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.819  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@fab2d4} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.819  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.819  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@c6af772} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.819  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.819  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.820  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@eba2840} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.820  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.820  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@2ed18be} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.820  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.820  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@c39886c} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.820  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.820  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.820  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.820  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@fde02ca} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.820  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.820  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.827  6766  6766 W bdhq    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-29 08:46:18.834  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.834  6649  6791 I chatty  : uid=10145(com.google.android.apps.messaging) Blocking Thread identical 1 line
+12-29 08:46:18.834  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.835  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.835  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@79a7904} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.835  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.835  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@b8c2122} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.835  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.835  6649  6790 E ailw    : RuntimeException while executing runnable aioi{aauk@7c82170} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.835  6649  6790 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aajw.b(PG:93)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.835  6649  6790 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.835  6649  6790 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.838  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.838  6649  6791 I chatty  : uid=10145(com.google.android.apps.messaging) Blocking Thread identical 10 lines
+12-29 08:46:18.838  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.839  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@1ef2d6e} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.839  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.839  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@be5e49c} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.839  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.839  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@364b27a} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.839  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.839  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@baae88} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.839  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.839  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@f7b7c46} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.839  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.839  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.842  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@6902b34} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.842  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.842  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@de316d2} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.842  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.842  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@69ec6a0} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.843  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.843  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.843  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@fb7ce1e} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.843  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.843  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@339accc} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.843  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@98eae2a} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.843  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 E ailw    : RuntimeException while executing runnable aioi{aauk@ebac9b8} with executor MoreExecutors.directExecutor()
+12-29 08:46:18.843  6649  6791 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aauk.a(PG:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aioi.run(PG:8)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aino.execute(PG:3)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.b(PG:77)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at ailw.a(PG:29)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiol.a(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aaum.a(PG:18)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.c(PG:129)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.a(PG:121)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aajw.b(PG:92)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipw.b(PG:7)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aiox.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aipy.run(PG:12)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aeua.run(PG:2)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.843  6649  6791 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.843  6649  6791 D PhFileGroupPop: Failed to add file group
+12-29 08:46:18.855  6766  6766 I TetheringManager: registerTetheringEventCallback:com.google.android.gms
+12-29 08:46:18.862  6766  6787 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:4 and remote module com.google.android.gms.googlecertificates:4
+12-29 08:46:18.862  6766  6787 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-29 08:46:18.902  6649  6699 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-29 08:46:18.902  6649  6699 W MDD     : MDDManager class aann
+12-29 08:46:18.902  6649  6688 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=f190bbc4-d1ef-4b5b-bf20-a2f1da67156c, tags={ MDD.MAINTENANCE.PERIODIC.GCM.TASK, com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker } ]
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: Failed to add file group
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: aann
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aaqt.a(Unknown Source:92)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aily.a(PG:3)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aima.run(PG:23)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aipd.run(PG:2)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aipo.run(PG:6)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aeua.run(PG:2)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at aesr.run(Unknown Source:4)
+12-29 08:46:18.902  6649  6699 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:18.963  6766  6787 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-29 08:46:18.964  6766  6787 E libc    : Access denied finding property "service.adb.tls.port"
+12-29 08:46:18.960  6766  6766 W Binder:6766_3: type=1400 audit(0.0:118): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=589 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-29 08:46:18.992  6467  6487 I TestRunner: finished: downloadsChangedFilesVerifiesThemAndServesThem(com.fretopia.app.WebUpdaterTest)

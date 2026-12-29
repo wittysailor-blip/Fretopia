@@ -1,0 +1,22 @@
+12-29 08:46:18.994  6467  6487 I TestRunner: started: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
+12-29 08:46:19.083  6649  6699 D PhFileGroupPop: Added file groups smart_actions_grammars
+12-29 08:46:19.121  6649  6699 D PhFileGroupPop: Added file groups smart_actions_ml_models
+12-29 08:46:19.121  6649  6699 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-29 08:46:19.122  6649  6699 W MDD     : MDDManager class aann
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: Failed to add file group
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: aann
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aaqt.a(Unknown Source:92)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aily.a(PG:3)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aima.run(PG:23)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aipd.run(PG:2)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aipo.run(PG:6)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aeua.run(PG:2)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at aesr.run(Unknown Source:4)
+12-29 08:46:19.122  6649  6699 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:923)
+12-29 08:46:19.125  6649  6699 D PhFileGroupPop: Added file groups smart_actions_grammars
+12-29 08:46:19.130  6649  6699 D PhFileGroupPop: Added file groups text_classifier
+12-29 08:46:19.131  6649  6699 D PhFileGroupPop: Added file groups smart_actions_ml_models
+12-29 08:46:19.132  6649  6699 D PhFileGroupPop: Added file groups text_classifier
+12-29 08:46:19.213  6467  6487 I TestRunner: finished: theLatestGithubReleaseCanBeRead(com.fretopia.app.WebUpdaterTest)
