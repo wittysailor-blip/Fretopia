@@ -8,7 +8,7 @@ notes, each through a phone-style low cut (2nd-order high-pass at 120 Hz) and a 
   - a low E left to ring for 6 s (beating, through a steep phone low cut) stays the E string in every frame, re-plucked too
   - a soft pluck (-48 dBFS) is still recognised; a soft high e (-50 dBFS) is e, never D (v40)
   - a string far off (260 cents, past the Standard meter's ±2.2 semitones) keeps the pitch line inside the meter, pinned at its end as an arrow (v40, v47)
-  - Standard mode shows the spec's coarse label (v47)
+  - the number under the meter is the spec's coarse label (Standard; the Precise switch is gone since v84)
   - a soft, tuned low E (-50 dBFS) reaches In tune, never Tighten (v42)
   - a soft A plucked while the low E still rings is the A; a soft e under a ringing B is the e (v42)
 Run: python3 tests/tuner_test.py
@@ -145,9 +145,9 @@ async def main():
             t0 = .6 + i * 2.9 + .6; seen = [s for t, s in log if t0 <= t <= t0 + 1.3 and s and s['m'] in ('Tighten', 'Loosen')]
             right = [s for s in seen if s['n'] == LETTER[i] and s['m'] == 'Tighten']
             check(seen and len(right) >= .9 * len(seen), f'{n} 30 cents flat reads as the {LETTER[i]} string, "Tighten" ({len(right)}/{len(seen)} frames; {seen[0]["s"] if seen else "no reading"})')
-            if i == 0:  # v47, Standard mode (the default): the spec's coarse label, -30 cents -> "-4" (ceil(0.1c-1)); the needle 30/220 of 40% left of centre
+            if i == 0:  # the Standard label (the only display since v84): -30 cents -> "-4" (ceil(0.1c-1)); the needle 30/220 of 40% left of centre
                 lab = [x['num'] for x in right]; pos = [x['pos'] for x in right]
-                check(lab and sum(l in ('−3', '−4', '−5') for l in lab) >= .8 * len(lab) and all(.38 < p_ < .5 for p_ in pos), f'Standard mode: a string 30 cents flat shows the spec label −4 (−3…−5) and the needle about 5% left of centre ({sorted(set(lab))}, pos {min(pos) if pos else 0:.3f}–{max(pos) if pos else 0:.3f})')
+                check(lab and sum(l in ('−3', '−4', '−5') for l in lab) >= .8 * len(lab) and all(.38 < p_ < .5 for p_ in pos), f'a string 30 cents flat shows the spec label −4 (−3…−5) and the needle about 5% left of centre ({sorted(set(lab))}, pos {min(pos) if pos else 0:.3f}–{max(pos) if pos else 0:.3f})')
         check(not errs, f'no page errors {errs[:1]}')
         # 2) a very slack low E: 5 semitones flat
         write([gap(.6), note('E2', -500, 3)], os.path.join(d, 'slack.wav'))

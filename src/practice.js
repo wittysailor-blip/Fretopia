@@ -198,7 +198,9 @@ const Practice={
       this.warming=false;p.lastAudio=ctx.currentTime;p.armClock();
     }
     if(!m.ready&&m.end-this.started>1.5){
-      p.pause();p.msg('Mic overloaded. Move back and press play again.');return;
+      /* the count-in never had half a second of audio that didn't clip the mic. With the song on the speaker that
+         is the song itself (a laptop's speakers sit next to its mic), so say so and what fixes it */
+      p.pause();p.msg(p.echoWanted()&&p.backingOn()?'The song is too loud for the mic. Turn the volume down or use headphones, then press play.':'Mic overloaded. Play softer or move back, then press play.');return;
     }
     Ear.rms=m.rms;Ear.level=m.level;Ear.pitch=m.pitch;Ear.held=m.held;
     Ear.onsets.push(...m.onsets);

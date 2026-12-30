@@ -153,7 +153,14 @@ class GuitarAttacks {
   evidence(a){
     if(!this.wave||this.epoch!==a.epoch)return {error:'GAP'};
     if(a.fit)return a.fit;
-    if(a.fitting&&Hear.worker)return null;
+    /* The worker's fit should come back within a few tens of ms. If it hasn't after half a second (a browser where
+       the worker's fit fails, or a busy one), fit the kept copy here instead; after three misses stop asking the
+       worker. Without this every strum quietly had no fit, and the chord screen and play-along heard nothing. */
+    if(a.fitting&&Hear.worker){
+      if(!a.job||performance.now()-a.sentAt<500)return null;
+      a.fitting=false;Hear.fitMisses=(Hear.fitMisses||0)+1;
+      return a.fit=Hear.fitInline(a.job);
+    }
     const pad=this.rate===44100?0:16,begin=a.start-pad;
     if(begin<Math.max(0,this.total-this.wave.length))return {error:'GAP'};
     const size=Math.ceil(7168*this.rate/44100)+2*pad+2;
@@ -166,7 +173,8 @@ class GuitarAttacks {
     a.rms=Math.sqrt(power/size);
     const room=this.room&&a.start>=this.room.length?this.room:null;
     const job={t:'voicing',id:a.id,epoch:this.epoch,gen:Hear.gen,sr:this.rate,audio,room};
-    if(Hear.worker){
+    if(Hear.worker&&!(Hear.fitMisses>=3)){
+      a.job={...job,audio:audio.slice()};a.sentAt=performance.now();
       if(this.sent===Hear.worker)job.room=null;
       this.sent=Hear.worker;
       a.fitting=true;Hear.worker.postMessage(job,[audio.buffer]);
